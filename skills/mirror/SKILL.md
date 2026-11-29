@@ -192,7 +192,7 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 - The `usage` mod in `~/.claude/mods/session-usage`, which `CLAUDE_CODE_PLUGIN_DIRS` in
   `settings.json` loads in every session and `CLAUDE_CODE_PLUGIN_DIR_WATCH` reloads on every edit,
   pins a status line under the prompt: a fire emoji and the minutes the prompt cache stays warm, an
-  ice cube emoji and since when it is cold, or a cookie emoji and the minutes left of a sign-in in
+  ice cube emoji alone once it is cold, or a cookie emoji and the minutes left of a sign-in in
   the session's Chrome tabs when that ends first, then a brain emoji and how full the context window
   is, then a keycap five emoji and a calendar emoji with how much of the plan's 5-hour and weekly
   limits is used, each until it resets. Those come from the limits a turn's responses report and

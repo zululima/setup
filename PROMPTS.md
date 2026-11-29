@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## usage mod: show the cold cache as a bare ice cube
+
+2026-11-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> no need to tell me since when is cache cold nor the flying money if a
+> cold start happened
+
 ## usage mod: a keycap five and a calendar label the limits
 
-2026-11-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-11-28, commit [2c6f6fa](https://github.com/zululima/setup/commit/2c6f6fa1f87269b65ca0d21f9d965721f8ad1ac7), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > maybe use emoji like 5 and something else for week emoji otherwise

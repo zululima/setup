@@ -1,23 +1,20 @@
 #!/usr/bin/env bash
 
 # Prints the status line of the usage mod: a fire and the minutes the prompt
-# cache stays warm, an alarm clock in its last minute, or an ice cube and since
-# when it is cold, with money with wings when the last prompt came after it
-# had gone cold, then how full the context window is. The other modes total
-# tokens, what they would cost at the
-# first-party API list prices and their energy. The transcript repeats a
-# response's usage on every streamed block, so each response id counts once. A
-# model missing from the price table adds tokens but no cost, and the totals
-# say how many responses it gave.
+# cache stays warm, an alarm clock in its last minute, or an ice cube once it
+# is cold, then how full the context window is. The other modes total tokens,
+# what they would cost at the first-party API list prices and their energy.
+# The transcript repeats a response's usage on every streamed block, so each
+# response id counts once. A model missing from the price table adds tokens but
+# no cost, and the totals say how many responses it gave.
 #
 #   usage.sh <session id>   the session's transcript under projects/
 #   usage.sh <transcript>   a transcript file
 #   usage.sh --status <session id or transcript>
 #                           the context figure, the second the cache goes
-#                           cold, the UTC offset then in seconds, the last
-#                           prompt's mark and the second a sign-in in its
-#                           Chrome tabs ends or 0, a line each, for the mod to
-#                           count down from
+#                           cold and the second a sign-in in its Chrome tabs
+#                           ends or 0, a line each, for the mod to count down
+#                           from
 #   usage.sh --next <session id>
 #                           a row per open desktop session of the last hour
 #                           with a title, for the mod to put a fire, an ice
@@ -120,18 +117,6 @@ common='
   def responses($main): scan($main) | grouped;
   def ttl: if any(.[]; (.u.cache_creation.ephemeral_1h_input_tokens | n) > 0) then 3600 else 300 end;
   def cold_at: (map(.sent) | max) + ttl | floor;
-
-  # A prompt came too late when its request went out after the cache had gone
-  # cold and its first response read less than 80% of the request before it
-  # from there, only the system prompt other sessions keep warm. A compaction
-  # rewrites the cache too, but sending sooner would not have saved it.
-  def late($prompts): ($prompts | max) as $p
-    | map(select(.at < $p)) as $before
-    | (map(select(.at > $p)) | min_by(.at)) as $first
-    | $p != null and ($before | length) > 0 and $first != null
-      and $first.sent >= ($before | cold_at)
-      and ($first.u.cache_read_input_tokens | n) < 0.8 * ($before | max_by(.at).u
-        | (.input_tokens | n) + (.cache_creation_input_tokens | n) + (.cache_read_input_tokens | n));
 
   # Energy: the seconds from the entry a response answers to its last block,
   # times the share of one request in an 8-GPU H100 node as "How Hungry is AI?"
@@ -437,26 +422,21 @@ if [ -n "$transcript" ] && [ ! -f "$transcript" ]; then
 fi
 [ -f "$transcript" ] || exit 0
 
-read -r ctx window warm late ends < <(jq -nrR --arg main "$transcript" "$common$signins"'
-  scan($main) | .prompts as $prompts | signed_in_until as $ends | grouped
+read -r ctx window warm ends < <(jq -nrR --arg main "$transcript" "$common$signins"'
+  scan($main) | signed_in_until as $ends | grouped
   | select(length > 0)
   | max_by(.at) as $last
   | ($last.model | if test("haiku-4|claude-3") then 200000 else 1000000 end) as $window
-  | "\($last.u | all_in) \($window) \(cold_at) \(late($prompts)) \($ends)"
+  | "\($last.u | all_in) \($window) \(cold_at) \($ends)"
 ' "$transcript" 2>/dev/null)
 [ -n "${warm:-}" ] || exit 0
 
-at() { LC_ALL=C when "$1" "$2"; }
-
 brain=$(printf '\360\237\247\240')
 figures="$brain $(awk -v c="$ctx" -v w="$window" 'BEGIN { printf "%d", c * 100 / w }')%"
-mark=''
-[ "${late:-}" = true ] && mark=$(printf '\360\237\222\270')
 
 if [ "$status" = true ]; then
-  z=$(at "$warm" +%z)
   browsing || ends=0
-  printf '%s\n%s\n%s\n%s\n%s\n' "$figures" "$warm" "$(( ${z:0:1}(10#${z:1:2} * 3600 + 10#${z:3:2} * 60) ))" "${mark:-}" "${ends:-0}"
+  printf '%s\n%s\n%s\n' "$figures" "$warm" "${ends:-0}"
   exit 0
 fi
 
@@ -465,11 +445,9 @@ alarm=$(printf '\342\217\260')
 ice=$(printf '\360\237\247\212')
 left=$((warm - $(date +%s)))
 if [ "$left" -ge 60 ]; then
-  echo "$fire $((left / 60))m${mark:+ $mark}, $figures"
+  echo "$fire $((left / 60))m, $figures"
 elif [ "$left" -gt 0 ]; then
-  echo "$alarm <1m${mark:+ $mark}, $figures"
-elif [ "$(at "$warm" +%F)" = "$(date +%F)" ]; then
-  echo "$ice since $(at "$warm" +%H:%M), $figures"
+  echo "$alarm <1m, $figures"
 else
-  echo "$ice since $(at "$warm" '+%-d %b'), $figures"
+  echo "$ice, $figures"
 fi

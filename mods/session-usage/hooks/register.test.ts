@@ -7,19 +7,17 @@ const FIRE = '\u{1F525}'
 const ALARM = '\u23F0'
 const ICE = '\u{1F9CA}'
 const COOKIE = '\u{1F36A}'
-const LATE = '\u{1F4B8}'
 const GEAR = '⚙️'
 const FIVE = '5\uFE0F\u20E3'
 const CALENDAR = '\u{1F4C5}'
-// 12:20 on 20 Oct at UTC+3, and the next midnight there
+// 12:20 on 20 Oct at UTC+3
 const NOW = 1792488000_000
-const MIDNIGHT = 1792530000_000
 
 const ran = (stdout: string) => ({
   value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
 })
 
-const warmFor = (minutes: number) => ran(`${FIGURES}\n${NOW / 1000 + minutes * 60}\n10800\n`)
+const warmFor = (minutes: number) => ran(`${FIGURES}\n${NOW / 1000 + minutes * 60}\n`)
 
 test('pins the cache countdown and the figures after a main turn', async ($, on) => {
   const shown: (string | undefined)[] = []
@@ -72,7 +70,7 @@ test('counts the context against the window the session compacts at', async ($, 
   expect(shown).toEqual([`${FIRE} 15m, \u{1F9E0} 89%`])
 })
 
-test('counts down between turns, then names the day once it is past', async ($, on) => {
+test('counts down between turns, then shows the ice once it is past', async ($, on) => {
   const shown: (string | undefined)[] = []
   let runs = 0
   const clock = mock.clock(on, { now: NOW })
@@ -93,26 +91,23 @@ test('counts down between turns, then names the day once it is past', async ($, 
   await clock.advance(45_000)
   await clock.advance(15_000)
   await clock.advance(60_000)
-  await clock.set(MIDNIGHT + 15_000)
 
   expect(runs).toBe(1)
   expect(shown).toEqual([
     `${FIRE} 2m, ${FIGURES}`,
     `${FIRE} 1m, ${FIGURES}`,
     `${ALARM} <1m, ${FIGURES}`,
-    `${ICE} since 12:22, ${FIGURES}`,
-    `${ICE} since 20 Oct, ${FIGURES}`,
+    `${ICE}, ${FIGURES}`,
   ])
 })
 
-test('marks a prompt sent too late and turns to the alarm and the ice between ticks', async ($, on) => {
+test('turns to the alarm and the ice between ticks', async ($, on) => {
   const shown: (string | undefined)[] = []
-  let mark = ''
   const clock = mock.clock(on, { now: NOW })
   on('session.id', () => ({ value: 'abc' }))
   on('process.run', ($, e) => {
     if (e.argv[1] === '--next') return ran('')
-    return ran(`${FIGURES}\n${NOW / 1000 + 65}\n10800\n${mark}\n`)
+    return ran(`${FIGURES}\n${NOW / 1000 + 65}\n`)
   })
   on('ui.status', ($, e) => {
     shown.push(e.text)
@@ -122,16 +117,15 @@ test('marks a prompt sent too late and turns to the alarm and the ice between ti
   on('turn.complete', () => ({ text: '' }))
 
   await $.session.start(START)
-  mark = LATE
   await $.turn.complete(TURN)
   await clock.advance(5_001)
   await clock.advance(59_999)
 
   expect(shown).toEqual([
     `${FIRE} 1m, ${FIGURES}`,
-    `${FIRE} 1m ${LATE}, ${FIGURES}`,
-    `${ALARM} <1m ${LATE}, ${FIGURES}`,
-    `${ICE} since 12:21, ${FIGURES}`,
+    `${FIRE} 1m, ${FIGURES}`,
+    `${ALARM} <1m, ${FIGURES}`,
+    `${ICE}, ${FIGURES}`,
   ])
 })
 
@@ -169,7 +163,7 @@ test('shows its own Chrome sign-in in place of the cache while it ends first', a
   on('session.id', () => ({ value: 'abc' }))
   on('process.run', ($, e) => {
     if (e.argv[1] === '--next') return ran('')
-    return ran(`${FIGURES}\n${NOW / 1000 + 10 * 60}\n10800\n\n${NOW / 1000 + 2 * 60}\n`)
+    return ran(`${FIGURES}\n${NOW / 1000 + 10 * 60}\n${NOW / 1000 + 2 * 60}\n`)
   })
   on('ui.status', ($, e) => {
     shown.push(e.text)

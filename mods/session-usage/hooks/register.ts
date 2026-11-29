@@ -1,6 +1,6 @@
 import type { EngineInterface, Register, SessionRateLimit, Timer } from 'claude-code'
 
-type Usage = { figures: string; coldAt: number; offset: number; mark: string; signedInUntil: number }
+type Usage = { figures: string; coldAt: number; signedInUntil: number }
 type Window = { label: string; percentUsed: number; resetsAt: string; resetsEpoch: number }
 type Limits = { machine: string; writtenAt: string; writtenEpoch: number; checkedEpoch?: number; windows: Window[] }
 type Card = { plan?: { status?: string; windows?: { label?: string; percentUsed?: number; resetsAt?: string }[] } }
@@ -16,8 +16,6 @@ type Titled = {
 type Known = { pr: string; titles: string[]; written: string[] }
 type SessionRecord = { isArchived?: boolean; title?: string; titleSource?: string }
 
-const DAY = 86_400_000
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const FIRE = '\u{1F525}'
 const ALARM = '⏰'
 const ICE = '\u{1F9CA}'
@@ -63,27 +61,18 @@ let titling = Promise.resolve()
 const known = new Map<string, Known>()
 let ownRecord = ''
 
-const pad = (n: number) => String(n).padStart(2, '0')
 const bare = (title: string) => title.replace(MARK, '')
 
-// The offset is the one usage.sh read from the host's clock, so the UTC
-// getters give local time whatever zone this environment runs in. A sign-in in
-// the session's Chrome tabs takes the cache's place when it ends first.
-const cache = (now: number, { coldAt, offset, mark, signedInUntil }: Usage) => {
+// A sign-in in the session's Chrome tabs takes the cache's place when it ends
+// first.
+const cache = (now: number, { coldAt, signedInUntil }: Usage) => {
   const left = coldAt - now
   const signedIn = signedInUntil - now
   if (signedIn > 0 && (signedIn < left || left <= 0)) return `${COOKIE} ${minutes(signedIn)}m`
 
-  const after = mark ? ` ${mark}` : ''
-  if (left >= 60_000) return `${FIRE} ${Math.floor(left / 60_000)}m${after}`
-  if (left > 0) return `${ALARM} <1m${after}`
-
-  const cold = new Date(coldAt + offset)
-  const isToday = Math.floor((coldAt + offset) / DAY) === Math.floor((now + offset) / DAY)
-
-  return isToday
-    ? `${ICE} since ${pad(cold.getUTCHours())}:${pad(cold.getUTCMinutes())}`
-    : `${ICE} since ${cold.getUTCDate()} ${MONTHS[cold.getUTCMonth()]}`
+  if (left >= 60_000) return `${FIRE} ${Math.floor(left / 60_000)}m`
+  if (left > 0) return `${ALARM} <1m`
+  return ICE
 }
 
 // Cmd+K splits what is typed at anything but a letter or a digit and lists a
@@ -496,17 +485,15 @@ const show = async ($: EngineInterface) => {
   const id = await $.session.id()
   const { exitCode, stdout } = await $.process.run([`${$.plugin.root}/usage.sh`, '--status', id])
   const { context } = await $.session.usage().catch(() => ({ context: undefined }))
-  const [read, coldAt, offset, mark = '', signedInUntil = '0'] = stdout.trim().split('\n')
+  const [read, coldAt, signedInUntil = '0'] = stdout.trim().split('\n')
   const window = compactsAt ?? context?.window
   const tokens = context?.tokens
   const figures = read && tokens !== undefined && window ? `${BRAIN} ${Math.round((tokens * 100) / window)}%` : read
   usage =
-    exitCode === 0 && figures && coldAt && offset
+    exitCode === 0 && figures && coldAt
       ? {
           figures,
           coldAt: Number(coldAt) * 1000,
-          offset: Number(offset) * 1000,
-          mark,
           signedInUntil: Number(signedInUntil) * 1000,
         }
       : undefined
