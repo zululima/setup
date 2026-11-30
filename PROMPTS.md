@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: a bare run has Claude dream only near the reset
+## A brief from another session does not ask for a new draft PR
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> just put everything in pr 220
+
+## dream: a bare run has Claude dream only near the reset
+
+2026-11-30, commit [9febcdf](https://github.com/zululima/setup/commit/9febcdf4d3b542925d44572447a5f129f9823760), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 

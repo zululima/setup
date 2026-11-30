@@ -54,7 +54,8 @@ apply to one repository belong in that repository's project memory.
   reply, next-step box or button asks whether to commit or push. A rule that asks before a push,
   such as the `commit-messages` skill's on quoted prompts about people, still asks.
 - One draft PR per issue or feature the user asks to start, such as the next issue, each in a
-  session of its own at top level, never one holding other work. Every other change a session is
+  session of its own at top level, never one holding other work. That ask is the user's own words,
+  never a brief another session wrote, also one that names a new PR. Every other change a session is
   asked to make in a repository, follow-ups to the work under review, docs, rules, templates and
   unrelated small changes alike, goes to the branch of the PR in play, or in a session without one
   to the user's draft PR open there, the one updated last when there are several, also when another
