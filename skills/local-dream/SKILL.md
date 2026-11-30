@@ -28,14 +28,21 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
 - At a prompt that starts a dream run, such as a bare dream, and never at a review, the session
   first runs `local-dream.sh start` and then the dream workflow, which decides from the plan's
   limits whether Claude dreams too. When the workflow says nothing ran, the reply says in a line
-  that only the local model dreams, with the workflow's reason.
+  that only the local model dreams, with the workflow's reason. Otherwise it says that Claude
+  dreams too, in the mode that the comment under the meta block of `~/.claude/workflows/dream.js`
+  gives for the day of the weekly reset, and the weekly limit for all models at the start.
+- Room under the weekly limit is what Claude's dreaming is for. While the weekly limit for all
+  models is far from the run's margin, such as 15% on a Monday, a reply calls Claude's dreaming
+  the run doing its job, never a cost, and offers no option that has Claude dream less.
 - Every reply of that session while `local-dream.sh status` says dreaming, the one that reports the
   workflow's result included, asks in the next-step box whether the session wakes up and stops
   dreaming, with Wake up as its first button, which Cmd+Enter presses, and Keep dreaming as its
   second. It is the box's one question unless one that holds up more work is open.
 - At wake up, typed or pressed, in any session: run `local-dream.sh stop`, stop a dream workflow
-  that still runs in this session, and give the line `stop` printed. The findings wait for a dream
-  run, so the reply shows none of them.
+  that still runs in this session, and give the line `stop` printed. A reply that stopped a
+  workflow also says what it spent: its agents by model, their output tokens from the agent
+  transcripts, and the weekly limit for all models at its first and last readings. The findings
+  wait for a dream run, so the reply shows none of them.
 
 ## The findings
 

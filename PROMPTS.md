@@ -6,9 +6,31 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask ahead for a step a wait on someone else holds up
+## local-dream: say when Claude dreams and what a stopped run spent
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: Local dreaming started and the dream workflow is running in the background. The local model is waiting for 15 GB of free memory before it reads anything. No report yet.
+
+**2.** (answer to: wake up and stop dreaming?)
+> Wake up
+
+Reply: Local dreaming and the dream workflow are both stopped. The local model read 4 transcripts and wrote 2 findings, which a later dream run will check. Nothing is left running.
+
+**3.**
+> surely no claude dreaming was used
+
+Reply: Claude did dream: the bare run used 10 Opus 5.5 agents for about 38 minutes before Wake up stopped it. On a weekday it picks night mode from the Saturday weekly reset alone. Nothing changed in the setup yet.
+
+**4.** (answer to: should a bare dream on workdays 08:00 to 15:00 run only the local model?)
+> keep as is but surely 15% at 11am weekly usage doesnt ring a bell for
+> you to use claude dreaming?
+
+## Ask ahead for a step a wait on someone else holds up
+
+2026-11-30, commit [97027d9](https://github.com/zululima/setup/commit/97027d9ba241be668bacdb6632ea77feea662764), model claude-opus-5-5, effort xhigh.
 
 **19.**
 > [a note that a device is plugged in left out] also why no question
