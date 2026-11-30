@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep the project in src in the user's public repositories
+## Put the README's pictures and .gitignore under src too
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.**
+> misc is not inside src. nor is gitignore. [a question about the
+> README's file name left out]
+
+## Keep the project in src in the user's public repositories
+
+2026-11-30, commit [3524b5b](https://github.com/zululima/setup/commit/3524b5ba542b623b68c1a8b938e737e15e8cdbbb), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > [an ask to restructure one repository left out] lets do this for

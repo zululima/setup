@@ -492,8 +492,9 @@ GitHub.
 - The user's public software, such as a repository or a store listing, takes AGPL-3.0-or-later for
   its code, in `LICENSE`, and CC BY-SA 4.0 for the rest, such as the README, docs and images, in
   `LICENSE-PROSE`, unless the user names another licence.
-- A public repository of the user's own that a session starts or publishes keeps the project in
-  `src/`, its sources, build files and resources alike, and its root holds only what GitHub reads or
-  shows: the README and the pictures it shows, the licences, `.gitignore` and `.github/`. Each
-  command in the README names the files under `src/` and is run as written before the push. A
-  private repository, and a customer's or an employer's, keeps the layout its tool or team uses.
+- A public repository of the user's own that a session starts or publishes keeps everything in
+  `src/`, its sources, build files, resources, the README's pictures, `.gitignore`, build output and
+  local keys alike, and its root holds only `README.md`, the licences and `.github/`, which GitHub
+  reads only from there. Each path and command in the README names the files under `src/` and is run
+  as written before the push. A private repository, and a customer's or an employer's, keeps the
+  layout its tool or team uses.
