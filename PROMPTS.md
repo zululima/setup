@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask before taking over the Mac, then bring the session back
+## Name pictures and plain open in the file:// address rule
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**16.**
+> next time maybe just give firefox address? [questions about a watch
+> face left out]
+
+## Ask before taking over the Mac, then bring the session back
+
+2026-11-30, commit [766da9c](https://github.com/zululima/setup/commit/766da9ce60be57756055ec3d25d46a231debec8f), model claude-opus-5-5, effort xhigh.
 
 **12.**
 > this thing takes over the whole mac. next time ask if its ok to start
