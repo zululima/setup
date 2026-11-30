@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: say when Claude dreams and what a stopped run spent
+## local-dream: offer no restart after a wake up
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: shall I start the dream run again?)
+> not now. why would i want that?
+
+## local-dream: say when Claude dreams and what a stopped run spent
+
+2026-11-30, commit [5b1fe23](https://github.com/zululima/setup/commit/5b1fe232bf7a0b858fbba54168f511c2088db041), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 
