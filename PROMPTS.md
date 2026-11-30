@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: let a review run while the usage card cannot be read
+## docs: refresh the evals after the first review of the week
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: should gm's dream review check the local model's findings?) Quoted under [681deb1](https://github.com/zululima/setup/commit/681deb16084440bbeb0429999c2170ba8b22f427).
+
+## dream: let a review run while the usage card cannot be read
+
+2026-11-30, commit [681deb1](https://github.com/zululima/setup/commit/681deb16084440bbeb0429999c2170ba8b22f427), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: should gm's dream review check the local model's findings?)
 > a, every gm
