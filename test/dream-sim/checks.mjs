@@ -11,7 +11,7 @@ const reset = Date.parse('2026-10-17T13:59:59Z')
 const noHits = ['no agent reaches a limit and fails', st => st.hits === 0]
 const sat = { five: 8, fiveReset: '2026-10-17T10:00:00Z', weekReset: '2026-10-17T13:59:59Z', now: '2026-10-17T07:00:00Z', since: '2026-10-16T22:00:00Z' }
 const fri = { five: 10, fiveReset: '2026-10-16T16:49:59Z', weekReset: '2026-10-17T13:59:59Z', now: '2026-10-16T15:10:00Z', since: '2026-10-14T00:00:00Z' }
-const wed = { five: 5, fiveReset: '2026-10-14T21:00:00Z', weekReset: '2026-10-17T13:59:59Z', now: '2026-10-14T18:00:00Z', since: '2026-10-13T18:00:00Z' }
+const wed = { five: 5, fiveReset: '2026-10-14T21:00:00Z', weekReset: '2026-10-17T13:59:59Z', now: '2026-10-14T18:00:00Z', since: '2026-10-13T18:00:00Z', args: { mode: 'night' } }
 const resetsRecord = (checked, machine = 'mac') => JSON.stringify({ machine, source: 'a fetch', checked, grants: [] })
 // The final run of 31 Oct: 13:12 local, the 5-hour limit at 70% until 14:00, the week at 73% until 16:00, and 13 open proposals whose checks the reserve keeps room for.
 const oct31 = { five: 70, fiveReset: '2026-10-31T12:00:00Z', week: 73, weekReset: '2026-10-31T14:00:00Z', now: '2026-10-31T11:12:00Z', since: '2026-10-30T20:14:00Z', utcOffset: '+0200', sessions: 200, backlog: {
@@ -224,6 +224,12 @@ const scenarios = [
   ['day', { ...wed, args: { mode: 'day' }, now: '2026-10-14T09:00:00Z', five: 60, fiveReset: '2026-10-14T12:00:00Z', week: 30, sessions: 40 }, [noHits]],
   ['usage unreadable', { ...wed, unreadable: true, week: 30, sessions: 8 }, [
     ['falls back to night', (st, r) => r.mode.startsWith('night')],
+  ]],
+  ['run bare on a Wednesday', { ...wed, args: {}, week: 30, sessions: 20 }, [
+    ['stops before its scout and leaves dreaming to the local model', (st, r) => !st.labels.scout && /^Nothing ran\. Run bare, Claude dreams only on the day before the weekly reset and on the reset day, on what the week would otherwise leave unused, and the weekly limit for all models resets on Saturday 2026-10-17 16:59\. The run stopped before its scout, so only the local model dreams\./.test(r.error || '')],
+  ]],
+  ['run bare with the limits out of reach', { ...wed, args: {}, unreadable: true, week: 30, sessions: 8 }, [
+    ['stops before its scout', (st, r) => !st.labels.scout && /^Nothing ran\. The plan's limits cannot be read here, so a bare run cannot tell whether today is the day before the weekly reset or the reset day/.test(r.error || '')],
   ]],
   ['carried and parked backlog', { ...wed, week: 30, sessions: 4, backlog: {
     valid: true,

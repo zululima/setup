@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read a user's step again in the turn that asks about it
+## dream: a bare run has Claude dream only near the reset
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: Local dreaming is on, and the dream workflow is running in the background, still in its Scout phase. The weekly limit for all models stood at 19% used when the run started. Its result comes when the workflow finishes.
+
+**2.** (answer to: shall I wake up and stop dreaming?)
+> Wake up
+
+Reply: Local dreaming and the dream workflow are both stopped. Before the stop, the workflow used 11 agents and took the weekly limit for all models from 19% to 23%. Its findings wait for the next run.
+
+**3.**
+> what. claude dreaming again? but it still dont seem like i should be
+> using claude for that
+
+## Read a user's step again in the turn that asks about it
+
+2026-11-30, commit [f9f4259](https://github.com/zululima/setup/commit/f9f4259611245b11e93008643ff2443a040c401f), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > what. next time check before asking again. i did taht a long ago

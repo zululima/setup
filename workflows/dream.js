@@ -15,7 +15,11 @@ export const meta = {
 
 // Options, run bare or with them:
 // In idle time with tokens to spare: at the end of a day, overnight or over a weekend. Run bare,
-// it picks its mode from the weekly reset. Run it with review, or {review: true}, to skip the run,
+// it picks its mode from the weekly reset, and Claude dreams only on the day before the reset and
+// on the reset day, on what the week would otherwise leave unused: the user's own work takes most
+// of the weekly limit, so on any other day, or when the limits cannot be read, a bare run stops
+// after reading them and only the local model dreams. A mode, only or all runs on any day. Run it
+// with review, or {review: true}, to skip the run,
 // see a short review of the latest report unless a review showed it already and go through the
 // open backlog; with {review: true, gm: true}, as the gm skill runs it, the short review comes, and
 // the evals rerun with none of their lines shown, only at the first gm after the weekly reset. A
@@ -111,6 +115,7 @@ const askedMode = MODES.includes(opts.mode) ? opts.mode
   : opts.weekend === true ? 'final'
   : opts.day === true || opts.overnight === false ? 'day'
   : null
+const BARE = !askedMode && requested === SOURCES && !opts.all
 
 const GROUND = `
 Ground rules for this run:
@@ -571,6 +576,9 @@ const RESETS_NOTE = pre && Number.isFinite(Date.parse(pre.now)) ? resetsCheck(pr
 if (UNATTENDED && !preCard) {
   return { error: `Nothing ran. This run is unattended and the plan's limits cannot be read here: no usage card, and no ${LIMITS_FILE} that the status line script ~/.claude/hooks/plan-limits.sh or the usage mod wrote for this machine in the last ${LIMITS_MINUTES} minutes with the weekly limit in it. The run would spend without a guard, so it stopped before its scout.` }
 }
+if (BARE && !preCard) {
+  return { error: `Nothing ran. The plan's limits cannot be read here, so a bare run cannot tell whether today is the day before the weekly reset or the reset day, the only days it has Claude dream. The run stopped before its scout, so only the local model dreams.` }
+}
 if (!askedMode || askedMode === 'final') {
   const at = pre ? Date.parse(pre.now) : NaN
   const resetMs = preCard ? Date.parse(preCard.resetsAt) : NaN
@@ -594,6 +602,11 @@ if (preCard && Number.isFinite(Date.parse(pre.now)) && Number.isFinite(Date.pars
   const resetMs = Date.parse(preCard.resetsAt)
   const day = ms => preShift(ms).slice(0, 10)
   const mode = askedMode || (day(resetMs) === day(at) ? 'final' : day(resetMs) === day(at + 86400000) ? 'eve' : 'night')
+  if (BARE && mode === 'night') {
+    const shown = pre.windows.map(w => `${w.label} ${w.percentUsed}%`).join(', ')
+    const weekday = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(preShift(resetMs)).getUTCDay()]
+    return { error: `Nothing ran. Run bare, Claude dreams only on the day before the weekly reset and on the reset day, on what the week would otherwise leave unused, and the weekly limit for all models resets on ${weekday} ${preShift(resetMs).slice(0, 16).replace('T', ' ')}. The run stopped before its scout, so only the local model dreams. Usage: ${shown}.` }
+  }
   const machine = String(pre.machine || '').replace(/[^A-Za-z0-9._-]/g, '')
   const isMine = r => !r.machine || !machine || r.machine === machine
   const runs = (pre.historyLines || []).map(line => { try { return JSON.parse(line) } catch (e) { return null } }).filter(r => r && r.ledger && isMine(r))
