@@ -1,6 +1,6 @@
 ---
 name: pull-requests
-description: Procedures for a pull request: the bug shown first, body, How to verify, review page, merge, pictures and issues, and the About settings of the user's repository. Load before starting work on an issue, and before opening, editing, reviewing or merging a PR, writing its test steps, capturing pictures for one, opening a GitHub issue, or creating or publishing a repository of the user's.
+description: Procedures for a pull request: the bug shown first, body, How to verify, review page, merge, pictures and issues, and the About settings of the user's repository. Load before starting work on an issue, and before opening, editing, reviewing or merging a PR, writing its test steps, capturing pictures for one, opening a GitHub issue or changing one's body or assignees, or creating or publishing a repository of the user's.
 ---
 
 # Pull requests

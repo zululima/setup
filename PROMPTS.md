@@ -6,9 +6,29 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Leave a reopened Terminal tab to the user to close
+## pull-requests: load the skill before changing an issue
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a question about whose issues three issues are left out]
+
+**2.**
+> [the name of a downstream project left out]
+
+Reply: [an answer about a downstream project's issues left out]
+
+**3.**
+> [an ask to assign two issues and a question about a meeting left out]
+
+Reply: [a report on a downstream project's issues left out]
+
+**4.**
+> [an ask to rewrite an issue's body left out]
+
+## Leave a reopened Terminal tab to the user to close
+
+2026-11-30, commit [7ab6b1a](https://github.com/zululima/setup/commit/7ab6b1a16a221c830214fe43624ae3efbad92f3e), model claude-opus-5-5, effort xhigh.
 
 **13.** Quoted under [470535d](https://github.com/zululima/setup/commit/470535d7e446b56a415ad66f900988c639b45242).
 
