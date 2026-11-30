@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name pictures and plain open in the file:// address rule
+## Find a Terminal tab's shell with an invisible probe
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**13.**
+> [an answer about a phone test left out] also whats up with the
+> terminal and sidebar tab again
+
+## Name pictures and plain open in the file:// address rule
+
+2026-11-30, commit [ef0ad26](https://github.com/zululima/setup/commit/ef0ad26f4e410e84360a86f37805c629d1f8f551), model claude-opus-5-5, effort xhigh.
 
 **16.**
 > next time maybe just give firefox address? [questions about a watch
