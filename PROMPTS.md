@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## A brief from another session does not ask for a new draft PR
+## Show the tasks pane for background runs again
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> nvm just open the sidebar whenever needed. its so small nowadays i
+> dont care i just wanna know if somethings being processed atm
+
+## A brief from another session does not ask for a new draft PR
+
+2026-11-30, commit [b57999c](https://github.com/zululima/setup/commit/b57999c93bf64f87f94e0aa91711dc1382a6547f), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > just put everything in pr 220
