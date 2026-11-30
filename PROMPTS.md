@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pull-requests: load the skill before changing an issue
+## Read a user's step again in the turn that asks about it
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> what. next time check before asking again. i did taht a long ago
+
+## pull-requests: load the skill before changing an issue
+
+2026-11-30, commit [385c912](https://github.com/zululima/setup/commit/385c9126926b9874cc2d3e6f987b4c8ffc7d579d), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [a question about whose issues three issues are left out]
