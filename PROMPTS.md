@@ -6,9 +6,25 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Put back a setting changed for a need that has ended
+## Suggest Sonnet 5.5 around a safeguards flag
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> what went wrong here? what does apply for verification mean? this is
+> not cyber stuff what did i do wrong?
+
+Reply: Opus 5.5's automatic cyber classifier stopped [another session]; nothing you typed caused it. "Apply for verification" is Anthropic's Cyber Verification Program for security teams and doesn't fit this work. That session is paused and unchanged, with its findings so far still in it.
+
+**2.**
+> yes also suggest that before it hits that guardrail or if it hits
+> that suggest to move to sonnet 5.5 or whatever better model for that.
+>
+> [a question about the program's data retention left out]
+
+## Put back a setting changed for a need that has ended
+
+2026-11-30, commit [fe2e452](https://github.com/zululima/setup/commit/fe2e4524f07313defbb39fd92b7e7e19378848cc), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > gm also why was low battery mode on
