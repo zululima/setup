@@ -6,9 +6,49 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Move a No folder session into the named project first
+
+2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5 for prompt 1, claude-sonnet-5-5 for 2 to 7, effort xhigh for prompt 1, medium for 2 to 7.
+
+**1.**
+> [an ask about a downstream project's device image left out]
+
+Reply: [a report on that image left out]
+
+**2.**
+> [questions about a vendor, an operating system and a privacy law left
+> out]
+
+Reply: [left out]
+
+**3.**
+> [a request to draft messages about the image left out]
+
+Reply: [left out]
+
+**4.**
+> [an answer choosing one of two drafts left out]
+
+Reply: [left out]
+
+**5.**
+> [a request to start a drafting session left out] also move this to
+> [project] pls why is this session not in [project] folder already 😭.
+> [the rest of the request left out]
+
+Reply: This session moves to the project folder when the turn ends. The rule about moving into a project at once is not written.
+
+**6.**
+> Yes, add the rule
+
+Reply: The rule is not written yet. CLAUDE.md is 63,993 bytes against a 64,000 byte budget, and no existing block fits another skill without weakening a rule. Nothing in CLAUDE.md or the skills was changed.
+
+**7.**
+> Yes, raise it
+
 ## Hold the first prompt after a safeguards flag
 
-2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-11-30, commit [04f3681](https://github.com/zululima/setup/commit/04f3681ce80e3538f2c678cbd24cfec6f1210273), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: shall I build a hook that suggests Sonnet 5.5 inside a session safeguards stopped?)
 > Yes, build it
