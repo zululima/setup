@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Put the README's pictures and .gitignore under src too
+## Ask before taking over the Mac, then bring the session back
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**12.**
+> this thing takes over the whole mac. next time ask if its ok to start
+> the task. also bring back to this session so that i know i can
+> continue working
+
+Reply: A project note now tells the next copy to [a family member]'s watch to ask before taking over the Mac and to bring this session back afterwards. The rule for every session isn't written yet: CLAUDE.md has 50 bytes left of its budget and the rule needs about 450.
+
+**13.** (answer to: shall I raise the CLAUDE.md budget to 66000 bytes and add the rule there?)
+> Yes, raise it
+
+## Put the README's pictures and .gitignore under src too
+
+2026-11-30, commit [55df856](https://github.com/zululima/setup/commit/55df856aa4463d34f0124bf69d874e6a34c0c44b), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > misc is not inside src. nor is gitignore. [a question about the
