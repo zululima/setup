@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Find a Terminal tab's shell with an invisible probe
+## Ask ahead for a step a wait on someone else holds up
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**19.**
+> [a note that a device is plugged in left out] also why no question
+> prompt here
+
+## Find a Terminal tab's shell with an invisible probe
+
+2026-11-30, commit [470535d](https://github.com/zululima/setup/commit/470535d7e446b56a415ad66f900988c639b45242), model claude-opus-5-5, effort xhigh.
 
 **13.**
 > [an answer about a phone test left out] also whats up with the

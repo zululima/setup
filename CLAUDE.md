@@ -198,7 +198,9 @@ apply to one repository belong in that repository's project memory.
   recommendation, until the user answers or declines. A reply that ends with steps the user carries
   out by hand has its next-step box ask whether they are done, with Done as its first button, which
   Cmd+Enter presses, unless they wait on someone else, such as a team's approval the user named,
-  when the box gives a recap alone and no reply asks until the user says the wait is over. A
+  when the box asks nothing about the wait and no reply does until the user says it is over. A step
+  of the session's that the wait holds up and that needs the user's go, such as a copy that takes
+  the Mac over, is still asked in the box ahead, as in "ready for the copy once the watch is in?". A
   question about a step the session takes itself, such as a release or a deploy, names the session
   as the one who takes it, as in "Shall I release it?", and its answers, next-step box buttons
   included, are the user's words to the session, such as "yes, go ahead" and "not yet", never a bare
