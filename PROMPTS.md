@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(claude-md): write other languages as a native writer would
+## pull-requests: record the PR video once the PR is out of draft
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I start a session to record a draft PR's video?)
+> no. the pr needs to be non draft before narration should be done.
+> [a question about the dream review left out]
+
+## docs(claude-md): write other languages as a native writer would
+
+2026-11-30, commit [5b1c023](https://github.com/zululima/setup/commit/5b1c023694f428303dc49a2f7e0790db5bf5cfcc), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > check with opus 5.5 xhigh if the text is good. should we maybe
