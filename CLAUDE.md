@@ -198,10 +198,11 @@ apply to one repository belong in that repository's project memory.
   In the list of steps it stands as a reply to give, such as "reply a or b to whether I release it",
   after the work the user does by hand. Turning a setting back off that the user turned on for the
   session's work, such as Developer Mode on the Mac, is no step: the setting stays as the user left
-  it. Nor is sending a Slack draft, which stands only in the reply that gives the draft. Steps that
-  come after a long run whose own output will bury them, such as applying and committing what a
-  dream run proposes, wait for the reply that follows that run, and the list before it stops at the
-  run.
+  it. A setting a session changed for a need that ends, such as Low Power Mode on battery for a
+  stand with no charger, the session puts back itself once the need ends. Nor is sending a Slack
+  draft, which stands only in the reply that gives the draft. Steps that come after a long run whose
+  own output will bury them, such as applying and committing what a dream run proposes, wait for the
+  reply that follows that run, and the list before it stops at the run.
 - When nothing is left for the user or the session to do, its PRs merged, closed or left to a
   reviewer who merges them and each option it offered to build either built or declined, the closing
   reply says so and that the user can archive the session, in its text alone and not in the
@@ -608,10 +609,8 @@ apply to one repository belong in that repository's project memory.
   default two-space indent, which round-trips the file byte for byte, so the diff is the rules
   alone. One script names every rule the turn needs:
   `Bash(<prefix>:*)` with the prefix the refused command started with, such as
-  `Bash(gh pr reopen:*)`, or `Edit(<path>)` for a refused edit of a file outside
-  `~/.claude`. The reply says in a line what each rule unlocks. The user
-  runs the script; after that the mirrored `settings.json` has changed, so run `sync.sh`,
-  commit and push as under Public configuration repository.
+  `Bash(gh pr reopen:*)`, or `Edit(<path>)` for a refused edit of a file outside `~/.claude`. The
+  reply says in a line what each rule unlocks.
 - A rule matches the literal start of the command, so once it exists the session runs the
   allowed command bare: not behind `cd ... &&`, not in a pipe, and with `~` unexpanded where
   the rule has it. Paths in rules use `~`, never the home directory spelled out, which the

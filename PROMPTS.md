@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Put back a setting changed for a need that has ended
+
+2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> gm also why was low battery mode on
+
 ## usage mod: show the cold cache as a bare ice cube
 
-2026-11-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-11-29, commit [e9a55c5](https://github.com/zululima/setup/commit/e9a55c53391d146b87e7c24e9d20b46362ba16d4), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > no need to tell me since when is cache cold nor the flying money if a
