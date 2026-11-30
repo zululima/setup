@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(claude-md): no done question for steps that wait on others
+## Keep the project in src in the user's public repositories
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> [an ask to restructure one repository left out] lets do this for
+> all future projects too outside customer projects i.e. non public
+> projects
+
+Reply: the restructure was done; the rule waited on whether it covers all of the user's own repositories or only the public ones.
+
+**6.** (answer to: which of your repositories should keep their code in src from now on?)
+> all my own except private repos
+
+## docs(claude-md): no done question for steps that wait on others
+
+2026-11-30, commit [8e42c0e](https://github.com/zululima/setup/commit/8e42c0e3364393d0843d9d6b483f108b5e0e9aae), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > ill send those once i get confirmation from my team
