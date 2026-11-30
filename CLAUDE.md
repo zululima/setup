@@ -473,17 +473,14 @@ apply to one repository belong in that repository's project memory.
   their shutdown commands. A panel where a step waits on the user stays open.
 - A Terminal tab a session opened closes with `stop_terminal_tab` and `close` true, and the pane
   with `close_pane`, once unused, before the reply. The tool refuses a tab the user typed in, such
-  as one that took a sudo password. When `list_terminal_tabs` shows nothing running in such a tab,
-  the session ends its shell with `kill -HUP`, which closes the tab. That shell is the app's child
-  shell in the tab's folder whose tty, sent the invisible `printf '\0337\0338'`, makes
-  `read_terminal` on the tab, waiting with `wait_for_output_ms`, report new output; no visible text
-  goes to any tty. Tab 0, listed as the user's, is the app's and stays unnamed; before each reply of
-  a session that ever opened a tab, on later days too, `list_terminal_tabs` shows what is left. A
-  tab with something running, or one the user opened, the reply names, linked, and says outright
-  that the session cannot close it and why, such as what still runs in it, before leaving it to the
-  user. So does a side pane left open, and the reply asks the user to close each tab and pane it
-  names. The empty panel `close_pane` leaves goes with View > Hide Side Panel, clicked through
-  System Events.
+  as one that took a sudo password, and ending its shell does not close it: the app keeps the tab in
+  its saved list and starts a new shell in it when the session shows again. Tab 0, listed as the
+  user's, is the app's and stays unnamed; before each reply of a session that ever opened a tab, on
+  later days too, `list_terminal_tabs` shows what is left. A tab with something running, or one the
+  user opened or typed in, the reply names, linked, and says outright that the session cannot close
+  it and why, such as what still runs in it, before leaving it to the user. So does a side pane left
+  open, and the reply asks the user to close each tab and pane it names. The empty panel
+  `close_pane` leaves goes with View > Hide Side Panel, clicked through System Events.
 - A run a session starts in the background, with Bash's `run_in_background`, a `Monitor`, a workflow
   or a subagent, gets `show_pane` with `tasks`, once anthropics/claude-code issue 111704 is closed,
   in the message that starts it, and in each later message calling a tool and before each reply

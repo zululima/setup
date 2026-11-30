@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: offer no restart after a wake up
+## Leave a reopened Terminal tab to the user to close
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**13.** Quoted under [470535d](https://github.com/zululima/setup/commit/470535d7e446b56a415ad66f900988c639b45242).
+
+Reply: [a phone test result left out] I closed the reopened terminal tab and added how to find a tab's shell to the terminal rule (setup 470535d). [what is left to do on the phone left out]
+
+**14.**
+> [a report on phone steps left out]
+
+## local-dream: offer no restart after a wake up
+
+2026-11-30, commit [0334b43](https://github.com/zululima/setup/commit/0334b430413829d0d561a7f4df5317cf43ac7ea1), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: shall I start the dream run again?)
 > not now. why would i want that?
