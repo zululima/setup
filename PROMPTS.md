@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pull-requests: record the PR video once the PR is out of draft
+## dream: let a review run while the usage card cannot be read
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: should gm's dream review check the local model's findings?)
+> a, every gm
+
+## pull-requests: record the PR video once the PR is out of draft
+
+2026-11-30, commit [d880a0d](https://github.com/zululima/setup/commit/d880a0dd86f768f89d4965c65a5ee4f59c43918b), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I start a session to record a draft PR's video?)
 > no. the pr needs to be non draft before narration should be done.

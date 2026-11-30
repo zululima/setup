@@ -482,7 +482,7 @@ ${GROUND}`, { label: 'review setup', phase: 'Scout', model: 'haiku', effort: 'lo
   const fileName = p => p.split('/').pop()
   const seen = !!r.report && fileName(r.report) === fileName(shownReport)
   const showReport = !!r.report && !seen && (opts.gm !== true || !(Date.parse(shownWeek) >= weekStartMs))
-  const weekStart = new Date(Number.isFinite(weekStartMs) ? weekStartMs : Date.now()).toISOString()
+  const weekStart = new Date(Number.isFinite(weekStartMs) ? weekStartMs : Date.parse(r.today) || 0).toISOString()
   const shown = resetsCheck(r.today, r.machine, r.resetsRecord) + (showReport
     ? `Read ${r.report} and give a short review of it in the chat first, since the user reads the dream report only here. When the report is of a final run, which has a section headed Where the run stopped, the review opens with one sentence on whether the week reached the final run's target of 99% of the weekly limit for all models: where that limit ended and how many points short of the target or over it, as in "The week ended at 96% of the weekly limit, 3 points short of the 99% target." Then come the changes to the setup, one line each in plain words, what carries over to the next run in one line, and one line with the weekly limit for all models this week beside the weeks before it. Leave out the 5-hour limit, the figures of any single model such as Fable or Haiku, the cost, tokens and energy of the run and the week, its pace, its agents and its coverage counts. Write it as rendered Markdown, never inside a code block or another copyable block. Then write the line "${weekStart} ${r.report}" to ${SHOWN_FILE}, replacing what it held. ${EVALS} `
     : opts.gm === true ? ''
