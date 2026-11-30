@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## docs(claude-md): write other languages as a native writer would
+
+2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> check with opus 5.5 xhigh if the text is good. should we maybe
+> download some local model or tool that could check that the finnish
+> is correct cuz claude just machine transaltes dircetly from english
+> the text. i would want it to sound like native finnish
+
 ## Move a No folder session into the named project first
 
-2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5 for prompt 1, claude-sonnet-5-5 for 2 to 7, effort xhigh for prompt 1, medium for 2 to 7.
+2026-11-30, commit [6e7902c](https://github.com/zululima/setup/commit/6e7902c61d1a233869f6ce10f419657174d8d17e), model claude-opus-5-5 for prompt 1, claude-sonnet-5-5 for 2 to 7, effort xhigh for prompt 1, medium for 2 to 7.
 
 **1.**
 > [an ask about a downstream project's device image left out]
