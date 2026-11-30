@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Suggest Sonnet 5.5 around a safeguards flag
+## Hold the first prompt after a safeguards flag
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: shall I build a hook that suggests Sonnet 5.5 inside a session safeguards stopped?)
+> Yes, build it
+
+## Suggest Sonnet 5.5 around a safeguards flag
+
+2026-11-30, commit [413dd9c](https://github.com/zululima/setup/commit/413dd9c96a9deaf0ef868dc596556da75c07d50c), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > what went wrong here? what does apply for verification mean? this is

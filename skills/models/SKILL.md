@@ -135,9 +135,11 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   switch its own model, so the reply asks the user to pick Sonnet 5.5 in the model menu, the
   model's name under the message box, and the next-step box asks whether they did, with Done first
   and a second button that goes on here on the current model.
-- A session that a flag stopped cannot reply, and in the desktop app it waits at its Message
-  blocked card with no question about another model. When the user shows another session such a
-  block, by a screenshot of the card or in words, that session offers in its next-step box to move
+- A session that a flag stopped cannot reply. The `UserPromptSubmit` hook
+  `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first prompt sent to it after the block
+  with a notice that suggests picking Sonnet 5.5 in the model menu, and lets the next prompt
+  through. When the user shows another session such a block, by a screenshot of the card or in
+  words, that session offers in its next-step box to move
   the stopped one to Sonnet 5.5, and on yes calls `set_session_model` on it and sends it, with
   `send_message`, the task to go on from what it found. The stopped session's transcript holds the
   block as an assistant message whose `stop_reason` is `refusal`.

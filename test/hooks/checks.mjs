@@ -777,6 +777,24 @@ const suites = [
     ]
   }],
 
+  ['safeguard-flag-suggest.sh', run => {
+    const transcript = (name, ...records) => jsonl(path.join(home, `flags/${name}.jsonl`), [human('look at it'), ...records])
+    const reply = (uuid, model, stop_reason, category) => ({ type: 'assistant', uuid, message: { model, stop_reason, ...(category && { stop_details: { type: stop_reason, category } }) } })
+    const prompt = (session_id, file, text = 'go on') => ({ hook_event_name: 'UserPromptSubmit', session_id, transcript_path: file, prompt: text })
+    const reason = r => output(r).decision === 'block' ? output(r).reason : ''
+    const flagged = transcript('f1', reply('a1', 'claude-opus-5-5', 'end_turn'), reply('a2', 'claude-opus-5-5', 'refusal', 'cyber'))
+    const fine = transcript('f2', reply('a1', 'claude-opus-5-5', 'refusal', 'cyber'), human('next'), reply('a3', 'claude-sonnet-5-5', 'end_turn'))
+    return [
+      ['holds the first prompt after a block and suggests Sonnet 5.5', () => reason(run(prompt('sf1', flagged, 'finish the write-up'))).includes('on Opus 5.5 (flagged as cyber)') && reason(run(prompt('sf2', flagged))).includes('Pick Sonnet 5.5 in the model menu')],
+      ['lets the next prompt through', () => quiet(run(prompt('sf1', flagged)))],
+      ['holds a prompt once more after a new block', () => { transcript('f1', reply('a4', 'claude-opus-5-5', 'refusal', 'cyber')); return reason(run(prompt('sf1', flagged))) !== '' }],
+      ['names a new session when Sonnet 5.5 was stopped too', () => reason(run(prompt('sf4', transcript('f3', reply('a5', 'claude-sonnet-5-5', 'refusal', 'cyber'))))).includes('next route is a new session')],
+      ['stays quiet once another model replied', () => quiet(run(prompt('sf5', fine)))],
+      ['stays quiet without a transcript', () => quiet(run(prompt('sf6', path.join(home, 'flags/none.jsonl'))))],
+      ['lets input it cannot read through without a word', () => quiet(run('not json'))],
+    ]
+  }],
+
   ['energy-session-pid.sh', run => {
     const pids = path.join(home, 'Library/Logs/claude-energy/pids')
     const mine = path.join(pids, String(process.pid))

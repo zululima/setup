@@ -240,6 +240,7 @@ mirrored=(
   hooks/plan-limits.sh
   hooks/verify-gate.sh
   hooks/ask-recall.sh
+  hooks/safeguard-flag-suggest.sh
   presence/install.sh
   presence/lock-listener.swift
   presence/lock-listener-kde.sh

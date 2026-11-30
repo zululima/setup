@@ -283,6 +283,10 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 - The `PostToolUse` hook `~/.claude/hooks/memory-plain-characters.sh` hands back every em dash in a
   memory file changed in the last two minutes. It backs the rule in Memory hygiene of
   `~/.claude/CLAUDE.md` on index lines.
+- The `UserPromptSubmit` hook `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first prompt
+  sent to a session whose last reply a safeguards flag stopped, with a notice that suggests Sonnet
+  5.5, and lets the next prompt through. It backs the rule on safeguard flags in the `models`
+  skill.
 
 ## Identity and contents
 

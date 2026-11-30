@@ -192,6 +192,15 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/safeguard-flag-suggest.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [

@@ -152,6 +152,9 @@
   keeps those figures in a file. With it `/dream` stops before your limits in a terminal session
   too, where the usage card of the desktop app is out of reach. On other plans it shows and writes
   nothing.
+- [`safeguard-flag-suggest.sh`](../hooks/safeguard-flag-suggest.sh): when Claude's safeguards
+  stopped a session, holds the next message you send there and suggests picking Sonnet 5.5 first,
+  since the same model would likely stop it too. Send the message again and it goes through.
 
 ## Extras
 
