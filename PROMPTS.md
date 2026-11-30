@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs: refresh the evals after the first review of the week
+## docs(claude-md): no done question for steps that wait on others
 
 2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.**
+> ill send those once i get confirmation from my team
+
+Reply: [a reply on two drafts waiting for review, left out]
+
+**9.**
+> stop asking. like i said i need team approval first
+
+## docs: refresh the evals after the first review of the week
+
+2026-11-30, commit [563e2fe](https://github.com/zululima/setup/commit/563e2fe0ed13bddf13fcdbc88f8131500bdbed43), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: should gm's dream review check the local model's findings?) Quoted under [681deb1](https://github.com/zululima/setup/commit/681deb16084440bbeb0429999c2170ba8b22f427).
 
