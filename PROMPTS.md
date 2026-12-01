@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix: wait for GitHub's attachment links before clearing the box
+## Give a draft PR its story video too
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+Reply: [a report on a downstream project's pull request left out]
+
+**2.**
+> gimme the storyrell on this and in the future
+
+## fix: wait for GitHub's attachment links before clearing the box
+
+2026-12-01, commit [1487d92](https://github.com/zululima/setup/commit/1487d923130db89145ce4a8f7d6a0c092fd20f12), model claude-opus-5-5, effort xhigh.
 
 **8.** (answer to: shall I fix the upload helper so it waits for GitHub's    new upload text?)
 > Yes, fix it
