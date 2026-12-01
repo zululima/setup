@@ -558,59 +558,6 @@ test('marks a title with a gear while its file under usage-waiting is fresh', as
   expect(files.get(own)?.text).toBe('')
 })
 
-test('marks a title with a gear while a session it started works', async ($, on) => {
-  const records = new Map([
-    [record('own'), { title: 'This work', titleSource: 'auto' }],
-    [record('store'), { title: 'Store status', titleSource: 'tool' }],
-  ])
-  const renamed: string[] = []
-  let waiting = [record('own'), record('store')]
-  const clock = mock.clock(on, { now: NOW })
-  on('session.id', () => ({ value: 'abc' }))
-  on('process.run', ($, e) => {
-    if (e.argv[1] === '--next')
-      return ran(
-        `${titleRow(0, 'This work', 'own', 'own', 'auto')}\n` +
-          `${titleRow(NOW + 3_600_000, 'Store status', 'title', 'store')}\n` +
-          waiting.map(path => `0\t\twaits\t${path}\n`).join(''),
-      )
-    if (e.argv[1] === '--status') return warmFor(30)
-    return ran('')
-  })
-  on('ui.status', () => ({ value: undefined }))
-  on('fs.read', ($, e) => {
-    const found = records.get(e.path)
-    return found ? { value: JSON.stringify(found) } : { deny: 'missing' }
-  })
-  on('mcp.call', ($, e) => {
-    const { session_id: id, title } = e.args as { session_id: string; title: string }
-    renamed.push(`${id}: ${title}`)
-    const path = `/me/sessions/org/account/${id}.json`
-    records.set(path, { ...records.get(path)!, title, titleSource: 'tool' })
-    return { value: { content: [], isError: false } }
-  })
-  on('session.start', () => ({ cwd: '/' }))
-  on('turn.start', ($, e) => ({ turnId: e.turnId }))
-  on('turn.complete', () => ({ text: '' }))
-
-  await $.session.start(START)
-  await clock.advance(1)
-  expect(renamed).toEqual([`local_own: ${GEAR} This work`, `local_store: ${GEAR} Store status`])
-
-  // Its own turn is work, not waiting, and the wait goes on once it ends.
-  await $.turn.start({ text: 'go', turnId: 't1' })
-  await clock.advance(1)
-  expect(renamed.slice(2)).toEqual([`local_own: ${FIRE} This work`])
-  await $.turn.complete({ ...TURN, turnId: 't1' })
-  await clock.advance(1)
-  expect(renamed.slice(3)).toEqual([`local_own: ${GEAR} This work`])
-
-  // The rows are gone once the started sessions are done.
-  waiting = []
-  await clock.advance(60_000)
-  expect(renamed.slice(4)).toEqual([`local_own: ${FIRE} This work`, `local_store: ${FIRE} Store status`])
-})
-
 test('tries a rename the app declines again ten minutes later', async ($, on) => {
   let calls = 0
   const clock = mock.clock(on, { now: NOW })
@@ -663,8 +610,15 @@ test('keeps the mark on a rename Claude makes', async ($, on) => {
   expect(asked).toEqual([`self: ${FIRE} Mod titles`, `local_old: ${ICE} Older work`, 'local_other: Other'])
 })
 
-test('refuses a title over 16 characters, the emoji not counted', async ($, on) => {
+test('refuses a title longer than the sidebar shows, the emoji not counted', async ($, on) => {
   const asked: string[] = []
+  let width: number | undefined = 420
+  on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
+  on('fs.read', ($, e) =>
+    e.path === '/me/.config/Claude/config.json' && width !== undefined
+      ? { value: JSON.stringify({ bootFrameLayout: { sidebarWidth: width } }) }
+      : { deny: 'missing' },
+  )
   on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, ($, e) => {
     asked.push(e.title)
     return { result: {} }
@@ -673,9 +627,18 @@ test('refuses a title over 16 characters, the emoji not counted', async ($, on) 
   const rename = (title: string) =>
     $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
 
+  expect((await rename('IS 291 PR 294 kellot ja säännöt!!')).deny).toBe(
+    'The title is 33 characters. Keep it within 32, the emoji not counted.',
+  )
+  expect((await rename(`${ICE} IS 291 PR 294 kellot ja säännöt!`)).deny).toBeUndefined()
+  expect(asked).toEqual([`${ICE} IS 291 PR 294 kellot ja säännöt!`])
+
+  // The narrowest sidebar, and a machine whose app keeps no width, hold 16.
+  width = 216
   expect((await rename('Pizza ja säännöt!')).deny).toBe('The title is 17 characters. Keep it within 16, the emoji not counted.')
-  expect((await rename(`${ICE} Pizza ja sääntöä`)).deny).toBeUndefined()
-  expect(asked).toEqual([`${ICE} Pizza ja sääntöä`])
+  width = undefined
+  expect((await rename('Pizza ja säännöt!')).deny).toBe('The title is 17 characters. Keep it within 16, the emoji not counted.')
+  expect((await rename('Pizza ja sääntöä')).deny).toBeUndefined()
 })
 
 test('refuses a title that another session title holds, or that holds one', async ($, on) => {

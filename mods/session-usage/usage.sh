@@ -21,9 +21,7 @@
 #                           cube or a gear before it: the second its cache goes
 #                           cold (0 for this one), the title, own or title, its
 #                           record, where the title came from and its session
-#                           id, tab-separated; then for the gear a row per open
-#                           session whose own turn has ended while a session it
-#                           started works: 0, no title, waits and its record
+#                           id, tab-separated
 #   usage.sh --titles <session id>
 #                           those rows for the open desktop sessions quiet for
 #                           over an hour, whose cache is cold for certain
@@ -221,28 +219,6 @@ if [ "${1:-}" = --since ]; then
   exit 0
 fi
 
-# A session waits on a background agent until its meta says finished or the
-# session got its task notification, on a workflow run until the run's record
-# is written, and on any background work while the file usage-waiting.sh wrote
-# for it is under a minute old and not empty. One quiet for an hour, such as a
-# session the app quit mid-run left, no longer counts.
-waiting() {
-  local meta run size mtime
-  local marked="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-waiting/${1##*/}"
-  read -r size mtime < <(file_stamp "$marked")
-  [ "${size:-0}" -gt 0 ] && [ $((${now:-$(date +%s)} - ${mtime:-0})) -lt 60 ] && return 0
-  for meta in "$1"/subagents/agent-*.meta.json; do
-    [ -n "$(find "${meta%.meta.json}.jsonl" -mmin -65 2>/dev/null)" ] || continue
-    jq -e '.requestShape == "background" and .finished != true' "$meta" >/dev/null 2>&1 || continue
-    grep -qF "<task-id>$(basename "$meta" .meta.json | cut -d- -f2)</task-id>" "$1.jsonl" || return 0
-  done
-  for run in "$1"/subagents/workflows/wf_*; do
-    [ -n "$(find "$run" -name '*.jsonl' -mmin -65 2>/dev/null | head -1)" ] || continue
-    [ "$(jq -r '.status' "$1/workflows/${run##*/}.json" 2>/dev/null || echo running)" = running ] && return 0
-  done
-  return 1
-}
-
 # Minutes a sign-in lasts unused, from the service's own page or code where it
 # gives them: S-Pankki 15, OmaKanta 30, and Nordea, Danske Bank and POP Pankki
 # 5. The others publish none, so they get those 5.
@@ -318,8 +294,8 @@ if [ "${1:-}" = --index ]; then
   exit 0
 fi
 
-# The desktop app's record of a session says whether it is archived, where its
-# title came from and which session started it. A session without a record,
+# The desktop app's record of a session says whether it is archived and where
+# its title came from. A session without a record,
 # such as a terminal's, has no title in the sidebar to mark. A record changes
 # whenever its session does, so only those of the last hour are read.
 if [ "${1:-}" = --next ]; then
@@ -327,26 +303,12 @@ if [ "${1:-}" = --next ]; then
   memos="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-next"
   mkdir -p "$memos"
   find "$memos" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-waiting" -type f -mtime +1 -delete 2>/dev/null
-  starter='def starter: if .spawnedFrom.sideSession == true and .spawnedFrom.userFork != true
-    then .spawnedFrom.sessionId // "-" else "-" end;'
-  known=$(find "$sessions" -name 'local_*.json' -mmin -65 -type f -exec jq -r "$starter"'
-    "\(.cliSessionId)\t\(.isArchived == true)\t\(.titleSource // "none")\t\(input_filename)\t\(starter)\t\(.title // "")"' {} + 2>/dev/null)
-  # The local id of the session that started a session, from its record.
-  starter_of() {
-    local line
-    line=$(printf '%s\n' "$known" | grep -F "/$1.json	")
-    if [ -n "$line" ]; then
-      line=$(printf '%s\n' "$line" | cut -f5)
-    else
-      line=$(find "$sessions" -name "$1.json" -type f -exec jq -r "$starter"' starter' {} + 2>/dev/null)
-    fi
-    [ "$line" = - ] || printf '%s\n' "$line"
-  }
-  busy=' ' working='' waits=' '
+  known=$(find "$sessions" -name 'local_*.json' -mmin -65 -type f -exec jq -r '
+    "\(.cliSessionId)\t\(.isArchived == true)\t\(.titleSource // "none")\t\(input_filename)\t\(.title // "")"' {} + 2>/dev/null)
   while IFS= read -r f; do
     id=$(basename "$f" .jsonl)
-    archived='' source='' record='' parent='' title=''
-    IFS=$'\t' read -r _ archived source record parent title < <(printf '%s\n' "$known" | awk -F'\t' -v id="$id" '$1 == id')
+    archived='' source='' record='' title=''
+    IFS=$'\t' read -r _ archived source record title < <(printf '%s\n' "$known" | awk -F'\t' -v id="$id" '$1 == id')
     [ "$archived" = true ] && continue
     # Only responses, the entries they answer and the prompts count, a part
     # of a long transcript. A prompt warms the cache as it goes out, before
@@ -371,18 +333,6 @@ if [ "${1:-}" = --next ]; then
         | "\($cold) \($stopped) \($ended) \($cwd)"' 2>/dev/null)
       printf '%s %s %s %s %s\n' "$stamp" "${cold:-0}" "${stopped:-false}" "${ended:-false}" "${cwd:-/}" > "$memo.$$" && mv "$memo.$$" "$memo"
     fi
-    held=false
-    waiting "${f%.jsonl}" && held=true
-    if [ -n "$record" ]; then
-      local_id=${record##*/}
-      local_id=${local_id%.json}
-      if [ "$held" = true ]; then
-        working="$working $local_id"
-      elif [ "$ended" != true ] && [ "$stopped" != true ]; then
-        working="$working $local_id"
-        busy="$busy$local_id "
-      fi
-    fi
     [ -n "$title" ] || continue
     if [ "$id" = "${2:-}" ]; then
       printf '0\t%s\town\t%s\t%s\t%s\n' "$title" "$record" "$source" "$id"
@@ -393,21 +343,6 @@ if [ "${1:-}" = --next ]; then
     [ -d "${cwd:-/}" ] || continue
     printf '%s\t%s\ttitle\t%s\t%s\t%s\n' "${cold:-0}" "$title" "$record" "$source" "$id"
   done < <(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects -mindepth 2 -maxdepth 2 -name '*.jsonl' -mmin -65 -type f 2>/dev/null)
-  # A session also waits while a session it started works, or waits on one it
-  # started in turn. The app's record of a started session names its starter,
-  # also once it is detached, and marks a fork the user made as one. Each
-  # such starter gets a row, unless its own turn runs.
-  for s in $working; do
-    p=$(starter_of "$s")
-    while [ -n "$p" ]; do
-      case "$busy$waits" in *" $p "*) break ;; esac
-      r=$(find "$sessions" -name "$p.json" -type f -exec jq -r 'select(.isArchived != true) | input_filename' {} + 2>/dev/null)
-      [ -n "$r" ] || break
-      waits="$waits$p "
-      printf '0\t\twaits\t%s\n' "$r"
-      p=$(starter_of "$p")
-    done
-  done
   exit 0
 fi
 

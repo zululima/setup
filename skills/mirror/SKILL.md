@@ -204,9 +204,10 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   and closes it on the first such read that finds a window showing the session after a `close_pane`
   that none showed. It also starts the title of each open session in the app with that fire or ice
   cube, or with a gear emoji while the session's last turn ended with background work in flight,
-  which the `Stop` hook's input lists, or while a session it started works or has the gear itself,
-  which the started session's record in the app names unless the user forked it, after a rename too,
-  unless the user set the title by hand.
+  which the `Stop` hook's input lists, and never for a session it started, after a rename too, unless
+  the user set the title by hand. It refuses a rename to a title longer than the sidebar shows,
+  `floor((width - 112) / 9.5)` characters and never under 16, from `bootFrameLayout.sidebarWidth` in
+  the app's `config.json`, which the user drags per machine.
 - The desktop app cuts the line at about 40 characters, so it stays within that with the cache
   first, and no hook adds it to the transcript as a notice.
 - The mod and its scripts run on macOS and on Linux alike. The app keeps its session records in

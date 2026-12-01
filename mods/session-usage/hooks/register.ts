@@ -15,6 +15,7 @@ type Titled = {
 }
 type Known = { pr: string; titles: string[]; written: string[] }
 type SessionRecord = { isArchived?: boolean; title?: string; titleSource?: string }
+type AppConfig = { bootFrameLayout?: { sidebarWidth?: unknown } }
 
 const FIRE = '\u{1F525}'
 const ALARM = '⏰'
@@ -28,9 +29,13 @@ const MARK = new RegExp(`^(${FIRE}|${ICE}|\u2699\uFE0F?) `, 'u')
 const RETRY = 600_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
-// A sidebar row with a pull request badge, indented under another session,
-// fades out text past about this many characters.
-const MOST_TITLE = 16
+// A sidebar row starts its text about 36 px in and keeps about 76 px at its
+// end for a pull request badge, the count beside it and an unread dot, and a
+// capital or digit takes about 9.5 px: 32 characters on the widest sidebar,
+// 420 px. 16 fit the narrowest sidebar in use, and fewer say too little.
+const ROW_RESERVE = 112
+const CAPITAL = 9.5
+const FEWEST_TITLE = 16
 // The labels of the usage card and of plan-limits.sh, which keep a window
 // apart from the per-model weekly ones.
 const WINDOWS = [
@@ -46,8 +51,6 @@ let limits: Window[] = []
 let checkedAt = -Infinity
 let hasNoCard = false
 let machine: string | undefined
-// The records of the sessions waiting while a session they started works.
-let startedWork = new Set<string>()
 let othersReadAt = -Infinity
 let beacon: string | undefined
 let archives: string[] | undefined
@@ -156,10 +159,7 @@ const index = async ($: EngineInterface) => {
 
 const readOthers = async ($: EngineInterface) => {
   await index($)
-  const read = await rows($, ['--next', await $.session.id()])
-  const isWaits = ([, , kind = '']: string[]) => kind === 'waits'
-  startedWork = new Set(read.filter(isWaits).map(([, , , record = '']) => record))
-  read.filter(row => !isWaits(row)).forEach(keep)
+  for (const row of await rows($, ['--next', await $.session.id()])) keep(row)
   othersReadAt = await $.clock.now()
 }
 
@@ -211,7 +211,6 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
 
 const markOf = (t: Titled, now: number, waiting: Set<string>) => {
   if (t.isOwn ? isWaiting : waiting.has(t.sessionId)) return GEAR
-  if (startedWork.has(t.record) && !(t.isOwn && isBusy)) return GEAR
   const isWarm = t.isOwn ? isBusy || (usage?.coldAt ?? 0) > now : t.coldAt > now
 
   return isWarm ? FIRE : ICE
@@ -220,8 +219,8 @@ const markOf = (t: Titled, now: number, waiting: Set<string>) => {
 // Each desktop session's title starts with a fire while its cache is warm and
 // an ice cube once it is cold. This session's own is warm while a turn runs.
 // A gear stands for both while a session's turn has ended with background work
-// in flight or while a session it started works. One pass at a time, so two
-// never rename the same session.
+// in flight, never for a session it started. One pass at a time, so two never
+// rename the same session.
 const retitle = ($: EngineInterface) =>
   (titling = titling.then(async () => {
     const now = await $.clock.now()
@@ -408,6 +407,24 @@ const archivePaths = async ($: EngineInterface) => {
   }
 
   return archives
+}
+
+// The app keeps the sidebar's width, which the user drags per machine, in its
+// config.json.
+const mostTitle = async ($: EngineInterface) => {
+  try {
+    const home = await $.env.get('HOME')
+    const config = (await $.env.get('XDG_CONFIG_HOME')) ?? `${home}/.config`
+    for (const dir of home === undefined ? [] : [`${home}/Library/Application Support`, config]) {
+      const width = await $.fs
+        .read(`${dir}/Claude/config.json`)
+        .then(text => (JSON.parse(text) as AppConfig).bootFrameLayout?.sidebarWidth)
+        .catch(() => undefined)
+      if (typeof width === 'number') return Math.max(FEWEST_TITLE, Math.floor((width - ROW_RESERVE) / CAPITAL))
+    }
+  } catch {}
+
+  return FEWEST_TITLE
 }
 
 const watched = async ($: EngineInterface) => [await beaconPath($), ...(await archivePaths($))].filter(Boolean)
@@ -649,8 +666,9 @@ export const register: Register = on => {
   // while its cache is warm.
   on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, async ($, e, next) => {
     const length = [...bare(e.title)].length
-    if (length > MOST_TITLE)
-      return { deny: `The title is ${length} characters. Keep it within ${MOST_TITLE}, the emoji not counted.` }
+    const most = await mostTitle($)
+    if (length > most)
+      return { deny: `The title is ${length} characters. Keep it within ${most}, the emoji not counted.` }
 
     const isSelf = e.session_id === 'self'
     const record = isSelf ? ownRecord : ([...known.keys()].find(r => r.endsWith(`/${e.session_id}.json`)) ?? '')

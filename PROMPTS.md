@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep only what Claude cannot infer under How to verify
+## usage mod: no gear for started sessions, titles fit the sidebar
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> maybe after a succesful session spawn dont show cogwheel? also now
+> that we have more space on claude code session titles we should
+> probably put that is 291 in the pr 294 etc
+
+Reply: A session that starts another one no longer gets the gear for it. Titles may now run to what each machine's sidebar shows: 32 characters on this Mac, still 16 on the Linux desktop. A session with an issue and a PR names both. Nothing is committed yet: the PR 294 rename is the live test, and the...
+
+**5.** (answer to: shall I rename the PR 294 session, then commit?)
+> yes rename all current sessions then commit
+
+## Keep only what Claude cannot infer under How to verify
+
+2026-12-01, commit [829924f](https://github.com/zululima/setup/commit/829924fe6114ae530e4337fb6f01016885d2b988), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > again. no need for the how to verify if claude already knows from
