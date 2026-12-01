@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## review page: before and after tags beside the line, no f key
+## archive-when-done: put a step left to the user in the box
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**30.**
+> holdup why no question cmd enter
+
+## review page: before and after tags beside the line, no f key
+
+2026-12-01, commit [66b981b](https://github.com/zululima/setup/commit/66b981bff79d69cd099efcc47979429ee3460188), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > ennen jälkeen should show in middle. remove the f its not good.
