@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep Chrome behind when a page opens a new tab
+## review page: before and after tags beside the line, no f key
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.**
+> ennen jälkeen should show in middle. remove the f its not good.
+
+## Keep Chrome behind when a page opens a new tab
+
+2026-12-01, commit [0193141](https://github.com/zululima/setup/commit/01931418f9e3dc74daff51e8f8ef40a7f6f68aac), model claude-opus-5-5, effort xhigh.
 
 **41.**
 > my guy dont do that the chrome popped to my screen

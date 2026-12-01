@@ -72,7 +72,7 @@ STRINGS = {
         "slider": "Before and after: %s",
         "js": {
             "left": "left arrow", "right": "right arrow", "untick": "untick",
-            "showBefore": "before", "showAfter": "after", "flip": "flip",
+            "showBefore": "before", "showAfter": "after",
             "done": "done, next", "read": "read, next", "back": "back", "screenshot": "screenshot",
             "copies": "copies this", "noCommand": "This step has no command", "copied": "Copied",
             "selected": "Selected, press Cmd+C to copy", "noScreenshot": "This step has no screenshot",
@@ -95,7 +95,7 @@ STRINGS = {
         "slider": "Ennen ja jälkeen: %s",
         "js": {
             "left": "vasen nuoli", "right": "oikea nuoli", "untick": "rasti pois",
-            "showBefore": "ennen", "showAfter": "jälkeen", "flip": "vaihda",
+            "showBefore": "ennen", "showAfter": "jälkeen",
             "done": "valmis ja seuraava", "read": "luettu ja seuraava", "back": "edellinen", "screenshot": "kuva",
             "copies": "kopioi tämän", "noCommand": "Tässä vaiheessa ei ole komentoa", "copied": "Kopioitu",
             "selected": "Valittu, kopioi Cmd+C:llä", "noScreenshot": "Tässä vaiheessa ei ole kuvaa",

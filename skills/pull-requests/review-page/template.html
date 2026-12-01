@@ -153,8 +153,8 @@ h3.sub { font-size: 0.95rem; margin: 14px 0 6px; }
 .c-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
 .c-line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface); }
 .c-tag { position: absolute; top: 8px; font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 7px; border-radius: 999px; background: rgb(0 0 0 / 0.62); color: #fff; pointer-events: none; transition: opacity 0.15s; }
-.c-tag-before { left: 8px; }
-.c-tag-after { right: 8px; }
+.c-tag-before { right: calc(100% - var(--pos) + 8px); }
+.c-tag-after { left: calc(var(--pos) + 8px); }
 .compare[data-side="after"] .c-tag-before, .compare[data-side="before"] .c-tag-after { opacity: 0; }
 
 #viewer { border: none; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
@@ -253,7 +253,7 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
 
   function showKeys(el) {
     const keys = [["Enter", el.classList.contains("finding") ? UI.read : UI.done], [["Shift", "Enter"], UI.back], ["x", UI.untick]];
-    if (el.querySelector(".compare")) keys.push(["ArrowLeft", UI.showAfter], ["ArrowRight", UI.showBefore], ["f", UI.flip]);
+    if (el.querySelector(".compare")) keys.push(["ArrowLeft", UI.showAfter], ["ArrowRight", UI.showBefore]);
     if (el.querySelector(".zoom img")) keys.push(["o", UI.screenshot]);
     hint.innerHTML = keys
       .map(([key, what]) => "<span>" + [].concat(key).map(kbd).join(" ") + " " + what + "</span>")
@@ -431,7 +431,7 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
     const pick = () => toast(UI.pick);
     // The arrows take the line all the way, so the after picture shows whole on the left one.
     const fig = e.target.closest(".compare") || (here && here.querySelector(".compare"));
-    const to = { ArrowLeft: 0, ArrowRight: 100, f: fig && fig.pos >= 50 ? 0 : 100 }[e.key];
+    const to = { ArrowLeft: 0, ArrowRight: 100 }[e.key];
     if (fig && to !== undefined) {
       setPos(fig, to);
       e.preventDefault();
