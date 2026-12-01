@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show a PR's screens as before and after sliders
+## Keep only what Claude cannot infer under How to verify
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> again. no need for the how to verify if claude already knows from
+> some context how this can be verified even if it would require
+> reseeding etc. why does claude use python for the local review html?
+> remove h and l from the local review page. also left and right arrow
+> should just go all the way from right to left. remove a and b. up and
+> down could do the same as j and k. maybe actually leave the how to
+> verify thingies the reviewer cant automatically know for example any
+> discoveyr etc. [questions about one pull request left out]
+
+## Show a PR's screens as before and after sliders
+
+2026-12-01, commit [d113613](https://github.com/zululima/setup/commit/d1136136bfd9de579d8df7e3ec48bf4f46a97194), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > in future prs. how to verify not needed anymore i assume claude can

@@ -243,8 +243,8 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
   }
 
   function showKeys(el) {
-    const keys = [["x", el.classList.contains("finding") ? UI.read : UI.done], ["j", UI.next], ["k", UI.back]];
-    if (el.querySelector(".compare")) keys.push([["h", "l"], UI.move], ["b", UI.showBefore], ["a", UI.showAfter], ["f", UI.flip]);
+    const keys = [["x", el.classList.contains("finding") ? UI.read : UI.done], [["j", UI.down], UI.next], [["k", UI.up], UI.back]];
+    if (el.querySelector(".compare")) keys.push([UI.left, UI.showAfter], [UI.right, UI.showBefore], ["f", UI.flip]);
     if (el.querySelector(".zoom img")) keys.push(["o", UI.screenshot]);
     hint.innerHTML = keys
       .map(([key, what]) => "<span>" + [].concat(key).map((k) => "<kbd>" + k + "</kbd>").join(" ") + " " + what + "</span>")
@@ -417,17 +417,17 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
     if (viewer.open) return;
     const here = focus >= 0 ? steps[focus] : null;
     const pick = () => toast(UI.pick);
+    // The arrows take the line all the way, so the after picture shows whole on the left one.
     const fig = e.target.closest(".compare") || (here && here.querySelector(".compare"));
-    const slide = { h: -10, ArrowLeft: -10, l: 10, ArrowRight: 10 }[e.key];
-    const to = { b: 100, a: 0 }[e.key];
-    if (fig && (slide || to !== undefined || e.key === "f")) {
-      setPos(fig, slide ? fig.pos + slide : to !== undefined ? to : fig.pos >= 50 ? 0 : 100);
+    const to = { ArrowLeft: 0, ArrowRight: 100, f: fig && fig.pos >= 50 ? 0 : 100 }[e.key];
+    if (fig && to !== undefined) {
+      setPos(fig, to);
       e.preventDefault();
       return;
     }
     switch (e.key) {
-      case "j": setFocus(focus + 1, true); break;
-      case "k": setFocus(focus < 0 ? 0 : focus - 1, true); break;
+      case "j": case "ArrowDown": setFocus(focus + 1, true); break;
+      case "k": case "ArrowUp": setFocus(focus < 0 ? 0 : focus - 1, true); break;
       case "x": if (!here) pick(); else if (toggle(focus)) setFocus(focus + 1, true); break;
       case "c": if (here) copyFrom(here); else pick(); break;
       case "o": if (here) openImage(here); else pick(); break;

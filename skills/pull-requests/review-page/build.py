@@ -67,8 +67,8 @@ STRINGS = {
         "compare": "Before and after", "before_tag": "Before", "after_tag": "After",
         "slider": "Before and after: %s",
         "js": {
-            "move": "move the line, arrow keys too", "showBefore": "before", "showAfter": "after",
-            "flip": "flip",
+            "left": "left", "right": "right", "up": "up", "down": "down",
+            "showBefore": "before", "showAfter": "after", "flip": "flip",
             "done": "done", "read": "read", "next": "next", "back": "back", "screenshot": "screenshot",
             "copies": "copies this", "noCommand": "This step has no command", "copied": "Copied",
             "selected": "Selected, press Cmd+C to copy", "noScreenshot": "This step has no screenshot",
@@ -90,8 +90,8 @@ STRINGS = {
         "compare": "Ennen ja jälkeen", "before_tag": "Ennen", "after_tag": "Jälkeen",
         "slider": "Ennen ja jälkeen: %s",
         "js": {
-            "move": "siirrä viivaa, myös nuolinäppäimillä", "showBefore": "ennen", "showAfter": "jälkeen",
-            "flip": "vaihda",
+            "left": "vasen", "right": "oikea", "up": "ylös", "down": "alas",
+            "showBefore": "ennen", "showAfter": "jälkeen", "flip": "vaihda",
             "done": "tehty", "read": "luettu", "next": "seuraava", "back": "edellinen", "screenshot": "kuva",
             "copies": "kopioi tämän", "noCommand": "Tässä vaiheessa ei ole komentoa", "copied": "Kopioitu",
             "selected": "Valittu, kopioi Cmd+C:llä", "noScreenshot": "Tässä vaiheessa ei ole kuvaa",

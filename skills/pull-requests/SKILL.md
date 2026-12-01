@@ -185,13 +185,16 @@ GitHub.
 
 ## How to verify
 
-- A PR of the user's carries no test steps: a reviewer's Claude Code infers them from the issue, the
-  diff and the repository's agent instructions. The template's section on verifying the change,
-  where it has one, holds for a PR that changes what a page shows the review page, attached to the
-  PR as an HTML file, with one sentence saying to download it and open it in a browser, where each
-  changed screen is a before and after slider, and under it the video. For any other PR it holds one
-  sentence saying that nothing on screen changes. The rest of this section holds for steps given in
-  chat and for checking the steps of a PR another author opened.
+- A PR of the user's carries no test step that a reviewer's Claude Code can work out from the issue,
+  the diff and the repository's agent instructions and docs, a reseed, a clean start or a restart
+  included. The template's section on verifying the change, where it has one, holds only what no
+  such source gives, such as a discovery made while building it, like a data state the seed lacks or
+  a backend quirk the check runs into, in a sentence or two each, and for a PR that changes what a
+  page shows the review page, attached to the PR as an HTML file, with one sentence saying to
+  download it and open it in a browser, where each changed screen is a before and after slider, and
+  under it the video. A PR with none of these leaves the section out, heading included. The rest of
+  this section holds for steps given in chat and for checking the steps of a PR another author
+  opened.
 - Test steps for a change under review, in a PR body's "How to verify" or given in chat, end
   with the last check. No step switches the checkout back to the branch it was on before: the
   next review's checkout replaces the branch anyway, and where to go next is the reader's call.
@@ -311,29 +314,29 @@ GitHub.
   Artifact. The script takes the steps of the PR body's How to verify? as GitHub holds them, embeds
   the PR's screenshots, downloaded with the `gh` token, and adds from the overlay the review's
   results, its findings, the steps it adds and the before and after pairs, each a step with a slider
-  whose line the reader drags or moves with `h` and `l` or the arrow keys, while `b` shows the
-  before picture whole, `a` the after one and `f` flips between the two. The findings come first, as
-  steps, so the reader can request changes before the manual pass, then the pairs. A finding fixed
-  during the review carries `fixed` with its commit and stays off the page, since the reader has
-  nothing left to do about it; the reply names the fix. A result's name says in plain words what
-  ran, such as manual steps replayed by a script, and its detail is a few words, what ran on which
-  head with what count, such as 119 of 119 on abc1234, and the script refuses a longer one. The
-  browser tab reads Review PR and the number, with a tick for an icon. Checks that failed or did not
-  run and the count of open findings go in a box above the steps, and a review where all is well
-  shows none. The page numbers its steps from 1 across all sections and opens on the first step not
-  done, so its keys work at once. `j` and `k` move to the next or the previous step and scroll it to
-  the top of the window, alone on the screen with nothing of the steps before or after it in view,
-  and a section's first step brings the section's heading and note along. `x` ticks it and moves on
-  to the next one, or clears a tick and stays, `c` copies its first command or address and `o` opens
-  its screenshot. The current step lists these keys under its title and its first block says that
-  `c` copies it, so the page has no key list of its own. The steps take the whole width of the
-  window, under the PR's name, which scrolls away, and a thin progress bar, which stays. A step's
-  screenshots are as large as the window allows: the page tries the step's text beside them and
-  under them in columns, keeps the layout that shows them largest, and leaves no room empty that a
-  larger screenshot or the text could fill. An address in a `text` block is a link on the page. The
-  ticks live in the browser's storage for that file, so a later review of the same PR rebuilds the
-  page at the same path and they stay; the session cannot read them, so the reader says how far they
-  got.
+  whose line the reader drags, or takes all the way with the arrow keys, the left one showing the
+  after picture whole and the right one the before picture, while `f` flips between the two. The up
+  and down arrows move between steps as `k` and `j` do. The findings come first, as steps, so the
+  reader can request changes before the manual pass, then the pairs. A finding fixed during the
+  review carries `fixed` with its commit and stays off the page, since the reader has nothing left
+  to do about it; the reply names the fix. A result's name says in plain words what ran, such as
+  manual steps replayed by a script, and its detail is a few words, what ran on which head with what
+  count, such as 119 of 119 on abc1234, and the script refuses a longer one. The browser tab reads
+  Review PR and the number, with a tick for an icon. Checks that failed or did not run and the count
+  of open findings go in a box above the steps, and a review where all is well shows none. The page
+  numbers its steps from 1 across all sections and opens on the first step not done, so its keys
+  work at once. `j` and `k` move to the next or the previous step and scroll it to the top of the
+  window, alone on the screen with nothing of the steps before or after it in view, and a section's
+  first step brings the section's heading and note along. `x` ticks it and moves on to the next one,
+  or clears a tick and stays, `c` copies its first command or address and `o` opens its screenshot.
+  The current step lists these keys under its title and its first block says that `c` copies it, so
+  the page has no key list of its own. The steps take the whole width of the window, under the PR's
+  name, which scrolls away, and a thin progress bar, which stays. A step's screenshots are as large
+  as the window allows: the page tries the step's text beside them and under them in columns, keeps
+  the layout that shows them largest, and leaves no room empty that a larger screenshot or the text
+  could fill. An address in a `text` block is a link on the page. The ticks live in the browser's
+  storage for that file, so a later review of the same PR rebuilds the page at the same path and
+  they stay; the session cannot read them, so the reader says how far they got.
 - The reply gives the results of the verify command and the end to end run, then the findings and
   the fixes made, and no step list of its own. It ends with the PR's page on GitHub, as a link whose
   text is the whole address, and under it the review page's `file://` address, with the full path
