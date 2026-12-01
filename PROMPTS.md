@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Tick review steps with Enter and keep pictures off the PR body
+## Drop the length limit on session titles
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.**
+> why limit the title?
+
+Reply: The title limit exists because the sidebar fades out a title's end past the row, which you reported on 4 Nov. It now follows the sidebar's width. The sidebar is still 420 px, both on screen and in the app's settings file, so the drag hasn't happened yet.
+
+**9.** (answer to: shall I keep the title limit tied to the sidebar's width?)
+> Drop the limit
+
+## Tick review steps with Enter and keep pictures off the PR body
+
+2026-12-01, commit [01ce766](https://github.com/zululima/setup/commit/01ce7665451bb4b5e92e09d1bc4dae4fda9201e1), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > dont show ylös or alas. also enter should go forward not mark as
