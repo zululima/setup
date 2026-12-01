@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Find show_pane through ToolSearch for background runs
+## fix: wait for GitHub's attachment links before clearing the box
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.** (answer to: shall I fix the upload helper so it waits for GitHub's    new upload text?)
+> Yes, fix it
+
+## Find show_pane through ToolSearch for background runs
+
+2026-12-01, commit [0c43015](https://github.com/zululima/setup/commit/0c4301596d01e61bacdcfb9fcae9b49569802c41), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

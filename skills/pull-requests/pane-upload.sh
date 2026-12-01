@@ -58,7 +58,8 @@ push() {
   printf 'await (async (repo, branch, names) => {\n'
   cat <<'EOF'
   const types = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
-    webm: 'video/webm', mp4: 'video/mp4', mov: 'video/quicktime' };
+    webm: 'video/webm', mp4: 'video/mp4', mov: 'video/quicktime', zip: 'application/zip',
+    pdf: 'application/pdf' };
   const user = document.querySelector('meta[name="user-login"]')?.content;
   if (!user) return { error: 'the browser is signed out of GitHub', url: location.href };
   const input = document.getElementById('fc-new_comment_field');
@@ -77,17 +78,19 @@ push() {
   }
   input.files = files.files;
   input.dispatchEvent(new Event('change', { bubbles: true }));
+  // GitHub's placeholder reads "[Uploading x]" or "Uploading x...", and a big video takes minutes.
+  const links = () => (box.value.match(/https:\/\/github\.com\/user-attachments\//g) || []).length;
   let markdown = '';
-  for (let second = 0; second < 30; second++) {
+  for (let second = 0; second < 180; second++) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     markdown = box.value;
-    const lines = markdown.split('\n').filter((line) => line.trim());
-    if (lines.length >= names.length && !markdown.includes('[Uploading ')) break;
+    if (links() >= names.length && !/Uploading /.test(markdown)) break;
   }
+  const uploading = links() < names.length || /Uploading /.test(markdown);
   box.value = '';
   box.dispatchEvent(new Event('input', { bubbles: true }));
   box.dispatchEvent(new Event('change', { bubbles: true }));
-  return { user, markdown, uploading: markdown.includes('[Uploading ') };
+  return { user, markdown, uploading };
 EOF
   printf '})(%s, %s, %s);\n' "$(jq -n --arg v "$repo" '$v')" \
     "$(jq -n --arg v "$branch" '$v')" "$names"
