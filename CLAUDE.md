@@ -131,11 +131,11 @@ apply to one repository belong in that repository's project memory.
   one still joins dependent commands with `&&`. A command that a sentence describes rather than asks
   the reader to run, such as a note that `gh pr create --body-file` replaces the template, stays
   inline.
-- A step in a list is no exception, and the "How to verify" steps of a PR body are where this
-  slips: the fenced block goes under the step, indented to it, not inline in the step's
-  sentence. A step that tells the reader to do something a command does, such as "recreate the
-  database" or "restart the container", gives that command in a block, never a description of it,
-  and an alternative ("or recreate X instead") gets its own block or is left out.
+- A step in a list is no exception, and the test steps of a PR's review page are where this slips:
+  the fenced block goes under the step, indented to it, not inline in the step's sentence. A step
+  that tells the reader to do something a command does, such as "recreate the database" or "restart
+  the container", gives that command in a block, never a description of it, and an alternative ("or
+  recreate X instead") gets its own block or is left out.
 - Answer first, then only what changes what the reader does next, then stop. No recap, no "check by
   hand" section, no command to check later how something turned out or to redo a fix should it come
   back, since the user asks a session for that, and no numbered steps unless the reader takes them

@@ -185,22 +185,22 @@ GitHub.
 
 ## How to verify
 
-- A PR of the user's carries no test step that a reviewer's Claude Code can work out from the issue,
-  the diff and the repository's agent instructions and docs, a reseed, a clean start or a restart
-  included. The template's section on verifying the change, where it has one, holds only what no
-  such source gives, such as a discovery made while building it, like a data state the seed lacks or
-  a backend quirk the check runs into, in a sentence or two each, and for a PR that changes what a
-  page shows the review page, attached to the PR as an HTML file, with one sentence saying to
-  download it and open it in a browser, where each changed screen is a before and after slider, and
-  under it the video. A PR with none of these leaves the section out, heading included. The rest of
-  this section holds for steps given in chat and for checking the steps of a PR another author
-  opened.
-- Test steps for a change under review, in a PR body's "How to verify" or given in chat, end
-  with the last check. No step switches the checkout back to the branch it was on before: the
-  next review's checkout replaces the branch anyway, and where to go next is the reader's call.
-  Automated checks come first, the verify command and then end to end, and the manual pass comes
-  last, unless the user says otherwise: a failing spec shows before the slow part, and end to end
-  never follows the manual steps.
+- A PR of the user's, in every repository, carries no test steps, since a reviewer's Claude Code
+  works them out from the issue, the diff and the repository's agent instructions and docs. The
+  template's section on verifying the change, where it has one, holds only the video of a PR that
+  changes what a page shows, as Screenshots and recordings says, and a discovery made while building
+  it that no such source gives, such as a data state the seed lacks or a backend quirk the check
+  runs into, in a sentence or two, never as a step. A PR with neither leaves the section out,
+  heading included. The steps the session works out go into the overlay of the PR's review page,
+  which stays a local file and never goes into the PR, since GitHub serves an attached HTML file as
+  a download. The rest of this section holds for those steps, for steps given in chat and for
+  checking the steps of a PR another author opened.
+- Test steps for a change under review, on its review page or given in chat, end with the last
+  check. No step switches the checkout back to the branch it was on before: the next review's
+  checkout replaces the branch anyway, and where to go next is the reader's call. Automated checks
+  come first, the verify command and then end to end, and the manual pass comes last, unless the
+  user says otherwise: a failing spec shows before the slow part, and end to end never follows the
+  manual steps.
 - The automated part is two command steps, each one fenced block joined with `&&`, since each
   is a sequence that should stop at its first failure. The first, run in a tab of its own,
   fetches, switches to the branch, updates the submodules and starts the stack. The second, in
@@ -266,10 +266,10 @@ GitHub.
   input, the step says so. A limitation found while building goes into its step, not only into the
   reply.
 - The user checks a PR of their own on the review page that Reviewing a PR describes, built from the
-  before and after pairs in the overlay's `compare`. The session that opens a PR that changes what a
-  page shows, or pushes a commit that changes what one shows, builds the page in the same turn with
-  the checks it ran as the overlay's results, attaches it to the PR as Screenshots and recordings
-  says, and its reply ends with the page's address as a review's reply does.
+  steps the session works out, as the overlay's `added_steps`, and the before and after pairs in its
+  `compare`. The session that opens a PR, or pushes a commit that changes what a reviewer would
+  check, builds the page in the same turn with the checks it ran as the overlay's results, and its
+  reply ends with the page's address as a review's reply does.
 - The review page is in Finnish, for the people who read it. The PR body, its steps and everything
   else an agent reads or works from stay English, since models work best in English: the session
   writes the steps in English as above, then once per build translates each step's title and text,
@@ -300,21 +300,23 @@ GitHub.
   the session pushes them to the author's branch. No reply there tells the user to pass the findings
   to the author.
 - A PR review switches the checkout to the PR's branch and leaves it there, runs the two command
-  steps above itself, and checks the PR's manual steps against the screen. "Here" or "only" in a
-  review prompt limits where the reply goes, never what runs. Right after the switch it binds the PR
-  under review with `bind_pr`, and before each reply it reads `get_status` from the `ccd_pr` tools
-  and unbinds with `unbind_pr` any other PR it reports, so the sidebar row shows the PR under
-  review: the app keeps a PR the session inherited from the checkout or from the session that
-  started it, such as the previous review's.
+  steps above itself, and checks the PR's manual steps against the screen, or where its body holds
+  none, the steps it works out as How to verify says. "Here" or "only" in a review prompt limits
+  where the reply goes, never what runs. Right after the switch it binds the PR under review with
+  `bind_pr`, and before each reply it reads `get_status` from the `ccd_pr` tools and unbinds with
+  `unbind_pr` any other PR it reports, so the sidebar row shows the PR under review: the app keeps a
+  PR the session inherited from the checkout or from the session that started it, such as the
+  previous review's.
 - The steps the reader follows go on a review page, never into the reply, so they cannot drift from
   what the PR holds. Build it with `review-page/build.py` beside this skill, run in the checkout as
   `python3 -I ~/.claude/skills/pull-requests/review-page/build.py <owner/repo#n> --review
   <overlay.json>`. It writes the page to `.reviews/<repo>-<n>.html` in the checkout, a folder it
   adds to the checkout's `.git/info/exclude` so git never sees it, and it is a local file, never an
-  Artifact. The script takes the steps of the PR body's How to verify? as GitHub holds them, embeds
-  the PR's screenshots, downloaded with the `gh` token, and adds from the overlay the review's
-  results, its findings, the steps it adds, the pictures its `shots` gives a step of the PR, whose
-  body holds none, and the before and after pairs, each a step with a slider whose line the reader
+  Artifact. The script takes any steps the PR body's How to verify? holds, as GitHub holds them,
+  embeds the PR's screenshots, downloaded with the `gh` token, and adds from the overlay the
+  review's results, its findings, the steps it adds, which are all the steps of a PR whose body
+  holds none and then stand under Steps rather than Added by the review, the pictures its `shots`
+  gives a step, and the before and after pairs, each a step with a slider whose line the reader
   drags, or takes all the way with the arrow keys, the left one showing the after picture whole and
   the right one the before picture, while `f` flips between the two. The findings come first, as
   steps, so the reader can request changes before the manual pass, then the pairs. A finding fixed
@@ -469,29 +471,27 @@ GitHub.
   `sips -c` and `--cropOffset` before it is uploaded.
 - Open every picture with Read before it is uploaded or goes into a page, and check that it shows
   the state its step describes and nothing a freshly started stack would not show.
-- Whenever a review page, screenshots or recordings exist for a PR and show what it changes, upload
-  them to it in the same turn they are made, without asking first: a reply never ends with a set
-  waiting for a go. GitHub takes an HTML file of up to 25 MB, and the page embeds its pictures, so
-  the reader needs no tool to open it. Upload them through GitHub's own editor in Chrome, where the
-  user is signed in: drop the files into the PR's comment box, copy the markdown GitHub puts there,
-  and clear the box without posting. Run `~/.claude/skills/pull-requests/pane-upload.sh -C
+- Whenever a video exists for a PR and shows what it changes, upload it to the PR in the same turn
+  it is made, without asking first: a reply never ends with one waiting for a go. The pictures and
+  the review page stay local. Upload the video through GitHub's own editor in Chrome, where the user
+  is signed in: drop the files into the PR's comment box, copy the markdown GitHub puts there, and
+  clear the box without posting. Run `~/.claude/skills/pull-requests/pane-upload.sh -C
   <checkout> push
   <file>...`. It pushes the files on a throwaway branch and prints the JavaScript to run with
   Claude in Chrome's `javascript_tool` on the PR's page, which returns the markdown and clears the
   box, then `pane-upload.sh clean <branch>` deletes the branch. An error from the JavaScript is
   never worked around: a Chrome signed out of GitHub waits for the user to sign in, and text already
   in the box is the user's and stays.
-- In the body, the review page is the link GitHub gives the HTML file, on the line that says to
-  download it, and the video follows under a sentence of its own as a bare attachment URL in a
-  paragraph of its own, with a blank line before and after it, above any steps: GitHub renders that
-  as a player, and a URL on the line under text, or a `[name](url)` link, as a link. In steps given
-  elsewhere, each picture goes at the start of the step it shows, never on the line with the number:
-  that line holds the number and one short clause naming what the picture shows, the picture follows
-  on its own line under it, indented to the step, and the step's text comes after the picture. Write
-  the body back with `gh pr edit`.
+- In the body, the video follows a sentence of its own as a bare attachment URL in a paragraph of
+  its own, with a blank line before and after it: GitHub renders that as a player, and a URL on the
+  line under text, or a `[name](url)` link, as a link. In steps given elsewhere, each picture goes
+  at the start of the step it shows, never on the line with the number: that line holds the number
+  and one short clause naming what the picture shows, the picture follows on its own line under it,
+  indented to the step, and the step's text comes after the picture. Write the body back with `gh pr
+  edit`.
 - Redo the pairs after every push that changes what is on screen, the way the prompts block is
-  refreshed, so no reviewer judges a stale picture, then rebuild the review page, attach it again
-  and put the new link in place of the old one.
+  refreshed, so no reviewer judges a stale picture, then rebuild the review page, and record the
+  video again where it shows the change, its new URL in place of the old one.
 
 ## Issues
 

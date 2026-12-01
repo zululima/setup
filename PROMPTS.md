@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## pull-requests: no test steps in any PR body, review page stays local
+
+2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> remove the how to verify steps from prs on this project and all other
+> projects i do now and in the future. video should be there though if
+> visual changes. also the html does not really work either it
+> downloads it ugh.
+
+**7.**
+> ill open the html on my own when the reveiwer says review on claude
+
 ## Give a sound file its Firefox address, never an open command
 
-2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-01, commit [7d1b471](https://github.com/zululima/setup/commit/7d1b4712b6b4b80622c23f32b1d6c149e9acbeb5), model claude-fable-5-2, effort xhigh.
 
 **18.**
 > nooo never open apple music. maybe just open them in firefox. html is

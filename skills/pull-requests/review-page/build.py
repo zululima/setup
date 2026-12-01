@@ -27,8 +27,9 @@ Findings come first on the page, as steps, then the before and after pairs,
 steps with the ids compare-1, compare-2 and on, each a slider whose line
 the reader drags or moves with keys, so a PR without How to verify? steps
 still gets a page. Two PNGs of a pair must be the same size. "shots" gives
-a step of the PR its pictures, which the PR body leaves to this page, and
-a line of the body that links the attached page itself stays off it. Each miss
+a step its pictures, which the PR body leaves to this page. When the body
+holds no steps, the added steps are all of them and stand under Steps, and
+the body's note, such as its video, stays off the page. Each miss
 shows inside the step it concerns. A finding or a miss with "fixed": "<commit>" stays off
 the page, since the reader has nothing left to do about it. With "fi" the
 page is in Finnish: every step needs its title and text there, and each
@@ -320,9 +321,6 @@ def dedent(lines):
     return [l[cut:] if len(l) >= cut else l.lstrip(" ") for l in lines]
 
 
-PAGE_LINK = re.compile(r"https://github\.com/user-attachments/files/\S+\.html\)")
-
-
 def parse_verify(body):
     """Sections of the How to verify? part, each with its note and steps."""
     body = re.sub(r"<!--.*?-->", "", body.replace("\r\n", "\n"), flags=re.S)
@@ -342,8 +340,6 @@ def parse_verify(body):
 
     in_fence = False
     for line in part.split("\n"):
-        if not in_fence and PAGE_LINK.search(line):
-            continue
         if line.strip().startswith("```"):
             in_fence = not in_fence
         heading = None if in_fence else re.match(r"^###+\s+(.*)$", line)
@@ -392,12 +388,13 @@ def parse_verify(body):
     return result
 
 
-def add_review_steps(sections, review):
+def add_review_steps(sections, review, own=False):
     for k, extra in enumerate(review.get("added_steps", []), 1):
         lines = extra.get("body", "").split("\n")
         if not extra.get("after"):
             # Before the PR's first step, such as command steps the PR lacks.
-            sections.insert(0, {"slug": "review", "title": UI["added"], "note": "", "steps": []})
+            title = UI["steps"] if own else UI["added"]
+            sections.insert(0, {"slug": "review", "title": title, "note": "", "steps": []})
             sections[0]["steps"].append(
                 {
                     "id": "review-%d" % k,
@@ -405,7 +402,7 @@ def add_review_steps(sections, review):
                     "title": inline(extra["title"]),
                     "body": render_blocks(lines),
                     "shots": render_shots(lines),
-                    "added": True,
+                    "added": not own,
                 }
             )
             if len(sections) > 1 and sections[1]["slug"] == "review":
@@ -695,9 +692,12 @@ def main():
     global UI
     UI = STRINGS["fi" if review.get("fi") else "en"]
     sections = parse_verify(pr["body"])
+    own = not any(section["steps"] for section in sections)
+    if own:
+        sections = []
     if review:
+        add_review_steps(sections, review, own)
         add_shots(sections, review)
-        add_review_steps(sections, review)
         add_compare(sections, review)
         add_findings(sections, review)
         translate(sections, review)
