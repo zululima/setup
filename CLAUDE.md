@@ -72,12 +72,13 @@ apply to one repository belong in that repository's project memory.
   to poll CI, so no loop, `Monitor`, `CronCreate` or `ScheduleWakeup` of its own. A reply that ends
   a turn before the run does names the run it waits on.
 - Never post a comment, a review thread reply, a review or an issue comment on GitHub, and never
-  draft one for the user to post, apart from the approval comment the `pull-requests` skill gives a
-  review: every word posted goes out under the user's name, and the user writes those. Any other
-  goes out only when a prompt asks for it and gives every word of it, or when it is an approval with
-  no comment. A question about an issue, a comment or a thread is answered in the reply as an
-  explanation, and no reply or next-step box offers a draft of an answer. Editing a PR body or an
-  issue the user owns, assigning, reopening and closing stay allowed.
+  draft one for the user to post, apart from the review to paste and the approval comment the
+  `pull-requests` skill gives a review: every word posted goes out under the user's name, and the
+  user writes those. Any other goes out only when a prompt asks for it and gives every word of it,
+  or when it is an approval with no comment. A question about an issue, a comment or a thread is
+  answered in the reply as an explanation, and no reply or next-step box offers a draft of an
+  answer. Editing a PR body or an issue the user owns, assigning, reopening and closing stay
+  allowed.
 - Direct checkouts: branch from `origin/<default branch>`, push to `origin`, and open the PR against
   that default branch. The exception is a repository the user is the sole contributor to: one under
   the user's own account whose only collaborator is the user, as `gh api

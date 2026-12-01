@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-when-done: put a step left to the user in the box
+## Give a review to paste with a prompt for the author's agent
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a review of another author's pull request left out]
+
+**2.**
+> [a doubt about that pull request's design left out]
+
+**3.**
+> give something i can copypaste also include the prompt so they can
+> patch their harness
+
+Reply: The copy-paste review of the pull request and the prompt for the author's agent setup are written; nothing is posted.
+
+**4.** (answer to: should every review of someone else's PR end with a copy-paste review and a harness prompt?)
+> yes unless i have perms to push the changes myself there
+
+## archive-when-done: put a step left to the user in the box
+
+2026-12-01, commit [7aa479d](https://github.com/zululima/setup/commit/7aa479d3cce509c60685bd05d40a22f4cb11f5c2), model claude-opus-5-5, effort xhigh.
 
 **30.**
 > holdup why no question cmd enter

@@ -292,13 +292,16 @@ GitHub.
   answer only. A fix the request, the code or a source cannot settle, such as a choice between two
   layouts, is asked as under Running things in `~/.claude/CLAUDE.md`, and a step beyond the branch,
   such as a merge or a change outside the repository, stays a proposal. A review of a PR another
-  author opened stays findings for that author, as this section says, and no session pushes to that
-  author's branch, a fix it has made and tested included: the fix goes into the finding as the
-  change the review would make, for the author to commit. Where the repository's project memory says
-  its reviewers fix findings themselves rather than send them back, the review commits each fix on
-  the PR's branch in the checkout in the same turn and tests it, and its next-step box asks whether
-  the session pushes them to the author's branch. No reply there tells the user to pass the findings
-  to the author.
+  author opened, on a branch the user cannot push to, stays findings for that author, as this
+  section says, and no session pushes to that author's branch, a fix it has made and tested
+  included: the fix goes into the finding as the change the review would make, for the author to
+  commit. Where the user can push to the PR's branch, as `.permissions.push` from `gh api
+  repos/<owner>/<repo>` shows for a branch in the base repository, or `maintainerCanModify` with
+  that permission on the base shows for a fork, or where the repository's project memory says its
+  reviewers fix findings themselves rather than send them back, the review commits each fix on the
+  PR's branch in the checkout in the same turn and tests it, and its next-step box asks whether the
+  session pushes them to the author's branch. No reply there tells the user to pass the findings to
+  the author.
 - A PR review switches the checkout to the PR's branch and leaves it there, runs the two command
   steps above itself, and checks the PR's manual steps against the screen, or where its body holds
   none, the steps it works out as How to verify says. "Here" or "only" in a review prompt limits
@@ -343,9 +346,10 @@ GitHub.
   the page at the same path and they stay; the session cannot read them, so the reader says how far
   they got.
 - The reply gives the results of the verify command and the end to end run, then the findings and
-  the fixes made, and no step list of its own. It ends with the PR's page on GitHub, as a link whose
-  text is the whole address, and under it the review page's `file://` address, with the full path
-  from the root, in a `text` block of its own, which the user copies into Firefox's address bar, as
+  the fixes made, and no step list of its own. Where the review ends with a review to paste, as
+  below, the findings stand only there. It ends with the PR's page on GitHub, as a link whose text
+  is the whole address, and under it the review page's `file://` address, with the full path from
+  the root, in a `text` block of its own, which the user copies into Firefox's address bar, as
   `~/.claude/CLAUDE.md` says for every local page. The block is the last thing before Prompt
   feedback, where the reader's eye is when they go to copy it. A reply that leaves the user nothing
   to do on the PR, such as one that hands it to another reviewer or says the session can be
@@ -355,25 +359,35 @@ GitHub.
   next-step box whether the session approves and merges it, naming any PR the merge waits on, such
   as the one that holds its base branch, unless the PR's reviews or comments name someone else to
   merge it, as Merging says. Approving and merging are never listed as the user's steps: the session
-  takes both on the yes, the approval with no comment unless the review gave a prompt for the
-  author's setup, as the next bullet says.
-- A review with findings on a PR another author made with Claude Code, as the PR body or the project
-  memory shows, gives a prompt for that author's own setup, fixed findings included. It opens with
-  "Add these rules to your Claude Code setup, where the rules load in every session", never with
-  "my": it goes out under the user's name, where a first person reads as the user's own setup, and
-  any other text for someone else posted under the user's name speaks of that person's things as
-  theirs the same way. It tells their Claude Code to add, generalised past the case, the rule or
-  check that would have caught each finding before the PR opened, each with the case that prompted
-  it, and to commit it where their setup is kept, named where a source shows it.
-- A review that gives a prompt for the author's own Claude Code setup approves with that prompt as
-  its comment, so the author pastes it and their setup learns from the review: one line that asks
-  the author to paste the prompt into their Claude Code, then the prompt in a fenced `text` block.
-  The user's yes to approve and merge covers the comment, so the session posts it with the approval
-  and asks nothing more about it. Right before the approval it reads the PR's comments again, and
-  when the user has posted the prompt there themself, it approves with no comment. While
-  `~/.claude/hooks/no-github-posts.sh` refuses it, the session approves with no comment and merges,
-  and the reply says so first, then gives the PR's address and the comment in a `text` block for the
-  user to post there as a comment.
+  takes both on the yes, the approval with no comment unless the session fixed findings on the PR's
+  branch, as the bullets below say.
+- A review of a PR another author opened, on a branch the user cannot push to, ends with the review
+  the user posts on GitHub, in one fenced `text` block whose fence has four backticks, so the blocks
+  inside it stay whole. It is in the user's voice there, lowercase and terse, with code, paths,
+  commands and quotes keeping their case. It opens with the line `Model: <id>, effort: <level>`,
+  from `get_session` with `self`, and the line `commit reviewed: <full hash>`, then gives each
+  finding with its severity, what goes wrong, its reproduction with each command in a fenced block,
+  and its fix, and ends with the prompt for the author's setup that the next bullet describes, in
+  sentence case like the user's earlier prompts there. The reply lists posting it among the user's
+  steps, and the later approval carries no comment.
+- A review with findings on a PR another author opened gives a prompt for that author's own agent
+  setup, fixed findings included, after one line that asks the author to paste it into their agent.
+  It opens with "Add these rules to your agent setup, where the rules load in every session", naming
+  Claude Code or the author's other harness in place of "agent" where the PR body, its commits or
+  the project memory shows which one, never with "my": it goes out under the user's name, where a
+  first person reads as the user's own setup, and any other text for someone else posted under the
+  user's name speaks of that person's things as theirs the same way. It tells their agent to add,
+  generalised past the case, the rule or check that would have caught each finding before the PR
+  opened, each with the case that prompted it, and to commit it where their setup is kept, named
+  where a source shows it.
+- A review whose findings the session fixed on the PR's branch approves with that prompt as its
+  comment, so the author pastes it and their setup learns from the review: the line that asks the
+  author to paste it, then the prompt in a fenced `text` block. The user's yes to approve and merge
+  covers the comment, so the session posts it with the approval and asks nothing more about it.
+  Right before the approval it reads the PR's comments again, and when the user has posted the
+  prompt there themself, it approves with no comment. While `~/.claude/hooks/no-github-posts.sh`
+  refuses it, the session approves with no comment and merges, and the reply says so first, then
+  gives the PR's address and the comment in a `text` block for the user to post there as a comment.
 - Where the PR's steps fall short, the overlay's `added_steps` put the fix on the page, marked as
   added by the review: the two command steps when the PR lacks them (an empty `after` puts a step
   before the PR's first), a step for a change the PR's steps skip, and the bug steps below. They
@@ -405,7 +419,8 @@ GitHub.
 - A review says nothing about the PR's How to verify section, in the reply or on the page: no
   finding, no `missed` entry and no command steps or step text written for the PR's body. Where
   those steps fall short, the added steps above give the reader what they need without comment, and
-  the reproductions stay the one thing in the reply written for the author.
+  the review to paste, or the reproductions where there is none, stay the one thing in the reply
+  written for the author.
 - A reply that suggests the next PR review, such as once the PR before it is merged, suggests it in
   a session of its own, never as more work in this session: a next-step box question, as the models
   skill says, and on the user's yes a `start_session` call with the whole brief. Before it suggests
