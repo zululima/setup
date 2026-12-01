@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Drop the sentence-case clause from the review to paste
+## Set licence, preview and install defaults for the user's repositories
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**66.**
+> my repos should by default have the agplv3orlater and ccbysa4.0. also
+> dont put that install thing there everyone should just use claude
+> install or uninstall. its implicit. not bad idea to document the
+> installing things somewhere though for agents
+
+**67.**
+> also [pasted: the repository's GitHub address] when i paste this do i
+> have to put some image there in the repo for the image not to be my
+> face
+
+## Drop the sentence-case clause from the review to paste
+
+2026-12-01, commit [2dd3800](https://github.com/zululima/setup/commit/2dd380066f150353c6917286c7e61502ea6fe732), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: should every review of someone else's PR end with a copy-paste review and a harness prompt?) Quoted under [b6e8873](https://github.com/zululima/setup/commit/b6e887309b1de32abbdf3c84b6c6fb9689d77911).
 
@@ -9418,6 +9433,7 @@ Stop, add it to dotclaude?)
 - 5h: five hours
 - agpl3orlater: GNU Affero General Public License v3.0 or later
 - agplv3: GNU Affero General Public License, version 3
+- agplv3orlater: GNU Affero General Public License 3.0 or later
 - ai: artificial intelligence
 - APK: Android application package
 - arch: Arch Linux

@@ -532,9 +532,18 @@ GitHub.
   dialog in Claude in Chrome, each one the repository has none of, and carry a few short topics, a
   word each where one does, that fit one line of the sidebar. The description is as short as it
   takes, one line if need be, for About and Languages to show without scrolling at 1440x730.
-- The user's public software, such as a repository or a store listing, takes AGPL-3.0-or-later for
-  its code, in `LICENSE`, and CC BY-SA 4.0 for the rest, such as the README, docs and images, in
-  `LICENSE-PROSE`, unless the user names another licence.
+- The user's own software, every repository of theirs and a store listing alike, takes
+  AGPL-3.0-or-later for its code, in `LICENSE`, and CC BY-SA 4.0 for the rest, such as the README,
+  docs and images, in `LICENSE-PROSE`, unless the user names another licence. Both files sit at the
+  repository's root, where GitHub finds each and lists both licences beside the README; under `src/`
+  it finds only `LICENSE`.
+- A public repository of the user's own gets a social preview image in its settings, uploaded in
+  Claude in Chrome, since GitHub's own card for a link to it shows the owner's avatar: a plain card
+  of the repository's name and description, with no artwork the user holds no rights to.
+- A repository of the user's own ships no install or uninstall script, since people install and
+  uninstall it by asking a coding agent such as Claude Code. The steps for that agent, and the ones
+  it leaves to the person, go in `src/AGENTS.md`, run here before they are written, and one line of
+  the README points there.
 - A public repository of the user's own that a session starts or publishes keeps everything in
   `src/`, its sources, build files, resources, the README's pictures, `.gitignore`, build output and
   local keys alike, and its root holds only `README.md`, the licences and `.github/`, which GitHub
