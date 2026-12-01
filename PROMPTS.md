@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Find show_pane through ToolSearch for background runs
+
+2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: [a report on the morning routine, left out]
+
+**2.**
+> why is there a cog icon here in this sessino. [an answer to a
+> question about a downstream task, left out]
+
+Reply: [a downstream task started in its own session, left out]
+
+**3.**
+> maybe then open the background processes tab?
+
 ## Show the tasks pane for background runs again
 
-2026-11-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-11-30, commit [48dd4b0](https://github.com/zululima/setup/commit/48dd4b0ef263929ba0896db0ee43211e242bffa9), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > nvm just open the sidebar whenever needed. its so small nowadays i
