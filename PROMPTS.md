@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Give a sound file its Firefox address, never an open command
+
+2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**18.**
+> nooo never open apple music. maybe just open them in firefox. html is
+> fine if we need to compare sounds fast
+
 ## Drop the length limit on session titles
 
-2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-01, commit [8c803f8](https://github.com/zululima/setup/commit/8c803f89f07226c62ed5500966cb650838fb46bf), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > why limit the title?
