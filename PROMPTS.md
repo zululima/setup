@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pull-requests: no test steps in any PR body, review page stays local
+## Keep Chrome behind when a page opens a new tab
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**41.**
+> my guy dont do that the chrome popped to my screen
+
+## pull-requests: no test steps in any PR body, review page stays local
+
+2026-12-01, commit [b4dfd16](https://github.com/zululima/setup/commit/b4dfd16f6fd78c97593639ef17c4bb4d2d459303), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > remove the how to verify steps from prs on this project and all other

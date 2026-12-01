@@ -76,6 +76,14 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   a `text` block, the session reads it with `screencapture -x -o -l <window id>` of the Chrome
   window, whose id `CGWindowListCopyWindowInfo` gives, and figures below what the window shows come
   from the page's own download, such as the dump `chrome://webrtc-internals` saves.
+- A click on a page's own control that opens a new tab or window, such as a link with
+  `target="_blank"` or a button marked as opening in a new tab, whose code calls `window.open`,
+  brings Chrome to the front over the user's work, while a download started in the page does not.
+  So before such a click the session reads where the control leads and loads that address in a tab
+  of its group instead. A file the page builds in the browser, such as a PDF it opens as a blob, it
+  saves from the same tab: before the click it replaces `window.open` with a stub that returns a
+  stand-in window, and wraps `URL.createObjectURL` so the blob downloads through an `<a download>`
+  link.
 - Before each click in a Chrome tab, the session reads the page as it is at that moment, a fresh
   screenshot or an element's ref from `find`, never coordinates from an earlier screenshot, since
   the user may have scrolled, typed or clicked there since. A click that submits, sends or posts
