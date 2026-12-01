@@ -367,9 +367,8 @@ GitHub.
   commands and quotes keeping their case. It opens with the line `Model: <id>, effort: <level>`,
   from `get_session` with `self`, and the line `commit reviewed: <full hash>`, then gives each
   finding with its severity, what goes wrong, its reproduction with each command in a fenced block,
-  and its fix, and ends with the prompt for the author's setup that the next bullet describes, in
-  sentence case like the user's earlier prompts there. The reply lists posting it among the user's
-  steps, and the later approval carries no comment.
+  and its fix, and ends with the prompt for the author's setup that the next bullet describes. The
+  reply lists posting it among the user's steps, and the later approval carries no comment.
 - A review with findings on a PR another author opened gives a prompt for that author's own agent
   setup, fixed findings included, after one line that asks the author to paste it into their agent.
   It opens with "Add these rules to your agent setup, where the rules load in every session", naming

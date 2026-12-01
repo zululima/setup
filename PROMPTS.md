@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give a review to paste with a prompt for the author's agent
+## Drop the sentence-case clause from the review to paste
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: should every review of someone else's PR end with a copy-paste review and a harness prompt?) Quoted under [b6e8873](https://github.com/zululima/setup/commit/b6e887309b1de32abbdf3c84b6c6fb9689d77911).
+
+## Give a review to paste with a prompt for the author's agent
+
+2026-12-01, commit [b6e8873](https://github.com/zululima/setup/commit/b6e887309b1de32abbdf3c84b6c6fb9689d77911), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [a review of another author's pull request left out]
