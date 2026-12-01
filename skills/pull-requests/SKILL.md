@@ -22,8 +22,9 @@ GitHub.
   comments and the sources the project's memory lists for it have been read, the session writes no
   fix: a fix for a bug nobody has shown cannot be checked. Its reply says what it ran and what it
   saw, and the next-step box asks the user what the issue needs.
-- An issue that asks for something new has no bug to show first: its How to verify steps are its
-  check.
+- An issue that asks for something new has no bug to show first: the before pictures of the screens
+  it changes, taken on the base branch before the first code change as Screenshots and recordings
+  says, show where it starts from.
 
 ## Opening
 
@@ -103,6 +104,11 @@ GitHub.
   --add-assignee <handle>` and the handle from `gh api user --jq .login`. Do it when the PR is
   opened and again whenever its `Closes` list changes, and skip the issue silently when the edit is
   refused for lack of permission. The board then shows who holds the work without a separate step.
+- A PR gets the repository's label for its kind when it opens, picked from `gh label list` by each
+  label's description: with GitHub's default labels, `enhancement` for a `feat` title, `bug` for a
+  `fix` and `documentation` for a `docs`, and none where no label fits, such as for a `test` or a
+  `refactor`. Set it with `gh pr edit <n> --add-label <name>`, and change it when the title's type
+  changes.
 - The two blocks come straight after the closing line, or the landing note, and above the rest of
   the template. They are a TL;DR for the reviewer.
 - First block: a fenced code block holding the URL of the public configuration repository described
@@ -155,15 +161,14 @@ GitHub.
 - Below the blocks, fill in the rest of the repository's pull request template when it has one.
   Look in `.github/` for `pull_request_template.md` or `PULL_REQUEST_TEMPLATE.md`, a
   `PULL_REQUEST_TEMPLATE/` directory, and the same names at the repository root and under
-  `docs/`. Keep the template's headings, comments and order, apart from the summary and the
-  issue links, which go to the top as above, and answer each section briefly, such as the
-  manual steps a reviewer follows to verify the change in the running app. A section
-  that asks a yes/no question with a checkbox for each answer, such as "Added tests?" or "Is
-  documentation up-to-date?", keeps only the box that applies, ticked, and the other box's
-  line is deleted rather than left empty: nothing more when the answer is yes, one sentence
-  saying why when it is no.
-  `gh pr create` applies the template only when it composes the body interactively. `--body`
-  and `--body-file` replace it silently, so the body file has to contain the template text.
+  `docs/`. Keep the template's headings, comments and order, apart from the summary and the issue
+  links, which go to the top as above, and answer each section briefly, apart from a section on
+  verifying the change, which How to verify below fills. A section that asks a yes/no question with
+  a checkbox for each answer, such as "Added tests?" or "Is documentation up-to-date?", keeps only
+  the box that applies, ticked, and the other box's line is deleted rather than left empty: nothing
+  more when the answer is yes, one sentence saying why when it is no. `gh pr create` applies the
+  template only when it composes the body interactively. `--body` and `--body-file` replace it
+  silently, so the body file has to contain the template text.
 - To change the body, read the live one into a file with `printf '%s' "$(gh pr view <n> --json body
   --jq .body)" > <file>`, edit it there, write it back with `gh pr edit <n> --body-file <file>`, and
   re-read to confirm. The command substitution drops the newline `--jq` prints after the body, which
@@ -173,13 +178,20 @@ GitHub.
 - A review finding is answered by the commit that fixes it, and the reply to the user lists, per
   thread, what changed and in which commit, so the user can answer and resolve the threads
   themselves.
-- After a commit that answers review threads, read How to verify against each thread. A fix that
-  changes what a reviewer sees or does gets a manual step, or a sentence in the step that already
-  shows that screen, and the summary sentence and the list are rewritten when they no longer cover
-  the PR. A fix nothing on screen shows needs no step.
+- After a commit that answers review threads, read the review page against each thread. A fix that
+  changes what a screen shows gets a before and after pair, or a new after picture in the pair that
+  already shows that screen, and the summary sentence and the list are rewritten when they no longer
+  cover the PR. A fix nothing on screen shows needs no pair.
 
 ## How to verify
 
+- A PR of the user's carries no test steps: a reviewer's Claude Code infers them from the issue, the
+  diff and the repository's agent instructions. The template's section on verifying the change,
+  where it has one, holds for a PR that changes what a page shows the review page, attached to the
+  PR as an HTML file, with one sentence saying to download it and open it in a browser, where each
+  changed screen is a before and after slider, and under it the video. For any other PR it holds one
+  sentence saying that nothing on screen changes. The rest of this section holds for steps given in
+  chat and for checking the steps of a PR another author opened.
 - Test steps for a change under review, in a PR body's "How to verify" or given in chat, end
   with the last check. No step switches the checkout back to the branch it was on before: the
   next review's checkout replaces the branch anyway, and where to go next is the reader's call.
@@ -250,11 +262,11 @@ GitHub.
   stand-in, such as placeholder data, a mock or an unwired part, or a part that ignores the step's
   input, the step says so. A limitation found while building goes into its step, not only into the
   reply.
-- The user works through the steps on the review page that Reviewing a PR describes, for every PR
-  and not only in a review. The session that opens a PR, or pushes a commit that changes its steps
-  or what they show, builds the page in the same turn, after the pictures are in the body, with the
-  checks it ran as the overlay's results, and its reply ends with the page's address as a review's
-  reply does.
+- The user checks a PR of their own on the review page that Reviewing a PR describes, built from the
+  before and after pairs in the overlay's `compare`. The session that opens a PR that changes what a
+  page shows, or pushes a commit that changes what one shows, builds the page in the same turn with
+  the checks it ran as the overlay's results, attaches it to the PR as Screenshots and recordings
+  says, and its reply ends with the page's address as a review's reply does.
 - The review page is in Finnish, for the people who read it. The PR body, its steps and everything
   else an agent reads or works from stay English, since models work best in English: the session
   writes the steps in English as above, then once per build translates each step's title and text,
@@ -298,27 +310,30 @@ GitHub.
   adds to the checkout's `.git/info/exclude` so git never sees it, and it is a local file, never an
   Artifact. The script takes the steps of the PR body's How to verify? as GitHub holds them, embeds
   the PR's screenshots, downloaded with the `gh` token, and adds from the overlay the review's
-  results, its findings and the steps it adds. The findings come first, as steps, so the reader can
-  request changes before the manual pass. A finding fixed during the review carries `fixed` with its
-  commit and stays off the page, since the reader has nothing left to do about it; the reply names
-  the fix. A result's name says in plain words what ran, such as manual steps replayed by a script,
-  and its detail is a few words, what ran on which head with what count, such as 119 of 119 on
-  abc1234, and the script refuses a longer one. The browser tab reads Review PR and the number, with
-  a tick for an icon. Checks that failed or did not run and the count of open findings go in a box
-  above the steps, and a review where all is well shows none. The page numbers its steps from 1
-  across all sections and opens on the first step not done, so its keys work at once. `j` and `k`
-  move to the next or the previous step and scroll it to the top of the window, alone on the screen
-  with nothing of the steps before or after it in view, and a section's first step brings the
-  section's heading and note along. `x` ticks it and moves on to the next one, or clears a tick and
-  stays, `c` copies its first command or address and `o` opens its screenshot. The current step
-  lists these keys under its title and its first block says that `c` copies it, so the page has no
-  key list of its own. The steps take the whole width of the window, under the PR's name, which
-  scrolls away, and a thin progress bar, which stays. A step's screenshots are as large as the
-  window allows: the page tries the step's text beside them and under them in columns, keeps the
-  layout that shows them largest, and leaves no room empty that a larger screenshot or the text
-  could fill. An address in a `text` block is a link on the page. The ticks live in the browser's
-  storage for that file, so a later review of the same PR rebuilds the page at the same path and
-  they stay; the session cannot read them, so the reader says how far they got.
+  results, its findings, the steps it adds and the before and after pairs, each a step with a slider
+  whose line the reader drags or moves with `h` and `l` or the arrow keys, while `b` shows the
+  before picture whole, `a` the after one and `f` flips between the two. The findings come first, as
+  steps, so the reader can request changes before the manual pass, then the pairs. A finding fixed
+  during the review carries `fixed` with its commit and stays off the page, since the reader has
+  nothing left to do about it; the reply names the fix. A result's name says in plain words what
+  ran, such as manual steps replayed by a script, and its detail is a few words, what ran on which
+  head with what count, such as 119 of 119 on abc1234, and the script refuses a longer one. The
+  browser tab reads Review PR and the number, with a tick for an icon. Checks that failed or did not
+  run and the count of open findings go in a box above the steps, and a review where all is well
+  shows none. The page numbers its steps from 1 across all sections and opens on the first step not
+  done, so its keys work at once. `j` and `k` move to the next or the previous step and scroll it to
+  the top of the window, alone on the screen with nothing of the steps before or after it in view,
+  and a section's first step brings the section's heading and note along. `x` ticks it and moves on
+  to the next one, or clears a tick and stays, `c` copies its first command or address and `o` opens
+  its screenshot. The current step lists these keys under its title and its first block says that
+  `c` copies it, so the page has no key list of its own. The steps take the whole width of the
+  window, under the PR's name, which scrolls away, and a thin progress bar, which stays. A step's
+  screenshots are as large as the window allows: the page tries the step's text beside them and
+  under them in columns, keeps the layout that shows them largest, and leaves no room empty that a
+  larger screenshot or the text could fill. An address in a `text` block is a link on the page. The
+  ticks live in the browser's storage for that file, so a later review of the same PR rebuilds the
+  page at the same path and they stay; the session cannot read them, so the reader says how far they
+  got.
 - The reply gives the results of the verify command and the end to end run, then the findings and
   the fixes made, and no step list of its own. It ends with the PR's page on GitHub, as a link whose
   text is the whole address, and under it the review page's `file://` address, with the full path
@@ -412,58 +427,64 @@ GitHub.
 
 ## Screenshots and recordings
 
-- Every manual step of How to verify gets a screenshot of the state it describes, in the PR body and
-  so on the review page, whether or not the change alters what a page renders: the reader sees what
-  should happen before acting. A PR that changes what a web page shows also gets a narrated video of
-  the change, a draft PR too, made with the installed skill that records story videos, as its
-  `SKILL.md` says, in the turn that opens the PR, with the screenshots. Where no such skill is
-  installed, or the change shows only where it cannot record, such as in a phone app, a recording
-  comes on top only where motion is the point, or where the change is visual and the repository asks
-  for one, in its pull request template or in the agent instructions it keeps in context
-  (`AGENTS.md`, `CLAUDE.md`). A repository may keep such asks out of the template so the body
-  carries only what a reviewer reads, and they bind as much there.
+- Each screen a PR of the user's changes gets a before and after pair: a PNG of the base branch,
+  taken on a freshly started stack before the session's first code change, and a PNG of the PR's
+  branch, of the same part of the screen at the same viewport and clip, so the two are the same
+  size, which `build.py` checks. The pairs go into the overlay's `compare` from the PR's drafts
+  folder and onto the review page alone; the PR body holds no picture. A manual step given in chat
+  gets a screenshot of the state it describes, so the reader sees what should happen before acting.
+  A PR that changes what a web page shows also gets a narrated video of the change, a draft PR too,
+  made with the installed skill that records story videos, as its `SKILL.md` says, in the turn that
+  opens the PR, with the pairs. Where no such skill is installed, or the change shows only where it
+  cannot record, such as in a phone app, a recording comes on top only where motion is the point, or
+  where the change is visual and the repository asks for one, in its pull request template or in the
+  agent instructions it keeps in context (`AGENTS.md`, `CLAUDE.md`). A repository may keep such asks
+  out of the template so the body carries only what a reviewer reads, and they bind as much there.
 - Capture them from the local stack on fixture data with a scratch Playwright script in the
-  scratchpad, on the repository's Playwright install, never a config change in the repository:
-  one PNG per manual step of "How to verify", in the state that step describes, named after the
-  step. A recording without the video skill is a WebM made with `slowMo` of about 400 ms on the
-  browser launch and a pause of two or three seconds at every state a step describes, since a
-  Playwright run at full speed is too fast to follow. Fixture data is what the project's own start
-  command leaves, so capture on a stack that no end to end run has touched since its last clean
-  start: specs add records the reader's stack lacks.
-- The video has one chapter per acceptance criterion of the issue the PR closes, or per manual step
-  of How to verify where the issue lists none, is narrated in the language of the PR body, and is
-  recorded on the same freshly started stack as the screenshots. The app's UI skill, which signs in
-  and moves around, goes in `~/.claude/drafts/<repository>-ui/` for every PR of that repository, and
-  each PR's storyboard and video in that PR's drafts folder, never in the repository: both import
-  the video skill's code, whose licence need not match the repository's. Before the upload the
-  skill's own review shows no error, and its keyframes are opened with Read and checked as a picture
-  is. With no transcription model, nothing checked the narration by ear, and the reply that hands
-  over the PR says so.
+  scratchpad, on the repository's Playwright install, never a config change in the repository: one
+  PNG per side of a pair, or per manual step given in chat, named after the screen or the step, with
+  `before` or `after` in a pair's names. A recording without the video skill is a WebM made with
+  `slowMo` of about 400 ms on the browser launch and a pause of two or three seconds at every state
+  a step describes, since a Playwright run at full speed is too fast to follow. Fixture data is what
+  the project's own start command leaves, so capture on a stack that no end to end run has touched
+  since its last clean start: specs add records the reader's stack lacks.
+- The video has one chapter per acceptance criterion of the issue the PR closes, or per screen the
+  PR changes where the issue lists none, is narrated in the language of the PR body, and is recorded
+  on the same freshly started stack as the screenshots. The app's UI skill, which signs in and moves
+  around, goes in `~/.claude/drafts/<repository>-ui/` for every PR of that repository, and each PR's
+  storyboard and video in that PR's drafts folder, never in the repository: both import the video
+  skill's code, whose licence need not match the repository's. Before the upload the skill's own
+  review shows no error, and its keyframes are opened with Read and checked as a picture is. With no
+  transcription model, nothing checked the narration by ear, and the reply that hands over the PR
+  says so.
 - Each PNG holds only the part of the screen its step is about, such as the open dialog or the list
   the step changes, taken with `locator.screenshot()` or a `clip`, so it stays legible at the size
   the review page gives it. The window around that part, a dimmed backdrop, empty margins and parts
   the step does not mention are left out. A picture already taken whole is cropped to that part with
   `sips -c` and `--cropOffset` before it is uploaded.
-- Open every picture with Read before it is uploaded, and check that it shows the state its step
-  describes and nothing a freshly started stack would not show.
-- Whenever screenshots or recordings exist for a PR and show what it changes, upload them to it
-  in the same turn they are made, without asking first: a reply never ends with a set waiting for a
-  go. Upload them through GitHub's own editor in Chrome, where the user is signed in: drop the files
-  into the PR's comment box, copy the markdown GitHub puts there, and clear the box without posting.
-  Run `~/.claude/skills/pull-requests/pane-upload.sh -C <checkout> push
+- Open every picture with Read before it is uploaded or goes into a page, and check that it shows
+  the state its step describes and nothing a freshly started stack would not show.
+- Whenever a review page, screenshots or recordings exist for a PR and show what it changes, upload
+  them to it in the same turn they are made, without asking first: a reply never ends with a set
+  waiting for a go. GitHub takes an HTML file of up to 25 MB, and the page embeds its pictures, so
+  the reader needs no tool to open it. Upload them through GitHub's own editor in Chrome, where the
+  user is signed in: drop the files into the PR's comment box, copy the markdown GitHub puts there,
+  and clear the box without posting. Run `~/.claude/skills/pull-requests/pane-upload.sh -C
+  <checkout> push
   <file>...`. It pushes the files on a throwaway branch and prints the JavaScript to run with
   Claude in Chrome's `javascript_tool` on the PR's page, which returns the markdown and clears the
   box, then `pane-upload.sh clean <branch>` deletes the branch. An error from the JavaScript is
   never worked around: a Chrome signed out of GitHub waits for the user to sign in, and text already
   in the box is the user's and stays.
-- Each picture goes at the start of the step it shows, never on the line with the number: that
-  line holds the number and one short clause naming what the picture shows, the picture follows
-  on its own line under it, indented to the step, and the step's text comes after the picture,
-  so the reader sees what to look for before acting. A recording goes the same way under the
-  first step it covers, as a bare attachment URL on its own line, which GitHub renders as a
-  player where a `[name](url)` link does not. Write the body back with `gh pr edit`.
-- Redo the set after every push that changes what is on screen, the way the prompts block is
-  refreshed, so no reviewer judges a stale picture, and rebuild the review page with it.
+- In the body, the review page is the link GitHub gives the HTML file, and the video follows under
+  its sentence as a bare attachment URL on its own line, which GitHub renders as a player where a
+  `[name](url)` link does not. In steps given elsewhere, each picture goes at the start of the step
+  it shows, never on the line with the number: that line holds the number and one short clause
+  naming what the picture shows, the picture follows on its own line under it, indented to the step,
+  and the step's text comes after the picture. Write the body back with `gh pr edit`.
+- Redo the pairs after every push that changes what is on screen, the way the prompts block is
+  refreshed, so no reviewer judges a stale picture, then rebuild the review page, attach it again
+  and put the new link in place of the old one.
 
 ## Issues
 

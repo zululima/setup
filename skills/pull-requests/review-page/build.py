@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds a pull request's review page: the steps of its How to verify?
-section exactly as GitHub holds them, its screenshots embedded, and the
+section exactly as GitHub holds them, its screenshots embedded, the
+before and after pictures of each screen it changes as sliders, and the
 review's own results, findings and added steps from an optional overlay.
 
 usage: build.py <owner/repo#n> [--out page.html] [--review overlay.json]
@@ -17,10 +18,15 @@ The overlay is JSON:
    "added_steps": [{"after": "<step id, or empty for before the first>",
                     "title": "...", "body": "..."}],
    "missed": [{"step": "<step id>", "text": "...", "fi": "..."}],
+   "compare": [{"title": "...", "body": "...", "before": "<png path or
+                attachment URL>", "after": "<the same>"}],
    "fi": {"<step id>": {"title": "...", "body": "..."},
           "section:<section slug>": {"title": "...", "note": "..."}}}
-Findings come first on the page, as steps, and each miss shows inside the
-step it concerns. A finding or a miss with "fixed": "<commit>" stays off
+Findings come first on the page, as steps, then the before and after pairs,
+steps with the ids compare-1, compare-2 and on, each a slider whose line
+the reader drags or moves with keys, so a PR without How to verify? steps
+still gets a page. Two PNGs of a pair must be the same size. Each miss
+shows inside the step it concerns. A finding or a miss with "fixed": "<commit>" stays off
 the page, since the reader has nothing left to do about it. With "fi" the
 page is in Finnish: every step needs its title and text there, and each
 miss its "fi", while the step's pictures come from the English step. Bodies are Markdown in the form the pull-requests skill
@@ -58,7 +64,11 @@ STRINGS = {
         "open_many": "%d open findings (%s), the first steps below.",
         "copy": "Copy", "address": "address", "enlarge": "Enlarge %s", "screenshot": "Screenshot",
         "into": "%s into %s", "head": "head %s", "by": "By %s", "built": "Review built %s",
+        "compare": "Before and after", "before_tag": "Before", "after_tag": "After",
+        "slider": "Before and after: %s",
         "js": {
+            "move": "move the line, arrow keys too", "showBefore": "before", "showAfter": "after",
+            "flip": "flip",
             "done": "done", "read": "read", "next": "next", "back": "back", "screenshot": "screenshot",
             "copies": "copies this", "noCommand": "This step has no command", "copied": "Copied",
             "selected": "Selected, press Cmd+C to copy", "noScreenshot": "This step has no screenshot",
@@ -77,7 +87,11 @@ STRINGS = {
         "open_many": "%d avointa havaintoa (%s), ensimmäiset vaiheet alla.",
         "copy": "Kopioi", "address": "osoite", "enlarge": "Suurenna %s", "screenshot": "Kuvakaappaus",
         "into": "%s haaraan %s", "head": "head %s", "by": "Tekijä %s", "built": "Koottu %s",
+        "compare": "Ennen ja jälkeen", "before_tag": "Ennen", "after_tag": "Jälkeen",
+        "slider": "Ennen ja jälkeen: %s",
         "js": {
+            "move": "siirrä viivaa, myös nuolinäppäimillä", "showBefore": "ennen", "showAfter": "jälkeen",
+            "flip": "vaihda",
             "done": "tehty", "read": "luettu", "next": "seuraava", "back": "edellinen", "screenshot": "kuva",
             "copies": "kopioi tämän", "noCommand": "Tässä vaiheessa ei ole komentoa", "copied": "Kopioitu",
             "selected": "Valittu, kopioi Cmd+C:llä", "noScreenshot": "Tässä vaiheessa ei ole kuvaa",
@@ -168,6 +182,51 @@ def render_image(tag):
         '<figure class="shot"><button type="button" class="zoom" aria-label="%s">'
         '<img src="%s" alt="%s"></button></figure>'
         % (html.escape(UI["enlarge"] % (alt or UI["screenshot"])), data, html.escape(alt))
+    )
+
+
+PICTURE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                 ".gif": "image/gif", ".webp": "image/webp"}
+
+
+def load_picture(src):
+    """A picture of a before and after pair, from a local file or an attachment,
+    as a data URI with its size when it is a PNG."""
+    if src.startswith("https://"):
+        data = fetch_image(src)
+        if not data:
+            sys.exit("compare: %s is no picture" % src)
+        raw = base64.b64decode(data.split(",", 1)[1])
+    else:
+        path = os.path.expanduser(src)
+        kind = PICTURE_TYPES.get(os.path.splitext(path)[1].lower())
+        if not kind:
+            sys.exit("compare: %s is no PNG, JPEG, GIF or WebP" % src)
+        with open(path, "rb") as f:
+            raw = f.read()
+        data = "data:%s;base64,%s" % (kind, base64.b64encode(raw).decode())
+    size = None
+    if raw[:8] == b"\x89PNG\r\n\x1a\n":
+        size = (int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big"))
+    return data, size
+
+
+def render_compare(n, entry):
+    before, before_size = load_picture(entry["before"])
+    after, after_size = load_picture(entry["after"])
+    if before_size and after_size and before_size != after_size:
+        sys.exit("compare %d: before is %dx%d and after %dx%d; capture both with the same clip"
+                 % ((n,) + before_size + after_size))
+    name = html.escape(re.sub("<[^>]+>", "", inline(entry["title"])))
+    return (
+        '<figure class="shot compare" style="--pos:50%%"><div class="compare-frame" role="slider" tabindex="0" '
+        'aria-label="%s" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">'
+        '<img class="c-before" src="%s" alt="%s"><img class="c-after" src="%s" alt="%s">'
+        '<span class="c-line" aria-hidden="true"></span>'
+        '<span class="c-tag c-tag-before" aria-hidden="true">%s</span>'
+        '<span class="c-tag c-tag-after" aria-hidden="true">%s</span></div></figure>'
+        % (html.escape(UI["slider"] % name), before, html.escape(UI["before_tag"]), after,
+           html.escape(UI["after_tag"]), html.escape(UI["before_tag"]), html.escape(UI["after_tag"]))
     )
 
 
@@ -365,6 +424,27 @@ def add_review_steps(sections, review):
             sys.exit("added step %d: no step %s" % (k, extra["after"]))
 
 
+def add_compare(sections, review):
+    """Each before and after pair as a step, ahead of the PR's own steps."""
+    entries = review.get("compare", [])
+    if not entries:
+        return
+    steps = []
+    for n, entry in enumerate(entries, 1):
+        figure = render_compare(n, entry)
+        steps.append(
+            {
+                "id": "compare-%d" % n,
+                "n": n,
+                "title": inline(entry["title"]),
+                "body": figure + render_blocks(dedent(entry.get("body", "").split("\n"))),
+                "shots": figure,
+            }
+        )
+    at = 1 if sections and sections[0]["slug"] == "review" else 0
+    sections.insert(at, {"slug": "compare", "title": UI["compare"], "note": "", "steps": steps})
+
+
 def still_open(entries):
     return [e for e in entries if not e.get("fixed")]
 
@@ -489,7 +569,7 @@ def render_review(review):
     )
 
 
-SHOT = re.compile(r'<figure class="shot">.*?</figure>', re.S)
+SHOT = re.compile(r'<figure class="shot[^"]*"[^>]*>.*?</figure>', re.S)
 
 
 def render_sections(sections):
@@ -588,13 +668,15 @@ def main():
     global UI
     UI = STRINGS["fi" if review.get("fi") else "en"]
     sections = parse_verify(pr["body"])
-    if not sections:
-        sys.exit("%s#%s has no How to verify? section" % (repo, number))
     if review:
         add_review_steps(sections, review)
+        add_compare(sections, review)
         add_findings(sections, review)
         translate(sections, review)
         add_missed(sections, review)
+    if not sections:
+        sys.exit("%s#%s has no How to verify? steps, and the overlay no before and after pairs"
+                 % (repo, number))
 
     with open(os.path.join(HERE, "template.html")) as f:
         page = f.read()

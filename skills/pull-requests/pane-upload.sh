@@ -59,7 +59,7 @@ push() {
   cat <<'EOF'
   const types = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
     webm: 'video/webm', mp4: 'video/mp4', mov: 'video/quicktime', zip: 'application/zip',
-    pdf: 'application/pdf' };
+    pdf: 'application/pdf', html: 'text/html' };
   const user = document.querySelector('meta[name="user-login"]')?.content;
   if (!user) return { error: 'the browser is signed out of GitHub', url: location.href };
   const input = document.getElementById('fc-new_comment_field');

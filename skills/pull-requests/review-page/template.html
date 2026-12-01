@@ -146,6 +146,17 @@ h3.sub { font-size: 0.95rem; margin: 14px 0 6px; }
 .zoom { display: block; width: fit-content; border: 1px solid var(--line); border-radius: 8px; padding: 0; overflow: hidden; cursor: zoom-in; background: var(--bg); max-width: 100%; }
 .zoom img { display: block; width: auto; height: auto; max-width: 100%; max-height: 60vh; }
 
+/* A before and after pair: the after picture lies on the before one and shows right of the line. */
+.compare-frame { position: relative; display: grid; width: fit-content; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.compare-frame > img { grid-area: 1 / 1; display: block; width: auto; height: auto; max-width: 100%; max-height: 60vh; pointer-events: none; -webkit-user-drag: none; }
+.compare .c-after { clip-path: inset(0 0 0 var(--pos)); }
+.c-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+.c-line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface); }
+.c-tag { position: absolute; top: 8px; font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 7px; border-radius: 999px; background: rgb(0 0 0 / 0.62); color: #fff; pointer-events: none; transition: opacity 0.15s; }
+.c-tag-before { left: 8px; }
+.c-tag-after { right: 8px; }
+.compare[data-side="after"] .c-tag-before, .compare[data-side="before"] .c-tag-after { opacity: 0; }
+
 #viewer { border: none; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
 #viewer::backdrop { background: rgb(0 0 0 / 0.78); }
 #viewer img { display: block; max-width: 96vw; max-height: 92vh; border-radius: 6px; cursor: zoom-out; }
@@ -233,8 +244,11 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
 
   function showKeys(el) {
     const keys = [["x", el.classList.contains("finding") ? UI.read : UI.done], ["j", UI.next], ["k", UI.back]];
+    if (el.querySelector(".compare")) keys.push([["h", "l"], UI.move], ["b", UI.showBefore], ["a", UI.showAfter], ["f", UI.flip]);
     if (el.querySelector(".zoom img")) keys.push(["o", UI.screenshot]);
-    hint.innerHTML = keys.map(([key, what]) => "<span><kbd>" + key + "</kbd> " + what + "</span>").join("");
+    hint.innerHTML = keys
+      .map(([key, what]) => "<span>" + [].concat(key).map((k) => "<kbd>" + k + "</kbd>").join(" ") + " " + what + "</span>")
+      .join("");
     el.querySelector(".step-title").after(hint);
     const bar = el.querySelector(".block .block-bar");
     if (bar) bar.insertBefore(copyHint, bar.querySelector(".copy"));
@@ -271,7 +285,8 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
   function fitShots() {
     const hintHeight = hint.isConnected ? hint.offsetHeight + parseFloat(getComputedStyle(hint).marginBottom) : 32;
     for (const el of steps) {
-      const imgs = [...el.querySelectorAll(".step-shots .zoom img")];
+      // A pair counts as one picture, its before half, and its after half takes the same width.
+      const imgs = [...el.querySelectorAll(".step-shots .zoom img, .step-shots .c-before")];
       if (!imgs.length || imgs.some((img) => !img.naturalWidth)) continue;
       const main = el.querySelector(".step-main");
       const head = el.querySelector(".step-head");
@@ -305,8 +320,11 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
       for (const img of imgs) {
         // Text too long for the window keeps a small picture and scrolls.
         const width = Math.max(best.scale * img.naturalWidth, Math.min(best.w, MAX_SCALE * img.naturalWidth, (160 * img.naturalWidth) / img.naturalHeight));
-        img.style.width = Math.floor(width) + "px";
-        img.style.maxHeight = "none";
+        const twin = img.classList.contains("c-before") ? img.parentElement.querySelector(".c-after") : null;
+        for (const each of twin ? [img, twin] : [img]) {
+          each.style.width = Math.floor(width) + "px";
+          each.style.maxHeight = "none";
+        }
       }
     }
   }
@@ -366,12 +384,47 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
   });
   viewer.addEventListener("click", () => viewer.close());
 
+  function setPos(fig, pos) {
+    fig.pos = Math.max(0, Math.min(100, Math.round(pos)));
+    fig.style.setProperty("--pos", fig.pos + "%");
+    fig.dataset.side = fig.pos === 0 ? "after" : fig.pos === 100 ? "before" : "";
+    fig.querySelector(".compare-frame").setAttribute("aria-valuenow", fig.pos);
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    const frame = e.target.closest(".compare-frame");
+    if (!frame || e.button !== 0) return;
+    const fig = frame.closest(".compare");
+    const move = (ev) => {
+      const box = frame.getBoundingClientRect();
+      setPos(fig, ((ev.clientX - box.left) / box.width) * 100);
+    };
+    const stop = () => {
+      frame.removeEventListener("pointermove", move);
+      frame.removeEventListener("pointerup", stop);
+      frame.removeEventListener("pointercancel", stop);
+    };
+    frame.setPointerCapture(e.pointerId);
+    move(e);
+    frame.addEventListener("pointermove", move);
+    frame.addEventListener("pointerup", stop);
+    frame.addEventListener("pointercancel", stop);
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     if (viewer.open) return;
     const here = focus >= 0 ? steps[focus] : null;
     const pick = () => toast(UI.pick);
+    const fig = e.target.closest(".compare") || (here && here.querySelector(".compare"));
+    const slide = { h: -10, ArrowLeft: -10, l: 10, ArrowRight: 10 }[e.key];
+    const to = { b: 100, a: 0 }[e.key];
+    if (fig && (slide || to !== undefined || e.key === "f")) {
+      setPos(fig, slide ? fig.pos + slide : to !== undefined ? to : fig.pos >= 50 ? 0 : 100);
+      e.preventDefault();
+      return;
+    }
     switch (e.key) {
       case "j": setFocus(focus + 1, true); break;
       case "k": setFocus(focus < 0 ? 0 : focus - 1, true); break;
@@ -383,12 +436,13 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
     e.preventDefault();
   });
 
+  for (const fig of document.querySelectorAll(".compare")) setPos(fig, 50);
   for (const id of local("done") || []) done.add(id);
   paint();
   fitShots();
   addEventListener("resize", fitShots);
   document.fonts.ready.then(fitShots);
-  for (const img of document.querySelectorAll(".zoom img")) img.addEventListener("load", fitShots);
+  for (const img of document.querySelectorAll(".zoom img, .compare img")) img.addEventListener("load", fitShots);
   // Start on the first step not done, so c and x work without a j first.
   const first = steps.findIndex((el) => !done.has(el.dataset.id));
   setFocus(first < 0 ? 0 : first, first > 0);

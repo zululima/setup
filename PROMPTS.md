@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give a draft PR its story video too
+## Show a PR's screens as before and after sliders
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> in future prs. how to verify not needed anymore i assume claude can
+> infer the how to verify steps on their own based on the project
+> context? could it be possible instead to show like a before and after
+> slider in the html you give. shortcuts shoudl also be possible to use
+> insteda of just sliding. its alirght if the pr gives instrcutions to
+> launchign the html. i assume building the html would require some
+> command line tools too. tell me if not. also put correct label(s) now
+> and in the future. [questions and an ask about one pull request left
+> out]
+
+## Give a draft PR its story video too
+
+2026-12-01, commit [338681e](https://github.com/zululima/setup/commit/338681e2a54324ac25114b2614b25e807c80a02c), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
