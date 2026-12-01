@@ -31,10 +31,10 @@ const RETRY = 600_000
 const STALE = 60_000
 // A sidebar row starts its text about 36 px in and keeps about 76 px at its
 // end for a pull request badge, the count beside it and an unread dot, and a
-// capital or digit takes about 9.5 px: 32 characters on the widest sidebar,
+// title's character takes 6 to 7 px: 44 characters on the widest sidebar,
 // 420 px. 16 fit the narrowest sidebar in use, and fewer say too little.
 const ROW_RESERVE = 112
-const CAPITAL = 9.5
+const CHARACTER = 7
 const FEWEST_TITLE = 16
 // The labels of the usage card and of plan-limits.sh, which keep a window
 // apart from the per-model weekly ones.
@@ -420,7 +420,7 @@ const mostTitle = async ($: EngineInterface) => {
         .read(`${dir}/Claude/config.json`)
         .then(text => (JSON.parse(text) as AppConfig).bootFrameLayout?.sidebarWidth)
         .catch(() => undefined)
-      if (typeof width === 'number') return Math.max(FEWEST_TITLE, Math.floor((width - ROW_RESERVE) / CAPITAL))
+      if (typeof width === 'number') return Math.max(FEWEST_TITLE, Math.floor((width - ROW_RESERVE) / CHARACTER))
     }
   } catch {}
 

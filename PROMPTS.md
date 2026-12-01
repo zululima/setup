@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: no gear for started sessions, titles fit the sidebar
+## usage mod: count 7 px a title character, not 9.5
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> are the titles good now? i still have leftover room so im thinking
+> should i drag it away or let you try again
+
+Reply: Every title fits, and the longest row still has room for about 15 more characters. The mod's limit assumes each character is as wide as a capital or digit, about 9.5 pt, but these titles average about 7 pt.
+
+**7.** (answer to: will you drag the sidebar narrower, so I set the limit to fit it?)
+> no ill just drag it narrower if your titles have no more to show at
+> given time
+
+## usage mod: no gear for started sessions, titles fit the sidebar
+
+2026-12-01, commit [30b405a](https://github.com/zululima/setup/commit/30b405aae7fd8c41d3b16e2c0f89a791efecb913), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > maybe after a succesful session spawn dont show cogwheel? also now

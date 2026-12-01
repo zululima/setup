@@ -549,7 +549,7 @@ apply to one repository belong in that repository's project memory.
   skipped when the current title still fits. An issue or pull request in a title is IS or PR and its
   number, as in IS 176 or PR 220, never a bare #176, which says neither, and a session with both
   names both, issue first, as in IS 291 PR 294 kellot. A title stays within what the machine's
-  sidebar shows, 32 characters at its widest and never under 16, not counting the emoji the `usage`
+  sidebar shows, 44 characters at its widest and never under 16, not counting the emoji the `usage`
   mod puts before it, and fewer when capitals or digits fill it: a pull request badge, the count
   beside it and an unread dot take room at the end of a row. The `usage` mod refuses a rename to a
   longer title, and to one that Cmd+K would list another session for as well: every word of it part

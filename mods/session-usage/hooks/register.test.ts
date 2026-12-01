@@ -612,7 +612,7 @@ test('keeps the mark on a rename Claude makes', async ($, on) => {
 
 test('refuses a title longer than the sidebar shows, the emoji not counted', async ($, on) => {
   const asked: string[] = []
-  let width: number | undefined = 420
+  let width: number | undefined = 336
   on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
   on('fs.read', ($, e) =>
     e.path === '/me/.config/Claude/config.json' && width !== undefined
@@ -632,6 +632,10 @@ test('refuses a title longer than the sidebar shows, the emoji not counted', asy
   )
   expect((await rename(`${ICE} IS 291 PR 294 kellot ja säännöt!`)).deny).toBeUndefined()
   expect(asked).toEqual([`${ICE} IS 291 PR 294 kellot ja säännöt!`])
+
+  // The widest sidebar, 420 px, holds 44.
+  width = 420
+  expect((await rename(`${'a'.repeat(45)}`)).deny).toBe('The title is 45 characters. Keep it within 44, the emoji not counted.')
 
   // The narrowest sidebar, and a machine whose app keeps no width, hold 16.
   width = 216
