@@ -20,12 +20,15 @@ The overlay is JSON:
    "missed": [{"step": "<step id>", "text": "...", "fi": "..."}],
    "compare": [{"title": "...", "body": "...", "before": "<png path or
                 attachment URL>", "after": "<the same>"}],
+   "shots": {"<step id>": ["<png path or attachment URL>"]},
    "fi": {"<step id>": {"title": "...", "body": "..."},
           "section:<section slug>": {"title": "...", "note": "..."}}}
 Findings come first on the page, as steps, then the before and after pairs,
 steps with the ids compare-1, compare-2 and on, each a slider whose line
 the reader drags or moves with keys, so a PR without How to verify? steps
-still gets a page. Two PNGs of a pair must be the same size. Each miss
+still gets a page. Two PNGs of a pair must be the same size. "shots" gives
+a step of the PR its pictures, which the PR body leaves to this page, and
+a line of the body that links the attached page itself stays off it. Each miss
 shows inside the step it concerns. A finding or a miss with "fixed": "<commit>" stays off
 the page, since the reader has nothing left to do about it. With "fi" the
 page is in Finnish: every step needs its title and text there, and each
@@ -67,19 +70,19 @@ STRINGS = {
         "compare": "Before and after", "before_tag": "Before", "after_tag": "After",
         "slider": "Before and after: %s",
         "js": {
-            "left": "left", "right": "right", "up": "up", "down": "down",
+            "left": "left arrow", "right": "right arrow", "untick": "untick",
             "showBefore": "before", "showAfter": "after", "flip": "flip",
-            "done": "done", "read": "read", "next": "next", "back": "back", "screenshot": "screenshot",
+            "done": "done, next", "read": "read, next", "back": "back", "screenshot": "screenshot",
             "copies": "copies this", "noCommand": "This step has no command", "copied": "Copied",
             "selected": "Selected, press Cmd+C to copy", "noScreenshot": "This step has no screenshot",
-            "pick": "Press j to pick a step first", "count": "%n of %t done",
+            "pick": "Press Enter to pick a step first", "count": "%n of %t done",
             "noStorage": "This view cannot keep progress; ticks last until the page closes.",
         },
     },
     "fi": {
         "steps": "Vaiheet", "step": "Vaihe %d", "added": "Katselmoinnin lisäämä",
         "finding": "Havainto %d, %s", "severity": {"high": "vakava", "medium": "keskitason", "low": "vähäinen"},
-        "done_label": "Tehty: %s", "findings": "Havainnot",
+        "done_label": "Valmis: %s", "findings": "Havainnot",
         "findings_note": "Lue nämä ennen käsin tehtäviä vaiheita, niin muutoksia voi pyytää ensin.",
         "go_to_step": "Siirry vaiheeseen, jossa se näkyy", "missed": "PR:stä puuttui",
         "before": "Ennen vaiheita", "failed": "Epäonnistui", "not_run": "Ei ajettu",
@@ -90,12 +93,12 @@ STRINGS = {
         "compare": "Ennen ja jälkeen", "before_tag": "Ennen", "after_tag": "Jälkeen",
         "slider": "Ennen ja jälkeen: %s",
         "js": {
-            "left": "vasen", "right": "oikea", "up": "ylös", "down": "alas",
+            "left": "vasen nuoli", "right": "oikea nuoli", "untick": "rasti pois",
             "showBefore": "ennen", "showAfter": "jälkeen", "flip": "vaihda",
-            "done": "tehty", "read": "luettu", "next": "seuraava", "back": "edellinen", "screenshot": "kuva",
+            "done": "valmis ja seuraava", "read": "luettu ja seuraava", "back": "edellinen", "screenshot": "kuva",
             "copies": "kopioi tämän", "noCommand": "Tässä vaiheessa ei ole komentoa", "copied": "Kopioitu",
             "selected": "Valittu, kopioi Cmd+C:llä", "noScreenshot": "Tässä vaiheessa ei ole kuvaa",
-            "pick": "Valitse vaihe ensin j:llä", "count": "%n / %t tehty",
+            "pick": "Valitse vaihe ensin Enterillä", "count": "%n / %t valmis",
             "noStorage": "Tämä näkymä ei voi tallentaa edistymistä, rastit säilyvät kunnes sivu suljetaan.",
         },
     },
@@ -317,6 +320,9 @@ def dedent(lines):
     return [l[cut:] if len(l) >= cut else l.lstrip(" ") for l in lines]
 
 
+PAGE_LINK = re.compile(r"https://github\.com/user-attachments/files/\S+\.html\)")
+
+
 def parse_verify(body):
     """Sections of the How to verify? part, each with its note and steps."""
     body = re.sub(r"<!--.*?-->", "", body.replace("\r\n", "\n"), flags=re.S)
@@ -336,6 +342,8 @@ def parse_verify(body):
 
     in_fence = False
     for line in part.split("\n"):
+        if not in_fence and PAGE_LINK.search(line):
+            continue
         if line.strip().startswith("```"):
             in_fence = not in_fence
         heading = None if in_fence else re.match(r"^###+\s+(.*)$", line)
@@ -422,6 +430,25 @@ def add_review_steps(sections, review):
                 break
         else:
             sys.exit("added step %d: no step %s" % (k, extra["after"]))
+
+
+def add_shots(sections, review):
+    by_id = {s["id"]: s for section in sections for s in section["steps"]}
+    for step_id, sources in review.get("shots", {}).items():
+        if step_id not in by_id:
+            sys.exit("shots: no step %s" % step_id)
+        figures = ""
+        for src in sources:
+            data, _ = load_picture(src)
+            alt = os.path.splitext(os.path.basename(src))[0]
+            figures += (
+                '<figure class="shot"><button type="button" class="zoom" aria-label="%s">'
+                '<img src="%s" alt="%s"></button></figure>'
+                % (html.escape(UI["enlarge"] % alt), data, html.escape(alt))
+            )
+        step = by_id[step_id]
+        step["shots"] = figures + step["shots"]
+        step["body"] = figures + step["body"]
 
 
 def add_compare(sections, review):
@@ -669,6 +696,7 @@ def main():
     UI = STRINGS["fi" if review.get("fi") else "en"]
     sections = parse_verify(pr["body"])
     if review:
+        add_shots(sections, review)
         add_review_steps(sections, review)
         add_compare(sections, review)
         add_findings(sections, review)

@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: count 7 px a title character, not 9.5
+## Tick review steps with Enter and keep pictures off the PR body
 
 2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> dont show ylös or alas. also enter should go forward not mark as
+> done. also its probably valmis and not tehty. also are you sure its
+> vasen oikea in `` should there be a better way to indicate keyboard up
+> etc. also shift enter should go up. replace j and k with enter and
+> shift enter. maybe x for unchecking but enter should by default check
+> ready. also pr descr still has the screenshots dont incldue those.
+> they go to the local review. is python the most optimal one to build
+> that? [an ask about one project's milestone left out] description
+> dont render video?
+
+## usage mod: count 7 px a title character, not 9.5
+
+2026-12-01, commit [df5bba9](https://github.com/zululima/setup/commit/df5bba980204016224046582dad395b0714de564), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > are the titles good now? i still have leftover room so im thinking
@@ -9341,6 +9356,7 @@ Stop, add it to dotclaude?)
 - cs: computer science
 - cuz: because
 - dec: December
+- descr: description
 - dev: developer
 - dev: the default branch of the repository in question
 - dir: directory

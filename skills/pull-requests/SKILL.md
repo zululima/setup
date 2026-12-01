@@ -313,23 +313,25 @@ GitHub.
   adds to the checkout's `.git/info/exclude` so git never sees it, and it is a local file, never an
   Artifact. The script takes the steps of the PR body's How to verify? as GitHub holds them, embeds
   the PR's screenshots, downloaded with the `gh` token, and adds from the overlay the review's
-  results, its findings, the steps it adds and the before and after pairs, each a step with a slider
-  whose line the reader drags, or takes all the way with the arrow keys, the left one showing the
-  after picture whole and the right one the before picture, while `f` flips between the two. The up
-  and down arrows move between steps as `k` and `j` do. The findings come first, as steps, so the
-  reader can request changes before the manual pass, then the pairs. A finding fixed during the
-  review carries `fixed` with its commit and stays off the page, since the reader has nothing left
-  to do about it; the reply names the fix. A result's name says in plain words what ran, such as
-  manual steps replayed by a script, and its detail is a few words, what ran on which head with what
-  count, such as 119 of 119 on abc1234, and the script refuses a longer one. The browser tab reads
-  Review PR and the number, with a tick for an icon. Checks that failed or did not run and the count
-  of open findings go in a box above the steps, and a review where all is well shows none. The page
-  numbers its steps from 1 across all sections and opens on the first step not done, so its keys
-  work at once. `j` and `k` move to the next or the previous step and scroll it to the top of the
-  window, alone on the screen with nothing of the steps before or after it in view, and a section's
-  first step brings the section's heading and note along. `x` ticks it and moves on to the next one,
-  or clears a tick and stays, `c` copies its first command or address and `o` opens its screenshot.
-  The current step lists these keys under its title and its first block says that `c` copies it, so
+  results, its findings, the steps it adds, the pictures its `shots` gives a step of the PR, whose
+  body holds none, and the before and after pairs, each a step with a slider whose line the reader
+  drags, or takes all the way with the arrow keys, the left one showing the after picture whole and
+  the right one the before picture, while `f` flips between the two. The findings come first, as
+  steps, so the reader can request changes before the manual pass, then the pairs. A finding fixed
+  during the review carries `fixed` with its commit and stays off the page, since the reader has
+  nothing left to do about it; the reply names the fix. A result's name says in plain words what
+  ran, such as manual steps replayed by a script, and its detail is a few words, what ran on which
+  head with what count, such as 119 of 119 on abc1234, and the script refuses a longer one. The
+  browser tab reads Review PR and the number, with a tick for an icon. Checks that failed or did not
+  run and the count of open findings go in a box above the steps, and a review where all is well
+  shows none. The page numbers its steps from 1 across all sections and opens on the first step not
+  done, so its keys work at once. Enter ticks the step and moves to the next one, and Shift+Enter
+  moves to the previous one, each scrolled to the top of the window, alone on the screen with
+  nothing of the steps before or after it in view, and a section's first step brings the section's
+  heading and note along. The up and down arrows move the same way without a tick, `x` clears a tick
+  or sets one and stays, `c` copies the step's first command or address and `o` opens its
+  screenshot. The current step lists these keys under its title, the up and down arrows aside, with
+  the arrow keys drawn as arrows rather than named, and its first block says that `c` copies it, so
   the page has no key list of its own. The steps take the whole width of the window, under the PR's
   name, which scrolls away, and a thin progress bar, which stays. A step's screenshots are as large
   as the window allows: the page tries the step's text beside them and under them in columns, keeps
@@ -479,12 +481,14 @@ GitHub.
   box, then `pane-upload.sh clean <branch>` deletes the branch. An error from the JavaScript is
   never worked around: a Chrome signed out of GitHub waits for the user to sign in, and text already
   in the box is the user's and stays.
-- In the body, the review page is the link GitHub gives the HTML file, and the video follows under
-  its sentence as a bare attachment URL on its own line, which GitHub renders as a player where a
-  `[name](url)` link does not. In steps given elsewhere, each picture goes at the start of the step
-  it shows, never on the line with the number: that line holds the number and one short clause
-  naming what the picture shows, the picture follows on its own line under it, indented to the step,
-  and the step's text comes after the picture. Write the body back with `gh pr edit`.
+- In the body, the review page is the link GitHub gives the HTML file, on the line that says to
+  download it, and the video follows under a sentence of its own as a bare attachment URL in a
+  paragraph of its own, with a blank line before and after it, above any steps: GitHub renders that
+  as a player, and a URL on the line under text, or a `[name](url)` link, as a link. In steps given
+  elsewhere, each picture goes at the start of the step it shows, never on the line with the number:
+  that line holds the number and one short clause naming what the picture shows, the picture follows
+  on its own line under it, indented to the step, and the step's text comes after the picture. Write
+  the body back with `gh pr edit`.
 - Redo the pairs after every push that changes what is on screen, the way the prompts block is
   refreshed, so no reviewer judges a stale picture, then rebuild the review page, attach it again
   and put the new link in place of the old one.

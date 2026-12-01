@@ -160,6 +160,7 @@ h3.sub { font-size: 0.95rem; margin: 14px 0 6px; }
 #viewer { border: none; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
 #viewer::backdrop { background: rgb(0 0 0 / 0.78); }
 #viewer img { display: block; max-width: 96vw; max-height: 92vh; border-radius: 6px; cursor: zoom-out; }
+kbd svg { vertical-align: -1px; }
 kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--bg); }
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
 .toast.show { opacity: 1; }
@@ -242,12 +243,20 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
     for (const el of fills) el.style.width = (steps.length ? (n / steps.length) * 100 : 0) + "%";
   }
 
+  const ARROWS = { ArrowLeft: "M10.5 6h-9M5 2.5 1.5 6 5 9.5", ArrowRight: "M1.5 6h9M7 2.5 10.5 6 7 9.5" };
+
+  function kbd(key) {
+    if (!ARROWS[key]) return "<kbd>" + key + "</kbd>";
+    return '<kbd aria-label="' + (key === "ArrowLeft" ? UI.left : UI.right) + '"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">'
+      + '<path d="' + ARROWS[key] + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></kbd>';
+  }
+
   function showKeys(el) {
-    const keys = [["x", el.classList.contains("finding") ? UI.read : UI.done], [["j", UI.down], UI.next], [["k", UI.up], UI.back]];
-    if (el.querySelector(".compare")) keys.push([UI.left, UI.showAfter], [UI.right, UI.showBefore], ["f", UI.flip]);
+    const keys = [["Enter", el.classList.contains("finding") ? UI.read : UI.done], [["Shift", "Enter"], UI.back], ["x", UI.untick]];
+    if (el.querySelector(".compare")) keys.push(["ArrowLeft", UI.showAfter], ["ArrowRight", UI.showBefore], ["f", UI.flip]);
     if (el.querySelector(".zoom img")) keys.push(["o", UI.screenshot]);
     hint.innerHTML = keys
-      .map(([key, what]) => "<span>" + [].concat(key).map((k) => "<kbd>" + k + "</kbd>").join(" ") + " " + what + "</span>")
+      .map(([key, what]) => "<span>" + [].concat(key).map(kbd).join(" ") + " " + what + "</span>")
       .join("");
     el.querySelector(".step-title").after(hint);
     const bar = el.querySelector(".block .block-bar");
@@ -381,6 +390,8 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
       const i = steps.findIndex((el) => el.dataset.id === jump.dataset.step);
       if (i >= 0) setFocus(i, true);
     }
+    // A clicked button would take the next Enter for itself.
+    if (e.target.closest("button")) e.target.closest("button").blur();
   });
   viewer.addEventListener("click", () => viewer.close());
 
@@ -415,6 +426,7 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.closest("input, textarea, select, [contenteditable]")) return;
     if (viewer.open) return;
+    if (e.key === "Enter" && (e.isComposing || e.target.closest("a, button"))) return;
     const here = focus >= 0 ? steps[focus] : null;
     const pick = () => toast(UI.pick);
     // The arrows take the line all the way, so the after picture shows whole on the left one.
@@ -426,9 +438,17 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
       return;
     }
     switch (e.key) {
-      case "j": case "ArrowDown": setFocus(focus + 1, true); break;
-      case "k": case "ArrowUp": setFocus(focus < 0 ? 0 : focus - 1, true); break;
-      case "x": if (!here) pick(); else if (toggle(focus)) setFocus(focus + 1, true); break;
+      case "Enter":
+        if (e.shiftKey) setFocus(focus < 0 ? 0 : focus - 1, true);
+        else if (!here) setFocus(0, true);
+        else {
+          if (!done.has(here.dataset.id)) toggle(focus);
+          setFocus(focus + 1, true);
+        }
+        break;
+      case "ArrowDown": setFocus(focus + 1, true); break;
+      case "ArrowUp": setFocus(focus < 0 ? 0 : focus - 1, true); break;
+      case "x": if (here) toggle(focus); else pick(); break;
       case "c": if (here) copyFrom(here); else pick(); break;
       case "o": if (here) openImage(here); else pick(); break;
       default: return;
