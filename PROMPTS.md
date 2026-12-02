@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## review page: refuse a page of the user's own PR without pairs
+## Check a field's limit against what holds it
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.**
+> surely theres some maximum 1pass and proton can store as password
+> hash can match or no?
+
+## review page: refuse a page of the user's own PR without pairs
+
+2026-12-02, commit [0dbdef9](https://github.com/zululima/setup/commit/0dbdef9875be5693b237697ccd0f06d6a0db7ceb), model claude-opus-5-5, effort xhigh.
 
 **10.**
 > the review page didnt have sliders. [an ask about a downstream pull
