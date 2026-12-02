@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Write a handoff note before archiving a session
+## pull-requests: drop the verify heading, follow the repo's PR language
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> pull request descriptions should be in finnish. remove in the futrue
+> and now the how to verify title its too big. closes has to be
+> probably still in englihs. [asks about a downstream project's issues
+> and review left out]
+
+## Write a handoff note before archiving a session
+
+2026-12-02, commit [f57d7b9](https://github.com/zululima/setup/commit/f57d7b9b5e7acc5280e4db6a51762e70d9a612df), model claude-opus-5-5, effort xhigh.
 
 **1.** [an ask about a downstream project left out] 2. [an ask about a downstream project left out] 3. [an ask about a downstream project left out] 4. (answer to: have you sent the image?)
 > Done

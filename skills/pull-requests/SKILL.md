@@ -163,12 +163,12 @@ GitHub.
   `PULL_REQUEST_TEMPLATE/` directory, and the same names at the repository root and under
   `docs/`. Keep the template's headings, comments and order, apart from the summary and the issue
   links, which go to the top as above, and answer each section briefly, apart from a section on
-  verifying the change, which How to verify below fills. A section that asks a yes/no question with
-  a checkbox for each answer, such as "Added tests?" or "Is documentation up-to-date?", keeps only
-  the box that applies, ticked, and the other box's line is deleted rather than left empty: nothing
-  more when the answer is yes, one sentence saying why when it is no. `gh pr create` applies the
-  template only when it composes the body interactively. `--body` and `--body-file` replace it
-  silently, so the body file has to contain the template text.
+  verifying the change, which How to verify below fills without its heading. A section that asks a
+  yes/no question with a checkbox for each answer, such as "Added tests?" or "Is documentation
+  up-to-date?", keeps only the box that applies, ticked, and the other box's line is deleted rather
+  than left empty: nothing more when the answer is yes, one sentence saying why when it is no. `gh
+  pr create` applies the template only when it composes the body interactively. `--body` and
+  `--body-file` replace it silently, so the body file has to contain the template text.
 - To change the body, read the live one into a file with `printf '%s' "$(gh pr view <n> --json body
   --jq .body)" > <file>`, edit it there, write it back with `gh pr edit <n> --body-file <file>`, and
   re-read to confirm. The command substitution drops the newline `--jq` prints after the body, which
@@ -190,11 +190,12 @@ GitHub.
   template's section on verifying the change, where it has one, holds only the video of a PR that
   changes what a page shows, as Screenshots and recordings says, and a discovery made while building
   it that no such source gives, such as a data state the seed lacks or a backend quirk the check
-  runs into, in a sentence or two, never as a step. A PR with neither leaves the section out,
-  heading included. The steps the session works out go into the overlay of the PR's review page,
-  which stays a local file and never goes into the PR, since GitHub serves an attached HTML file as
-  a download. The rest of this section holds for those steps, for steps given in chat and for
-  checking the steps of a PR another author opened.
+  runs into, in a sentence or two, never as a step. They stand where the section stood, without its
+  heading and the comment under it, since a heading is too large for a sentence or two. A PR with
+  neither leaves the section out. The steps the session works out go into the overlay of the PR's
+  review page, which stays a local file and never goes into the PR, since GitHub serves an attached
+  HTML file as a download. The rest of this section holds for those steps, for steps given in chat
+  and for checking the steps of a PR another author opened.
 - Test steps for a change under review, on its review page or given in chat, end with the last
   check. No step switches the checkout back to the branch it was on before: the next review's
   checkout replaces the branch anyway, and where to go next is the reader's call. Automated checks
@@ -276,11 +277,15 @@ GitHub.
   change answers, before what the reader does or should see. A command step says what its check
   proves about the change.
 - The review page is in Finnish, for the people who read it. The PR body, its steps and everything
-  else an agent reads or works from stay English, since models work best in English: the session
-  writes the steps in English as above, then once per build translates each step's title and text,
-  and each finding and added step, into the overlay's `fi`, as `build.py` describes, keeping
-  commands, addresses and values in their blocks as they are. The translation is only for the page:
-  no session reads it or the page back, and a later build translates the English again.
+  else an agent reads or works from stay English, since models work best in English, unless the
+  repository's agent instructions give the PR description another language: then the summary, the
+  list of changes and the notes under them are in that language, written in it from the facts, while
+  the closing line keeps GitHub's English keyword, the only kind that closes an issue, and quoted
+  prompts stay as typed. For the steps on the page, the session writes the steps in English as
+  above, then once per build translates each step's title and text, and each finding and added step,
+  into the overlay's `fi`, as `build.py` describes, keeping commands, addresses and values in their
+  blocks as they are. The translation is only for the page: no session reads it or the page back,
+  and a later build translates the English again.
 - Where someone else reviews the repository's PRs, as its project memory or the user says, the user
   still checks the change by hand first, so the session builds the page and the reply ends with its
   address as for any other PR. Before opening the PR, the session reads the project memory note on
