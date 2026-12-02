@@ -526,12 +526,6 @@
           },
           {
             "type": "command",
-            "command": "\"$HOME/.claude/hooks/finished-banner.sh\"",
-            "timeout": 30,
-            "async": true
-          },
-          {
-            "type": "command",
             "command": "\"$HOME/.claude/hooks/verify-gate.sh\"",
             "timeout": 900
           },

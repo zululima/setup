@@ -233,7 +233,6 @@ mirrored=(
   hooks/chrome-tabs-lost.sh
   hooks/energy-session-pid.sh
   hooks/usage-waiting.sh
-  hooks/finished-banner.sh
   hooks/local-review-start.sh
   hooks/sync-conflicts.sh
   hooks/plan-limits.sh

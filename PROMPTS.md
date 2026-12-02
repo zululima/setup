@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Copy a session's id from list_sessions before a send or link
+## Remove the finished-banner Stop hook
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> pls these are still coming in
+
+## Copy a session's id from list_sessions before a send or link
+
+2026-12-02, commit [7850b76](https://github.com/zululima/setup/commit/7850b76ee877c9bef1b05bccf583fc88c28135a5), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [27b102b](https://github.com/zululima/setup/commit/27b102be9389750bc51481b956fdba27e2348237).
 
