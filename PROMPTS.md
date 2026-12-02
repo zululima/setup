@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Describe installing in a docs page, size the preview and banner
+## Search news and Hacker News before calling a name unreal
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> "nvdriver" isn't a real thing. please next time read the news or
+> hackernews before saying stuff like this
+
+## Describe installing in a docs page, size the preview and banner
+
+2026-12-02, commit [c804013](https://github.com/zululima/setup/commit/c804013c386916831f8c25c6391254f2738e08af), model claude-opus-5-5, effort xhigh.
 
 **66.** Quoted under [437c3d9](https://github.com/zululima/setup/commit/437c3d99b19422336c935ed4c729cf4ad9cae444).
 

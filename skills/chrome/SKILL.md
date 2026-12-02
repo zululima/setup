@@ -15,7 +15,9 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   opens Chrome another way, since Chrome then puts its window on top. Nor does a session open a
   tab or load a page in Chrome through AppleScript, which brings Chrome to the front as well.
   Claude in Chrome's own tools leave Chrome behind the app the user is in, but the tab they open or
-  load can become the one the user's Chrome window shows. It then calls
+  load can become the one the user's Chrome window shows. Starting Chrome for browser work, and a
+  tab or window that Claude in Chrome's own tools open, are not a window of its own that
+  `~/.claude/CLAUDE.md` asks about first. The session then calls
   `list_connected_browsers` for up to a minute until it lists a browser, and tries before that are
   no failures. When the extension is still not connected, the reply gives its install page and the
   step to sign in to it from Chrome's side panel, and the browser step waits for that, never moving
