@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## models: read the section again before asking under it
+
+2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**29.**
+> again the cmd enter should be the correct model effort without caring
+> about usage. [a pick of a model for other work left out]
+
 ## Remove the finished-banner Stop hook
 
-2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-02, commit [132f64a](https://github.com/zululima/setup/commit/132f64a086a4393e0085c357eaa8d8f537cf2711), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > pls these are still coming in
