@@ -17,7 +17,7 @@ cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)"
 cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
 
 cmd="${cmd%%<<*}"
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 cmd="$(printf '%s\n' "$cmd" | sed -E \
   -e 's/"\$\{?HOME\}?(\/\*?)?"/$HOME\1/g' -e 's/\$\{HOME\}/$HOME/g' \
   -e "s/'[^']*'/Q/g" -e 's/"[^"]*"/Q/g')"

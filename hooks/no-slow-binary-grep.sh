@@ -12,7 +12,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 cmd="$(jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0
 case "$cmd" in *grep*) ;; *) exit 0 ;; esac
 cmd="${cmd%%<<*}"
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 cmd="$(printf '%s\n' "$cmd" | sed -E \
   -e "s/'(\\.|\\[[^]']*\\])\\\\?\\{[^']*'/@W@/g" \
   -e 's/"(\.|\[[^]"]*\])\\?\{[^"]*"/@W@/g' \

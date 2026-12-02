@@ -12,7 +12,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 cmd="$(jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0
 [ -n "$cmd" ] || exit 0
 cmd="${cmd%%<<*}"
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 cmd="$(printf '%s\n' "$cmd" | sed -E "s/'[^']*'/_/g; s/\"[^\"]*\"/_/g")"
 
 sp='[[:space:]]'

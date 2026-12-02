@@ -22,7 +22,7 @@ cmd="$(printf '%s\n' "$cmd" | awk '
     if (match(line, /<<-?[ \t]*["'\'']?[A-Za-z_][A-Za-z0-9_]*["'\'']?/)) {
       d = substr(line, RSTART, RLENGTH); tabs = (d ~ /^<<-/)
       sub(/^<<-?[ \t]*/, "", d); gsub(/["'\'']/, "", d); delim = d; skip = 1 } }')"
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 
 hit=""
 case "$cmd" in

@@ -15,7 +15,7 @@ set -u
 command -v jq >/dev/null 2>&1 || exit 0
 cmd="$(jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0
 [ -n "$cmd" ] || exit 0
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 
 printf '%s\n' "$cmd" | grep -Eqi 'pass|pwd|secret|token|key|auth|://|sk-|_pat_|gh[pousr]_|glpat|npm_|xox|sbp_|_live_|figd_|eyJ|BEGIN|-u' || exit 0
 

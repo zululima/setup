@@ -19,7 +19,7 @@ case "$cmd" in
 esac
 cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
 cmd="${cmd%%<<*}"
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 
 targets="$(printf '%s' "$cmd" | awk '
   BEGIN { RS = "\001" }

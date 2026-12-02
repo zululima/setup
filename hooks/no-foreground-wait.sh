@@ -20,7 +20,7 @@ case "$timeout" in '' | *[!0-9]*) timeout=120000 ;; esac
 [ "$timeout" -le 60000 ] && exit 0
 cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0
 cmd="${cmd%%<<*}"
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 cmd="${cmd//$'\n'/;}"
 task='tasks/[[:alnum:]_-]+\.output'
 printf '%s\n' "$cmd" | grep -Eq "$task" || exit 0

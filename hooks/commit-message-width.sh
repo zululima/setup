@@ -18,7 +18,7 @@ case "$cmd" in
 esac
 cwd="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
 head="${cmd%%<<*}"
-head="${head//$'\\\n'/ }"
+head="${head//\\$'\n'/ }"
 
 sp='[[:space:]]'
 token="(\"[^\"]*\"|'[^']*'|[^[:space:];&|()]+)"

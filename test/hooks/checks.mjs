@@ -1358,45 +1358,6 @@ esac`)
     ]
   }],
 
-  ['finished-banner.sh', run => {
-    const fake = path.join(home, 'fake-banner'), posted = path.join(home, 'banner-args')
-    const tool = (name, body) => fs.chmodSync(write(path.join(fake, name), `#!/bin/sh\n${body}\n`), 0o755)
-    tool('uname', 'echo "${FAKE_OS:-Darwin}"')
-    tool('lsappinfo', 'case "$1" in front) echo "ASN:0x0-0x1:" ;; *) echo "\\"CFBundleIdentifier\\"=\\"${FAKE_FRONT:-org.example.browser}\\"" ;; esac')
-    tool('terminal-notifier', `printf '%s\\n' "$@" > ${q(posted)}`)
-    const records = path.join(home, 'Library/Application Support/Claude/claude-code-sessions/a/b')
-    const record = (extra = {}) => write(path.join(records, 'local_one.json'), JSON.stringify({ sessionId: 'local_one', cliSessionId: 's1', title: '\u{1F525} Fix the login', isArchived: false, ...extra }))
-    const t = jsonl(path.join(config, 'projects/-banner/s1.jsonl'), [human('fix it'), says('Fixed.')])
-    const stop = (extra = {}) => ({ hook_event_name: 'Stop', session_id: 's1', transcript_path: t, stop_hook_active: false, background_tasks: [], ...extra })
-    const banner = (input, env = {}) => {
-      fs.rmSync(posted, { force: true })
-      const r = run(input, { env: { PATH: `${fake}:${process.env.PATH}`, FINISHED_BANNER_DELAY: '0', ...env } })
-      return r.code === 0 && r.err === '' ? (fs.existsSync(posted) ? fs.readFileSync(posted, 'utf8').split('\n') : []) : null
-    }
-    const after = (args, flag) => args[args.indexOf(flag) + 1]
-    return [
-      ['names the session and opens it on a click', () => {
-        record()
-        const a = banner(stop())
-        return a && after(a, '-title') === 'Fix the login' && after(a, '-open') === 'claude://claude.ai/epitaxy/local_one' && !a.includes('-sender')
-      }],
-      ['posts nothing while Claude is the front app', () => banner(stop(), { FAKE_FRONT: 'com.anthropic.claudefordesktop' })?.length === 0],
-      ['posts nothing while background work is in flight', () => banner(stop({ background_tasks: [{ id: 'b1' }] }))?.length === 0],
-      ['posts nothing off macOS', () => banner(stop(), { FAKE_OS: 'Linux' })?.length === 0],
-      ['posts nothing for a session that is archived', () => { record({ isArchived: true }); return banner(stop())?.length === 0 }],
-      ['posts nothing after the session archived itself', () => {
-        record()
-        const own = jsonl(path.join(config, 'projects/-banner/s2.jsonl'), [human('go'), uses('mcp__ccd_session_mgmt__archive_session', { session_id: 'self' })])
-        return banner(stop({ transcript_path: own }))?.length === 0
-      }],
-      ['brings Claude to the front when it finds no record', () => {
-        fs.rmSync(records, { recursive: true, force: true })
-        const a = banner(stop())
-        return a && after(a, '-title') === 'Claude' && after(a, '-activate') === 'com.anthropic.claudefordesktop' && !a.includes('-open')
-      }],
-    ]
-  }],
-
   ['usage.sh --status', () => {
     const t = path.join(config, 'projects/-signin/s.jsonl'), fake = path.join(home, 'fake-pgrep')
     fs.chmodSync(write(path.join(fake, 'pgrep'), '#!/bin/sh\nexit 0\n'), 0o755)
@@ -1414,7 +1375,7 @@ esac`)
     const ends = records => {
       jsonl(t, records.flat())
       const r = spawnSync('bash', [USAGE_SH, '--status', t], { env: { ...ENV, PATH: `${fake}:${ENV.PATH}` }, encoding: 'utf8' })
-      const at = Number(r.stdout.split('\n')[4])
+      const at = Number(r.stdout.split('\n')[2])
       return at ? at - start / 1000 : 0
     }
     const site = 'https://tyomarkkinatori.fi/henkiloasiakkaat/asiointi', bank = 'https://online.s-pankki.fi/'
@@ -1451,70 +1412,57 @@ esac`)
 
   ['usage.sh --next', () => {
     const records = path.join(home, 'Library/Application Support/Claude/claude-code-sessions/account/org')
-    const at = new Date(Date.now() - 10_000).toISOString()
-    // A session that answered a prompt ten seconds ago, so its cache is warm, and the desktop app's record of it.
-    const session = (id, record, stop = 'end_turn', after = []) => {
-      jsonl(path.join(config, `projects/-next/${id}.jsonl`), [
-        { ...human('go'), uuid: `${id}-u`, timestamp: at },
-        { type: 'assistant', uuid: `${id}-a`, parentUuid: `${id}-u`, timestamp: at, message: { id: `msg_${id}`, model: 'claude-opus-5-5', stop_reason: stop, usage: { input_tokens: 10, output_tokens: 5 } } },
-        ...after,
-      ])
-      if (record) write(path.join(records, `local_${id}.json`), JSON.stringify({ cliSessionId: id, isArchived: false, title: `Session ${id}`, titleSource: 'tool', lastAssistantUuid: `${id}-a`, ...record }))
+    const sent = Math.floor(Date.now() / 1000) - 10
+    const at = new Date(sent * 1000).toISOString()
+    const record = id => path.join(records, `local_${id}.json`)
+    const file = id => path.join(config, `projects/-next/${id}.jsonl`)
+    const prompt = (id, extra = {}) => ({ ...human('go'), uuid: `${id}-u`, timestamp: at, ...extra })
+    const answer = (id, usage = {}, stop = 'end_turn') => ({ type: 'assistant', uuid: `${id}-a`, parentUuid: `${id}-u`, timestamp: at, message: { id: `msg_${id}`, model: 'claude-opus-5-5', stop_reason: stop, usage: { input_tokens: 10, output_tokens: 5, ...usage } } })
+    // A session whose last prompt went out ten seconds ago, and the desktop app's record of it.
+    const session = (id, fields, entries = [prompt(id), answer(id)]) => {
+      jsonl(file(id), entries)
+      if (fields) write(record(id), JSON.stringify({ cliSessionId: id, isArchived: false, title: `Session ${id}`, titleSource: 'tool', ...fields }))
       return id
     }
-    const rows = kind => spawnSync('bash', [USAGE_SH, '--next', 'self'], { env: ENV, encoding: 'utf8' }).stdout
-      .split('\n').map(row => row.split('\t')).filter(row => row[2] === kind).map(row => row[1])
-    const goesCold = id => rows('cold').some(title => title === `Session ${id}` || title === id)
-    const wrapped = session('wrapped', { turnWrapUp: { description: 'Done.' } })
-    const asking = session('asking', { turnWrapUp: { description: 'Done.', needsUser: 'Shall I push?' } })
-    const summed = session('summed', { postTurnSummary: { status_category: 'completed' }, postTurnSummaryFor: 'summed-a' })
-    const stale = session('stale', { postTurnSummary: { status_category: 'completed' }, postTurnSummaryFor: 'earlier-a' })
-    const blocked = session('blocked', { postTurnSummary: { status_category: 'blocked' }, postTurnSummaryFor: 'blocked-a' })
+    const rows = (self = 'self') => spawnSync('bash', [USAGE_SH, '--next', self], { env: ENV, encoding: 'utf8' }).stdout
+      .split('\n').filter(Boolean).map(row => row.split('\t'))
+    const row = (id, self) => rows(self).find(r => r[5] === id)
+    const plain = session('plain', {})
+    const hour = session('hour', {}, [prompt('hour'), answer('hour', { cache_creation: { ephemeral_1h_input_tokens: 100 } })])
+    const unanswered = session('unanswered', {}, [prompt('unanswered')])
+    const renamed = session('renamed', { titleSource: 'user' })
+    const archived = session('archived', { isArchived: true })
     const terminal = session('terminal')
-    const working = session('working', {}, 'tool_use')
-    const prompted = session('prompted', {}, 'end_turn', [{ ...human('next'), uuid: 'prompted-u2', timestamp: at }])
-    // The record keeps a wrap-up's question only when the wrap-up also stops for the answer.
-    const reply = (id, n, stop, content = []) => ({ type: 'assistant', uuid: `${id}-a${n}`, parentUuid: `${id}-u`, timestamp: at, message: { id: `msg_${id}_${n}`, model: 'claude-opus-5-5', stop_reason: stop, usage: { input_tokens: 10, output_tokens: 5 }, content } })
-    const wrapUp = (id, input) => [
-      reply(id, 2, 'tool_use', [{ type: 'tool_use', id: `${id}-w`, name: 'mcp__ccd_turn__wrap_up', input }]),
-      { ...toolResult('ok'), timestamp: at }, reply(id, 3, 'end_turn'),
-    ]
-    const wraps = (id, input, after = []) => session(id, { turnWrapUp: { description: 'Done.' } }, 'tool_use', [...wrapUp(id, input), ...after])
-    const questioned = wraps('questioned', { recap: 'Done.', ask: 'Shall I push?' })
-    const halted = wraps('halted', { recap: 'Done.', blocked: true })
-    const recapped = wraps('recapped', { recap: 'Done.' })
-    const answered = wraps('answered', { recap: 'Done.', ask: 'Shall I push?' }, [{ ...human('yes'), uuid: 'answered-u2', timestamp: at }, reply('answered', 4, 'end_turn')])
-    // A started session's record names the session that started it, which gets no gear row for it.
-    session('helper', { spawnedFrom: { sessionId: 'local_lead', sideSession: true } }, 'tool_use')
+    const elsewhere = session('elsewhere', {}, [prompt('elsewhere', { cwd: path.join(home, 'no-such-folder') }), answer('elsewhere')])
+    const longQuiet = session('long-quiet', {})
+    const before = Date.now() / 1000 - 70 * 60
+    fs.utimesSync(file(longQuiet), before, before)
+    // A started session's record names the session that started it, which gets no row of another kind for it.
+    session('helper', { spawnedFrom: { sessionId: 'local_lead', sideSession: true } }, [prompt('helper'), answer('helper', {}, 'tool_use')])
     const lead = session('lead', {})
-    // The file usage-waiting.sh writes when a turn ends with background work in flight.
-    const waits = (id, text, ageMs = 0) => {
-      const at = (Date.now() - ageMs) / 1000
-      fs.utimesSync(write(path.join(config, 'usage-waiting', id), text), at, at)
-      return id
-    }
-    const running = waits(session('running', {}), '1\n')
-    const left = waits(session('left', {}), '1\n', 120_000)
-    const emptied = waits(session('emptied', {}), '')
     return [
-      ['leaves out one waiting on background work', () => !goesCold(running)],
-      ['names one whose waiting file is over a minute old', () => goesCold(left)],
-      ['names one whose waiting file is empty', () => goesCold(emptied)],
-      ['leaves out a session whose last wrap-up asks nothing', () => !goesCold(wrapped)],
-      ['still marks that session\'s title', () => rows('title').includes(`Session ${wrapped}`)],
-      ['names one whose wrap-up asks the user something', () => goesCold(asking)],
-      ['names one whose wrap-up call asks something its record left out', () => goesCold(questioned)],
-      ['names one whose wrap-up call stops for an answer', () => goesCold(halted)],
-      ['leaves out one whose wrap-up call asks nothing', () => !goesCold(recapped)],
-      ['leaves out one whose question a later prompt answered', () => !goesCold(answered)],
-      ['gives a session only its title row while a session it started works', () => rows('waits').length === 0 && rows('title').includes(`Session ${lead}`)],
-      ['leaves out one whose summary of its last turn says completed', () => !goesCold(summed)],
-      ['names one whose completed summary is of an earlier turn', () => goesCold(stale)],
-      ['names one whose summary says it needs input', () => goesCold(blocked)],
-      ['names a terminal session, which has no record', () => goesCold(terminal)],
-      ['leaves out one whose turn waits on a tool call', () => !goesCold(working)],
-      ['still marks that session\'s title', () => rows('title').includes(`Session ${working}`)],
-      ['leaves out one whose new prompt has no answer yet', () => !goesCold(prompted)],
+      ['gives an open session a title row with the second its cache goes cold', () =>
+        row(plain)?.join() === [sent + 300, 'Session plain', 'title', record(plain), 'tool', plain].join()],
+      ['counts an hour for a session that writes the one-hour cache', () => row(hour)?.[0] === String(sent + 3600)],
+      ['counts an hour from a prompt that has no answer yet', () => row(unanswered)?.[0] === String(sent + 3600)],
+      ['gives this session an own row with no second', () => {
+        const own = row(plain, plain)
+        return own?.[0] === '0' && own[2] === 'own' && row(hour, plain)?.[2] === 'title'
+      }],
+      ['names where the title came from', () => row(renamed)?.[4] === 'user'],
+      ['leaves out an archived session', () => !row(archived)],
+      ['leaves out a terminal session, which has no record', () => !row(terminal)],
+      ['leaves out a session whose folder this machine lacks', () => !row(elsewhere)],
+      ['leaves out a session quiet for over an hour', () => !row(longQuiet)],
+      ['gives a session only its title row while a session it started works', () => rows().every(r => r[2] === 'title') && Boolean(row(lead))],
+      ['reads a transcript again only once it has changed', () => {
+        const memo = path.join(config, 'usage-next', plain)
+        const kept = fs.readFileSync(memo, 'utf8').split(' ')
+        fs.writeFileSync(memo, [kept[0], kept[1], '123', ...kept.slice(3)].join(' '))
+        const fromMemo = row(plain)?.[0]
+        fs.appendFileSync(file(plain), '\n')
+        return fromMemo === '123' && row(plain)?.[0] === String(sent + 300)
+      }],
     ]
   }],
 
@@ -1702,6 +1650,167 @@ esac`)
       }],
     ]
   }],
+
+  ['no-own-chrome.sh', run => {
+    const binary = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    return [
+      ['refuses the Chrome binary run directly', () => refused(run(bash(`"${binary}" --headless --print-to-pdf=page.pdf page.html`)))],
+      ['refuses Chromium by its command name', () => refused(run(bash('chromium --headless --screenshot page.html')))],
+      ['refuses it as a later part of a command', () => refused(run(bash('cd site && google-chrome --remote-debugging-port=9222')))],
+      ['refuses open with --args for Chrome', () => refused(run(bash('open -a "Google Chrome" --args --user-data-dir=profile')))],
+      ['refuses open with -n for Chrome', () => refused(run(bash('open -na "Google Chrome" page.html')))],
+      ['reads a command split over lines', () => refused(run(bash('open -a "Google Chrome" \\\n  --args --headless')))],
+      ['checks what runs after a heredoc', () => refused(run(bash("cat > notes.md <<'EOF'\nnotes\nEOF\nchromium --headless page.html")))],
+      ['does not look at a heredoc body', () => quiet(run(bash("cat > notes.md <<'EOF'\nchromium --headless is refused\nEOF")))],
+      ['lets a page open in the Chrome that runs', () => quiet(run(bash('open -a "Google Chrome" page.html')))],
+      ['lets Playwright start its own Chromium', () => quiet(run(bash('npx playwright test --project=chromium')))],
+      ['lets a command that only names Chrome through', () => quiet(run(bash('pgrep -x "Google Chrome"')))],
+    ]
+  }],
+
+  ['commit-message-width.sh', run => {
+    const repo = path.join(home, 'width-repo'), message = path.join(repo, 'message.txt')
+    const long = 'This line of a commit message runs well past the seventy-two columns that git log shows.'
+    const link = `https://example.com/${'a-long-path/'.repeat(8)}`
+    const commit = (text, command = 'git commit -F message.txt', cwd = repo) => { write(message, text); return run(bash(command, cwd)) }
+    return [
+      ['refuses a message file with a line over 72 columns', () => {
+        const r = commit(`Subject\n\n${long}\n`)
+        return refused(r) && r.err.includes(`line 3, ${long.length} columns`)
+      }],
+      ['lets a message wrapped at 72 columns through', () => quiet(commit('Subject\n\nA body line within the width.\n'))],
+      ['lets a long line with no space to break at through', () => quiet(commit(`Subject\n\n${link}\n`))],
+      ['lets such a line through in a quoted prompt', () => quiet(commit(`Subject\n\n> ${link}\n`))],
+      ['refuses a long line of a quoted prompt', () => refused(commit(`Subject\n\n> ${long}\n`))],
+      ['counts characters, not bytes', () => quiet(commit(`Subject\n\n${'ä'.repeat(30)} ${'ö'.repeat(30)}\n`))],
+      ['reads the file --file= names', () => refused(commit(`${long}\n`, 'git commit --file=message.txt'))],
+      ['reads the heredoc after -F -', () => refused(run(bash(`git commit -F - <<'EOF'\nSubject\n\n${long}\nEOF`, repo)))],
+      ['reads the file sync.sh --commit names', () => refused(commit(`${long}\n`, `~/Projects/setup/sync.sh --commit ${q(message)} CLAUDE.md`, home))],
+      ['finds a file named by a variable the command assigns', () => refused(commit(`${long}\n`, `m=${q(message)}; git add -A && git commit -F "$m"`, home))],
+      ['finds a relative file in the folder git -C names', () => refused(commit(`${long}\n`, `git -C ${q(repo)} commit -F message.txt`, home))],
+      ['does not look at a -m message', () => quiet(run(bash(`git commit -m ${q(long)}`, repo)))],
+      ['lets a command that commits nothing through', () => quiet(commit(`${long}\n`, 'git log --grep=commit -F message.txt'))],
+    ]
+  }],
+
+  ['plan-limits.sh', run => {
+    const file = path.join(config, 'plan-limits.json')
+    const machine = sh('uname -n').trim().split('.')[0]
+    const now = Math.floor(Date.now() / 1000), hour = now + 3600, week = now + 5 * 86400
+    const five = (used_percentage, resets_at = hour) => ({ five_hour: { used_percentage, resets_at } })
+    const seven = (used_percentage, resets_at = week) => ({ seven_day: { used_percentage, resets_at } })
+    // The status line input of a session whose last response reported these windows.
+    const line = (...windows) => run({ rate_limits: Object.assign({}, ...windows) })
+    const saved = () => JSON.parse(fs.readFileSync(file, 'utf8'))
+    const used = label => saved().windows.find(w => w.label === label)?.percentUsed
+    return [
+      ['writes and prints nothing without limits', () => quiet(run({ model: { id: 'claude-opus-5-5' } })) && !fs.existsSync(file)],
+      ['ignores a window without numbers', () => quiet(line(five('12'))) && !fs.existsSync(file)],
+      ['prints both limits and keeps them on file', () => {
+        const r = line(five(12.34), seven(45))
+        return r.code === 0 && r.out === '5h 12.3%, week 45%\n' && saved().machine === machine
+          && used('5-hour limit') === 12.3 && used('Weekly · all models') === 45
+      }],
+      ['keeps a window the input leaves out', () => line(five(20)).out === '5h 20%, week 45%\n' && used('Weekly · all models') === 45],
+      ['holds a window against the same one less far along', () => line(five(15)).out === '5h 20%, week 45%\n' && used('5-hour limit') === 20],
+      ['gives way to a later window', () => line(five(3, hour + 5 * 3600)).out === '5h 3%, week 45%\n'],
+      ['holds a window against an earlier one', () => line(five(99)).out === '5h 3%, week 45%\n'],
+      ['drops a window whose reset has passed', () => {
+        write(file, JSON.stringify({ machine, windows: [{ label: '5-hour limit', percentUsed: 80, resetsEpoch: now - 60 }] }))
+        return line(seven(50)).out === 'week 50%\n' && saved().windows.length === 1
+      }],
+      ['takes no window from another machine\'s file', () => {
+        write(file, JSON.stringify({ machine: `${machine}-other`, windows: [{ label: '5-hour limit', percentUsed: 80, resetsEpoch: hour }] }))
+        return line(seven(50)).out === 'week 50%\n' && saved().machine === machine
+      }],
+    ]
+  }],
+
+  ['local-review-start.sh', run => {
+    const repo = path.join(home, 'review/repo'), fake = path.join(home, 'fake-review'), calls = path.join(home, 'review-calls')
+    const tool = (file, body) => fs.chmodSync(write(file, `#!/bin/sh\n${body}\n`), 0o755)
+    tool(path.join(config, 'skills/local-review/local-review.sh'), `printf '%s\\n' "$*" >> ${q(calls)}\necho "\${FAKE_REVIEW-started: on feature at 1a2b3c4}"\nexit "\${FAKE_REVIEW_EXIT:-0}"`)
+    tool(path.join(fake, 'gh'), 'echo "${FAKE_PR_STATE-OPEN}"')
+    sh(`git init -q ${q(repo)} && git -C ${q(repo)} commit -q --allow-empty -m one && git -C ${q(repo)} switch -q -c feature`)
+    // What the hook says after the command, and the folder it started a review for, if any.
+    const after = (command, env = {}, cwd = repo) => {
+      fs.rmSync(calls, { force: true })
+      const r = run({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command }, cwd, session_id: 's1' },
+        { env: { PATH: `${fake}:${process.env.PATH}`, GIT_CEILING_DIRECTORIES: home, ...env } })
+      const started = fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().replace(/^start --auto /, '') : ''
+      return { ...r, started, said: context(r) }
+    }
+    const silent = r => quiet(r) && r.started === ''
+    return [
+      ['starts a review after a push and hands over the question', () => {
+        const r = after('git push -u origin feature')
+        return r.started === repo && r.said.startsWith('A local review on feature at 1a2b3c4:')
+          && r.said.includes('asks in the next-step box whether to stop it')
+      }],
+      ['starts one after gh pr create and gh pr checkout', () => after('gh pr create --draft --fill').started === repo && after('gh pr checkout 12').started === repo],
+      ['takes the repository from git -C', () => after(`git -C ${repo} push`, {}, home).started === repo],
+      ['expands ~ in that folder', () => after('git -C ~/review/repo push', {}, home).started === repo],
+      ['takes it from the first cd', () => after('cd review/repo && git push', {}, home).started === repo],
+      ['starts one after a switch onto a branch with an open pull request', () => after('git switch feature').started === repo],
+      ['starts none after a switch onto a branch without one', () => silent(after('git switch feature', { FAKE_PR_STATE: '' })) && silent(after('git switch feature', { FAKE_PR_STATE: 'MERGED' }))],
+      ['says nothing when local-review skips the branch', () => {
+        const r = after('git push', { FAKE_REVIEW: 'skipped: the default branch' })
+        return quiet(r) && r.started === repo
+      }],
+      ['says nothing when local-review fails', () => quiet(after('git push', { FAKE_REVIEW_EXIT: '1' }))],
+      ['starts none outside a repository', () => silent(after('git push', {}, path.join(home, 'review')))],
+      ['starts none after another command', () => silent(after('git status && git log -1'))],
+      ['starts none after a switch that leaves no branch checked out', () => {
+        sh(`git -C ${q(repo)} switch -q --detach`)
+        return silent(after('git switch --detach feature'))
+      }],
+    ]
+  }],
+
+  ['chrome-tabs-lost.sh', run => {
+    const fake = path.join(home, 'fake-chrome-ps')
+    const tool = (name, body) => fs.chmodSync(write(path.join(fake, name), `#!/bin/sh\n${body}\n`), 0o755)
+    tool('pgrep', '[ -n "${FAKE_CHROME_PID:-}" ] || exit 1\necho "$FAKE_CHROME_PID"')
+    tool('ps', 'echo "${FAKE_CHROME_ETIME:-00:10}"')
+    const last = Date.now() - 10 * 60_000
+    let n = 0
+    // A Claude in Chrome call ten minutes ago and its result, which lists the tabs of the session's group.
+    const step = (name, input, text) => {
+      const id = `toolu_tabs_${++n}`, timestamp = new Date(last).toISOString()
+      return [
+        { type: 'assistant', timestamp, message: { content: [{ type: 'tool_use', id, name: `mcp__claude-in-chrome__${name}`, input }] } },
+        { type: 'user', timestamp, message: { content: [{ type: 'tool_result', tool_use_id: id, content: [{ type: 'text', text }] }] } },
+      ]
+    }
+    const listing = tabs => `Done\n\nTab Context:\n- Executed on tabId: 1\n- Available tabs:\n${Object.entries(tabs).map(([id, url]) => `  • tabId ${id}: "Page ${id}" ("${url}")`).join('\n')}`
+    const form = 'https://example.com/form'
+    const visit = (tabs = { 1: form }) => step('navigate', { url: form, tabId: 1 }, listing(tabs))
+    const prompt = (session_id, entries, env = {}) => run(
+      { hook_event_name: 'UserPromptSubmit', session_id, transcript_path: jsonl(path.join(config, `projects/-tabs/${session_id}.jsonl`), [human('go'), ...entries.flat()]) },
+      { env: { PATH: `${fake}:${process.env.PATH}`, ...env } })
+    const restarted = { FAKE_CHROME_PID: '4242', FAKE_CHROME_ETIME: '02:00' }
+    return [
+      ['says nothing for a session that never used Chrome', () => quiet(prompt('t1', [says('Done.')]))],
+      ['says nothing while Chrome has run since before the last browser step', () => quiet(prompt('t2', [visit()], { FAKE_CHROME_PID: '4242', FAKE_CHROME_ETIME: '1-02:00:00' }))],
+      ['names the pages once Chrome started again after that step', () => {
+        const said = context(prompt('t3', [visit()], restarted))
+        return said.includes('Chrome started again at') && said.includes(`- "Page 1": ${form}`)
+      }],
+      ['speaks once for a lost group', () => quiet(prompt('t3', [visit()], restarted))],
+      ['names them when Chrome is not running', () => context(prompt('t4', [visit()])).includes('Chrome has stopped since')],
+      ['leaves out blank pages and the browser\'s own', () => {
+        const said = context(prompt('t5', [visit({ 1: form, 2: 'about:blank', 3: 'chrome://newtab/' })]))
+        return said.includes(form) && !said.includes('about:blank') && !said.includes('chrome://')
+      }],
+      ['takes an address cut short from the last navigate to that page', () => {
+        const search = 'https://example.com/search?q=one+two+three'
+        const said = context(prompt('t6', [step('navigate', { url: search, tabId: 1 }, listing({ 1: 'https://example.com/search?q=one…[truncated]' }))]))
+        return said.includes(`- "Page 1": ${search}`)
+      }],
+      ['says nothing after the session closed its last tab', () => quiet(prompt('t7', [visit(), step('tabs_close_mcp', { tabId: 1 }, 'Closed tab 1. 0 tab(s) remain in the group.')]))],
+      ['says nothing after the session quit Chrome itself', () => quiet(prompt('t8', [visit(), [{ type: 'assistant', timestamp: new Date(last + 1000).toISOString(), message: { content: [{ type: 'tool_use', id: 'toolu_quit', name: 'Bash', input: { command: `osascript -e 'quit app "Google Chrome"'` } }] } }]]))],
+    ]
+  }],
 ]
 
 const hooks = fs.readdirSync(HOOKS).filter(f => f.endsWith('.sh')).sort()
@@ -1709,6 +1818,8 @@ const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'settings.json'), 'u
 const wired = Object.values(settings.hooks || {}).flat().flatMap(m => m.hooks || []).map(h => (h.command || '').match(/hooks\/([\w.-]+\.sh)/)?.[1]).filter(Boolean)
 suites.push(['every hook', () => [
   ['parses with bash -n', () => hooks.every(h => spawnSync('bash', ['-n', path.join(HOOKS, h)]).status === 0)],
+  // bash 3.2, which macOS ships, matches no backslash before a line break written inside $'...' there.
+  ['joins a command split over lines in a way bash 3.2 reads too', () => hooks.every(h => !fs.readFileSync(path.join(HOOKS, h), 'utf8').includes("//$'\\\\\\n'/"))],
   ['has checks in this file', () => hooks.every(h => suites.some(([name]) => name === h))],
   ['settings.json runs only hooks that exist', () => wired.every(h => hooks.includes(h))],
 ]])

@@ -19,7 +19,7 @@ raw="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)"
 [ -n "$raw" ] || exit 0
 
 cmd="${raw%%<<*}"
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 cmd="$(printf '%s\n' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
 local_cmd='[[:alnum:]_-]+[[:space:]]+'
 compose='docker(-|[[:space:]]+)compose([[:space:]][^;&|]*)?[[:space:]]'

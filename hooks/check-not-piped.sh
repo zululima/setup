@@ -14,7 +14,7 @@ case "$cmd" in
   *pipefail* | *pipestatus* | *PIPESTATUS*) exit 0 ;;
 esac
 cmd="${cmd%%<<*}"
-cmd="${cmd//$'\\\n'/ }"
+cmd="${cmd//\\$'\n'/ }"
 cmd="$(printf '%s\n' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
 
 runner='(npm|pnpm|yarn|bun)[[:space:]]+(run[[:space:]]+)?(verify|test|lint|typecheck|check|build|e2e)'
