@@ -133,32 +133,34 @@ if [[ -n $CLAUDECODE ]]; then
 fi
 ```
 
-A command that ran a minute or more ends with a macOS notification, unless Ctrl+C stopped it, it was
-an interactive program or it was a `gm` that worked, which ends in a restart. A click on the
-notification brings back the app the shell runs in. It needs `terminal-notifier`:
+A long run that `long_command_notify` lists, such as a project's end to end tests, ends with a macOS
+notification once it took a minute or more, unless Ctrl+C stopped it or the command posts its own.
+Every other command stays quiet. A click on the notification brings back the app the shell runs in.
+It needs `terminal-notifier`:
 
 ```zsh
 if [[ -o interactive ]]; then
   zmodload zsh/datetime
   autoload -Uz add-zsh-hook
   long_command_seconds=60
+  # pairs of a folder the command runs in or names, and a pattern the command matches
+  long_command_notify=(my-project '*(playwright|npm run e2e)*')
   long_command_preexec() {
     long_command_line=$1
     long_command_start=$EPOCHSECONDS
   }
   long_command_precmd() {
-    local exit_code=$? seconds title message
-    local -a words
+    local exit_code=$? seconds title message folder pattern listed=
     [[ -n $long_command_start ]] || return 0
     seconds=$(( EPOCHSECONDS - long_command_start ))
     unset long_command_start
     (( seconds >= long_command_seconds && exit_code != 130 )) || return 0
-    words=(${(z)long_command_line})
-    case $words[1] in
-      claude|ssh|vim|nvim|less|man|top|htop|tmux) return 0 ;;
-      # a gm that worked ends in a restart
-      gm) (( exit_code )) || return 0 ;;
-    esac
+    [[ $long_command_line == *terminal-notifier* ]] && return 0
+    for folder pattern in $long_command_notify; do
+      [[ $PWD == *$folder* || $long_command_line == *$folder* ]] &&
+        [[ $long_command_line == ${~pattern} ]] && listed=1
+    done
+    [[ -n $listed ]] || return 0
     title="Done after $(( seconds / 60 )) min $(( seconds % 60 )) s"
     (( exit_code )) && title="Failed, exit code $exit_code, after $(( seconds / 60 )) min $(( seconds % 60 )) s"
     # terminal-notifier reads a message that starts with [ or - as an option unless escaped

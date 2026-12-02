@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Bring back the title limit tied to the sidebar's width
+## mac: notify only for the long runs the shell lists
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> i dont need notificaitons from anything like pw or gm etc. just the
+> e2e verify from [a project] since its very long
+
+## Bring back the title limit tied to the sidebar's width
+
+2026-12-02, commit [853be72](https://github.com/zululima/setup/commit/853be7280e4c0ccd2dfbfe672ec215be9157a86a), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > [a note that the user restarted an app themselves left out] also nvm
@@ -9553,6 +9561,7 @@ Stop, add it to dotclaude?)
 - gh: the GitHub command line tool
 - gm: good morning, the alias that runs the start of day script
 - gm: good morning, the morning routine skill
+- gm: good morning, the start-of-day command
 - GPU: graphics processing unit
 - h1: HTML heading level 1
 - HTML: HyperText Markup Language
@@ -9590,6 +9599,7 @@ Stop, add it to dotclaude?)
 - pls: please
 - PR: pull request
 - PRs: pull requests
+- pw: password, the command that copies an easy-to-type password
 - px: pixels
 - QR: Quick Response (a two-dimensional barcode)
 - qr: quick response code
