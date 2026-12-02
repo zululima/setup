@@ -46,10 +46,10 @@ description: Which Claude model and effort each kind of work runs on, when a tas
 - An offer to start a session is a question in the next-step box, never a `start_session` card,
   neither an "own_initiative" proposal nor an "offer": the question names the task with the
   session's model and effort in full, its first button, which one shortcut presses, is the yes,
-  and on that yes the session starts it with `start_session` and "user_asked". When the pace is
-  `tight`, that one question names the rung Stepping down gives, and its second button keeps this
-  session's own model and effort. The question Stepping down asks before it moves a task up while
-  the pace is `tight` is the exception: there the first button keeps the task here.
+  and on that yes the session starts it with `start_session` and "user_asked". The question and
+  its first button always name the model and effort of the task's row, also when the pace is
+  `tight`; then its second button starts the task on the rung Stepping down gives, with the limits
+  in mind.
 - The turn that the yes opens makes `start_session` its first call and `detach_session` its next
   message, before any other step, `get_usage` and loading a skill included. The app posts its
   "moved to top level" banner when the session that calls `detach_session` is not the one on
@@ -191,23 +191,24 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   task got wrong twice starts. A task the pace keeps off its row is asked about before any step
   of it, and the turn ends with that question: the next-step box asks whether to move the task to
   its row's model and effort, and the reply gives what `pace.sh` printed for the limit that binds.
-  Its first button, which Cmd+Enter presses, runs the task on the second rung of its line below:
-  here on this session's model and effort for software, where software that is hard or open on
-  Opus 5.5 at xhigh scores 1.9 points under its row at 38% of Fable 5.2's cost per response, and
-  in a subagent on that rung for research and chart reading. Its second starts the fork on the
-  task's row, as the bullet on moving a task up says.
+  Its first button, which Cmd+Enter presses, starts the fork on the task's row, as the bullet on
+  moving a task up says. Its second runs the task on the second rung of its line below, with the
+  limits in mind: here on this session's model and effort for software, where software that is
+  hard or open on Opus 5.5 at xhigh scores 1.9 points under its row at 38% of Fable 5.2's cost per
+  response, and in a subagent on that rung for research and chart reading.
 - A session keeps its own task whatever the verdict, and no reply asks to move it to a cheaper
   model. A reply that kept a task off its row for the limit, or started work on a second rung,
   gives what `pace.sh` printed for the limit that binds.
 - Work a session starts while the pace is `tight`, such as a subagent, a workflow agent or a new
-  session, takes the second rung of its line: Opus 5.5 at xhigh for software that is hard or open,
-  Opus 5.5 at high for other software and for everything else, and Fable 5.2 at low for research
-  and chart reading, or Opus 5.5 at medium when the limit that binds is the weekly Fable one. The
-  Sonnet and Haiku rows stay as they are. No such work starts before the user picks: the turn ends
-  with a question in the next-step box that names both picks in full, its first button, which
-  Cmd+Enter presses, starting the work on that rung, and its second on the model and effort of its
-  row, the pick when the 5-hour and weekly limits are left out of the count. The reply gives what
-  `pace.sh` printed for the limit that binds, and an offer to start a session asks the same way.
+  session, is offered on its row and on the second rung of its line: Opus 5.5 at xhigh for
+  software that is hard or open, Opus 5.5 at high for other software and for everything else, and
+  Fable 5.2 at low for research and chart reading, or Opus 5.5 at medium when the limit that binds
+  is the weekly Fable one. The Sonnet and Haiku rows stay as they are. No such work starts before
+  the user picks: the turn ends with a question in the next-step box that names both picks in
+  full, its first button, which Cmd+Enter presses, starting the work on the model and effort of its
+  row, the pick when the 5-hour and weekly limits are left out of the count, and its second on
+  that rung, with the limits in mind. The reply gives what `pace.sh` printed for the limit that
+  binds, and an offer to start a session asks the same way.
   The brief of a session started on such a rung says the user picked its model and effort for the
   pace, so that session keeps them and moves no task up.
 - A reply that offers a session reads the limits again first, with `get_usage` and `pace.sh`,

@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: keep the carried transcripts out of agent replies
+## models: Cmd+Enter starts work on its proper model and effort
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> in the future cmd enter the correct model and effort. other option is
+> going to be the one with usage in mind. [an ask about checking a
+> sign-in left out]
+
+## dream: keep the carried transcripts out of agent replies
+
+2026-12-02, commit [40fe1a2](https://github.com/zululima/setup/commit/40fe1a299319451cb5ee93fb817aa79702cb4739), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I fix dream.js here so a run can't drop the    carried transcripts again?)
 > Yes, fix it here
