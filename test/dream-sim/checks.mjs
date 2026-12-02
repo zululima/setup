@@ -367,6 +367,13 @@ const scenarios = [
     ['the scout takes the window start from readTo, and from the time of a line without one', st => /the readTo field of the last line of \S+ when it has one, else that line's time field/.test(st.prompts.scout || '')],
     ['the run hands on the transcript carried to it', st => recorded(st).pending.length === 1 && recorded(st).pending[0].path === '/t/carried.jsonl' && recorded(st).pending[0].from === '2026-10-12T00:00:00Z'],
     ['and the window start it got, under its own time', st => recorded(st).readTo === '2026-10-13T18:00:00Z' && recorded(st).time === '2026-10-14T18:00:00Z'],
+    ['the list passes through no agent: the scout gets its count, and jq copies it into the new line', st => /Return an empty pending list\./.test(st.prompts.scout || '') && /'\.pending = \$p' >> /.test(st.prompts['record run'] || '') && !/"pending"/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
+  ]],
+  ['a run that reads the transcripts, after a run that carried one over', { ...wed, week: 30, sessions: 4, extraHistory: [carried('2026-10-13T18:00:00Z')] }, [
+    ['asks the scout for the list and hands the carried transcript on in the line it writes', st => /return each object it prints as pending/.test(st.prompts.scout || '') && /"pending":\[[^\]]*\/t\/carried\.jsonl/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
+  ]],
+  ['a scout that returns the carried list short', { ...wed, week: 30, sessions: 4, shortPending: true, extraHistory: [carried('2026-10-13T18:00:00Z')] }, [
+    ['says how many dropped out, in the log and the report', st => st.logs.some(l => /returned 0 of the 1 transcripts carried to this run, so 1 drop out/.test(l)) && /carried transcripts: the scout returned 0 of the 1/.test(st.prompts.report || '')],
   ]],
   ['a second such run', { ...wed, week: 30, sessions: 4, args: { only: ['finnish'] }, extraHistory: [carried('2026-10-14T08:00:00Z', { readTo: '2026-10-13T18:00:00Z', sources: ['battery'] })] }, [
     ['keeps the window start and the transcript of the first', st => recorded(st).readTo === '2026-10-13T18:00:00Z' && recorded(st).pending.length === 1],

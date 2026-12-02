@@ -192,6 +192,7 @@ const SCOUT = {
     effort: { type: 'string' },
     usage: { type: 'object' },
     historyLines: { type: 'array', items: { type: 'string' } },
+    pending: { type: 'array', items: { ...SESSION, properties: { ...SESSION.properties, from: { type: 'string' } } } },
     weekLines: { type: 'array', items: { type: 'string' } },
     backlog: {
       type: 'object',
@@ -557,6 +558,9 @@ function eveReserve(resetFirst, runs, weekLines, isMine) {
 const READ_MARKER = `jq -c 'select(now - .aliveEpoch < ${MARKER_MINUTES * 60})' ${MARKER_FILE} 2>/dev/null`
 // The whole history file runs to over 100 KB, more than a cheap agent can return verbatim, and the reserve needs only each run's machine and ledger.
 const READ_LEDGERS = `jq -c 'select(.ledger) | {machine, ledger}' ${HISTORY_FILE} 2>/dev/null`
+// The carried transcripts are nearly all of that, so the scout gets each line with their count in their place, and the list itself, as objects, only when the run reads transcripts.
+const READ_HISTORY = `jq -c 'if has("pending") then .pendingCount = ((.pending // []) | length) | del(.pending) else . end' ${HISTORY_FILE} 2>/dev/null`
+const LAST_PENDING = `jq -c 'select(.ledger) | .pending // []' ${HISTORY_FILE} 2>/dev/null | tail -n 1`
 // Group 0 is every light on the bridge, and only the machine that holds the bridge's app key has the env file.
 const LIGHTS_OFF = `if [ -r ~/.config/hue-strip/env ]; then . ~/.config/hue-strip/env; curl -s -m 5 -X PUT "http://$HUE_BRIDGE/api/$HUE_KEY/groups/0/action" -d '{"on":false}' || echo "the bridge $HUE_BRIDGE did not answer"; else echo 'no Hue bridge set up on this machine'; fi`
 phase('Scout')
@@ -630,7 +634,7 @@ const scout = await dreamAgent(`Set up a dream run, a review of this user's Clau
 6. ${requested.includes('skills') ? `Read ${REPOS_FILE} if it exists. Each non-empty line not starting with # names a GitHub repository as owner/repo, optionally followed by /path to a folder inside it, then optionally a note after whitespace. Return each as repo and note, the note empty when there is none. Return an empty list when the file is missing.` : 'Skill repositories are out of scope for this run. Return an empty skillRepos list.'}
 7. Return as model the model id you run on, from your own system prompt, and as effort the value of $CLAUDE_EFFORT, or "unknown" when it is unset.
 8. ${READ_USAGE} Put the result in usage, an object with available and windows.
-9. Return the lines of ${HISTORY_FILE} verbatim as historyLines, oldest first, or an empty list when the file does not exist. Return the lines of ${WEEKS_FILE} the same way as weekLines.
+9. Run ${READ_HISTORY} and return each line it prints verbatim as historyLines, oldest first, or an empty list when it prints nothing. ${requested.includes('transcripts') ? `Run ${LAST_PENDING} | jq -c '.[]' and return each object it prints as pending, every field as printed and every object, never shortened or summarised, or an empty list when it prints nothing.` : 'Return an empty pending list.'} Return the lines of ${WEEKS_FILE} verbatim as weekLines, oldest first, or an empty list when the file does not exist.
 10. Run ${BACKLOG_INDEX} and return its output as backlog, parsed, every field as jq prints it, never shortened or summarised. When the file does not exist, return valid true and empty lists; when jq fails on it, return valid false and empty lists.
 11. ${requested.includes('rules') ? 'Return as ruleSections the headings of ~/.claude/CLAUDE.md that start with "## ", without the "## ", in file order.' : 'Return an empty ruleSections list.'}
 12. ${requested.includes('projects') ? `Find the repositories the user worked in: for each project folder holding one of the files ${FIND_MAIN} prints whose last user or assistant record is after lookbackFrom, read the cwd fields of those transcripts with jq -r 'select(.cwd) | .cwd' FILE | sort -u. Keep a cwd that is inside a git work tree, and map it to its main checkout, the parent of git -C <cwd> rev-parse --path-format=absolute --git-common-dir. Leave out ~/.claude and everything below it, and any path containing scratch-workspaces. Return each main checkout once, as a ~ path in path, with the project directory names that led to it in projectDirs.` : 'Return an empty repos list.'}
@@ -673,9 +677,12 @@ for (const r of history) {
   for (const l of r.pieces || []) if (!lastRead[l] || at > lastRead[l]) lastRead[l] = at
 }
 const lastEntry = history.length ? history[history.length - 1] : null
-const pending = lastEntry && Array.isArray(lastEntry.pending) ? lastEntry.pending : []
 // A run without the transcripts source lists no transcripts, so it hands on the window start and the carried transcripts as it got them.
 const READS_TRANSCRIPTS = requested.includes('transcripts')
+const carriedCount = !lastEntry ? 0 : Array.isArray(lastEntry.pending) ? lastEntry.pending.length : Number(lastEntry.pendingCount) || 0
+const pending = lastEntry && Array.isArray(lastEntry.pending) ? lastEntry.pending : READS_TRANSCRIPTS ? scout.pending || [] : []
+const shortCarry = READS_TRANSCRIPTS && pending.length < carriedCount ? `the scout returned ${pending.length} of the ${carriedCount} transcripts carried to this run, so ${carriedCount - pending.length} drop out` : ''
+if (shortCarry) log(`Carried transcripts: ${shortCarry}`)
 const readBefore = lastEntry ? lastEntry.readTo || lastEntry.time || `${lastEntry.date}T00:00:00Z` : scout.since
 
 const ownHistory = history.filter(mine)
@@ -724,7 +731,7 @@ const modeNote = {
   night: 'a night run: it guards the weekly limits and stops just short of the 5-hour limit, since an agent that reaches it fails',
   day: 'a day run: it keeps the 5-hour limit under the margin too',
 }[MODE]
-log(`Run ${scout.runId}: ${scout.since} to ${scout.now} (${scout.sinceReason || 'default'}), Claude Code ${scout.installedVersion}, ${scout.sessions.length} transcripts${pending.length ? ` and ${pending.length} carried over` : ''}. This is ${modeNote}. Due: ${only.join(', ')}${notDue.length ? `. Not due yet: ${notDue.join(', ')}` : ''}`)
+log(`Run ${scout.runId}: ${scout.since} to ${scout.now} (${scout.sinceReason || 'default'}), Claude Code ${scout.installedVersion}, ${scout.sessions.length} transcripts${carriedCount ? ` and ${carriedCount} carried over` : ''}. This is ${modeNote}. Due: ${only.join(', ')}${notDue.length ? `. Not due yet: ${notDue.join(', ')}` : ''}`)
 if (only.includes('skills') && !scout.skillRepos.length) log(`No skill repositories listed in ${REPOS_FILE}, skipping that source`)
 if (only.includes('upstreams') && !scout.upstreams.some(u => u.derived.length)) log(`No upstreams with derived projects listed in ${UPSTREAMS_FILE}, skipping that source`)
 
@@ -1993,11 +2000,13 @@ if (!results.length && !reviewed.length && !briefDone && (tasks.length || prList
 }
 if (unchecked.length) log(`${unchecked.length} proposals left unchecked: ${[...new Set(unchecked.map(p => p.why))].join('; ')}`)
 
-const nextPending = READS_TRANSCRIPTS ? overflow.slice() : pending.slice()
+const nextPending = READS_TRANSCRIPTS ? overflow.slice() : []
 for (const o of tierOuts[1] || []) {
   if (o.task.source === 'transcripts' && o.result && o.result.skipped) nextPending.push(...o.task.sessions)
 }
-if (nextPending.length) log(`Carrying ${nextPending.length} transcripts over to the next run`)
+// A run that reads no transcripts hands on the list its file holds, which the record command copies, so the list passes through no agent.
+const pendingOut = READS_TRANSCRIPTS ? Math.min(nextPending.length, MAX_PENDING) : carriedCount
+if (pendingOut) log(`Carrying ${pendingOut} transcripts over to the next run`)
 
 let deepBack = null
 for (const slice of deepSlices) {
@@ -2029,7 +2038,8 @@ for (const r of reviews) {
 }
 if (briefResult !== null || only.includes('brief')) coverage.push(`monday brief: ${!briefResult ? 'the agent returned nothing' : briefResult.skipped ? `skipped, ${briefResult.reason}` : 'written'}`)
 coverage.push(...notDue.map(s => `${s}: ${s === 'brief' ? 'runs in final runs only' : s === 'subagents' ? 'runs in eve and final runs only' : `not due yet, last run ${new Date(lastRan[s]).toISOString()}`}`))
-if (nextPending.length) coverage.push(`carried over to the next run: ${nextPending.length} transcripts`)
+if (pendingOut) coverage.push(`carried over to the next run: ${pendingOut} transcripts`)
+if (shortCarry) coverage.push(`carried transcripts: ${shortCarry}`)
 
 // Each week counts with its last reading; this week joins the averages only in a final run, when little of it is left.
 function weeklyRecap() {
@@ -2328,7 +2338,7 @@ const entry = {
   unchecked: unchecked.length,
   reviews: reviewed.length,
   skippedSources: skippedWork.length,
-  pending: nextPending.slice(0, MAX_PENDING).map(s => ({ path: s.path, project: s.project, bytes: s.bytes, mtime: s.mtime, lastActivity: s.lastActivity, from: s.from })),
+  ...(READS_TRANSCRIPTS ? { pending: nextPending.slice(0, MAX_PENDING).map(s => ({ path: s.path, project: s.project, bytes: s.bytes, mtime: s.mtime, lastActivity: s.lastActivity, from: s.from })) } : {}),
   start: startUsage ? startUsage.windows.map(w => ({ label: w.label, percentUsed: w.percentUsed })) : null,
   end: usage ? usage.windows.map(w => ({ label: w.label, percentUsed: w.percentUsed })) : null,
   ledger,
@@ -2347,13 +2357,13 @@ const weekLine = endWeekly ? {
 const scriptFiles = {}
 for (const s of steps) if (s.key && s.file) scriptFiles[s.key] = s.file
 const saved = await dreamAgent(`Append one line to ${HISTORY_FILE}${weekLine ? ` and one line to ${WEEKS_FILE}` : ''}. Expand ~, create the directory if it is missing, and write each line with a quoted heredoc so the shell changes nothing in it:
-cat >> ${HISTORY_FILE} <<'EOF'
+${READS_TRANSCRIPTS ? `cat >> ${HISTORY_FILE} <<'EOF'` : `carried=$(${LAST_PENDING}); jq -c --argjson p "\${carried:-[]}" '.pending = $p' >> ${HISTORY_FILE} <<'EOF'`}
 ${JSON.stringify(entry)}
 EOF
 ${weekLine ? `cat >> ${WEEKS_FILE} <<'EOF'
 ${JSON.stringify(weekLine)}
 EOF
-` : ''}Then check with tail -n 1 that each file ends with exactly its line. Then remove this run's marker when the file still holds it, with this one command:
+` : ''}Then check with tail -n 1 that each file ends with exactly its line${READS_TRANSCRIPTS ? '' : `, the history file's with the pending list of ${carriedCount} transcripts that jq added to it`}. Then remove this run's marker when the file still holds it, with this one command:
 jq -e 'select(.machine == "${MACHINE}" and .started == "${STARTED}")' ${MARKER_FILE} >/dev/null 2>&1 && rm -f ${MARKER_FILE}; echo done
 ${Object.keys(scriptFiles).length && savedBacklog && savedBacklog.ok ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, check that with jq empty and move it over ${backlogTarget}. ` : ''}Return ok true when all of it worked.`, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
 const recorded = Boolean(saved && saved.ok)
@@ -2396,7 +2406,7 @@ return {
   reviews: prReport.map(r => `${r.url}: ${r.findings.filter(f => f.status === 'confirmed').length} confirmed`),
   failedSources: failed,
   skipped: skippedWork.length,
-  pending: nextPending.length,
+  pending: pendingOut,
   unchecked: unchecked.length,
   usage: startUsage ? { start: showUsage(startUsage), end: usage ? showUsage(usage) : 'unknown', recorded } : 'not readable',
   weekly: recap,

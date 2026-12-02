@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dock-gap: grow every short window back, not only Claude's
+## dream: keep the carried transcripts out of agent replies
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I fix dream.js here so a run can't drop the    carried transcripts again?)
+> Yes, fix it here
+
+## dock-gap: grow every short window back, not only Claude's
+
+2026-12-02, commit [3e7536d](https://github.com/zululima/setup/commit/3e7536dd8b611c139bc50acfc01831579b10de52), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > cant we put a listener that fixes this every time this happens?
