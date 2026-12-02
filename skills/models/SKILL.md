@@ -93,6 +93,12 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   model and effort for the pace keeps them, as Stepping down says. That settles its own model and
   effort only: it still loads this skill before it starts or proposes a session, and its reply
   names that session's model and effort as the bullet above says.
+- A session whose context is over half full, as `get_usage` with `self` reports it, sends work of
+  more than a few tool calls to a subagent on the model and effort of the work's row, without
+  asking, while the limits allow: every reply of such a session carries its whole context, and a
+  subagent starts from its brief alone. That read gives the limits too, which go to `pace.sh` as
+  Stepping down says, and on `tight` its question comes first. The reply names the subagent's
+  model and effort.
 - A task that shows itself hard only after it began is offered a move up, never moved without a
   question. When a session on a cheaper model than Fable 5.2 has the context it needs and still
   got a task wrong twice, the reply that reports the second failure offers a session on Fable 5.2

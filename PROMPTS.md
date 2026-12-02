@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Send a long session's work to a subagent on its row's model
+
+2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**23.**
+> [pasted: a line of the reply, on the model and effort the skill
+> gives research] why not ask me to spawn a session or subsession or
+> subagent in that effrot and model? [asks about other work left out]
+
+Reply: [the parts about other work left out] The models skill is unchanged so far.
+
+**24.** (answer to: shall I change the models skill so a long session     sends such work to a subagent without asking?)
+> Yes, without asking
+
 ## models: Cmd+Enter starts work on its proper model and effort
 
-2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-02, commit [5b02bd1](https://github.com/zululima/setup/commit/5b02bd10bf08d231c579151a0a2b468ad583ca82), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > in the future cmd enter the correct model and effort. other option is
