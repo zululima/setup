@@ -352,7 +352,8 @@ apply to one repository belong in that repository's project memory.
   context to the cache again. So no session messages such a cold session, whose title the `usage`
   mod starts with an ice cube, unless the user asked for that message: an ask another rule calls for
   waits too, and the reply names the session and what the message would say, as for a send that
-  failed. Its transcript, read with `list_events`, shows what it found without waking it.
+  failed. Its transcript, read with `list_events`, shows what it found without waking it. A
+  session's id in a send or a link is copied from `list_sessions`.
 - A command that must run in another directory uses the tool's own directory flag, such as `git -C`
   or `npm --prefix`, and otherwise a subshell, `(cd playwright && npx playwright test)`, which
   returns on its own. Every part after the `cd` depends on it: joined with `&&`, or in a subshell
