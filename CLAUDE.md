@@ -639,9 +639,12 @@ apply to one repository belong in that repository's project memory.
   reply says in a line what each rule unlocks.
 - A rule matches the literal start of the command, so once it exists the session runs the
   allowed command bare: not behind `cd ... &&`, not in a pipe, and with `~` unexpanded where
-  the rule has it. Paths in rules use `~`, never the home directory spelled out, which the
-  mirror's scan rejects. No rule reaches `~/.claude`: writes there are checked before the allow
-  rules, and in auto mode the classifier decides each one.
+  the rule has it. Paths in rules use `~`, never the home directory spelled out, which the mirror's
+  scan rejects. The scan rejects a project, client or person named in a rule too, such as a
+  checkout's folder, so where the only rule that fits would name one, the reply gives the refused
+  command itself in a fenced block for the user to run, in place of the script. No rule reaches
+  `~/.claude`: writes there are checked before the allow rules, and in auto mode the classifier
+  decides each one.
 - Every script handed to the user is shell, never Python or another interpreter: a `cat`
   heredoc for a file or a block of text, `sed` for an insert at an anchor, `jq` for JSON, and
   `git commit -F - <<'EOF'` for a commit message.

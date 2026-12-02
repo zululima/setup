@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Join Done with the pending go in the next-step box
+## Give the refused command, not a rule, when a rule would name a project
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: ran the script, and shall I push the fix?)
+> Done, push it
+
+Reply: [a push to a downstream project left out] The allow rule the script added is back out of settings.json, so the setup mirror syncs again; adding a rule against such scripts to CLAUDE.md was refused by auto mode.
+
+**4.** (answer to: shall I add the rule against project names in allow rules to CLAUDE.md?)
+> Yes, add it
+
+## Join Done with the pending go in the next-step box
+
+2026-12-02, commit [f198d37](https://github.com/zululima/setup/commit/f198d37ef57389f2e516e561b80405d0c71c3979), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > [a go for a review left out] cmd enter should have that
