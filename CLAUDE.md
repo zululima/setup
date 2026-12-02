@@ -694,6 +694,11 @@ apply to one repository belong in that repository's project memory.
   service, a synced folder or a pulled model, is a background fact whatever folder the session
   started in. It goes into the file for background facts in the same turn, dated and with what is
   still to set up, without asking, and the reply quotes the line it added.
+- When the user says archive, the session first writes what a new session needs to take the work up
+  into `handoff.md` in the part's drafts folder, `~/.claude/drafts/<task>/<part>/`: the goal,
+  decisions and who made them, figures with sources, files, people and channels, and open steps,
+  dated. Then it archives itself with `archive_session` and `self`. A session taking up that work
+  reads the file first; recall indexes it.
 - A No folder session asked to start a repository or another project meant to last creates
   `~/Projects/<name>` itself, named exactly as the user wrote it, with `mkdir` and no `-p` so a
   folder that already exists stops it, then moves there with `change_directory` before writing

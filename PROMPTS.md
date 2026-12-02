@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Write a handoff note before archiving a session
+
+2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [an ask about a downstream project left out] 2. [an ask about a downstream project left out] 3. [an ask about a downstream project left out] 4. (answer to: have you sent the image?)
+> Done
+
+Reply: [a status of a downstream project left out] 5. (answer to: have you asked your contact?) > Done Reply: [a status of a downstream project left out] 6. > lets archive this. everytime when i say archive you probably just > write everything necessary down somewhrere 7. > so i can start new session with good info
+
 ## Make every hook check pass, and join split commands in bash 3.2
 
-2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-02, commit [895a588](https://github.com/zululima/setup/commit/895a58827539adbfa8f37b0711855cbab0db22f2), model claude-fable-5-2, effort xhigh.
 
 **32.** (answer to: shall I fix the 21 hook checks that fail in the setup repository's test suite?)
 > Yes, fix them
