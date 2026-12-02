@@ -270,6 +270,11 @@ GitHub.
   `compare`. The session that opens a PR, or pushes a commit that changes what a reviewer would
   check, builds the page in the same turn with the checks it ran as the overlay's results, and its
   reply ends with the page's address as a review's reply does.
+- Each step of the page shows alone on the screen, so each explains itself: a before and after pair,
+  and a manual step that reaches a screen the PR changes, opens with two or three plain sentences on
+  what the PR changed there and why, the why taken from the issue, a tester's report or whatever the
+  change answers, before what the reader does or should see. A command step says what its check
+  proves about the change.
 - The review page is in Finnish, for the people who read it. The PR body, its steps and everything
   else an agent reads or works from stay English, since models work best in English: the session
   writes the steps in English as above, then once per build translates each step's title and text,
@@ -320,12 +325,13 @@ GitHub.
   review's results, its findings, the steps it adds, which are all the steps of a PR whose body
   holds none and then stand under Steps rather than Added by the review, the pictures its `shots`
   gives a step, and the before and after pairs, each a step with a slider whose line the reader
-  drags, or takes all the way with the arrow keys, the left one showing the after picture whole and
-  the right one the before picture, with the before and after tags at the top on either side of the
-  line, moving with it. The findings come first, as steps, so the reader can request changes before
-  the manual pass, then the pairs. A finding fixed during the review carries `fixed` with its commit
-  and stays off the page, since the reader has nothing left to do about it; the reply names the fix.
-  A result's name says in plain words what ran, such as manual steps replayed by a script, and its
+  drags, or takes all the way with the arrow keys, the right one showing the after picture whole and
+  the left one the before picture, as time reads left to right, with the before and after tags at
+  the top on either side of the line, moving with it, and the tag of a picture shown whole in the
+  middle. The findings come first, as steps, so the reader can request changes before the manual
+  pass, then the pairs. A finding fixed during the review carries `fixed` with its commit and stays
+  off the page, since the reader has nothing left to do about it; the reply names the fix. A
+  result's name says in plain words what ran, such as manual steps replayed by a script, and its
   detail is a few words, what ran on which head with what count, such as 119 of 119 on abc1234, and
   the script refuses a longer one. The browser tab reads Review PR and the number, with a tick for
   an icon. Checks that failed or did not run and the count of open findings go in a box above the

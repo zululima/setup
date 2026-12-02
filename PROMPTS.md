@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refresh the evals after the 2 Dec dream review
+## review page: right arrow shows after, centred tag, steps say why
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**9.**
+> nope the ennen jälkeen is still not in the middle when choosing before
+> or after. also right should be jälkeen as in western world it worsk
+> that way. also each screenful shoudl explain more what changed and why
+
+## Refresh the evals after the 2 Dec dream review
+
+2026-12-02, commit [2159e42](https://github.com/zululima/setup/commit/2159e42133797327d0be783b4dd558bef98d9a5d), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

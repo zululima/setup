@@ -156,6 +156,8 @@ h3.sub { font-size: 0.95rem; margin: 14px 0 6px; }
 .c-tag-before { right: calc(100% - var(--pos) + 8px); }
 .c-tag-after { left: calc(var(--pos) + 8px); }
 .compare[data-side="after"] .c-tag-before, .compare[data-side="before"] .c-tag-after { opacity: 0; }
+.compare[data-side="after"] .c-tag-after { left: 50%; transform: translateX(-50%); }
+.compare[data-side="before"] .c-tag-before { right: 50%; transform: translateX(50%); }
 
 #viewer { border: none; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; }
 #viewer::backdrop { background: rgb(0 0 0 / 0.78); }
@@ -253,7 +255,7 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
 
   function showKeys(el) {
     const keys = [["Enter", el.classList.contains("finding") ? UI.read : UI.done], [["Shift", "Enter"], UI.back], ["x", UI.untick]];
-    if (el.querySelector(".compare")) keys.push(["ArrowLeft", UI.showAfter], ["ArrowRight", UI.showBefore]);
+    if (el.querySelector(".compare")) keys.push(["ArrowLeft", UI.showBefore], ["ArrowRight", UI.showAfter]);
     if (el.querySelector(".zoom img")) keys.push(["o", UI.screenshot]);
     hint.innerHTML = keys
       .map(([key, what]) => "<span>" + [].concat(key).map(kbd).join(" ") + " " + what + "</span>")
@@ -429,9 +431,9 @@ kbd { font: 500 12px var(--mono); border: 1px solid var(--line); border-bottom-w
     if (e.key === "Enter" && (e.isComposing || e.target.closest("a, button"))) return;
     const here = focus >= 0 ? steps[focus] : null;
     const pick = () => toast(UI.pick);
-    // The arrows take the line all the way, so the after picture shows whole on the left one.
+    // The arrows take the line all the way, so the after picture shows whole on the right one.
     const fig = e.target.closest(".compare") || (here && here.querySelector(".compare"));
-    const to = { ArrowLeft: 0, ArrowRight: 100 }[e.key];
+    const to = { ArrowLeft: 100, ArrowRight: 0 }[e.key];
     if (fig && to !== undefined) {
       setPos(fig, to);
       e.preventDefault();
