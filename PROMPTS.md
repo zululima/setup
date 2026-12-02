@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Join Done with the pending go in the next-step box
+
+2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> [a go for a review left out] cmd enter should have that
+
+Reply: [a reply about a pull request left out] The Cmd+Enter rule is not written yet: CLAUDE.md sits at 65,995 of its 66,000-byte budget, and raising that budget is your call.
+
+**4.** (answer to: shall I raise the budget?)
+> Yes, raise it
+
 ## Tell a running session when the models skill changed
 
-2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-02, commit [415e202](https://github.com/zululima/setup/commit/415e202034118dcb52d525f0b6dfa4e8d3bb9164), model claude-fable-5-2, effort xhigh.
 
 **30.** (answer to: shall I make the hook that reports changed rules watch the models skill too, on Opus 5.5 at xhigh?)
 > Yes, Opus xhigh
