@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## review page: right arrow shows after, centred tag, steps say why
+## dock-gap: grow every short window back, not only Claude's
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> cant we put a listener that fixes this every time this happens?
+
+## review page: right arrow shows after, centred tag, steps say why
+
+2026-12-02, commit [d6b99e5](https://github.com/zululima/setup/commit/d6b99e55c1191dedf0a3d6bcb9df65431a483f0f), model claude-opus-5-5, effort xhigh.
 
 **9.**
 > nope the ennen jälkeen is still not in the middle when choosing before

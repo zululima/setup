@@ -8,10 +8,10 @@
 // stuck it stops trying until the space clears. The LaunchAgent that install.sh writes runs it at
 // login and keeps it running.
 //
-// Once the space clears, other apps' maximized windows grow back but Claude's stays short, so it
-// grows each Claude window whose bottom edge sits where the reserved space began. That needs
-// Accessibility permission, which it checks, asks for and logs at start, since a grant made while it
-// runs did not reach it; install.sh says how a rebuild keeps it.
+// Once the space clears, maximized windows can stay short, Claude's every time and Slack's on
+// 2026-12-02, so it grows each window whose bottom edge sits where the reserved space began. That
+// needs Accessibility permission, which it checks, asks for and logs at start, since a grant made
+// while it runs did not reach it; install.sh says how a rebuild keeps it.
 //
 // Both reads are private functions. When one is missing after a macOS update it logs that and exits
 // 0, which stops the agent until install.sh runs again.
@@ -98,29 +98,40 @@ func frame(of window: AXUIElement) -> CGRect? {
   return CGRect(origin: origin, size: size)
 }
 
-func growShortClaudeWindows(reservedHeight: CGFloat) {
+func growShortWindows(reservedHeight: CGFloat) {
   guard AXIsProcessTrusted() else {
-    log("no Accessibility permission, left Claude's window short")
+    log("no Accessibility permission, left the short windows short")
     return
   }
   let screen = CGDisplayBounds(CGMainDisplayID())
   let shortBottom = screen.maxY - reservedHeight
-  for app in NSRunningApplication.runningApplications(withBundleIdentifier: "com.anthropic.claudefordesktop") {
+  func isShort(_ frame: CGRect) -> Bool {
+    abs(frame.minX - screen.minX) < 1 && abs(frame.width - screen.width) < 1
+      && abs(frame.maxY - shortBottom) < 2
+  }
+  var owners: [pid_t: String] = [:]
+  let listed = CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? []
+  for info in listed where (info[kCGWindowLayer as String] as? NSNumber)?.intValue == 0 {
+    guard let pid = (info[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value,
+      let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+      let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary), isShort(rect)
+    else { continue }
+    owners[pid] = info[kCGWindowOwnerName as String] as? String ?? "pid \(pid)"
+  }
+  for (pid, name) in owners {
     var windowsRef: CFTypeRef?
-    let element = AXUIElementCreateApplication(app.processIdentifier)
+    let element = AXUIElementCreateApplication(pid)
     guard AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &windowsRef) == .success,
       let windows = windowsRef as? [AXUIElement]
     else { continue }
     for window in windows {
-      guard let short = frame(of: window), abs(short.minX - screen.minX) < 1,
-        abs(short.width - screen.width) < 1, abs(short.maxY - shortBottom) < 2
-      else { continue }
+      guard let short = frame(of: window), isShort(short) else { continue }
       var full = CGSize(width: short.width, height: screen.maxY - short.minY)
       guard let value = AXValueCreate(.cgSize, &full) else { continue }
       let result = AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, value)
       log(result == .success
-        ? "grew Claude's window from \(Int(short.height)) to \(Int(full.height)) points"
-        : "could not grow Claude's window, AX error \(result.rawValue)")
+        ? "grew \(name)'s window from \(Int(short.height)) to \(Int(full.height)) points"
+        : "could not grow \(name)'s window, AX error \(result.rawValue)")
     }
   }
 }
@@ -132,15 +143,15 @@ var heldHeight: CGFloat = 0
 let first = readDockRect()
 log("started, auto-hide \(autoHideEnabled() ? "on" : "off"), Dock rectangle "
   + "\(Int(first.rect.width))x\(Int(first.rect.height)), read error \(first.error)")
+#if RESIZE_ONCE
+growShortWindows(reservedHeight: 90)
+exit(0)
+#endif
 let promptOption = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
 let trusted = AXIsProcessTrustedWithOptions([promptOption: true] as CFDictionary)
 log(trusted
   ? "has Accessibility permission"
-  : "asked for Accessibility permission, needed to grow Claude's window back")
-#if RESIZE_ONCE
-growShortClaudeWindows(reservedHeight: 90)
-exit(0)
-#endif
+  : "asked for Accessibility permission, needed to grow short windows back")
 while true {
   sleep(interval)
   #if FORCE_STUCK
@@ -150,7 +161,7 @@ while true {
   #endif
   guard let reserved else {
     if restartsLeftStuck > 0 { log("Dock space cleared") }
-    if heldReadings >= 2 { growShortClaudeWindows(reservedHeight: heldHeight) }
+    if heldReadings >= 2 { growShortWindows(reservedHeight: heldHeight) }
     stuckReadings = 0
     restartsLeftStuck = 0
     heldReadings = 0
