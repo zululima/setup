@@ -17,14 +17,17 @@
 #   local-dream.sh battery pause|run  what the worker does on battery
 #   local-dream.sh once <transcript> [viewpoint]  read one transcript now
 #
-# LOCAL_DREAM_MODEL, LOCAL_DREAM_CTX (tokens) and LOCAL_DREAM_NEED_GB (free
-# memory a cold start waits for) override the defaults below.
+# LOCAL_DREAM_MODEL, LOCAL_DREAM_CTX (tokens), LOCAL_DREAM_NEED_GB (free
+# memory a cold start waits for) and LOCAL_DREAM_BACKLOG (findings waiting for
+# a dream run that pause the transcript reading) override the defaults below.
 
 set -u
 
 model="${LOCAL_DREAM_MODEL:-gpt-oss:20b}"
 ctx="${LOCAL_DREAM_CTX:-16384}"
 need_gb="${LOCAL_DREAM_NEED_GB:-15}"
+# Five dream runs at 12 findings each.
+backlog_max="${LOCAL_DREAM_BACKLOG:-60}"
 # A port of its own: the server on Ollama's default port is started outside
 # the sandbox by other tools.
 port=11435
@@ -250,7 +253,20 @@ job_transcripts() {
   return "$did"
 }
 
+# How many findings no dream run has had, by cmd_pick's id and filter.
+backlog() {
+  local handed="$out/handed.txt" n
+  [ -f "$handed" ] || handed=/dev/null
+  n="$(jq -s --rawfile handed "$handed" '
+    ($handed | split("\n")) as $had
+    | map([.transcript, .viewpoint, .quote] | join("|") | @base64)
+    | unique | map(select(. as $i | $had | index($i) | not)) | length' \
+    "$out/findings.jsonl" 2> /dev/null)" || n=0
+  echo "${n:-0}"
+}
+
 cmd_worker() {
+  local waiting
   mkdir -p "$state" "$out"
   echo $$ > "$state/pid"
   child=
@@ -264,6 +280,13 @@ cmd_worker() {
       continue
     fi
     job_litteroi
+    waiting="$(backlog)"
+    if [ "$waiting" -ge "$backlog_max" ]; then
+      set_job waiting "for a dream run: $waiting findings wait"
+      unload
+      nap 900
+      continue
+    fi
     if ! server_up && [ "$(free_gb)" -lt "$need_gb" ]; then
       set_job waiting "for $need_gb GB of free memory"
       nap 300
@@ -355,6 +378,7 @@ cmd_status() {
   fi
   echo "on battery: $(cat "$base/battery" 2> /dev/null || echo pause)"
   echo "left to read: $(wc -l < "$state/todo.tsv" 2> /dev/null | tr -d ' ') readings at the last count"
+  echo "waiting for a dream run: $(backlog) findings, transcript reading pauses at $backlog_max"
 }
 
 cmd_findings() {
@@ -403,5 +427,5 @@ case "${1:-}" in
   battery) cmd_battery "${2:-}" ;;
   once) cmd_once "${2:-}" "${3:-}" ;;
   worker) cmd_worker ;;
-  *) sed -n '3,21p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac

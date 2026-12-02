@@ -9,8 +9,10 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   `gpt-oss:20b` unless `LOCAL_DREAM_MODEL` names another, reads every session transcript, newest
   first and once from each viewpoint in the script's `viewpoints` list: corrections by the user,
   and wasted work. Before that, Whisper transcribes each Litteroi meeting still waiting, with
-  `litteroi-cli transcribe-pending`, unless one is being recorded. The worker builds nothing and
-  changes no file outside `~/.claude/dream/local` and `~/.claude/state/local-dream`.
+  `litteroi-cli transcribe-pending`, unless one is being recorded. The worker reads no transcript
+  while `LOCAL_DREAM_BACKLOG` (60) or more findings wait for a dream run, and Whisper goes on
+  meanwhile. The worker builds nothing and changes no file outside `~/.claude/dream/local` and
+  `~/.claude/state/local-dream`.
 - The worker and an Ollama server of its own, on port 11435 with Ollama's cloud features off, run
   inside the macOS sandbox profile `no-internet.sb`, which refuses every connection but those to
   the machine itself. The model gets text and returns text, with no tools. So the work goes on

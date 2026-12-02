@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pull-requests: drop the verify heading, follow the repo's PR language
+## local-dream: pause transcript reading while findings wait
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> backlog
+
+## pull-requests: drop the verify heading, follow the repo's PR language
+
+2026-12-02, commit [c4132cb](https://github.com/zululima/setup/commit/c4132cbbb2c7747af6ea99f60f2b60b1d77437fe), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > pull request descriptions should be in finnish. remove in the futrue
