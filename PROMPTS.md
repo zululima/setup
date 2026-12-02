@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## dream simulation: give the symlink scenario room for its lists
+
+2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**33.** (answer to: shall I look into the one dream simulation check that still fails?)
+> Yes, look into it
+
 ## local-dream: pause transcript reading while findings wait
 
-2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-02, commit [8140bf8](https://github.com/zululima/setup/commit/8140bf8ee80d919215f7a3cce7877b894c5d8f59), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > backlog

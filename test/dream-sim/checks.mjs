@@ -381,7 +381,8 @@ const scenarios = [
   ['a run that reads the transcripts', { ...wed, week: 30, sessions: 4 }, [
     ['moves the window start to its own time', st => recorded(st).readTo === '2026-10-14T18:00:00Z' && recorded(st).time === '2026-10-14T18:00:00Z'],
   ]],
-  ['symlinked project folders', notOverdue({ ...fri, five: 5, week: 30, sessions: 12, dupes: true }), [
+  // Only the sources that list or read transcripts run, so the older and subagent lists get room whatever the other sources cost.
+  ['symlinked project folders', notOverdue({ ...fri, five: 5, week: 30, sessions: 12, dupes: true, args: { only: ['transcripts', 'config', 'rules', 'waste', 'subagents'] } }), [
     ['reads each transcript, carried or listed twice, once', st => {
       const read = Object.entries(st.prompts).filter(([k]) => /^(transcripts|deep|subagents) /.test(k)).flatMap(([, p]) => [...p.matchAll(/^- \S+\/(\S+\.jsonl) \(/gm)].map(m => m[1]))
       return read.filter(n => n.startsWith('s')).length === 12 && read.some(n => n.startsWith('o')) && read.some(n => n.startsWith('a')) && new Set(read).size === read.length
