@@ -610,18 +610,39 @@ test('keeps the mark on a rename Claude makes', async ($, on) => {
   expect(asked).toEqual([`self: ${FIRE} Mod titles`, `local_old: ${ICE} Older work`, 'local_other: Other'])
 })
 
-test('lets a title of any length through', async ($, on) => {
+test('refuses a title longer than the sidebar shows, the emoji not counted', async ($, on) => {
   const asked: string[] = []
+  let width: number | undefined = 336
+  on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
+  on('fs.read', ($, e) =>
+    e.path === '/me/.config/Claude/config.json' && width !== undefined
+      ? { value: JSON.stringify({ bootFrameLayout: { sidebarWidth: width } }) }
+      : { deny: 'missing' },
+  )
   on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, ($, e) => {
     asked.push(e.title)
     return { result: {} }
   })
 
-  const title = 'IS 291 PR 294 kampanjan alku- ja loppukellonajat näkyviin'
-  const renamed = await $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
+  const rename = (title: string) =>
+    $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
 
-  expect(renamed.deny).toBeUndefined()
-  expect(asked).toEqual([title])
+  expect((await rename('IS 291 PR 294 kellot ja säännöt!!')).deny).toBe(
+    'The title is 33 characters. Keep it within 32, the emoji not counted.',
+  )
+  expect((await rename(`${ICE} IS 291 PR 294 kellot ja säännöt!`)).deny).toBeUndefined()
+  expect(asked).toEqual([`${ICE} IS 291 PR 294 kellot ja säännöt!`])
+
+  // The widest sidebar, 420 px, holds 44.
+  width = 420
+  expect((await rename(`${'a'.repeat(45)}`)).deny).toBe('The title is 45 characters. Keep it within 44, the emoji not counted.')
+
+  // The narrowest sidebar, and a machine whose app keeps no width, hold 16.
+  width = 216
+  expect((await rename('Pizza ja säännöt!')).deny).toBe('The title is 17 characters. Keep it within 16, the emoji not counted.')
+  width = undefined
+  expect((await rename('Pizza ja säännöt!')).deny).toBe('The title is 17 characters. Keep it within 16, the emoji not counted.')
+  expect((await rename('Pizza ja sääntöä')).deny).toBeUndefined()
 })
 
 test('refuses a title that another session title holds, or that holds one', async ($, on) => {

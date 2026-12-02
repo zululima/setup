@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check a field's limit against what holds it
+## Bring back the title limit tied to the sidebar's width
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.**
+> [a note that the user restarted an app themselves left out] also nvm
+> you were right if titles have no limits they will wrap. fix
+
+## Check a field's limit against what holds it
+
+2026-12-02, commit [26c633c](https://github.com/zululima/setup/commit/26c633cb596429fcd45d943206ce792714a1626d), model claude-opus-5-5, effort xhigh.
 
 **7.**
 > surely theres some maximum 1pass and proton can store as password
