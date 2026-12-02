@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Refresh the evals after the 2 Dec dream review
+
+2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
 ## Set licence, preview and install defaults for the user's repositories
 
-2026-12-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-01, commit [437c3d9](https://github.com/zululima/setup/commit/437c3d99b19422336c935ed4c729cf4ad9cae444), model claude-opus-5-5, effort xhigh.
 
 **66.**
 > my repos should by default have the agplv3orlater and ccbysa4.0. also
