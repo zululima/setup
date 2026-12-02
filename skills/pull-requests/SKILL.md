@@ -548,12 +548,16 @@ GitHub.
   repository's root, where GitHub finds each and lists both licences beside the README; under `src/`
   it finds only `LICENSE`.
 - A public repository of the user's own gets a social preview image in its settings, uploaded in
-  Claude in Chrome, since GitHub's own card for a link to it shows the owner's avatar: a plain card
-  of the repository's name and description, with no artwork the user holds no rights to.
+  Claude in Chrome, since GitHub's own card for a link to it shows the owner's avatar: a 1280x640
+  card, the size GitHub's docs recommend, of the repository's name and description, with no artwork
+  the user holds no rights to. Its README opens with a banner of the same design, wider and shorter,
+  about 1280x400 and drawn at twice that, since a 2:1 picture at the README's width pushes its text
+  down by about 430 pixels. Both images and what draws them sit under `src/assets/`.
 - A repository of the user's own ships no install or uninstall script, since people install and
-  uninstall it by asking a coding agent such as Claude Code. The steps for that agent, and the ones
-  it leaves to the person, go in `src/AGENTS.md`, run here before they are written, and one line of
-  the README points there.
+  remove it by asking a coding agent such as Claude Code. Its `src/installing.md` says, for people
+  and agents alike, what it puts where, what it changes and how each part comes out again, with no
+  step list written for an agent, and one line of the README points there. What the page describes
+  is done here before it is written.
 - A public repository of the user's own that a session starts or publishes keeps everything in
   `src/`, its sources, build files, resources, the README's pictures, `.gitignore`, build output and
   local keys alike, and its root holds only `README.md`, the licences and `.github/`, which GitHub

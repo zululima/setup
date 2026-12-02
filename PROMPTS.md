@@ -6,9 +6,32 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## mac: notify only for the long runs the shell lists
+## Describe installing in a docs page, size the preview and banner
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**66.** Quoted under [437c3d9](https://github.com/zululima/setup/commit/437c3d99b19422336c935ed4c729cf4ad9cae444).
+
+Reply: The GTA IV mod repo has no install scripts now, with agent steps in src/AGENTS.md, both licences at the top level and its own link preview card. The tray repo shows both licences too. The rules are in the pull-requests skill, pushed. The tray still has its install scripts.
+
+**68.**
+> agent steps? probably no the documentation should guide agents
+
+Reply: Nothing changed this turn: the GTA IV mod repo still has its agent step list in src/AGENTS.md, and the tray repo keeps its install scripts until you pick how install docs should look.
+
+**70.**
+> neither repo? [a question about Claude Code's question box left out]
+> also create a better image that you can also paste in the repo readme
+> or shoudl the readme image be wider and shorter
+
+Reply: The mod repo now has a README banner and a new link card in the same design, pushed as 1ed80d7 and live on GitHub. The power-off rule now keeps the question box last. The install docs for both repos still wait on your pick.
+
+**71.** (answer to: shall both repos explain installing in a plain docs page, with no step list for agents?)
+> Yes, docs page
+
+## mac: notify only for the long runs the shell lists
+
+2026-12-02, commit [3574c9e](https://github.com/zululima/setup/commit/3574c9ea8ec5d7f60864b2ad3df7610f6db36390), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > i dont need notificaitons from anything like pw or gm etc. just the
