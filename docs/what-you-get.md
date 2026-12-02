@@ -116,8 +116,8 @@
 
 - [`CLAUDE.md`](../CLAUDE.md): the rules Claude follows in every project. It names no person or
   company, so you can copy it as it is.
-- [`claude-md-changed.sh`](../hooks/claude-md-changed.sh): tells a running session when the rules or
-  the pull request skill were changed in another window.
+- [`claude-md-changed.sh`](../hooks/claude-md-changed.sh): tells a running session when the rules,
+  or the skill for pull requests, commit messages or models, were changed in another window.
 - [`permission-mode-changed.sh`](../hooks/permission-mode-changed.sh): tells a running session when
   you switched its permission mode, so it never names the old one.
 - [`prompt-feedback-box.sh`](../hooks/prompt-feedback-box.sh): makes sure every reply to a prompt

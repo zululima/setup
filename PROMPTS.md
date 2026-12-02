@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## models: read the section again before asking under it
+## Tell a running session when the models skill changed
 
 2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**30.** (answer to: shall I make the hook that reports changed rules watch the models skill too, on Opus 5.5 at xhigh?)
+> Yes, Opus xhigh
+
+Reply: [a report on a downstream project left out] The hook change is still running in its subagent.
+
+## models: read the section again before asking under it
+
+2026-12-02, commit [99d23c3](https://github.com/zululima/setup/commit/99d23c3ceea2492d18e26eb69ad42e92709959f4), model claude-fable-5-2, effort xhigh.
 
 **29.**
 > again the cmd enter should be the correct model effort without caring

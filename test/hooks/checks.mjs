@@ -323,6 +323,24 @@ const suites = [
         const r = run({ ...commit, session_id: 'md4' })
         return refused(r) && r.err.includes('commit-messages/SKILL.md changed') && r.err.includes('+- prompts') && quiet(run({ ...commit, session_id: 'md4' }))
       }],
+      ['adds an edit of the models skill to the next prompt and holds no command for it', () => {
+        const models = path.join(config, 'skills/models/SKILL.md')
+        write(models, '- ask\n'); run(event('SessionStart', { session_id: 'md7' }))
+        write(models, '- ask\n- fork first\n')
+        const held = [commit, prEdit].map(c => run({ ...c, session_id: 'md7' }))
+        const r = run(event('UserPromptSubmit', { session_id: 'md7' }))
+        return held.every(quiet) && r.code === 0 && r.err === '' && context(r).includes('models/SKILL.md changed')
+          && context(r).includes('+- fork first') && quiet(run(event('UserPromptSubmit', { session_id: 'md7' })))
+      }],
+      ['takes the session\'s own Edit of the models skill as seen', () => {
+        const models = path.join(config, 'skills/models/SKILL.md')
+        const edit = event('PreToolUse', { session_id: 'md7', tool_name: 'Edit', tool_use_id: 'toolu_13', tool_input: { file_path: models } })
+        run(edit); write(models, '- ask\n- fork first\n- own\n'); run({ ...edit, hook_event_name: 'PostToolUse' })
+        const own = run(event('UserPromptSubmit', { session_id: 'md7' }))
+        write(models, '- ask\n- fork first\n- own\n- peer\n')
+        const peer = context(run(event('UserPromptSubmit', { session_id: 'md7' })))
+        return quiet(own) && peer.includes('+- peer') && !peer.includes('+- own')
+      }],
       ['takes the session\'s own Edit of CLAUDE.md as seen', () => {
         const edit = event('PreToolUse', { session_id: 'md3', tool_name: 'Edit', tool_use_id: 'toolu_1', tool_input: { file_path: rules } })
         write(rules, '- one\n'); run(event('SessionStart', { session_id: 'md3' }))

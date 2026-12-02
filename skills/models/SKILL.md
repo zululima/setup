@@ -203,7 +203,8 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   hard or open on Opus 5.5 at xhigh scores 1.9 points under its row at 38% of Fable 5.2's cost per
   response, and in a subagent on that rung for research and chart reading.
 - Right before a question under this section, the session reads the section from this file again:
-  the skill may have changed since the session loaded it, and no hook tells a running session so.
+  `~/.claude/hooks/claude-md-changed.sh` adds a change to this skill to the session's next prompt,
+  so a change made since its last prompt would otherwise reach it only after the question.
 - A session keeps its own task whatever the verdict, and no reply asks to move it to a cheaper
   model. A reply that kept a task off its row for the limit, or started work on a second rung,
   gives what `pace.sh` printed for the limit that binds.
