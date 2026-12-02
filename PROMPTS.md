@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## review page: refuse a page of the user's own PR without pairs
+
+2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**10.**
+> the review page didnt have sliders. [an ask about a downstream pull
+> request left out]
+
 ## Send a long session's work to a subagent on its row's model
 
-2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-02, commit [3c7d1fb](https://github.com/zululima/setup/commit/3c7d1fb14822efc61b4ec89c235f55f52af2617c), model claude-fable-5-2, effort xhigh.
 
 **23.**
 > [pasted: a line of the reply, on the model and effort the skill

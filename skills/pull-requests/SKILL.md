@@ -459,15 +459,19 @@ GitHub.
   taken on a freshly started stack before the session's first code change, and a PNG of the PR's
   branch, of the same part of the screen at the same viewport and clip, so the two are the same
   size, which `build.py` checks. The pairs go into the overlay's `compare` from the PR's drafts
-  folder and onto the review page alone; the PR body holds no picture. A manual step given in chat
-  gets a screenshot of the state it describes, so the reader sees what should happen before acting.
-  A PR that changes what a web page shows also gets a narrated video of the change, a draft PR too,
-  made with the installed skill that records story videos, as its `SKILL.md` says, in the turn that
-  opens the PR, with the pairs. Where no such skill is installed, or the change shows only where it
-  cannot record, such as in a phone app, a recording comes on top only where motion is the point, or
-  where the change is visual and the repository asks for one, in its pull request template or in the
-  agent instructions it keeps in context (`AGENTS.md`, `CLAUDE.md`). A repository may keep such asks
-  out of the template so the body carries only what a reviewer reads, and they bind as much there.
+  folder and onto the review page alone; the PR body holds no picture. A pair missed before the
+  first change is taken before the page is handed over, the before picture from a checkout of the
+  base branch such as a worktree, and `build.py` refuses the page of a PR whose body holds no steps
+  while its overlay has neither `compare` nor `no_pairs`, the reason it has no pair, such as that it
+  changes no screen. A manual step given in chat gets a screenshot of the state it describes, so the
+  reader sees what should happen before acting. A PR that changes what a web page shows also gets a
+  narrated video of the change, a draft PR too, made with the installed skill that records story
+  videos, as its `SKILL.md` says, in the turn that opens the PR, with the pairs. Where no such skill
+  is installed, or the change shows only where it cannot record, such as in a phone app, a recording
+  comes on top only where motion is the point, or where the change is visual and the repository asks
+  for one, in its pull request template or in the agent instructions it keeps in context
+  (`AGENTS.md`, `CLAUDE.md`). A repository may keep such asks out of the template so the body
+  carries only what a reviewer reads, and they bind as much there.
 - Capture them from the local stack on fixture data with a scratch Playwright script in the
   scratchpad, on the repository's Playwright install, never a config change in the repository: one
   PNG per side of a pair, or per manual step given in chat, named after the screen or the step, with

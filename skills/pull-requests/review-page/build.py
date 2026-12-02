@@ -20,6 +20,7 @@ The overlay is JSON:
    "missed": [{"step": "<step id>", "text": "...", "fi": "..."}],
    "compare": [{"title": "...", "body": "...", "before": "<png path or
                 attachment URL>", "after": "<the same>"}],
+   "no_pairs": "why a PR whose body holds no steps has no pairs",
    "shots": {"<step id>": ["<png path or attachment URL>"]},
    "fi": {"<step id>": {"title": "...", "body": "..."},
           "section:<section slug>": {"title": "...", "note": "..."}}}
@@ -29,7 +30,8 @@ the reader drags or moves with keys, so a PR without How to verify? steps
 still gets a page. Two PNGs of a pair must be the same size. "shots" gives
 a step its pictures, which the PR body leaves to this page. When the body
 holds no steps, the added steps are all of them and stand under Steps, and
-the body's note, such as its video, stays off the page. Each miss
+the body's note, such as its video, stays off the page; such a page needs
+"compare" or "no_pairs", so no screen the PR changes goes without a pair. Each miss
 shows inside the step it concerns. A finding or a miss with "fixed": "<commit>" stays off
 the page, since the reader has nothing left to do about it. With "fi" the
 page is in Finnish: every step needs its title and text there, and each
@@ -695,6 +697,10 @@ def main():
     own = not any(section["steps"] for section in sections)
     if own:
         sections = []
+    if own and review and not review.get("compare") and not review.get("no_pairs"):
+        sys.exit("%s#%s: a PR whose page the session builds from its own steps gets a before and after"
+                 " pair for each screen it changes, or \"no_pairs\" in the overlay saying why it has none,"
+                 " such as that it changes no screen" % (repo, number))
     if review:
         add_review_steps(sections, review, own)
         add_shots(sections, review)
