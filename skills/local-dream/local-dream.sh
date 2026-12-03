@@ -94,11 +94,32 @@ on_battery() { pmset -g batt | head -1 | grep -q 'Battery Power'; }
 
 lid_shut() { ioreg -r -k AppleClamshellState -d 4 | grep -q '"AppleClamshellState" = Yes'; }
 
-# pause: no work on battery while the lid is shut. run: work whatever the power.
+# Work only while the lid is shut, so the open Mac keeps its memory. Battery
+# pause: no work on battery either. run: work whatever the power.
 power_ok() {
+  lid_shut || return 1
   [ "$(cat "$base/battery" 2> /dev/null)" = run ] && return 0
-  on_battery && lid_shut && return 1
+  on_battery && return 1
   return 0
+}
+
+# ~/bin/away-apps quits the apps not needed while the lid is shut and reopens
+# them when it opens; a Mac without it keeps them.
+away() { [ -x "$HOME/bin/away-apps" ] && "$HOME/bin/away-apps" "$@" > /dev/null 2>&1; return 0; }
+
+watch_lid() {
+  local was=1
+  while alive "$1"; do
+    if lid_shut; then was=1; elif [ "$was" = 1 ]; then kill -USR1 "$1"; was=0; fi
+    sleep 5
+  done
+}
+
+lid_opened() {
+  [ -n "${child:-}" ] && { pkill -TERM -P "$child"; kill "$child"; } 2> /dev/null
+  unload
+  away release dream
+  set_job waiting 'for the lid to shut'
 }
 
 ensure_server() {
@@ -120,9 +141,10 @@ unload() {
 }
 
 shutdown() {
-  trap - TERM INT
+  trap - TERM INT USR1
   [ -n "${child:-}" ] && kill "$child" 2> /dev/null
   unload
+  away release dream
   local pid
   pid="$(cat "$state/server.pid" 2> /dev/null)"
   alive "$pid" && kill "$pid" 2> /dev/null
@@ -144,8 +166,12 @@ job_litteroi() {
   set_job litteroi "transcribing $n meetings"
   log "litteroi: transcribing $n meetings"
   unload
+  away hold dream $$
   echo "== $(now)" >> "$out/litteroi.log"
-  held "$litteroi" transcribe-pending >> "$out/litteroi.log" 2>&1
+  if ! held "$litteroi" transcribe-pending >> "$out/litteroi.log" 2>&1 && ! power_ok; then
+    log 'litteroi: stopped, the lid opened'
+    return 0
+  fi
   jq -n -c --arg at "$(now)" --arg machine "$host" --argjson n "$n" \
     '{at: $at, machine: $machine, job: "litteroi", meetings: $n}' >> "$out/done.jsonl"
 }
@@ -222,6 +248,7 @@ read_one() {
       print > sprintf("%s/%04d", dir, n); size += length($0) + 1 }' "$tmp/conversation.txt"
   for c in "$tmp"/chunks/*; do
     [ -e "$state/on" ] || [ "${once:-0}" = 1 ] || return 1
+    [ "${once:-0}" = 1 ] || power_ok || return 1
     set_job transcripts "$vp: ${path/#$HOME/~} part $(basename "$c") of $(ls "$tmp/chunks" | wc -l | tr -d ' ')"
     ask "$c" "$vp" "$path" || failed=1
   done
@@ -249,6 +276,7 @@ job_transcripts() {
       printf '%s\t%s\t%s\t%s\n' "$vp" "$size" "$path" "$(now)" >> "$out/read.tsv"
       did=0
     else
+      power_ok || return 0
       log "no readable answer: $vp $path"
       [ -e "$state/on" ] && nap 60
     fi
@@ -274,12 +302,15 @@ cmd_worker() {
   echo $$ > "$state/pid"
   child=
   trap shutdown TERM INT
+  trap lid_opened USR1
+  watch_lid $$ &
   log "worker up, $model"
   while [ -e "$state/on" ]; do
     if ! power_ok; then
-      set_job waiting 'on battery with the lid shut'
+      if lid_shut; then set_job waiting 'on battery'; else set_job waiting 'for the lid to shut'; fi
       unload
-      nap 120
+      away release dream
+      nap 60
       continue
     fi
     job_litteroi
@@ -287,9 +318,11 @@ cmd_worker() {
     if [ "$waiting" -ge "$backlog_max" ]; then
       set_job waiting "for a dream run: $waiting findings wait"
       unload
+      away release dream
       nap 900
       continue
     fi
+    away hold dream $$
     if ! server_up && [ "$(free_gb)" -lt "$need_gb" ]; then
       set_job waiting "for $need_gb GB of free memory"
       nap 300
@@ -299,6 +332,7 @@ cmd_worker() {
     if ! job_transcripts; then
       set_job idle 'every transcript is read'
       unload
+      away release dream
       nap 900
     fi
   done

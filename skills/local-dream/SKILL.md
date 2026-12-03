@@ -21,9 +21,13 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
 - `local-dream.sh start` installs the launchd job `local.claude.local-dream`, which macOS restarts
   after a crash or a restart of the Mac for as long as the file `on` stands in the state folder.
   `stop` removes both, unloads the model and prints what the run did. `status` says whether it
-  dreams and on what. On battery the worker goes on unless `local-dream.sh battery pause` was run,
-  after which it waits while the Mac is on battery with the lid shut. On a machine without macOS,
-  Ollama or the model, `start` prints why it skipped.
+  dreams and on what. The worker works only while the lid is shut: within 5 seconds of the lid
+  opening it stops the read or transcription in hand, unloads the model and waits for the lid to
+  shut again, so the open Mac keeps its memory. While it works, `~/bin/away-apps`, where installed,
+  quits the apps not needed then, such as the browsers and chat apps, and reopens them once the lid
+  opens. On battery the worker goes on unless `local-dream.sh battery pause` was run, after which it
+  waits while the Mac is on battery. On a machine without macOS, Ollama or the model, `start`
+  prints why it skipped.
 
 ## Dream and wake up
 

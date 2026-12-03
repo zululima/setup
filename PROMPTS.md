@@ -6,9 +6,50 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): put a left question in the box, do own work at once
+## local-dream: work only with the lid shut, put apps away
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> chrome, firefxo and signal seem stuck. is it because of the model
+> trainign ram usage? whats up
+
+Reply: Firefox and Signal are confirmed stuck; now checking how far back today it goes.
+
+**2.**
+> pause gracefully
+
+Reply: Paused as asked. Since 13:00 macOS has flagged Firefox and Signal as not responding, which began while the Whisper training trial was running. Nothing is training now and memory pressure is back to normal, but both apps are still stuck. Nothing was changed.
+
+**3.** (answer to: shall I quit and reopen Firefox and Signal?)
+> Yes, restart them
+
+Reply: The Mac restarted at 14:58, which had already cleared the stuck Firefox and Signal and emptied swap. I reopened Signal in the background at 15:40. Since the restart, macOS hasn't flagged Firefox, Chrome or Signal as not responding.
+
+**4.**
+> do we now have some local model + buffer thingy on mac so that when
+> lid open i can still operate machine
+
+Reply: Training is covered: the queue starts jobs only with the lid shut and stops them within seconds of the lid opening. Local dreaming isn't: once started it keeps its model loaded with the lid open until you press Wake up. Nothing changed yet.
+
+**5.**
+> training pauses on lid open? cant we just spare some memory to normal
+> usage so that things dont crash when lid is open
+
+Reply: Training can't get a memory share on this Mac. With no model running, apps and the system already take about 21 of the 24 GB, and the training jobs need 7 to 10 GB. The profile and the training handoff now say the lid-shut rule was Claude's reading of what you asked, not your choice.
+
+**6.**
+> oof firefox takes that much? can you hibernate etc things not needed
+> when im away when you dream or train?
+
+Reply: Firefox holds 4.0 GB, 3.7 GB of it in its 28 tab and site processes. Quitting Firefox, Chrome, Signal and Slack while training or dreaming runs would free about 4.7 GB. Nothing is built yet, and the training queue belongs to the live fine-tune session.
+
+**7.** (answer to: build away mode, apps quit at lid close for training or dreaming, reopened at lid open?)
+> Build away mode
+
+## fix(hooks): put a left question in the box, do own work at once
+
+2026-12-03, commit [16cdf59](https://github.com/zululima/setup/commit/16cdf59b5554566da4ddd51eca6b74805e7bf576), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask to prepare for a downstream project's meeting]
