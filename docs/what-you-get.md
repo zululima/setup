@@ -211,6 +211,13 @@
   ```zsh
   ~/.claude/energy/install.sh
   ```
+- [`work-awake.sh`](../hooks/work-awake.sh): keeps a Mac's display on while Claude works, so you can
+  close the lid without the screen locking. With sleep turned off (`sudo pmset -a disablesleep 1`) a
+  Mac keeps running with the lid shut, but macOS locks the screen as the display turns off, and a
+  locked screen keeps Claude's clicks and screenshots from reaching your apps. The hook marks each
+  session as working from your prompt until it finishes, holds the display on with `caffeinate`
+  while any is, and lets go about 40 seconds after the last one finishes, since a display held on
+  with the lid shut uses more battery. It does nothing while sleep is on. Mac only.
 - [`overload`](../overload/install.sh): a menu bar app for the Mac. One item shows the battery: the
   percentage over a bar as full as it, yellow at 20% and red at 10%. The other stays hidden until
   something needs a look, then shows one symbol for the first that applies: the CPU, memory

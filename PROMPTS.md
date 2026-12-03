@@ -6,9 +6,32 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: check the local model's waiting findings in weekend runs
+## Keep the display on while a Claude session works
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> make sure macbook dont lock when i close the lid so claude can keep
+> working
+
+Reply: Nothing on the Mac changed: the logs show Claude kept working under the lock at lid close today, so stopping the lock is your call. The finding is added to the Sleep and hotspot entry of your profile notes.
+
+**2.**
+> can claude use my chrome and click screen like shortcuts while locked?
+
+Reply: Claude in Chrome works on the locked Mac for reading pages: 35 calls since 27 Nov, none failed, two minutes of them with the lid shut. Chrome screenshots and clicks, and clicks in apps like Shortcuts, have never run while it was locked, so they're untested.
+
+**3.** (answer to: shall I lock the Mac for about 2 minutes to test?)
+> yes, go ahead
+
+Reply: Tested on the locked Mac: Claude in Chrome's clicks and screenshots worked, but a click on the screen didn't reach the app and window captures failed. The Mac is still locked from the test, and the results are in your profile notes.
+
+**4.** (answer to: which option for the lock at lid close?)
+> b, keep display awake
+
+## dream: check the local model's waiting findings in weekend runs
+
+2026-12-03, commit [4502f4c](https://github.com/zululima/setup/commit/4502f4cd7a9fb44b4c558de22935968e5e58d04a), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: how should the local model get past the 1255 waiting    findings?)
 > a, keep strongest 60

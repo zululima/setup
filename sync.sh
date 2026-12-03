@@ -232,6 +232,7 @@ mirrored=(
   hooks/chrome-anchor-kwin.js
   hooks/chrome-tabs-lost.sh
   hooks/energy-session-pid.sh
+  hooks/work-awake.sh
   hooks/usage-waiting.sh
   hooks/local-review-start.sh
   hooks/sync-conflicts.sh

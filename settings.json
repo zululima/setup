@@ -201,6 +201,15 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/work-awake.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -483,6 +492,15 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/work-awake.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [
@@ -533,6 +551,15 @@
             "type": "command",
             "command": "\"$HOME/.claude/hooks/ask-recall.sh\"",
             "timeout": 30
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/work-awake.sh\"",
+            "timeout": 10
           }
         ]
       }
@@ -646,6 +673,17 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/own-hunks.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/work-awake.sh\"",
             "timeout": 10
           }
         ]
