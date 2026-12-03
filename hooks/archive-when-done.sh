@@ -53,7 +53,10 @@ task to another or started the next job's session with nothing else left, writes
 when every call of the hand-over returned without an error, call archive_session with self now, \
 as the turn's last call, and write nothing more. Anyone else adds that line now as the turn's \
 last message, without calling wrap_up again. When something is still left, such as an open PR or \
-an error of the hand-over, name it in that message instead. When a step the user takes is left, \
+an error of the hand-over, name it in that message instead. Work of the session's own that needs \
+no answer, such as a mirrored edit not yet committed, is no such thing: do it now. When the user's \
+answer is left, the box should have asked it: call wrap_up again now with that question, its \
+first button the session's pick, which Cmd+Enter presses. When a step the user takes is left, \
 such as a test or a drive of theirs, the box should have asked whether it is done: call wrap_up \
 again now with that question and Done as its first button, which Cmd+Enter presses, then end the \
 message by asking it too." >&2
