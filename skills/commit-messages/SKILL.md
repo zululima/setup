@@ -15,7 +15,10 @@ reaches a running one through the hook that the `mirror` skill describes.
   the description in English and sets it with `gh pr merge --squash --subject`. Only the quoted
   prompts keep the user's own language.
 - The message proper comes first: the subject, a blank line, then a body that says what changed
-  and why. The prompts follow after another blank line, never before the body. PR bodies are the
+  and why. A why that rests on Claude's reading of the user's words names it as Claude's, as in
+  'Claude read "make it bigger" as the font size, and the user said yes to that reading', never
+  as what the user asked for, since a later session takes the body for the user's own decision.
+  The prompts follow after another blank line, never before the body. PR bodies are the
   other way round, as the `pull-requests` skill describes. Trailers, such as `Co-authored-by` and
   `Reviewed-by`, come last, as a paragraph of their own after a blank line, and are written into the
   message file. A `Signed-off-by` trailer goes only into a repository whose contributing guide or CI

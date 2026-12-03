@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: stop and report when the usage limits are lost
+## Name Claude's reading of a prompt as Claude's in a commit body
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> isnt this controlled by my setup? what should i answer ehre
+
+Reply: Your setup set the compaction point at 400K tokens from 24 Oct until 28 Nov, when you asked for the longest sessions and the setting was removed. Nothing pins it now, so Keep 1M is the answer that keeps your 28 Nov choice. Nothing was changed.
+
+**2.**
+> are you sure i didnt mean session title size
+
+## dream: stop and report when the usage limits are lost
+
+2026-12-03, commit [a74098d](https://github.com/zululima/setup/commit/a74098df99af596e7263df429cd7fbf39c7f8e5d), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > dream. ill do a weekly free reset tomorrow so you can burn all usage
