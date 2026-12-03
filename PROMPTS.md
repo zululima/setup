@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep the display on while a Claude session works
+## usage mod: count each title's warm cache minutes down in the sidebar
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: shall I put each session's warm cache minutes in its sidebar title?)
+> Yes, build it
+
+## Keep the display on while a Claude session works
+
+2026-12-03, commit [5915306](https://github.com/zululima/setup/commit/5915306447662fad4ba63472241f9dc73fa22d9e), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > make sure macbook dont lock when i close the lid so claude can keep

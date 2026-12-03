@@ -17,8 +17,9 @@
 #                           from
 #   usage.sh --next <session id>
 #                           a row per open desktop session of the last hour
-#                           with a title, for the mod to put a fire, an ice
-#                           cube or a gear before it: the second its cache goes
+#                           with a title, for the mod to put a fire and its
+#                           minutes, an alarm clock, an ice cube or a gear
+#                           before it: the second its cache goes
 #                           cold (0 for this one), the title, own or title, its
 #                           record, where the title came from and its session
 #                           id, tab-separated

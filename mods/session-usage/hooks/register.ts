@@ -25,16 +25,20 @@ const BRAIN = '\u{1F9E0}'
 const GEAR = '\u2699\uFE0F'
 const FIVE = '5\uFE0F\u20E3'
 const CALENDAR = '\u{1F4C5}'
-const MARK = new RegExp(`^(${FIRE}|${ICE}|\u2699\uFE0F?) `, 'u')
+// A session on an older version of the mod can put its mark before another's,
+// so every mark and minutes at the start go.
+const MARK = new RegExp(`^((${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?)( (\\d+|<1)m)* )+`, 'u')
 const RETRY = 600_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
 // A sidebar row starts its text about 36 px in and keeps about 76 px at its
 // end for a pull request badge, the count beside it and an unread dot, and a
 // title's character takes 6 to 7 px: 44 characters on the widest sidebar,
-// 420 px. 16 fit the narrowest sidebar in use, and fewer say too little.
+// 420 px, of which the minutes after a fire take 4. 16 fit the narrowest
+// sidebar in use, and fewer say too little.
 const ROW_RESERVE = 112
 const CHARACTER = 7
+const MINUTES = 4
 const FEWEST_TITLE = 16
 // The labels of the usage card and of plan-limits.sh, which keep a window
 // apart from the per-model weekly ones.
@@ -66,6 +70,12 @@ let ownRecord = ''
 
 const bare = (title: string) => title.replace(MARK, '')
 
+const warmth = (left: number) => {
+  if (left >= 60_000) return `${FIRE} ${Math.floor(left / 60_000)}m`
+  if (left > 0) return `${ALARM} <1m`
+  return ICE
+}
+
 // A sign-in in the session's Chrome tabs takes the cache's place when it ends
 // first.
 const cache = (now: number, { coldAt, signedInUntil }: Usage) => {
@@ -73,9 +83,7 @@ const cache = (now: number, { coldAt, signedInUntil }: Usage) => {
   const signedIn = signedInUntil - now
   if (signedIn > 0 && (signedIn < left || left <= 0)) return `${COOKIE} ${minutes(signedIn)}m`
 
-  if (left >= 60_000) return `${FIRE} ${Math.floor(left / 60_000)}m`
-  if (left > 0) return `${ALARM} <1m`
-  return ICE
+  return warmth(left)
 }
 
 // Cmd+K splits what is typed at anything but a letter or a digit and lists a
@@ -196,7 +204,7 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
   t.title = record.title
   t.source = record.titleSource ?? 'none'
   const title = `${mark} ${bare(record.title)}`
-  if (t.source === 'user' || record.title === title) return
+  if (t.source === 'user' || record.title.startsWith(`${mark} `)) return
 
   const sessionId = t.record.slice(t.record.lastIndexOf('/') + 1).replace(/\.json$/, '')
   const isDone = await $.mcp
@@ -211,13 +219,15 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
 
 const markOf = (t: Titled, now: number, waiting: Set<string>) => {
   if (t.isOwn ? isWaiting : waiting.has(t.sessionId)) return GEAR
-  const isWarm = t.isOwn ? isBusy || (usage?.coldAt ?? 0) > now : t.coldAt > now
+  const left = (t.isOwn ? (usage?.coldAt ?? 0) : t.coldAt) - now
 
-  return isWarm ? FIRE : ICE
+  return t.isOwn && isBusy && left < 60_000 ? FIRE : warmth(left)
 }
 
-// Each desktop session's title starts with a fire while its cache is warm and
-// an ice cube once it is cold. This session's own is warm while a turn runs.
+// Each desktop session's title starts with a fire and the minutes its cache
+// stays warm, an alarm clock in its last minute and an ice cube once it is
+// cold. This session's own is warm while a turn runs, before the transcript
+// shows when it goes cold.
 // A gear stands for both while a session's turn has ended with background work
 // in flight, never for a session it started. One pass at a time, so two never
 // rename the same session.
@@ -420,7 +430,8 @@ const mostTitle = async ($: EngineInterface) => {
         .read(`${dir}/Claude/config.json`)
         .then(text => (JSON.parse(text) as AppConfig).bootFrameLayout?.sidebarWidth)
         .catch(() => undefined)
-      if (typeof width === 'number') return Math.max(FEWEST_TITLE, Math.floor((width - ROW_RESERVE) / CHARACTER))
+      if (typeof width === 'number')
+        return Math.max(FEWEST_TITLE, Math.floor((width - ROW_RESERVE) / CHARACTER) - MINUTES)
     }
   } catch {}
 
@@ -668,7 +679,7 @@ export const register: Register = on => {
     const length = [...bare(e.title)].length
     const most = await mostTitle($)
     if (length > most)
-      return { deny: `The title is ${length} characters. Keep it within ${most}, the emoji not counted.` }
+      return { deny: `The title is ${length} characters. Keep it within ${most}, the emoji and minutes not counted.` }
 
     const isSelf = e.session_id === 'self'
     const record = isSelf ? ownRecord : ([...known.keys()].find(r => r.endsWith(`/${e.session_id}.json`)) ?? '')
@@ -679,7 +690,7 @@ export const register: Register = on => {
     if (!isSelf && !t) return next(e)
 
     const now = await $.clock.now()
-    const mark = isSelf || !t ? FIRE : markOf(t, now, await waitingSessions($, now))
+    const mark = t ? markOf(t, now, await waitingSessions($, now)) : FIRE
     const title = `${mark} ${bare(e.title)}`
     const renamed = await next({ ...e, title })
     if (t && renamed.deny === undefined && renamed.isError !== true) t.title = title

@@ -417,11 +417,11 @@ const titleRow = (coldAt: number, title: string, kind: string, id: string, sourc
 
 const indexRow = (id: string, titles: string[], pr = '') => [record(id), pr, ...titles].join('\t')
 
-test('marks each title with a fire while its cache is warm and an ice cube once cold', async ($, on) => {
+test('counts each title down beside a fire while its cache is warm, then marks it with an ice cube', async ($, on) => {
   const records = new Map([
     [record('own'), { title: 'This work', titleSource: 'auto' }],
     [record('store'), { title: 'Store status', titleSource: 'tool' }],
-    [record('old'), { title: `${FIRE} Old work`, titleSource: 'tool' }],
+    [record('old'), { title: `${FIRE} 41m ${ICE} 42m Old work`, titleSource: 'tool' }],
     [record('mine'), { title: 'Named by hand', titleSource: 'user' }],
   ])
   const renamed: string[] = []
@@ -430,7 +430,8 @@ test('marks each title with a fire while its cache is warm and an ice cube once 
   on('process.run', ($, e) => {
     if (e.argv[1] === '--titles')
       return ran(
-        `${titleRow(0, `${FIRE} Old work`, 'title', 'old')}\n${titleRow(0, 'Named by hand', 'title', 'mine', 'user')}\n`,
+        `${titleRow(0, `${FIRE} 41m ${ICE} 42m Old work`, 'title', 'old')}\n` +
+          `${titleRow(0, 'Named by hand', 'title', 'mine', 'user')}\n`,
       )
     if (e.argv[1] === '--next')
       return ran(
@@ -454,19 +455,32 @@ test('marks each title with a fire while its cache is warm and an ice cube once 
   on('session.start', () => ({ cwd: '/' }))
   on('turn.start', ($, e) => ({ turnId: e.turnId }))
 
+  const titles = () => ['own', 'store', 'old', 'mine'].map(id => records.get(record(id))?.title)
+
   await $.session.start(START)
   await clock.advance(1)
-  expect(renamed).toEqual([`local_own: ${FIRE} This work`, `local_store: ${FIRE} Store status`, `local_old: ${ICE} Old work`])
+  expect(renamed).toEqual([
+    `local_own: ${FIRE} 30m This work`,
+    `local_store: ${FIRE} 2m Store status`,
+    `local_old: ${ICE} Old work`,
+  ])
 
-  await clock.advance(135_000)
-  expect(renamed.slice(3)).toEqual([`local_store: ${ICE} Store status`])
+  await clock.advance(75_000)
+  expect(titles()).toEqual([`${FIRE} 28m This work`, `${ALARM} <1m Store status`, `${ICE} Old work`, 'Named by hand'])
+
+  await clock.advance(60_000)
+  expect(titles()).toEqual([`${FIRE} 27m This work`, `${ICE} Store status`, `${ICE} Old work`, 'Named by hand'])
+
+  // Once a minute, and not on each tick.
+  expect(renamed.filter(r => r.startsWith('local_own')).length).toBe(4)
 
   await clock.advance(30 * 60_000)
-  expect(renamed.slice(4)).toEqual([`local_own: ${ICE} This work`])
+  expect(titles()[0]).toBe(`${ICE} This work`)
 
+  // A turn keeps the cache warm before the transcript shows for how long.
   await $.turn.start({ text: 'go', turnId: 't1' })
   await clock.advance(1)
-  expect(renamed.slice(5)).toEqual([`local_own: ${FIRE} This work`])
+  expect(titles()[0]).toBe(`${FIRE} This work`)
 })
 
 test('marks a title with a gear while its file under usage-waiting is fresh', async ($, on) => {
@@ -534,27 +548,29 @@ test('marks a title with a gear while its file under usage-waiting is fresh', as
     await clock.advance(1)
   }
 
+  const titles = () => ['own', 'store'].map(id => records.get(record(id))?.title)
+
   await $.session.start(START)
   await clock.advance(1)
-  expect(renamed).toEqual([`local_own: ${FIRE} This work`, `local_store: ${FIRE} Store status`])
+  expect(renamed).toEqual([`local_own: ${FIRE} 30m This work`, `local_store: ${FIRE} 60m Store status`])
 
   await turn('t1', true)
-  expect(renamed.slice(2)).toEqual([`local_own: ${GEAR} This work`])
+  expect(titles()).toEqual([`${GEAR} This work`, `${FIRE} 59m Store status`])
 
   // Kept fresh on each tick, and the other session's file read on each pass.
   files.set(`${dir}/def`, { text: '1\n', at: clock.now() })
   await clock.advance(15_000)
   expect(files.get(own)?.at).toBe(NOW + 15_000)
-  expect(renamed.slice(3)).toEqual([`local_store: ${GEAR} Store status`])
+  expect(titles()).toEqual([`${GEAR} This work`, `${GEAR} Store status`])
 
   // Its file goes stale once its process ends.
   await clock.advance(60_000)
-  expect(renamed.slice(4)).toEqual([`local_store: ${FIRE} Store status`])
+  expect(titles()).toEqual([`${GEAR} This work`, `${FIRE} 58m Store status`])
 
   // The wake-up turn ends with nothing in flight.
   await turn('t2', false)
   await clock.advance(30_000)
-  expect(renamed.slice(5)).toEqual([`local_own: ${FIRE} This work`])
+  expect(titles()).toEqual([`${FIRE} 28m This work`, `${FIRE} 58m Store status`])
   expect(files.get(own)?.text).toBe('')
 })
 
@@ -588,7 +604,11 @@ test('keeps the mark on a rename Claude makes', async ($, on) => {
   mock.clock(on, { now: NOW })
   on('session.id', () => ({ value: 'abc' }))
   on('process.run', ($, e) => {
-    if (e.argv[1] === '--next') return ran(`${titleRow(NOW - 60_000, `${ICE} Old work`, 'title', 'old')}\n`)
+    if (e.argv[1] === '--next')
+      return ran(
+        `${titleRow(0, `${FIRE} 30m This work`, 'own', 'own')}\n` +
+          `${titleRow(NOW - 60_000, `${ICE} Old work`, 'title', 'old')}\n`,
+      )
     if (e.argv[1] === '--titles') return ran('')
     return warmFor(30)
   })
@@ -598,19 +618,21 @@ test('keeps the mark on a rename Claude makes', async ($, on) => {
     return { result: {} }
   })
   on('session.start', () => ({ cwd: '/' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
 
   const rename = (session_id: string, title: string) =>
     $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id, title })
 
   await $.session.start(START)
-  await rename('self', `${ICE} Mod titles`)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await rename('self', `${FIRE} 3m Mod titles`)
   await rename('local_old', 'Older work')
   await rename('local_other', 'Other')
 
-  expect(asked).toEqual([`self: ${FIRE} Mod titles`, `local_old: ${ICE} Older work`, 'local_other: Other'])
+  expect(asked).toEqual([`self: ${FIRE} 30m Mod titles`, `local_old: ${ICE} Older work`, 'local_other: Other'])
 })
 
-test('refuses a title longer than the sidebar shows, the emoji not counted', async ($, on) => {
+test('refuses a title longer than the sidebar shows, the emoji and minutes not counted', async ($, on) => {
   const asked: string[] = []
   let width: number | undefined = 336
   on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
@@ -627,21 +649,28 @@ test('refuses a title longer than the sidebar shows, the emoji not counted', asy
   const rename = (title: string) =>
     $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
 
-  expect((await rename('IS 291 PR 294 kellot ja säännöt!!')).deny).toBe(
-    'The title is 33 characters. Keep it within 32, the emoji not counted.',
+  expect((await rename('IS 291 PR 294 kellot, säännöt')).deny).toBe(
+    'The title is 29 characters. Keep it within 28, the emoji and minutes not counted.',
   )
-  expect((await rename(`${ICE} IS 291 PR 294 kellot ja säännöt!`)).deny).toBeUndefined()
-  expect(asked).toEqual([`${ICE} IS 291 PR 294 kellot ja säännöt!`])
+  expect((await rename(`${FIRE} 12m IS 291 PR 294 kellot säännöt`)).deny).toBeUndefined()
+  expect((await rename(`${ALARM} <1m IS 291 PR 294 kellot säännöt`)).deny).toBeUndefined()
+  expect(asked).toEqual([`${FIRE} 12m IS 291 PR 294 kellot säännöt`, `${ALARM} <1m IS 291 PR 294 kellot säännöt`])
 
-  // The widest sidebar, 420 px, holds 44.
+  // The widest sidebar, 420 px, holds 44, the minutes 4 of them.
   width = 420
-  expect((await rename(`${'a'.repeat(45)}`)).deny).toBe('The title is 45 characters. Keep it within 44, the emoji not counted.')
+  expect((await rename(`${'a'.repeat(41)}`)).deny).toBe(
+    'The title is 41 characters. Keep it within 40, the emoji and minutes not counted.',
+  )
 
   // The narrowest sidebar, and a machine whose app keeps no width, hold 16.
   width = 216
-  expect((await rename('Pizza ja säännöt!')).deny).toBe('The title is 17 characters. Keep it within 16, the emoji not counted.')
+  expect((await rename('Pizza ja säännöt!')).deny).toBe(
+    'The title is 17 characters. Keep it within 16, the emoji and minutes not counted.',
+  )
   width = undefined
-  expect((await rename('Pizza ja säännöt!')).deny).toBe('The title is 17 characters. Keep it within 16, the emoji not counted.')
+  expect((await rename('Pizza ja säännöt!')).deny).toBe(
+    'The title is 17 characters. Keep it within 16, the emoji and minutes not counted.',
+  )
   expect((await rename('Pizza ja sääntöä')).deny).toBeUndefined()
 })
 
