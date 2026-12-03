@@ -15,11 +15,13 @@ export const meta = {
 
 // Options, run bare or with them:
 // In idle time with tokens to spare: at the end of a day, overnight or over a weekend. Run bare,
-// it picks its mode from the weekly reset, and Claude dreams only on the day before the reset and
-// on the reset day, on what the week would otherwise leave unused: the user's own work takes most
-// of the weekly limit, so on any other day, or when the limits cannot be read, a bare run stops
-// after reading them and only the local model dreams. A mode, only or all runs on any day. Run it
-// with review, or {review: true}, to skip the run,
+// it picks its mode from the weekly reset, and Claude dreams on what the week would otherwise leave
+// unused. On the day before the reset and on the reset day that is what is left. On any other day
+// a bare run keeps back what the user's own work would use by the reset, at the highest own pace
+// per day that the readings of this week and the three before it show, and goes on as a night run
+// on what is left above that; with too little left, no pace measured or the limits unreadable it
+// stops after reading them and only the local model dreams. A mode, only or all runs on any day.
+// Run it with review, or {review: true}, to skip the run,
 // see a short review of the latest report unless a review showed it already and go through the
 // open backlog; with {review: true, gm: true}, as the gm skill runs it, the short review comes, and
 // the evals rerun with none of their lines shown, only at the first gm after the weekly reset. A
@@ -511,7 +513,12 @@ const parseOffset = s => {
   const m = /^([+-])(\d{2}):?(\d{2})$/.exec(s || '')
   return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60000 : 0
 }
-const marginFor = mode => typeof opts.margin === 'number' ? opts.margin : mode === 'final' ? 1 : 5
+// What a bare night run keeps back for the user's own work until the weekly reset, on top of its margin.
+let ownKeep = 0
+let ownWhy = ''
+// Below this, a bare night run would spend most of its room setting itself up.
+const MIN_NIGHT_ROOM = 5
+const marginFor = mode => typeof opts.margin === 'number' ? opts.margin : mode === 'final' ? 1 : mode === 'night' ? 5 + ownKeep : 5
 function weeklyPerWindow(runs) {
   let five = 0
   let week = 0
@@ -547,6 +554,36 @@ function ownResetDayUses(weekLines, isMine) {
     if (uses.length === 4) break
   }
   return uses
+}
+// The user's own weekly points per day, the highest of this week and the three before it: each week's last reading before any reset made mid-week, such as a free one, less what dream runs spent that week by then, over the days since that week began. A reading in a week's first day says too little to count.
+function ownPace(weekLines, isMine, card, nowMs) {
+  const weeks = {}
+  const add = (ends, row) => { const key = Math.round(ends / 3600000); (weeks[key] = weeks[key] || []).push({ ...row, ends }) }
+  for (const line of weekLines || []) {
+    let r = null
+    try { r = JSON.parse(line) } catch (e) { continue }
+    const w = r && Array.isArray(r.windows) ? r.windows.find(x => /all models/i.test(x.label)) : null
+    const ends = r ? Date.parse(r.weekEnds) : NaN
+    const at = r ? Date.parse(r.readAt) : NaN
+    if (!w || !isMine(r) || !Number.isFinite(ends) || !Number.isFinite(at)) continue
+    add(ends, { at, used: w.percentUsed, spent: Number(r.dreamSpent) || 0 })
+  }
+  add(Date.parse(card.resetsAt), { at: nowMs, used: card.percentUsed, spent: 0 })
+  const paces = []
+  for (const key of Object.keys(weeks).sort((a, b) => b - a).slice(0, 4)) {
+    let spent = 0
+    let top = -1
+    let pace = null
+    for (const x of weeks[key].sort((a, b) => a.at - b.at)) {
+      if (x.used < top) break
+      top = x.used
+      spent += x.spent
+      const days = (x.at - (x.ends - 7 * 86400000)) / 86400000
+      if (days >= 1) pace = Math.max(0, x.used - spent) / days
+    }
+    if (pace !== null) paces.push(pace)
+  }
+  return paces.length ? Math.max(...paces) : null
 }
 // What an eve run keeps back of the weekly limit for the user's own work. Until a reset day is measured, a run whose reset comes before the user starts work keeps nothing back: the user does no serious work of their own before it.
 function eveReserve(resetFirst, runs, weekLines, isMine) {
@@ -608,13 +645,19 @@ if (preCard && Number.isFinite(Date.parse(pre.now)) && Number.isFinite(Date.pars
   const resetMs = Date.parse(preCard.resetsAt)
   const day = ms => preShift(ms).slice(0, 10)
   const mode = askedMode || (day(resetMs) === day(at) ? 'final' : day(resetMs) === day(at + 86400000) ? 'eve' : 'night')
+  const machine = String(pre.machine || '').replace(/[^A-Za-z0-9._-]/g, '')
+  const isMine = r => !r.machine || !machine || r.machine === machine
   if (BARE && mode === 'night') {
     const shown = pre.windows.map(w => `${w.label} ${w.percentUsed}%`).join(', ')
     const weekday = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(preShift(resetMs)).getUTCDay()]
-    return { error: `Nothing ran. Run bare, Claude dreams only on the day before the weekly reset and on the reset day, on what the week would otherwise leave unused, and the weekly limit for all models resets on ${weekday} ${preShift(resetMs).slice(0, 16).replace('T', ' ')}. The run stopped before its scout, so only the local model dreams. Usage: ${shown}.` }
+    const resetText = `${weekday} ${preShift(resetMs).slice(0, 16).replace('T', ' ')}`
+    const pace = ownPace(pre.weekLines, isMine, preCard, at)
+    if (pace === null) return { error: `Nothing ran. Run bare on a day that is neither the day before the weekly reset nor the reset day, Claude dreams only on what the user's own work leaves by the reset, at ${resetText}, and ${WEEKS_FILE} holds no reading of this machine from a week's second day on to measure that work from. The run stopped before its scout, so only the local model dreams. Usage: ${shown}.` }
+    ownKeep = pace * Math.max(0, resetMs - at) / 86400000
+    ownWhy = `the user's own work until the weekly reset at ${resetText}, at ${pace.toFixed(1)} points a day, the highest own pace of this week and the three before it`
+    const room = 100 - preCard.percentUsed - marginFor('night')
+    if (room < MIN_NIGHT_ROOM) return { error: `Nothing ran. The weekly limit is at ${preCard.percentUsed}%, and a bare night run keeps ${ownKeep.toFixed(1)} points back for ${ownWhy}, and 5 more free, which leaves ${Math.max(0, room).toFixed(1)}, under the ${MIN_NIGHT_ROOM} a run needs. The run stopped before its scout, so only the local model dreams. Usage: ${shown}.` }
   }
-  const machine = String(pre.machine || '').replace(/[^A-Za-z0-9._-]/g, '')
-  const isMine = r => !r.machine || !machine || r.machine === machine
   const runs = (pre.historyLines || []).map(line => { try { return JSON.parse(line) } catch (e) { return null } }).filter(r => r && r.ledger && isMine(r))
   const workAt = Date.parse(`${day(resetMs)}T${WORK_AT.padStart(5, '0')}:00Z`) - parseOffset(pre.utcOffset)
   const held = mode === 'eve' ? eveReserve(resetMs <= workAt, runs, pre.weekLines, isMine) : { points: 0, why: '' }
@@ -731,7 +774,7 @@ const notDue = requested.filter(s => SOURCES.includes(s) && !due(s))
 const modeNote = {
   eve: `an eve run, since the weekly limit resets tomorrow at ${Number.isFinite(weeklyResetMs) ? localTime(weeklyResetMs) : 'an unknown time'}: ${RESERVE ? `it keeps ${RESERVE.toFixed(1)} weekly points back ${RESET_FIRST ? 'until that reset' : 'for tomorrow'} (${RESERVE_FOR})` : `it keeps no weekly points back (${RESERVE_FOR})`}, waits for the 5-hour limit to reset when it fills sooner, and stops starting work in time to leave the 5-hour window open at ${WORK_AT} untouched${RESET_FIRST ? `. That reset comes before ${WORK_AT}, so no final run follows, and it also stops starting work ${TASK_MINUTES + TAIL_MINUTES} minutes before the reset` : ''}`,
   final: `a final run, since the weekly limit resets ${Number.isFinite(weeklyResetMs) ? `today at ${localTime(weeklyResetMs)}` : 'soon'}: it spends the week down to ${MARGIN} points free, waits for the 5-hour limit to reset when it fills sooner, and stops starting work ${TASK_MINUTES + TAIL_MINUTES} minutes before the reset`,
-  night: 'a night run: it guards the weekly limits and stops just short of the 5-hour limit, since an agent that reaches it fails',
+  night: `a night run: it guards the weekly limits${ownKeep ? `, keeping ${ownKeep.toFixed(1)} points back for ${ownWhy}` : ''}, and stops just short of the 5-hour limit, since an agent that reaches it fails`,
   day: 'a day run: it keeps the 5-hour limit under the margin too',
 }[MODE]
 log(`Run ${scout.runId}: ${scout.since} to ${scout.now} (${scout.sinceReason || 'default'}), Claude Code ${scout.installedVersion}, ${scout.sessions.length} transcripts${carriedCount ? ` and ${carriedCount} carried over` : ''}. This is ${modeNote}. Due: ${only.join(', ')}${notDue.length ? `. Not due yet: ${notDue.join(', ')}` : ''}`)

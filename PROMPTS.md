@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: count each title's warm cache minutes down in the sidebar
+## dream: a bare run on other days dreams above the user's own pace
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> ill dream this night too a bit so that i wont have too much to dream
+> ton fri and sat
+
+Reply: Type `dream night` tonight, not a plain `dream`. On a Thursday a plain one stops before it starts, because without a mode Claude only dreams on the day before the reset and on the reset day, and your week resets Saturday at 16:00. The local model would have nothing to do either: it stays paused...
+
+**7.**
+> couldnt dream just check how much usage and when is the next weekly
+> reset and dream based on that
+
+Reply: A bare dream still runs Claude only on the day before the weekly reset and on the reset day. It can be changed to decide from the usage left and the time to the reset; nothing is built yet.
+
+**8.** (answer to: how should a bare dream decide how much to spend?)
+> a, keep my pace back
+
+## usage mod: count each title's warm cache minutes down in the sidebar
+
+2026-12-03, commit [17cc976](https://github.com/zululima/setup/commit/17cc9761c9d01154d5622a2f54b75fb5af1ce667), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: shall I put each session's warm cache minutes in its sidebar title?)
 > Yes, build it

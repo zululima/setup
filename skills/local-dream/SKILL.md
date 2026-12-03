@@ -28,16 +28,16 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
 ## Dream and wake up
 
 - At a prompt that starts a dream run, such as a bare dream, and never at a review, the session
-  first runs `local-dream.sh start` and then the dream workflow, which has Claude dream too only
-  on the day before the weekly reset and on the reset day, while the plan's limits leave room.
-  When the workflow says nothing ran, the reply says in a line that only the local model dreams,
-  with the workflow's reason. Otherwise it says that Claude dreams too, in the mode that the
-  comment under the meta block of `~/.claude/workflows/dream.js` gives for the day of the weekly
-  reset, and the weekly limit for all models at the start.
-- Claude dreams on what the week would otherwise leave unused. The user's own work takes most of
-  the weekly limit for all models by the reset, so a low figure earlier in the week is room for
-  that work, never a reason for Claude to dream, and no reply argues for or offers Claude's
-  dreaming on such a day.
+  first runs `local-dream.sh start` and then the dream workflow, which decides from the plan's
+  limits whether Claude dreams too. When the workflow says nothing ran, the reply says in a line
+  that only the local model dreams, with the workflow's reason. Otherwise it says that Claude
+  dreams too, in the mode that the comment under the meta block of `~/.claude/workflows/dream.js`
+  gives for the day of the weekly reset, and the weekly limit for all models at the start.
+- Claude dreams on what the week would otherwise leave unused. On the day before the weekly reset
+  and on the reset day that is what is left. On any other day the workflow first keeps back what
+  the user's own work would use by the reset, at the highest own pace per day of this week and the
+  three before it, and a low figure is room for that work only above that reserve. No reply argues
+  for more dreaming than the workflow leaves room for.
 - Every reply of that session while `local-dream.sh status` says dreaming, the one that reports the
   workflow's result included, asks in the next-step box whether the session wakes up and stops
   dreaming, with Wake up as its first button, which Cmd+Enter presses, and Keep dreaming as its

@@ -85,6 +85,8 @@ const friday = { ...thu, five: 3, fiveReset: '2026-11-13T07:00:00Z', week: 63, n
 const on = (machine, line) => JSON.stringify({ ...JSON.parse(line), machine })
 const weekLine = st => JSON.parse(st.weekLine || '{}')
 const readings = st => Object.entries(st.prompts).filter(([k]) => /^usage \d/.test(k))
+// A line of ~/.claude/dream/weekly-usage.jsonl as a run of this machine writes it.
+const weekRead = (weekEnds, readAt, used, dreamSpent = 0) => JSON.stringify({ weekEnds, readAt, runId: readAt.slice(0, 10), machine: 'mac', mode: 'day', windows: [{ label: 'Weekly · all models', percentUsed: used }], dreamSpent })
 const marker = JSON.stringify({ machine: 'desk', runId: '2026-10-14', started: '2026-10-14T13:30:00Z', alive: '2026-10-14T17:48:00Z', aliveEpoch: 1 })
 // Work the pool starts, as against readings, listings and the scout.
 const work = s => /^(transcripts|prompt feedback|config|github|battery)( |$)/.test(s.label)
@@ -225,8 +227,20 @@ const scenarios = [
   ['usage unreadable', { ...wed, unreadable: true, week: 30, sessions: 8 }, [
     ['falls back to night', (st, r) => r.mode.startsWith('night')],
   ]],
-  ['run bare on a Wednesday', { ...wed, args: {}, week: 30, sessions: 20 }, [
-    ['stops before its scout and leaves dreaming to the local model', (st, r) => !st.labels.scout && /^Nothing ran\. Run bare, Claude dreams only on the day before the weekly reset and on the reset day, on what the week would otherwise leave unused, and the weekly limit for all models resets on Saturday 2026-10-17 16:59\. The run stopped before its scout, so only the local model dreams\./.test(r.error || '')],
+  ['run bare in the first day of a week with no earlier reading', { ...wed, now: '2026-10-11T10:00:00Z', fiveReset: '2026-10-11T14:00:00Z', args: {}, week: 10, sessions: 20 }, [
+    ['stops before its scout and leaves dreaming to the local model', (st, r) => !st.labels.scout && /^Nothing ran\. Run bare on a day that is neither the day before the weekly reset nor the reset day, Claude dreams only on what the user's own work leaves by the reset, at Saturday 2026-10-17 16:59, and ~\/\.claude\/dream\/weekly-usage\.jsonl holds no reading of this machine/.test(r.error || '') && /only the local model dreams\./.test(r.error)],
+  ]],
+  ['run bare on a Wednesday at 30%, last week at 95%', { ...wed, args: {}, week: 30, sessions: 20, weekLines: [weekRead('2026-10-10T13:59:59Z', '2026-10-10T10:00:00Z', 95)] }, [
+    ['runs as a night run that keeps the own pace of last week back until the reset', (st, r) => /^night: a night run: it guards the weekly limits, keeping 39\.4 points back for the user's own work until the weekly reset at Saturday 2026-10-17 16:59, at 13\.9 points a day/.test(r.mode) && Boolean(st.labels.scout)],
+    ['stays under 30 + the room it had', st => st.maxWeek <= 100 - 5 - 39.4],
+    noHits,
+  ]],
+  ['run bare on a Monday at 19%, last week at 95%', { ...wed, now: '2026-10-12T11:00:00Z', fiveReset: '2026-10-12T15:00:00Z', args: {}, week: 19, sessions: 20, weekLines: [weekRead('2026-10-10T13:59:59Z', '2026-10-10T10:00:00Z', 95)] }, [
+    ['stops before its scout, since the own pace leaves under 5 points', (st, r) => !st.labels.scout && /^Nothing ran\. The weekly limit is at 19%, and a bare night run keeps 71\.\d points back for the user's own work/.test(r.error || '') && /under the 5 a run needs/.test(r.error)],
+  ]],
+  ['run bare on a Thursday after a free reset', { ...wed, now: '2026-10-15T18:00:00Z', fiveReset: '2026-10-15T21:00:00Z', args: {}, week: 5, sessions: 20, weekLines: [weekRead('2026-10-10T13:59:59Z', '2026-10-10T10:00:00Z', 95), weekRead('2026-10-17T13:59:59Z', '2026-10-13T07:50:00Z', 52, 4)] }, [
+    ['measures the pace from the readings before the reset and runs', (st, r) => /keeping 32\.1 points back for the user's own work until the weekly reset at Saturday 2026-10-17 16:59, at 17\.5 points a day/.test(r.mode) && Boolean(st.labels.scout)],
+    noHits,
   ]],
   ['run bare with the limits out of reach', { ...wed, args: {}, unreadable: true, week: 30, sessions: 8 }, [
     ['stops before its scout', (st, r) => !st.labels.scout && /^Nothing ran\. The plan's limits cannot be read here, so a bare run cannot tell whether today is the day before the weekly reset or the reset day/.test(r.error || '')],
