@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## dream: stop and report when the usage limits are lost
+
+2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> dream. ill do a weekly free reset tomorrow so you can burn all usage
+> this night
+
+Reply: Local dreaming is on and the dream workflow runs in final mode, spending the weekly limit down to 1 point free tonight. At the start the weekly limit for all models was at 77% and the 5-hour limit at 66%.
+
+**2.**
+> wake up. also local model didnt run i think
+
 ## dream simulation: give the symlink scenario room for its lists
 
-2026-12-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-02, commit [a4cbc6a](https://github.com/zululima/setup/commit/a4cbc6a91831df117f9ce3ab059666c9a4cc8aa9), model claude-fable-5-2, effort xhigh.
 
 **33.** (answer to: shall I look into the one dream simulation check that still fails?)
 > Yes, look into it

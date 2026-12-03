@@ -36,10 +36,11 @@ export const meta = {
 // config, github, battery, local, rules, tools, waste, harness, doctor, anthropic, hn, finnish, skills,
 // projects, library, upstreams, prs, brief, subagents], all: true for every source, out: "<dir>",
 // margin: <points to leave free, default 5>, pool: <default 7>, unattended: true for a run nobody
-// watches, which stops before its scout when the limits of the plan cannot be read and starts no
-// more work once they can no longer be}. Skill repositories are listed in ~/.claude/dream/skill-
-// repos.txt as "owner/repo[/path] note", upstreams in ~/.claude/dream/upstreams.txt as "upstream
-// derived[,derived...] note", each a ~ path or owner/repo[/path]. When it finishes, do what
+// watches, which stops before its scout when the limits of the plan cannot be read}. Any run that
+// loses the limits it read starts no more work and reports. Skill repositories are listed in
+// ~/.claude/dream/skill-repos.txt as "owner/repo[/path] note", upstreams in
+// ~/.claude/dream/upstreams.txt as "upstream derived[,derived...] note", each a ~ path or
+// owner/repo[/path]. When it finishes, do what
 // forTheSession in its result says; a reply says the result of the run, never that field name.
 // The Workflow tool's name dream starts the copy of this file the session loaded when it began, and
 // its scriptPath takes only a file in the session's working directory or a folder added to it, so a
@@ -419,8 +420,8 @@ const dreamAgent = (prompt, opts = {}) => {
 const MACHINE_SH = 'uname -n | cut -d. -f1'
 // The file holds only the windows that have use in them, so a 5-hour window not yet open reads as the card shows it: empty, five hours long from now.
 const READ_LIMITS = `jq -c --arg m "$(${MACHINE_SH})" 'select(.machine == $m and now - .writtenEpoch < ${LIMITS_MINUTES * 60}) | [.windows[] | select(.resetsEpoch > now) | {label, percentUsed, resetsAt}] | select(any(.label | test("all models"))) | if any(.label | test("hour")) then . else [{label: "5-hour limit", percentUsed: 0, resetsAt: (now + 18000 | floor | todate)}] + . end' ${LIMITS_FILE} 2>/dev/null`
-const READ_USAGE = `Run date -u +%Y-%m-%dT%H:%M:%SZ and return it as now. Then load the tool mcp__ccd_session_mgmt__get_usage with ToolSearch and call it with no arguments. Return available true and its plan windows exactly as reported: label, percentUsed and resetsAt. When ToolSearch finds no such tool, as in a terminal session, read the limits the status line keeps instead, with this command: ${READ_LIMITS}
-When it prints a line, return available true and the windows of that line exactly as printed. Return available false with no windows when it prints nothing, or when the tool was found and its plan status is not "ok".`
+const READ_USAGE = `Run date -u +%Y-%m-%dT%H:%M:%SZ and return it as now. Then load the tool mcp__ccd_session_mgmt__get_usage with ToolSearch and call it with no arguments. When its plan status is "ok", return available true and its plan windows exactly as reported: label, percentUsed and resetsAt. When ToolSearch finds no such tool, as in a terminal session, or its plan status is anything but "ok", read the limits the status line and the usage mod keep instead, with this command: ${READ_LIMITS}
+When it prints a line, return available true and the windows of that line exactly as printed. Return available false with no windows when it prints nothing.`
 const USAGE_CARD = `the usage card with mcp__ccd_session_mgmt__get_usage, or in a session without that tool, such as a terminal session, the limits in ${LIMITS_FILE}`
 
 const LIST_FILES = 'Return each with its absolute path, its project directory name, its size in bytes and its modification time as an ISO time in UTC.'
@@ -868,7 +869,7 @@ function timeStop(kind, readAt = lastNowMs, fiveResetsAt = NaN) {
   if (weeklyResetSeen) return 'the weekly limit reset during the run'
   const now = readAt + STALE_MINUTES * 60000
   const finish = now + taskMs(kind) + scriptsMs(kind) + TAIL_MINUTES * 60000
-  if (guardLost) return 'the usage limits can no longer be read and nobody watches the run'
+  if (guardLost) return 'the usage limits can no longer be read'
   if ((MODE === 'final' || RESET_FIRST) && Number.isFinite(weeklyResetMs) && finish > weeklyResetMs) return 'the weekly reset is too close'
   if (MODE === 'eve' && Number.isFinite(workAtMs) && usage) {
     const five = usage.windows.find(w => /hour/i.test(w.label))
@@ -1141,12 +1142,14 @@ async function takeReading(until) {
   completionsSinceRead = 0
   const read = () => dreamAgent(until ? waitThenRead(until) : `${READ_USAGE} ${ALIVE}`, { label: `usage ${++reads}${until ? ` after the ${localTime(until)} reset` : ''}`, phase: 'Usage', model: 'haiku', effort: 'low', schema: USAGE })
   let after = await read()
-  // One reading can fail for a reason of its own, so a run nobody watches reads once more before it gives the limits up.
-  if (!readable(after) && UNATTENDED) after = await read()
+  // One reading can fail for a reason of its own, so the run reads once more before it gives the limits up.
+  if (!readable(after)) after = await read()
   readingUnits = {}
   if (!readable(after)) {
-    if (usage) log(UNATTENDED ? 'Lost the usage limits in a run nobody watches, so it starts no more work and reports' : 'Lost the usage card, continuing without the usage guard')
-    if (UNATTENDED) guardLost = true
+    if (usage) {
+      log('Lost the usage limits, so the run starts no more work and reports')
+      guardLost = true
+    }
     usage = null
     return
   }
