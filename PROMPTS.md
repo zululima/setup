@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name Claude's reading of a prompt as Claude's in a commit body
+## settings: compact sessions at 400k again
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: which did you mean by "session size" on 28 Nov?)
+> Title size
+
+## Name Claude's reading of a prompt as Claude's in a commit body
+
+2026-12-03, commit [a5ed3f7](https://github.com/zululima/setup/commit/a5ed3f7f6beb04931bd808d1fadf2ef08a06d149), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > isnt this controlled by my setup? what should i answer ehre
