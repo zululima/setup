@@ -273,10 +273,11 @@ apply to one repository belong in that repository's project memory.
   its own, tagged `text` when it is no command, so the copy button takes it in one click. A web
   address the reader opens is a clickable link whose text is the whole address, as
   `[https://example.com](https://example.com)`, so they see where a click leads, never a code block
-  or link text that hides or shortens it, in a table too. A step that sends the reader to a page, an
-  email or a file links straight to it, never a path of clicks from a front page. A person who waits
-  to hear from the user, such as someone in a Slack thread who asked to be told when the work is
-  done, makes such a step, linked to the message they wrote, its `thread_ts` and `cid` included. An
+  or link text that hides or shortens it, in a table too. A pull request or issue a reply names is
+  such a link at its first mention in each reply. A step that sends the reader to a page, an email
+  or a file links straight to it, never a path of clicks from a front page. A person who waits to
+  hear from the user, such as someone in a Slack thread who asked to be told when the work is done,
+  makes such a step, linked to the message they wrote, its `thread_ts` and `cid` included. An
   address the reader only reads, such as the page that should now open, stays inline. A local web
   page, PDF, image or sound the user opens or uploads, such as a PR's review page or a PDF or
   picture in `~/Downloads`, gets its `file://` address in a `text` block of its own to paste into

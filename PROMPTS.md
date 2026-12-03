@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: hold a started session's title to the sidebar width
+## Link a pull request or issue at its first mention in each reply
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> always link the pr
+
+## usage mod: hold a started session's title to the sidebar width
+
+2026-12-03, commit [c6beab7](https://github.com/zululima/setup/commit/c6beab741ad5a985ab80c0b1f3e5ed46f0a31e5c), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > kurista nuo otsikot että mahtuu tuonne
