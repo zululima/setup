@@ -674,6 +674,33 @@ test('refuses a title longer than the sidebar shows, the emoji and minutes not c
   expect((await rename('Pizza ja sääntöä')).deny).toBeUndefined()
 })
 
+test('refuses a session start whose title is longer than the sidebar shows', async ($, on) => {
+  const started: string[] = []
+  on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
+  on('fs.read', ($, e) =>
+    e.path === '/me/.config/Claude/config.json'
+      ? { value: JSON.stringify({ bootFrameLayout: { sidebarWidth: 420 } }) }
+      : { deny: 'missing' },
+  )
+  for (const tool of ['mcp__ccd_session__start_session', 'mcp__ccd_session__hand_off_to_session'])
+    on('tool.call', { tool }, ($, e) => {
+      started.push(String(e.title))
+      return { result: {} }
+    })
+
+  const start = (tool: string, title?: string) => $.tool.call({ tool, initiation: 'user_asked', title })
+
+  expect((await start('mcp__ccd_session__start_session', 'IS 293 Asetukset: Laitteet-etusivu ja työpöytäversio')).deny).toBe(
+    'The title is 52 characters. Keep it within 40, the emoji and minutes not counted.',
+  )
+  expect((await start('mcp__ccd_session__hand_off_to_session', `${'a'.repeat(41)}`)).deny).toBe(
+    'The title is 41 characters. Keep it within 40, the emoji and minutes not counted.',
+  )
+  expect((await start('mcp__ccd_session__start_session', 'IS 293 Laitteet-etusivu, työpöytäversio')).deny).toBeUndefined()
+  expect((await start('mcp__ccd_session__start_session')).deny).toBeUndefined()
+  expect(started).toEqual(['IS 293 Laitteet-etusivu, työpöytäversio', 'undefined'])
+})
+
 test('refuses a title that another session title holds, or that holds one', async ($, on) => {
   const asked: string[] = []
   mock.clock(on, { now: NOW })

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refresh the evals after the 3 Dec dream review
+## usage mod: hold a started session's title to the sidebar width
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> kurista nuo otsikot että mahtuu tuonne
+
+## Refresh the evals after the 3 Dec dream review
+
+2026-12-03, commit [f587dfa](https://github.com/zululima/setup/commit/f587dfa3fa985ace9c6790c85273cb7179727f43), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

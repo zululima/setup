@@ -438,6 +438,12 @@ const mostTitle = async ($: EngineInterface) => {
   return FEWEST_TITLE
 }
 
+const tooLong = async ($: EngineInterface, title: string) => {
+  const length = [...bare(title)].length
+  const most = await mostTitle($)
+  return length > most ? `The title is ${length} characters. Keep it within ${most}, the emoji and minutes not counted.` : undefined
+}
+
 const watched = async ($: EngineInterface) => [await beaconPath($), ...(await archivePaths($))].filter(Boolean)
 
 const isNew = async ($: EngineInterface, path: string) => {
@@ -676,10 +682,8 @@ export const register: Register = on => {
   // A rename Claude makes keeps the mark. A session renames itself in a turn,
   // while its cache is warm.
   on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, async ($, e, next) => {
-    const length = [...bare(e.title)].length
-    const most = await mostTitle($)
-    if (length > most)
-      return { deny: `The title is ${length} characters. Keep it within ${most}, the emoji and minutes not counted.` }
+    const long = await tooLong($, e.title)
+    if (long) return { deny: long }
 
     const isSelf = e.session_id === 'self'
     const record = isSelf ? ownRecord : ([...known.keys()].find(r => r.endsWith(`/${e.session_id}.json`)) ?? '')
@@ -697,4 +701,12 @@ export const register: Register = on => {
 
     return renamed
   })
+
+  // A session started from another keeps the title its start names, which no
+  // rename checks.
+  for (const tool of ['mcp__ccd_session__start_session', 'mcp__ccd_session__hand_off_to_session'])
+    on('tool.call', { tool }, async ($, e, next) => {
+      const long = typeof e.title === 'string' ? await tooLong($, e.title) : undefined
+      return long ? { deny: long } : next(e)
+    })
 }
