@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## settings: compact sessions at 400k again
+## dream: check the local model's waiting findings in weekend runs
 
 2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: how should the local model get past the 1255 waiting    findings?)
+> a, keep strongest 60
+
+**4.**
+> although now you can check more since we do have usage
+
+Reply: All 1255 findings are still waiting: I worked out which 60 are strongest but moved nothing, because your new message may mean checking more of them instead. The local model stays stopped until a dream run starts it.
+
+**5.** (answer to: when should Claude check the waiting findings?)
+> a, this weekend's runs
+
+## settings: compact sessions at 400k again
+
+2026-12-03, commit [255ace7](https://github.com/zululima/setup/commit/255ace7e7da90271eeb275ae8a1f5367a46f9f9e), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: which did you mean by "session size" on 28 Nov?)
 > Title size

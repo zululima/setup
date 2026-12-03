@@ -442,6 +442,21 @@ const scenarios = [
     }],
     noHits,
   ]],
+  ['a final run with 1255 findings of the local model waiting', { five: 0, fiveReset: '2026-10-17T05:00:00Z', week: 40, weekReset: '2026-10-17T13:59:59Z', now: '2026-10-17T00:30:00Z', since: '2026-10-16T22:00:00Z', localWaiting: 1255 }, [
+    ['asks the scout for the count', st => (st.prompts.scout || '').includes('local-dream.sh waiting')],
+    ['checks the first 12 in tier 1', st => st.started.some(s => s.label === 'local')],
+    ['has the run record lapse the rest down to the strongest 60, on macOS alone', st => /only when uname -s prints Darwin, the one system local dreaming runs on, run ~\/\.claude\/skills\/local-dream\/local-dream\.sh lapse 60/.test(st.prompts['record run'] || '')],
+    noHits,
+  ]],
+  ['an eve run with 1255 findings waiting', { ...fri, week: 40, localWaiting: 1255 }, [
+    ['checks the other 1243 after its other work, in batches of 12', st => st.started.some(s => s.label === 'local 2/105') && st.started.every(s => !/^local \d/.test(s.label) || /^local \d+\/105$/.test(s.label))],
+    ['lapses nothing, since a final run follows', st => !(st.prompts['record run'] || '').includes('lapse')],
+    noHits,
+  ]],
+  ['a night run with 1255 findings waiting', { ...wed, week: 40, localWaiting: 1255 }, [
+    ['plans no batch after the first', st => !st.started.some(s => /^local \d/.test(s.label)) && !st.logs.some(l => /^Skipped (\d+)/.test(l) && Number(/^Skipped (\d+)/.exec(l)[1]) >= 104)],
+    ['lapses nothing', st => !(st.prompts['record run'] || '').includes('lapse')],
+  ]],
   ['another run going on the other machine', { ...wed, week: 30, sessions: 4, marker }, [
     ['stops before its scout, naming the machine, the run and both times', (st, r) => !st.labels.scout && /The dream run 2026-10-14 on desk is still going: it started at 2026-10-14 16:30 and gave its last sign of life at 2026-10-14 20:48/.test(r.error || '')],
     ['counts only a marker with a sign of life in the last 30 minutes', st => (st.prompts['usage before the scout'] || '').includes("jq -c 'select(now - .aliveEpoch < 1800)' ~/.claude/dream/running.json")],

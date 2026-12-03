@@ -59,5 +59,9 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
 - The dream workflow's `local` source checks them: `local-dream.sh pick 12` hands a run up to 12
   that no run has had, strongest first, and its agent reads each one's transcript and keeps only
   what the transcript shows and no rule covers yet. What it keeps becomes a proposal like any other,
-  checked again before the report. `~/.claude/dream/local/litteroi.log` holds what the
-  transcriptions printed, warnings included, for the `litteroi` skill's next run.
+  checked again before the report. An eve or final run goes on in batches of 12 after its other
+  work, as far as the week's leftover usage goes. A final run on macOS then runs `lapse 60`,
+  which keeps the 60 strongest that wait and moves the rest unchecked to
+  `~/.claude/dream/local/lapsed.jsonl`, so the worker reads again.
+- `~/.claude/dream/local/litteroi.log` holds what the transcriptions printed, warnings included,
+  for the `litteroi` skill's next run.

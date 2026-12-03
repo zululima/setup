@@ -14,6 +14,9 @@
 #   local-dream.sh findings [since]  findings as JSON, from an ISO time on
 #   local-dream.sh pick [n]   up to n findings no dream run has had, strongest
 #                             first, as JSON, and records them as handed over
+#   local-dream.sh waiting    how many findings no dream run has had
+#   local-dream.sh lapse [n]  keep the n strongest of those (60) and move the
+#                             rest to lapsed.jsonl unchecked
 #   local-dream.sh battery pause|run  what the worker does on battery
 #   local-dream.sh once <transcript> [viewpoint]  read one transcript now
 #
@@ -401,6 +404,34 @@ cmd_pick() {
   cat "$out/pick.json"
 }
 
+# Ranks as cmd_pick does. Lapsed findings stay in lapsed.jsonl, out of the
+# worker's count and every pick.
+cmd_lapse() {
+  local n="${1:-$backlog_max}" keep tmp
+  [ -f "$out/findings.jsonl" ] || { echo 'lapsed 0, no findings'; return 0; }
+  touch "$out/handed.txt"
+  keep="$(mktemp)"
+  tmp="$(mktemp)"
+  jq -s -r --rawfile handed "$out/handed.txt" --argjson n "$n" '
+    ($handed | split("\n")) as $had
+    | map(. + {id: ([.transcript, .viewpoint, .quote] | join("|") | @base64)})
+    | unique_by(.id) | map(select(.id as $i | $had | index($i) | not))
+    | sort_by({high: 0, medium: 1, low: 2}[.severity] // 3, .line) | .[0:$n][] | .id' \
+    "$out/findings.jsonl" > "$keep" || die 'could not rank the findings'
+  cat "$out/handed.txt" >> "$keep"
+  jq -c --rawfile stay "$keep" '
+    ([.transcript, .viewpoint, .quote] | join("|") | @base64) as $id
+    | select($stay | split("\n") | index($id) | not)' \
+    "$out/findings.jsonl" >> "$out/lapsed.jsonl" || die 'could not write lapsed.jsonl'
+  jq -c --rawfile stay "$keep" '
+    ([.transcript, .viewpoint, .quote] | join("|") | @base64) as $id
+    | select($stay | split("\n") | index($id))' \
+    "$out/findings.jsonl" > "$tmp" || die 'could not rewrite findings.jsonl'
+  mv "$tmp" "$out/findings.jsonl"
+  rm -f "$keep"
+  echo "lapsed: $(backlog) findings wait for a dream run, the rest are in $out/lapsed.jsonl"
+}
+
 cmd_battery() {
   case "${1:-}" in
     pause | run) mkdir -p "$base"; echo "$1" > "$base/battery"; echo "on battery: $1" ;;
@@ -424,8 +455,10 @@ case "${1:-}" in
   status) cmd_status ;;
   findings) cmd_findings "${2:-}" ;;
   pick) cmd_pick "${2:-}" ;;
+  waiting) backlog ;;
+  lapse) cmd_lapse "${2:-}" ;;
   battery) cmd_battery "${2:-}" ;;
   once) cmd_once "${2:-}" "${3:-}" ;;
   worker) cmd_worker ;;
-  *) sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac
