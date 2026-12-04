@@ -6,9 +6,36 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: leave the Hue lights on when a run starts on macOS
+## Add an on-demand rule for checks that find nothing
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**11.** (answer to: shall I delete the local copy?)
+> [an answer about deleting a photo export left out]
+
+Reply: [left out]
+
+**12.** (answer to: shall I remove two build tools?)
+> [an answer about removing build tools left out]
+
+Reply: [left out]
+
+**13.**
+> [a question about backing up phone photos left out]
+
+Reply: [left out]
+
+**14.**
+> [a question about doubled photos left out]
+
+Reply: [left out]
+
+**15.** (answer to: shall I trash the doubles?)
+> [a go to trash doubled photos left out]
+
+## dream: leave the Hue lights on when a run starts on macOS
+
+2026-12-04, commit [7dd884f](https://github.com/zululima/setup/commit/7dd884fa19c5c206a96b0ee61058c2ac8c33c144), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > when i start dreaming on my macbook dont turn off the lights

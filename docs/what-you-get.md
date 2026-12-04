@@ -120,10 +120,10 @@
   kind of session out of `CLAUDE.md`, so they cost nothing until they apply. Each file in
   `~/.claude/on-demand/` says in its first lines when it applies, and the hook adds it to the
   session the first time that happens, or holds a tool call once when the rule has to come before
-  it. The files here: [`local-stacks.md`](../on-demand/local-stacks.md),
-  [`no-folder.md`](../on-demand/no-folder.md), [`notifications.md`](../on-demand/notifications.md),
-  [`simulators.md`](../on-demand/simulators.md) and
-  [`terminal-tabs.md`](../on-demand/terminal-tabs.md).
+  it. The files here: [`data-checks.md`](../on-demand/data-checks.md),
+  [`local-stacks.md`](../on-demand/local-stacks.md), [`no-folder.md`](../on-demand/no-folder.md),
+  [`notifications.md`](../on-demand/notifications.md), [`simulators.md`](../on-demand/simulators.md)
+  and [`terminal-tabs.md`](../on-demand/terminal-tabs.md).
 - [`claude-md-changed.sh`](../hooks/claude-md-changed.sh): tells a running session when the rules,
   or the skill for pull requests, commit messages or models, were changed in another window.
 - [`permission-mode-changed.sh`](../hooks/permission-mode-changed.sh): tells a running session when

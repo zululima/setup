@@ -242,6 +242,7 @@ mirrored=(
   hooks/ask-recall.sh
   hooks/safeguard-flag-suggest.sh
   hooks/on-demand.sh
+  on-demand/data-checks.md
   on-demand/local-stacks.md
   on-demand/no-folder.md
   on-demand/notifications.md
