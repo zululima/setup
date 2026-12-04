@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let sessions resolve a review thread once its fix is pushed
+## commit-messages: read each claim about the code against it
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask to fix an upstream pull request's review comments left out]
+> should we have found those or should we document those in the repo
+
+## Let sessions resolve a review thread once its fix is pushed
+
+2026-12-04, commit [a2da384](https://github.com/zululima/setup/commit/a2da3843889a4aecd9a306c068663217940e2f6f), model claude-opus-5-5, effort xhigh.
 
 **7.** (answer to: have you resolved CodeRabbit's thread on PR 541?)
 > resolve it for me if its done

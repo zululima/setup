@@ -14,6 +14,10 @@ reaches a running one through the hook that the `mirror` skill describes.
   too where the PR title is in another language: the merge keeps the title's type and scope, gives
   the description in English and sets it with `gh pr merge --squash --subject`. Only the quoted
   prompts keep the user's own language.
+- Before each commit, every claim the change makes about the code, in a comment, a doc comment, a
+  test's name or the message body, is read against the lines it describes, a test's against its
+  assertions. It states what they do or check, and names its subject where a pronoun could point at
+  more than one thing.
 - The message proper comes first: the subject, a blank line, then a body that says what changed
   and why. A why that rests on Claude's reading of the user's words names it as Claude's, as in
   'Claude read "make it bigger" as the font size, and the user said yes to that reading', never
