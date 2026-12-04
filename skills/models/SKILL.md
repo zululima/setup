@@ -50,6 +50,12 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   its first button always name the model and effort of the task's row, also when the pace is
   `tight`; then its second button starts the task on the rung Stepping down gives, with the limits
   in mind.
+- No reply suggests a task, as an offer, a next step or a job named for later, that another session
+  has already suggested to the user or already works on. In the turn of the suggestion, before it,
+  the session reads `list_sessions` for a session on that task and, with `list_events`, which wakes
+  no session, the last reply of each session that may have suggested it, such as the day's `gm`
+  session and the other sessions of the same project. A task found there is not suggested again, in
+  the reply or in its next-step box.
 - The turn that the yes opens makes `start_session` its first call and `detach_session` its next
   message, before any other step, `get_usage` and loading a skill included. The app posts its
   "moved to top level" banner when the session that calls `detach_session` is not the one on
