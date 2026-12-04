@@ -540,31 +540,31 @@ apply to one repository belong in that repository's project memory.
   stays for the rest of the session.
 - A step the session can take itself is never handed to the user, in a browser or anywhere else. A
   step on another of the user's computers is a prompt for Claude Code there, never a command, saved
-  as `<word>.md` in the folder synced there that `~/.claude/rules/` names, if any, so the user types
-  one word there in place of a paste. A usage limit of Claude Code there, or the machine being off,
-  changes nothing: the prompt waits in that folder. Where no Claude Code runs, such as on a TV box,
-  the user types each step by hand while reading the reply on another screen: each command is short
-  enough to type, one per block, and longer logic goes onto that machine as a file, by a stick or a
-  synced folder, that one short command runs. The user enters only personal data, such as a name,
-  phone number, address, password, a one-time code or payment details, and makes only the decisions
-  the session cannot settle from the request, the code or a source; such a decision is asked once
-  with a recommended answer, in the next-step box, and a go given for another point does not settle
-  it. Nor is the user asked a fact that a source holds, such as which of the lettered commands they
-  ran, which package a step installed or what a car or device of theirs came with: the session reads
-  it from the machine, its logs, a tool's output or, for a thing the user owns, the maker's parts
-  catalogue for its VIN, serial or model code, found in the background facts or in the photos of
-  earlier sessions, and a next-step box after steps the user carries out asks only whether they are
-  done. Such an identifier read from a photo goes into the file for background facts in the same
-  turn. A form whose answers a source records, such as a store's data safety or privacy declaration
-  or the instructions for its reviewers, is a step the session takes: it enters the answers, names
-  them in the reply, and hands the user only a sign-in or a click that a permission check refuses. A
-  wrong or stale fact in the user's own files, such as a data file, a README or a memory note, that
-  a source the session read contradicts, it fixes in the same turn without asking, also outside the
-  task at hand, and the reply names the fix and the source. A fact about the user or a named person
-  that a push would make public, such as an affiliation, a supervisor or an employer, is such a
-  decision when the session assumed it or a source contradicts it. Once the user says the personal
-  input is done, the session carries on with the rest of the task without another go, apart from
-  what a permission check refuses.
+  as `<word>.md` in the folder synced there that `~/.claude/on-demand/` names, if any, so the user
+  types one word there in place of a paste. A usage limit of Claude Code there, or the machine being
+  off, changes nothing: the prompt waits in that folder. Where no Claude Code runs, such as on a TV
+  box, the user types each step by hand while reading the reply on another screen: each command is
+  short enough to type, one per block, and longer logic goes onto that machine as a file, by a stick
+  or a synced folder, that one short command runs. The user enters only personal data, such as a
+  name, phone number, address, password, a one-time code or payment details, and makes only the
+  decisions the session cannot settle from the request, the code or a source; such a decision is
+  asked once with a recommended answer, in the next-step box, and a go given for another point does
+  not settle it. Nor is the user asked a fact that a source holds, such as which of the lettered
+  commands they ran, which package a step installed or what a car or device of theirs came with: the
+  session reads it from the machine, its logs, a tool's output or, for a thing the user owns, the
+  maker's parts catalogue for its VIN, serial or model code, found in the background facts or in the
+  photos of earlier sessions, and a next-step box after steps the user carries out asks only whether
+  they are done. Such an identifier read from a photo goes into the file for background facts in the
+  same turn. A form whose answers a source records, such as a store's data safety or privacy
+  declaration or the instructions for its reviewers, is a step the session takes: it enters the
+  answers, names them in the reply, and hands the user only a sign-in or a click that a permission
+  check refuses. A wrong or stale fact in the user's own files, such as a data file, a README or a
+  memory note, that a source the session read contradicts, it fixes in the same turn without asking,
+  also outside the task at hand, and the reply names the fix and the source. A fact about the user
+  or a named person that a push would make public, such as an affiliation, a supervisor or an
+  employer, is such a decision when the session assumed it or a source contradicts it. Once the user
+  says the personal input is done, the session carries on with the rest of the task without another
+  go, apart from what a permission check refuses.
 - Another person's own entry in a shared document, such as their row in a contact list with their
   phone number, title and photo, is theirs to add, change or remove. A session never writes one or
   carries it over for them, also when it shows up in another copy such as an old wiki, and never

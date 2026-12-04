@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add an on-demand rule for checks that find nothing
+## models: load at a second failed try, name the Mac folder
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> does cachyos remember to suggest mac fable if the problem requires it
+
+Reply: CachyOS sessions do have a rule to hand Fable 5.2 work to the Mac as a prompt file, and it has fired twice (dreamfix on 20 Nov, dim on 25 Nov). Two gaps can make it miss, and one pointer in the models skill is stale. Nothing is edited yet.
+
+**2.** (answer to: shall I fix both gaps in the models skill?)
+> Yes, fix both
+
+## Add an on-demand rule for checks that find nothing
+
+2026-12-04, commit [23d4bb1](https://github.com/zululima/setup/commit/23d4bb103d04ba6823ff18902b7813b80bc1df76), model claude-opus-5-5, effort xhigh.
 
 **11.** (answer to: shall I delete the local copy?)
 > [an answer about deleting a photo export left out]
