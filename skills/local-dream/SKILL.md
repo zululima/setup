@@ -54,9 +54,11 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   that still runs in this session or its wait for another machine's run, and give the line `stop`
   printed. A reply that stopped a workflow also says what it spent: its agents by model, their
   output tokens from the agent transcripts, and the weekly limit for all models at its first and
-  last readings. The findings wait for a dream run, so the reply shows none of them. No reply after
-  a wake up offers to start or resume the run: the user woke it because they are back, and a stopped
-  run writes no record, so the next run, in idle time, reads the same window and sources.
+  last readings. The findings wait for a dream run, so the reply shows none of them.
+- No reply asks or offers to start or resume a dream run, now or at a later time, and no session
+  schedules one: the user starts each run once done with work, also after a wake up. The restart
+  after a wait for another machine's run carries on a run the user started. A run that a wake up
+  stopped writes no record, so the next run reads the same window and sources.
 
 ## The findings
 

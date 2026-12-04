@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Wait for another machine's dream run instead of giving up
+## Leave the start of each dream run to the user
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> i dont think local dreaming is on nothing shows in background side
+> pane
+
+Reply: Local dreaming is on: its launchd job runs and is waiting for the lid to shut. It has done no work since yesterday evening, because 1,243 of its findings are waiting for a dream run to check them. The dream run hasn't started yet.
+
+**5.**
+> ill start it when im done with work dont ask that
+
+## Wait for another machine's dream run instead of giving up
+
+2026-12-04, commit [42a9968](https://github.com/zululima/setup/commit/42a9968e308016692dc7bc0af00a9742bfe9a73b), model claude-opus-5-5, effort xhigh.
 
 **2.** Quoted under [6ad54ea](https://github.com/zululima/setup/commit/6ad54ea03805daa7ab76e872faa3dd0b034f52b9).
 
