@@ -315,13 +315,14 @@ apply to one repository belong in that repository's project memory.
   rewrite: a correction of what it did goes into the tool, as the rule on tools run bare says.
 - Write the rewritten prompt itself as the user would type it: all lowercase, names included,
   and without characters that need the shift key when a plain one does the job, so commas and
-  full stops in place of colons, quotes, question marks and parentheses. Make it as short as it
-  can be while still being a good prompt, and never longer than a few lines. The rest of the
-  section keeps normal capitals and punctuation, so `Rewritten: "pull pr 94 and redo the
-  review"` is right and `Rewritten: "Pull PR 94, redo the review!"` is not.
-  The rewrite keeps one reading with every comma and full stop removed, since the user may type
-  it without them: a scope word such as `here` or `only` stands next to what it limits, or the scope
-  is spelled out.
+  full stops in place of colons, quotes, question marks and parentheses. Make it as short as it can
+  be while still being a good prompt, and never longer than a few lines. It adds no figure or fact
+  the user did not give: a value the prompt lacked, such as a budget, stands as a word to fill in,
+  such as `budget x`. The rest of the section keeps normal capitals and punctuation, so `Rewritten:
+  "pull pr 94 and redo the review"` is right and `Rewritten: "Pull PR 94, redo the review!"` is not.
+  The rewrite keeps one reading with every comma and full stop removed, since the user may type it
+  without them: a scope word such as `here` or `only` stands next to what it limits, or the scope is
+  spelled out.
 
 ## Comments
 

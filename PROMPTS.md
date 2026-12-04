@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Load rules that apply only sometimes through an on-demand hook
+## Keep invented figures out of rewritten prompts
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a question about hardware left out]
+
+Reply: [an answer about hardware left out; its Prompt feedback rewrote the prompt with a budget of 20k euros]
+
+**2.**
+> so is it 20k€? [questions about the hardware left out]
+
+## Load rules that apply only sometimes through an on-demand hook
+
+2026-12-04, commit [a6d4887](https://github.com/zululima/setup/commit/a6d4887cb7ebedac5e0a61ed62800411712504cf), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > does my setup do this already
