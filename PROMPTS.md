@@ -6,9 +6,61 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name what a figure measures when units collide
+## Get clock times from a tool, not from memory
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about exporting a photo library left out]
+
+Reply: [left out]
+
+**2.**
+> [an answer about the export left out]
+
+Reply: [left out]
+
+**3.**
+> [an answer naming where the photos go left out]
+
+Reply: [left out]
+
+**4.**
+> [a yes to installing two tools left out]
+
+Reply: [left out]
+
+**5.**
+> [a note that the export was ready left out]
+
+Reply: [left out]
+
+**6.**
+> [a note that a sign-in was done left out]
+
+Reply: [left out]
+
+**7.**
+> [a yes to an upload tool left out]
+
+Reply: [left out]
+
+**8.**
+> [a note that a sign-in was done left out]
+
+Reply: [left out]
+
+**9.**
+> [a yes to building a patched upload tool left out]
+
+Reply: [a progress report left out, which gave the second upload's start as 14:56]
+
+**10.**
+> [an answer about one album left out]
+
+## Name what a figure measures when units collide
+
+2026-12-04, commit [70f15eb](https://github.com/zululima/setup/commit/70f15eb49a1fceb551c675516aa1314cb8376ebd), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > none of those is 2tb of memory. [a note about power left out]
