@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+
+# Claude Code hook for SessionStart, UserPromptSubmit, PreToolUse and Stop. A
+# rule that matters only around one tool, command, kind of prompt or kind of
+# session lives in a file of ~/.claude/on-demand/ instead of CLAUDE.md or
+# rules/, which load into every session. The file's frontmatter names its
+# triggers, one per line, with " :: " between the fields:
+#
+#   trigger: start :: <regex>                     on "cwd=<dir> os=<uname> source=<how>"
+#   trigger: prompt :: <regex>                    anywhere in the prompt
+#   trigger: prompt-words :: <word regex> :: <n>  n words of the prompt, each matched whole
+#   trigger: tool :: <tool regex> :: <input regex> :: context|block
+#   trigger: reply-words :: <word regex> :: <n>   n words of what the turn wrote
+#
+# Regexes are extended and case-insensitive, and the tool's input is matched as
+# compact JSON. The first trigger of a file that fires in a session adds the
+# file, frontmatter left out, to the context: at the start, with the prompt or
+# with the tool's result. A block trigger refuses that one call with the file
+# as the reason, for a rule the call must already follow, and a reply trigger
+# sends the turn back once with it. A file comes once per session, and again
+# after a compaction or a clear. Hook output over 10,000 characters reaches
+# Claude only as a preview, so a file that does not fit beside the others is
+# named for Claude to read instead.
+
+set -u
+
+command -v jq >/dev/null 2>&1 || exit 0
+config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+dir="$config/on-demand"
+[ -d "$dir" ] || exit 0
+input="$(cat 2>/dev/null)"
+field() { printf '%s' "$input" | jq -r "$1 // empty" 2>/dev/null; }
+event="$(field .hook_event_name)"
+session="$(field .session_id)"
+[ -n "$session" ] || exit 0
+agent="$(field .agent_id)"
+
+cache="$HOME/Library/Caches"
+[ -d "$cache" ] || cache="${XDG_CACHE_HOME:-$HOME/.cache}"
+state_dir="${ON_DEMAND_STATE_DIR:-$cache/claude-on-demand}"
+mkdir -p "$state_dir" 2>/dev/null || exit 0
+state="$state_dir/$session${agent:+-$agent}"
+
+tool=""
+case "$event" in
+  SessionStart)
+    source="$(field .source)"
+    case "$source" in compact|clear) rm -f "$state" ;; esac
+    find "$state_dir" -type f -mtime +14 -exec rm -f {} + 2>/dev/null
+    kinds="start"
+    subject="cwd=$(field .cwd) os=${ON_DEMAND_OS:-$(uname)} source=${source:-startup}"
+    ;;
+  UserPromptSubmit)
+    kinds="prompt prompt-words"
+    subject="$(field .prompt)"
+    ;;
+  PreToolUse)
+    kinds="tool"
+    tool="$(field .tool_name)"
+    subject="$(printf '%s' "$input" | jq -c '.tool_input // {}' 2>/dev/null)"
+    ;;
+  Stop)
+    [ "$(field .stop_hook_active)" = true ] && exit 0
+    kinds="reply-words"
+    subject="$(field .last_assistant_message)"
+    ;;
+  *) exit 0 ;;
+esac
+
+triggers="$(awk '
+  FNR == 1 { fm = ($0 == "---"); name = FILENAME; sub(/.*\//, "", name); next }
+  fm && $0 == "---" { fm = 0; next }
+  fm && /^trigger: / { line = substr($0, 10); gsub(/ :: /, "\t", line); print name "\t" line }
+' "$dir"/*.md 2>/dev/null)"
+[ -n "$triggers" ] || exit 0
+
+shopt -s nocasematch
+words() {
+  printf '%s' "$2" | LC_ALL=C tr -s '[:space:][:punct:]' '\n' | grep -Eicx -- "$1" 2>/dev/null
+}
+turn_text=""
+turn_read=""
+written() {
+  [ -n "$turn_read" ] && return
+  turn_read=1
+  local transcript
+  transcript="$(field .transcript_path)"
+  [ -f "$transcript" ] || return
+  turn_text="$(jq -rs '
+    (map(.type == "user" and (.isMeta | not)
+         and ((.message.content | type) == "string"
+              or ([.message.content[]? | .type] | index("tool_result") | not)))
+     | rindex(true)) as $p
+    | .[($p // 0):][] | select(.type == "assistant") | .message.content[]?
+    | if .type == "tool_use" and (.name == "Write" or .name == "Edit" or .name == "MultiEdit") then
+        (.input.content // .input.new_string // ([.input.edits[]?.new_string] | join("\n")))
+      elif .type == "tool_use" and .name == "Bash" and ((.input.command // "") | test("<<")) then
+        .input.command
+      else empty end
+  ' "$transcript" 2>/dev/null)"
+}
+
+picked=""
+blocking=""
+while IFS=$'\t' read -r name kind a b c; do
+  case " $kinds " in *" $kind "*) ;; *) continue ;; esac
+  case " $picked " in *" $name "*) continue ;; esac
+  grep -qxF -- "$name" "$state" 2>/dev/null && continue
+  case "$kind" in
+    start|prompt)
+      [[ $subject =~ $a ]] || continue
+      ;;
+    prompt-words)
+      [ "$(words "$a" "$subject")" -ge "${b:-1}" ] || continue
+      ;;
+    reply-words)
+      if [ "$(words "$a" "$subject")" -lt "${b:-1}" ]; then
+        written
+        [ "$(words "$a" "$subject"$'\n'"$turn_text")" -ge "${b:-1}" ] || continue
+      fi
+      ;;
+    tool)
+      [[ $tool =~ $a ]] || continue
+      [[ $subject =~ ${b:-.} ]] || continue
+      [ "$c" = block ] && blocking=1
+      ;;
+  esac
+  picked="$picked $name"
+done <<EOF
+$triggers
+EOF
+[ -n "$picked" ] || exit 0
+
+body=""
+late=""
+largest_first="$(for name in $picked; do printf '%s %s\n' "$(wc -c < "$dir/$name")" "$name"; done | sort -rn | awk '{ print $2 }')"
+for name in $largest_first; do
+  text="$(awk 'NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { fm = 0; next } !fm && (seen || $0 != "") { seen = 1; print }' "$dir/$name")"
+  chunk="From ~/.claude/on-demand/$name:"$'\n\n'"$text"
+  if [ $(( ${#body} + ${#chunk} )) -le 9600 ]; then
+    body="$body${body:+$'\n\n'}$chunk"
+  else
+    late="$late${late:+, }~/.claude/on-demand/$name"
+  fi
+  printf '%s\n' "$name" >> "$state"
+done
+[ -n "$late" ] && body="$body${body:+$'\n\n'}These apply too and did not fit here, so read each in full before going on: $late."
+
+case "$event" in
+  PreToolUse)
+    if [ -n "$blocking" ]; then
+      jq -n --arg r "This call waits once for rules that load only when they apply, and they apply to it. Make the call again as they say, or the call they ask for in its place."$'\n\n'"$body" \
+        '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
+    else
+      jq -n --arg c "These rules load only when they apply, and they apply from this call on."$'\n\n'"$body" \
+        '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $c}}'
+    fi
+    ;;
+  Stop)
+    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them and fix what breaks them before the turn ends, the closing message included."$'\n\n'"$body" \
+      '{hookSpecificOutput: {hookEventName: "Stop", additionalContext: $c}}'
+    ;;
+  *)
+    jq -n --arg e "$event" --arg c "These rules load only when they apply, and they apply to this session now."$'\n\n'"$body" \
+      '{hookSpecificOutput: {hookEventName: $e, additionalContext: $c}}'
+    ;;
+esac

@@ -116,6 +116,14 @@
 
 - [`CLAUDE.md`](../CLAUDE.md): the rules Claude follows in every project. It names no person or
   company, so you can copy it as it is.
+- [`on-demand.sh`](../hooks/on-demand.sh): keeps rules that matter only around one tool, command or
+  kind of session out of `CLAUDE.md`, so they cost nothing until they apply. Each file in
+  `~/.claude/on-demand/` says in its first lines when it applies, and the hook adds it to the
+  session the first time that happens, or holds a tool call once when the rule has to come before
+  it. The files here: [`local-stacks.md`](../on-demand/local-stacks.md),
+  [`no-folder.md`](../on-demand/no-folder.md), [`notifications.md`](../on-demand/notifications.md),
+  [`simulators.md`](../on-demand/simulators.md) and
+  [`terminal-tabs.md`](../on-demand/terminal-tabs.md).
 - [`claude-md-changed.sh`](../hooks/claude-md-changed.sh): tells a running session when the rules,
   or the skill for pull requests, commit messages or models, were changed in another window.
 - [`permission-mode-changed.sh`](../hooks/permission-mode-changed.sh): tells a running session when
@@ -353,15 +361,15 @@
   as a proposal to change or remove it. Type `/dream review` in a new session to read its report and
   go through the changes. When `~/.claude/dream/evals-checkout.txt` names a copy of this repository,
   the review also reruns the [evals](evals.md) and publishes their numbers. When you keep a glossary
-  at `~/.claude/rules/finnish-terms.md`, with a list headed "Use the Finnish word" and one headed
-  "Keep the English word", `/dream` also reads the Finnish your sessions wrote and proposes entries
-  for the terms from English it has none for: the Finnish Wikipedia's article title or a term bank
-  decides the word, and a term with neither keeps its English one. Started with `unattended: true`,
-  as a timer on a computer nobody sits at would, it stops before it reads anything when it cannot
-  see your limits. When two computers share `~/.claude`, only one run goes at a time, and each run
-  estimates from the earlier runs of its own computer, since their plans may differ. When
-  `~/.config/hue-strip/env` holds a Philips Hue bridge's address and app key as `HUE_BRIDGE` and
-  `HUE_KEY`, a run, unlike a review, first turns off every light on that bridge.
+  at `~/.claude/on-demand/finnish-terms.md`, with a list headed "Use the Finnish word" and one
+  headed "Keep the English word", `/dream` also reads the Finnish your sessions wrote and proposes
+  entries for the terms from English it has none for: the Finnish Wikipedia's article title or a
+  term bank decides the word, and a term with neither keeps its English one. Started with
+  `unattended: true`, as a timer on a computer nobody sits at would, it stops before it reads
+  anything when it cannot see your limits. When two computers share `~/.claude`, only one run goes
+  at a time, and each run estimates from the earlier runs of its own computer, since their plans may
+  differ. When `~/.config/hue-strip/env` holds a Philips Hue bridge's address and app key as
+  `HUE_BRIDGE` and `HUE_KEY`, a run, unlike a review, first turns off every light on that bridge.
 - [`agents/dream-worker.md`](../agents/dream-worker.md): a lighter agent for `/dream`, so it uses
   fewer tokens.
 

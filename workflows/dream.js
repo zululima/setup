@@ -70,7 +70,7 @@ const LIMITS_FILE = '~/.claude/plan-limits.json'
 const LIMITS_MINUTES = 5
 const BACKLOG_FILE = `${OUT}/backlog.json`
 // The glossary of Finnish words for terms from English: its own rules say how sessions use it and that the user's entries are final.
-const TERMS_FILE = '~/.claude/rules/finnish-terms.md'
+const TERMS_FILE = '~/.claude/on-demand/finnish-terms.md'
 const SOURCES = ['transcripts', 'config', 'github', 'battery', 'local', 'rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'finnish', 'skills', 'projects', 'library', 'upstreams', 'prs', 'brief', 'subagents']
 const TIER_PHASE = { 1: 'Recent', 2: 'Weekly', 3: 'Work', 4: 'Older' }
 const TIER_PREFIX = { 1: 'n', 2: 'w', 3: 'k', 4: 'd' }

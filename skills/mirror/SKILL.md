@@ -244,7 +244,7 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   names a person whom `~/.claude/rules/pronouns.md` lists with those pronouns and their source. It
   backs the rule in Prose of `~/.claude/CLAUDE.md` that a person whose pronouns no source states is
   they.
-- Two hooks back the two stack rules in Running things of `~/.claude/CLAUDE.md` and replace
+- Two hooks back the two stack rules in `~/.claude/on-demand/local-stacks.md` and replace
   neither. A `Stop` hook, `~/.claude/hooks/stop-running-stack.sh`, sends a turn back once when it
   started a stack that is still up. A `PreToolUse` hook, `~/.claude/hooks/stack-held-by-peer.sh`,
   refuses another session's start, restart, stop or removal of a stack that an active session
@@ -272,7 +272,7 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 - While the screen is on and unlocked, the listeners in `~/.claude/presence` keep the file that
   `CLAUDE_CLIENT_PRESENCE_FILE` names there, and a `PreToolUse` hook,
   `~/.claude/hooks/push-only-when-locked.sh`, refuses a push while it is. They back the
-  `PushNotification` rule in Running things of `~/.claude/CLAUDE.md`.
+  `PushNotification` rule in `~/.claude/on-demand/notifications.md`.
 - A `PreToolUse` hook, `~/.claude/hooks/no-git-checkout.sh`, refuses `git checkout`. It backs the
   rule in `~/.claude/CLAUDE.md` on `git switch` and `git restore`.
 - A `PreToolUse` hook, `~/.claude/hooks/commit-message-width.sh`, refuses a commit whose message,

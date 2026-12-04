@@ -241,6 +241,12 @@ mirrored=(
   hooks/verify-gate.sh
   hooks/ask-recall.sh
   hooks/safeguard-flag-suggest.sh
+  hooks/on-demand.sh
+  on-demand/local-stacks.md
+  on-demand/no-folder.md
+  on-demand/notifications.md
+  on-demand/simulators.md
+  on-demand/terminal-tabs.md
   presence/install.sh
   presence/lock-listener.swift
   presence/lock-listener-kde.sh

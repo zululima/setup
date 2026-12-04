@@ -6,9 +6,33 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## prompt-inbox: run unfinished prompt files at a greeting on Linux
+## Load rules that apply only sometimes through an on-demand hook
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> does my setup do this already
+> [pasted: a screenshot of a post about a Claude Code plugin that
+> sends large file reads to a cheaper model]
+
+Reply: Your setup does not do what shunt does. Nothing blocks or reroutes Claude's large file reads, and your local Ollama model only runs local reviews and local dreaming, outside live sessions. Nothing was changed.
+
+**2.** (answer to: shall I measure how much of your token use comes from large file reads?)
+> Yes, measure it
+
+Reply: Large file reads were about 2.8% of your token cost from 6 Nov to 4 Dec, so a shunt-style plugin would save roughly 2 to 3%. The fixed prompt each session starts with was 27.1%, and your own CLAUDE.md and rules are about half of it. Nothing was changed.
+
+**3.** (answer to: shall I work out which always-loaded rules could load only when needed?)
+> Yes, work it out
+
+Reply: About 40,750 of the 116,729 characters loaded into every session could load only when needed, saving roughly 3.6% of total cost. Nothing was moved or changed yet.
+
+**4.** (answer to: which set shall I move?)
+> a, move all twelve
+
+## prompt-inbox: run unfinished prompt files at a greeting on Linux
+
+2026-12-04, commit [859b2d0](https://github.com/zululima/setup/commit/859b2d057f3af3a778bd2f1142ca4d1cb809b1a7), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > does mac and cachyos remember to ask about the lights during next

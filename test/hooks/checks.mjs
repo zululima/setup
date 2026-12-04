@@ -1863,6 +1863,52 @@ esac`)
   }],
 ]
 
+suites.push(['on-demand.sh', run => {
+  const dir = path.join(config, 'on-demand')
+  const rule = (name, triggers, text) => write(path.join(dir, `${name}.md`), `---\n${triggers.map(t => `trigger: ${t}\n`).join('')}---\n\n# ${name}\n\n- ${text}\n`)
+  rule('folder-rule', ['start :: cwd=.*scratch-space'], 'Folder rule text.')
+  rule('word-rule', ['prompt :: (^|[^[:alpha:]])widget([^[:alpha:]]|$)'], 'Widget rule text.')
+  rule('count-rule', ['prompt-words :: alpha|beta|gamma :: 2', 'reply-words :: alpha|beta|gamma :: 3'], 'Count rule text.')
+  rule('tool-block', ['tool :: ^Bash$ :: frobnicate :: block'], 'Block rule text.')
+  rule('tool-context', ['tool :: ^mcp__demo__open$ :: . :: context'], 'Context rule text.')
+  rule('big-rule', ['prompt :: hugeword'], 'y'.repeat(9700))
+  const start = (session_id, cwd, source = 'startup') => ({ hook_event_name: 'SessionStart', session_id, cwd, source })
+  const prompt = (session_id, text) => ({ hook_event_name: 'UserPromptSubmit', session_id, prompt: text })
+  const stop = (session_id, last, extra = {}) => ({ hook_event_name: 'Stop', session_id, stop_hook_active: false, last_assistant_message: last, ...extra })
+  const tool = (session_id, tool_name, tool_input = {}) => ({ hook_event_name: 'PreToolUse', session_id, tool_name, tool_input })
+  return [
+    ['stays quiet without an on-demand folder', () => quiet(run(prompt('d0', 'a widget please'), { env: { CLAUDE_CONFIG_DIR: path.join(home, 'empty-config') } }))],
+    ['adds a rule at the start of a session in a matching folder', () => context(run(start('d1', path.join(home, 'scratch-space', 'a')))).includes('Folder rule text.')],
+    ['stays quiet at the start of a session elsewhere', () => quiet(run(start('d2', path.join(home, 'project'))))],
+    ['adds a rule with a prompt that names its word', () => context(run(prompt('d3', 'build a widget'))).includes('Widget rule text.')],
+    ['adds it once per session', () => quiet(run(prompt('d3', 'another widget')))],
+    ['leaves the word inside another word alone', () => quiet(run(prompt('d4', 'widgets and gadgetwidget')))],
+    ['counts whole words for a word trigger', () => quiet(run(prompt('d5', 'alphabet beta'))) && context(run(prompt('d6', 'alpha, beta'))).includes('Count rule text.')],
+    ['holds a matching tool call once', () => decision(run(bash('frobnicate --all'))) === 'deny'],
+    ['then lets the same call through', () => quiet(run(bash('frobnicate --all')))],
+    ['adds context with a matching tool\'s result', () => {
+      const r = run(tool('d7', 'mcp__demo__open'))
+      return decision(r) === '' && context(r).includes('Context rule text.')
+    }],
+    ['lets other tools through', () => quiet(run(tool('d7', 'Read', { file_path: '/tmp/a.ts' })))],
+    ['sends a turn back once when its reply holds enough of the words', () => context(run(stop('d8', 'alpha beta gamma'))).includes('Count rule text.') && quiet(run(stop('d8', 'alpha beta gamma')))],
+    ['leaves a turn that a stop hook already sent back alone', () => quiet(run(stop('d9', 'alpha beta gamma', { stop_hook_active: true })))],
+    ['counts what the turn wrote to files', () => {
+      const transcript = jsonl(path.join(home, 'on-demand-transcript.jsonl'), [human('write it'), uses('Write', { file_path: '/tmp/x.md', content: 'alpha beta gamma' }), says('Done.')])
+      return context(run(stop('d10', 'Done.', { transcript_path: transcript }))).includes('Count rule text.')
+    }],
+    ['adds a rule again after a compaction', () => {
+      run(prompt('d11', 'a widget'))
+      run(start('d11', path.join(home, 'project'), 'compact'))
+      return context(run(prompt('d11', 'a widget'))).includes('Widget rule text.')
+    }],
+    ['names a rule too long to fit for Claude to read', () => {
+      const c = context(run(prompt('d12', 'hugeword')))
+      return c.includes('on-demand/big-rule.md') && !c.includes('yyyy') && c.length < 10000
+    }],
+  ]
+}])
+
 const hooks = fs.readdirSync(HOOKS).filter(f => f.endsWith('.sh')).sort()
 const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'settings.json'), 'utf8'))
 const wired = Object.values(settings.hooks || {}).flat().flatMap(m => m.hooks || []).map(h => (h.command || '').match(/hooks\/([\w.-]+\.sh)/)?.[1]).filter(Boolean)

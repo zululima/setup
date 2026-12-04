@@ -367,7 +367,7 @@ const scenarios = [
     ['the Finnish Wikipedia article\'s title settles a term first, over a second name', st => /stop at the first source that settles it/.test(finnish(st)) && /The Finnish article's title is the word, also over a second name/.test(finnish(st))],
     ['a word only translated software uses is not established', st => /only translated software or scattered pages use is not established/.test(finnish(st))],
     ['a term with no established Finnish word keeps its English one', st => /"Keep the English word" when it found none/.test(finnish(st))],
-    ['every new entry goes into one finding for the glossary file', st => /Return one finding of kind "memory" with target ~\/\.claude\/rules\/finnish-terms\.md/.test(finnish(st))],
+    ['every new entry goes into one finding for the glossary file', st => /Return one finding of kind "memory" with target ~\/\.claude\/on-demand\/finnish-terms\.md/.test(finnish(st))],
     ['its requests carry nothing about the user', st => /nothing about the user/.test(finnish(st))],
     ['the run records the source', st => /"finnish"/.test(st.historyLine || '')],
   ]],

@@ -341,15 +341,6 @@ apply to one repository belong in that repository's project memory.
   its `#` part, a deep link or a setting read on first load, is tested from each way a user gets
   there: moving there inside the app, a typed or bookmarked address, a link from another page or
   app, and a link to a section of it.
-- Starting a local stack to debug is fine. Nothing may still be running when the turn ends:
-  stop the project's container stack with the project's own stop command before the reply,
-  every turn, even when the next turn will start it again, and say in the reply that it is
-  stopped. A project memory that says to keep a stack up does not override this.
-- A compose stack with fixed container names is one per machine, shared by every session of
-  the repository and its worktrees. A stack another live session started stays that session's
-  until its containers are down: ask it with SendMessage to say when they are, and run what
-  needs no stack meanwhile. A notice sent before a start is not an ask, and a send result saying the
-  message is not yet read is no answer.
 - A message to another session, with SendMessage or `send_message`, runs a turn there, and in one
   idle past its prompt cache's lifetime of 5 minutes or an hour that turn first writes its whole
   context to the cache again. So no session messages such a cold session, whose title the `usage`
@@ -471,26 +462,6 @@ apply to one repository belong in that repository's project memory.
   read and each one skipped, with the reason. A draft built from memory notes alone states what was
   true when they were written. A `retry` or `r`, or another ask to redo an answer, reads its sources
   again, other sessions and git logs too, as the user's work moves on.
-- A `PushNotification` goes out only while the screen is locked or off. A session that no window
-  shows says nothing about whether the user is away, since they may be in another session, and while
-  the screen is on and unlocked the reply and the sidebar reach them.
-- A desktop notification a session sets up or sends, a test one too, brings the app it is about to
-  the front when clicked, such as the terminal a command ran in. On macOS, `osascript`'s `display
-  notification` does not: macOS shows it as Script Editor's, and a click opens Script Editor's Open
-  dialog over the user's work.
-- Once the iOS simulator panel or a simulator has done its job in a turn, the session closes it
-  before the reply: the panel with the simulator tool's `detach`, and simulators and emulators with
-  their shutdown commands. A panel where a step waits on the user stays open.
-- A Terminal tab a session opened closes with `stop_terminal_tab` and `close` true, and the pane
-  with `close_pane`, once unused, before the reply. The tool refuses a tab the user typed in, such
-  as one that took a sudo password, and ending its shell does not close it: the app keeps the tab in
-  its saved list and starts a new shell in it when the session shows again. Tab 0, listed as the
-  user's, is the app's and stays unnamed; before each reply of a session that ever opened a tab, on
-  later days too, `list_terminal_tabs` shows what is left. A tab with something running, or one the
-  user opened or typed in, the reply names, linked, and says outright that the session cannot close
-  it and why, such as what still runs in it, before leaving it to the user. So does a side pane left
-  open, and the reply asks the user to close each tab and pane it names. The empty panel
-  `close_pane` leaves goes with View > Hide Side Panel, clicked through System Events.
 - A run a session starts in the background, with Bash's `run_in_background`, a `Monitor`, a workflow
   or a subagent, gets `show_pane` with `tasks`, through ToolSearch when no list names it, in the
   message that starts it, and in each later message calling a tool and before each reply while it
@@ -674,6 +645,10 @@ apply to one repository belong in that repository's project memory.
   memory. When starting in a parent folder like `~/Projects` or with No folder, read the memory of
   the project you end up working in before its first edit, under
   `~/.claude/projects/-Users-<user>-Projects-<project>/memory/MEMORY.md`.
+- A rule that matters only around one tool, command, kind of prompt or kind of session goes into a
+  file of `~/.claude/on-demand/`, not into this file or `~/.claude/rules/`, which load into every
+  session. The file's frontmatter names its triggers, and the hook `~/.claude/hooks/on-demand.sh`
+  adds the file to the context the first time one of them fires in a session.
 - Only `MEMORY.md` loads when a session starts, the notes it links to do not. Before a step that an
   index line names, such as adding a worktree, starting the stack, switching a shared checkout, an
   upload or a login, open the note behind that line and follow it. Before a reply calls a task
@@ -683,14 +658,6 @@ apply to one repository belong in that repository's project memory.
 - A file a connector cannot open gets one retry of the same call, then is opened in Chrome as the
   `chrome` skill says. When the file will be read again, ask the user for a copy in the project
   instead.
-- A desktop session started with No folder gets a new memory key each time, which no later
-  session loads, so a deny rule in `settings.json` blocks memory writes there. Save a project
-  fact to that project's memory instead, and a private fact that holds everywhere to a file in
-  `~/.claude/rules/` after asking: it loads in every session and `sync.sh` does not mirror it.
-  Only what changes how a session acts goes there. Background facts, such as devices or family,
-  go in a file outside it that a line there names, read when a request needs them.
-  The reply says where it went. When the topic is a local project, read its checkout's
-  `CLAUDE.md` and its `MEMORY.md` first.
 - A setup a session leaves on the user's machines, such as a tool installed to keep, a login
   service, a synced folder or a pulled model, is a background fact whatever folder the session
   started in. It goes into the file for background facts in the same turn, dated and with what is
@@ -700,23 +667,6 @@ apply to one repository belong in that repository's project memory.
   decisions and who made them, figures with sources, files, people and channels, and open steps,
   dated. Then it archives itself with `archive_session` and `self`. A session taking up that work
   reads the file first; recall indexes it.
-- A No folder session asked to start a repository or another project meant to last creates
-  `~/Projects/<name>` itself, named exactly as the user wrote it, with `mkdir` and no `-p` so a
-  folder that already exists stops it, then moves there with `change_directory` before writing
-  the first file: the tool cannot resolve a folder that does not exist yet, and the app's copy
-  at a later move leaves `.git` behind.
-- The sidebar's This computer group holds the No folder sessions, each in an empty folder the app
-  makes for it under `~/Library/Application Support/Claude/scratch-workspaces/`. The home folder is
-  a project folder like any other and gets a group of its own. `change_directory` refuses those
-  scratch folders, so a running session cannot move to This computer: asked to, the session says so,
-  and the user starts a No folder session for a question that belongs to no project.
-- A move of the session's folder, with `change_directory` or `request_directory`, that the app
-  reports did not happen, or after which the shell still starts outside the folder or `get_session`
-  shows another `cwd`, is made again with the same path, without asking, at once and at the start of
-  each later turn until it lands.
-- A No folder session whose prompt names a project, or something that belongs to one, such as a
-  device image or a pull request, moves there with `change_directory` as its first tool call, before
-  it reads, searches or analyses anything.
 - A session started in a project's folder keeps to that project: a wider prompt, such as which Slack
   messages wait for a reply, gets the project's part alone, and its steps and lists leave other work
   out. A first prompt unrelated to the folder gets a first line naming where it belongs, a No folder

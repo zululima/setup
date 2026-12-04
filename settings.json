@@ -219,6 +219,15 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -246,6 +255,15 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/energy-session-pid.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
             "timeout": 10
           }
         ]
@@ -510,6 +528,15 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [
@@ -559,6 +586,11 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/ask-recall.sh\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
             "timeout": 30
           }
         ]

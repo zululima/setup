@@ -1,0 +1,16 @@
+---
+trigger: tool :: ^mcp__terminal__(open_terminal_tab|run_in_terminal|list_terminal_tabs|stop_terminal_tab)$ :: . :: context
+---
+
+# Terminal tabs
+
+- A Terminal tab a session opened closes with `stop_terminal_tab` and `close` true, and the pane
+  with `close_pane`, once unused, before the reply. The tool refuses a tab the user typed in, such
+  as one that took a sudo password, and ending its shell does not close it: the app keeps the tab in
+  its saved list and starts a new shell in it when the session shows again. Tab 0, listed as the
+  user's, is the app's and stays unnamed; before each reply of a session that ever opened a tab, on
+  later days too, `list_terminal_tabs` shows what is left. A tab with something running, or one the
+  user opened or typed in, the reply names, linked, and says outright that the session cannot close
+  it and why, such as what still runs in it, before leaving it to the user. So does a side pane left
+  open, and the reply asks the user to close each tab and pane it names. The empty panel
+  `close_pane` leaves goes with View > Hide Side Panel, clicked through System Events.
