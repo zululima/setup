@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Let sessions resolve a review thread once its fix is pushed
+
+2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.** (answer to: have you resolved CodeRabbit's thread on PR 541?)
+> resolve it for me if its done
+
+Reply: The CodeRabbit thread on PR 541 is answered, but still unresolved: the no-github-posts hook blocks me from resolving it as you. Your ask is added to the PR's prompts block.
+
+**8.**
+> lets change the hook
+
+Reply: The change to no-github-posts.sh is ready for you to run. It lets sessions resolve review threads but still blocks comments and reviews, and it passed a test on a scratch copy. The hook itself is unchanged and PR 541's thread is still open.
+
+**9.** (answer to: ran the hook edit, and should sessions resolve answered threads without being asked?)
+> Done, resolve unasked
+
 ## models: suggest no task another session already suggested
 
-2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-04, commit [1104a7c](https://github.com/zululima/setup/commit/1104a7c94dcfda18596942e621aca1189e846d03), model claude-fable-5-2, effort high.
 
 **4.**
 > dont suggest a task another session has already suggested

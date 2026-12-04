@@ -2,7 +2,7 @@
 
 # Claude Code PreToolUse hook on Bash. Refuses the gh commands that post on
 # GitHub under the user's name: a comment, a review, a review thread reply, a
-# comment on closing or reopening, and resolving a review thread. Exit code 2
+# comment on closing or reopening. Exit code 2
 # blocks the call in every permission mode, bypassPermissions included, and
 # hands stderr to the model. It reads the command text only, so a mutation
 # kept in a file passed with --input gets through.
@@ -11,7 +11,7 @@
 # --comment passes when every word it posts is in a prompt the user typed in
 # this session, as prompt-log.sh keeps them: each body, inline or in a
 # --body-file, whitespace aside. An approval with no body posts no words and
-# passes too.
+# passes too, as does resolving a review thread.
 
 set -u
 
@@ -37,7 +37,7 @@ or an issue comment on GitHub: every word posted goes out under the user's
 name. A review or comment whose every word the user typed in a prompt of this
 session passes, as does an approval with no body. Answer a review finding with
 the commit that fixes it, and tell the user per thread what changed and in
-which commit, so they can answer and resolve the threads themselves. Editing a
+which commit, so they can answer the threads. Resolving a thread, editing a
 PR body, assigning, and closing or reopening without --comment stay allowed.
 EOF
   exit 2
@@ -140,8 +140,8 @@ fi
 
 runs 'api[[:space:]]' || exit 0
 printf '%s\n' "$cmd" |
-  grep -Eq 'add(Discussion)?Comment|addPullRequestReview|submitPullRequestReview|update(IssueComment|PullRequestReview)|resolveReviewThread' &&
-  block "the GraphQL mutation posts, edits or resolves as the user"
+  grep -Eq 'add(Discussion)?Comment|addPullRequestReview|submitPullRequestReview|update(IssueComment|PullRequestReview)' &&
+  block "the GraphQL mutation posts or edits as the user"
 call="$(printf '%s\n' "$cmd" | grep -oE 'gh[[:space:]]+api[[:space:]][^;&|]*' |
   grep -E '(issues|pulls)/[^[:space:]]*(comments|replies|reviews)')" || exit 0
 printf '%s\n' "$call" | grep -Eq "(-X|--method)[[:space:]=]*[\"']?(POST|PATCH|PUT)" &&

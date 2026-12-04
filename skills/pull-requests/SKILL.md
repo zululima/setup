@@ -175,9 +175,10 @@ GitHub.
   `--body-file` would keep as one more blank line on every edit, and any that earlier edits left.
   Outside the blocks, change only a template answer that a later commit made wrong or left
   incomplete, and keep every edit the user has made there.
-- A review finding is answered by the commit that fixes it, and the reply to the user lists, per
-  thread, what changed and in which commit, so the user can answer and resolve the threads
-  themselves.
+- A review finding is answered by the commit that fixes it, and once that commit is pushed the
+  session resolves the finding's thread itself. The reply to the user lists, per thread, what
+  changed, in which commit, and that the thread is resolved, so the user can still answer it or open
+  it again.
 - After a commit that answers review threads, read the review page against each thread. A fix that
   changes what a screen shows gets a before and after pair, or a new after picture in the pair that
   already shows that screen, and the summary sentence and the list are rewritten when they no longer
