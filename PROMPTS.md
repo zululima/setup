@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show local dreaming in the session's tasks pane
+## Ask about archiving in the next-step box, Archive first
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.**
+> [pasted: 11 lines of a local tool's status output]
+
+Reply: [a reply about that tool left out]
+
+**9.**
+> archive should from here on out be asked as cmd enter
+
+## Show local dreaming in the session's tasks pane
+
+2026-12-04, commit [784b73e](https://github.com/zululima/setup/commit/784b73e9b6f21980edec0c0fe13f9f6deb39f314), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > local dreaming should show in the background sidepane

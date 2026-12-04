@@ -127,9 +127,10 @@
   unless you listed that person's pronouns, with where they come from, in
   `~/.claude/rules/pronouns.md`. Everyone else is they.
 - [`archive-when-done.sh`](../hooks/archive-when-done.sh): when Claude finishes with nothing left to
-  ask or do, makes it say that you can archive the session, or, when it only handed its task to
-  another session, archive itself without a closing reply. When a step of yours is still left, it
-  makes Claude ask in the next-step box whether it is done, with Done as the first button.
+  ask or do, makes it ask in the next-step box whether to archive the session, with Archive as the
+  first button, or, when it only handed its task to another session, archive itself without a
+  closing reply. When a step of yours is still left, it makes Claude ask in the next-step box
+  whether it is done, with Done as the first button.
 - [`detach-started-session.sh`](../hooks/detach-started-session.sh): when Claude starts another
   session, reminds it to move that session to the top of the sidebar instead of under its own, and
   to archive itself right after when handing the task on was all it had left.

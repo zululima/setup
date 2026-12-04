@@ -745,8 +745,10 @@ const suites = [
     const box = input => uses('mcp__ccd_turn__wrap_up', { recap: 'r', ...input })
     const stop = (last, extra = {}) => ({ hook_event_name: 'Stop', transcript_path: t, cwd: home, stop_hook_active: false, background_tasks: [], last_assistant_message: last, ...extra })
     return [
-      ['sends back a turn whose box asked nothing and whose reply names no archive', () => { jsonl(t, [human('fix it'), box({}), says('Fixed.')]); return refused(run(stop('Fixed.'))) }],
-      ['lets the turn end once the reply says the session can be archived', () => { jsonl(t, [human('fix it'), box({})]); return quiet(run(stop('Fixed. You can archive this session.'))) }],
+      ['sends back a turn whose box asked nothing', () => { jsonl(t, [human('fix it'), box({}), says('Fixed.')]); return refused(run(stop('Fixed.'))) }],
+      ['sends back a reply that says the session can be archived in its text alone', () => { jsonl(t, [human('fix it'), box({})]); return refused(run(stop('Fixed. You can archive this session.'))) }],
+      ['asks for the archive question with Archive as the first button', () => { jsonl(t, [human('fix it'), box({})]); const r = run(stop('Fixed.')); return refused(r) && r.err.includes('Archive as its first button') }],
+      ['lets a turn through whose box asks whether to archive', () => { jsonl(t, [human('fix it'), box({ ask: 'Archive this session?', actions: [{ label: 'Archive' }, { label: 'Not yet' }] })]); return quiet(run(stop('Fixed.'))) }],
       ['lets a turn through whose box asked a question', () => { jsonl(t, [human('fix it'), box({ ask: 'Commit it?', actions: [{ label: 'Yes' }] })]); return quiet(run(stop('Fixed.'))) }],
       ['lets a turn through that called no box', () => { jsonl(t, [human('what is x'), says('x is y.')]); return quiet(run(stop('x is y.'))) }],
       ['reads only the box of the current turn', () => { jsonl(t, [human('fix it'), box({}), human('and why'), says('Because.')]); return quiet(run(stop('Because.'))) }],

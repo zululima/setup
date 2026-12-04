@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 
 # Claude Code Stop hook for the rule that a session with nothing left to do
-# says that the user can archive it, and a spawner, which handed its task to
-# another session, archives itself. When the turn's next-step box asked
-# nothing, no background work is in flight, the working directory is on no
-# branch but its repository's default one, and the turn's last message does
-# not say that the user can archive the session, it sends the turn back once.
-# A mention of another session's archive does not count. The box call is read
-# from the transcript, whose format Claude Code does not document, so a change
-# there makes this hook quietly pass. The last message comes from
-# last_assistant_message, as in prompt-feedback-box.sh.
+# asks in its next-step box whether to archive it, and a spawner, which handed
+# its task to another session, archives itself. When the turn's next-step box
+# asked nothing, no background work is in flight and the working directory is
+# on no branch but its repository's default one, it sends the turn back once.
+# The box call is read from the transcript, whose format Claude Code does not
+# document, so a change there makes this hook quietly pass.
 
 set -u
 
@@ -28,11 +25,7 @@ if [ -n "$cwd" ] && branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>
   [ -z "$default" ] || [ "$branch" = "$default" ] || exit 0
 fi
 
-last="$(printf '%s' "$input" | jq -c 'if has("last_assistant_message") then .last_assistant_message // "" else null end' 2>/dev/null)"
-[ -n "$last" ] || exit 0
-
-jq -Rn -e --arg box mcp__ccd_turn__wrap_up --argjson last "$last" '
-  def text: if type == "string" then . else [.[]? | select(.type == "text") | .text] | join("\n") end;
+jq -Rn -e --arg box mcp__ccd_turn__wrap_up '
   [inputs | fromjson? // empty] as $lines
   | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
      | last) as $turn
@@ -41,19 +34,17 @@ jq -Rn -e --arg box mcp__ccd_turn__wrap_up --argjson last "$last" '
   | $call != null
     and (($call.input.ask // "") | tostring | length) == 0
     and (($call.input.actions // []) | length) == 0
-    and ($last // ([$lines[$turn:][] | select(.type == "assistant") | .message.content[]?
-                    | select(.type == "text") | .text] | last // "")
-         | text | test("(you|user)( can| may)? archive|archive (this|the) session|arkisto"; "i") | not)
 ' "$transcript" >/dev/null 2>&1 || exit 0
 
 echo "The next-step box asked nothing and no background work is in flight. When nothing is \
-left for the user or the session to do, its PRs merged or closed, the closing reply says so and \
-that the user can archive the session, in its text alone. A spawner, a session that handed its \
-task to another or started the next job's session with nothing else left, writes no such reply: \
-when every call of the hand-over returned without an error, call archive_session with self now, \
-as the turn's last call, and write nothing more. Anyone else adds that line now as the turn's \
-last message, without calling wrap_up again. When something is still left, such as an open PR or \
-an error of the hand-over, name it in that message instead. Work of the session's own that needs \
+left for the user or the session to do, its PRs merged or closed, the box asks whether to archive \
+the session: call wrap_up again now with that question, Archive as its first button, a reply \
+rather than the app's archive action, which Cmd+Enter presses, and Not yet as its second, then end \
+the message by asking it too. A spawner, a session that handed its task to another or started the \
+next job's session with nothing else left, asks nothing: when every call of the hand-over returned \
+without an error, call archive_session with self now, as the turn's last call, and write nothing \
+more. When something is still left, such as an open PR or an error of the hand-over, name it in a \
+last message instead, without calling wrap_up again. Work of the session's own that needs \
 no answer, such as a mirrored edit not yet committed, is no such thing: do it now. When the user's \
 answer is left, the box should have asked it: call wrap_up again now with that question, its \
 first button the session's pick, which Cmd+Enter presses. When a step the user takes is left, \
