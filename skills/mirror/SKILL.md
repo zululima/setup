@@ -283,8 +283,10 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   asked for and gave every word of, apart from an approval with no comment. It backs the rule in
   `~/.claude/CLAUDE.md` that never posts on GitHub.
 - The `Stop` hook `~/.claude/hooks/prompt-feedback-box.sh` sends a turn back once when a typed
-  prompt opened it and its last message has no Prompt feedback section, and marks a prompt that
-  repeats a button's words. It backs the Prompt feedback rules of `~/.claude/CLAUDE.md`.
+  prompt opened it and its last message has no Prompt feedback section, or when the section says the
+  fault was Claude's and then that the prompt did not say something or that saying it would have
+  saved a step, and marks a prompt that repeats a button's words. It backs the Prompt feedback rules
+  of `~/.claude/CLAUDE.md`.
 - The `Stop` hook `usage-waiting.sh` sends back once a turn that ends with none in flight while the
   pane stays shown. It backs the rule in Running things of `~/.claude/CLAUDE.md` on the tasks pane.
 - The `PostToolUse` hook `~/.claude/hooks/memory-plain-characters.sh` hands back every em dash in a

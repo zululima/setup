@@ -710,6 +710,18 @@ const suites = [
       ['reads the transcript when the input has no last message', () => { jsonl(t, [human('fix the bug'), says(feedback)]); return quiet(run(stop())) }],
       ['still sends back a transcript turn without the section', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return refused(run(stop())) }],
       ['lets the second stop of a turn through', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return quiet(run({ ...stop('Fixed it.'), stop_hook_active: true })) }],
+      ['sends back feedback that owns a mistake and then faults the correction', () => {
+        const last = "Fixed it.\n\n**Prompt feedback**\nThe mistake was mine. Your prompt didn't say which pane, and naming it would have saved that."
+        jsonl(t, [human('again with the sidepane'), says(last)]); return refused(run(stop(last)))
+      }],
+      ['lets feedback through that owns a mistake and says what changed', () => {
+        const last = 'Fixed it.\n\n**Prompt feedback**\nThe mistake was mine, and the rule now has a session check the pane first.'
+        jsonl(t, [human('again with the sidepane'), says(last)]); return quiet(run(stop(last)))
+      }],
+      ['lets feedback through that says what Claude did not say', () => {
+        const last = "Fixed it.\n\n**Prompt feedback**\nThe fault was mine: I approved and didn't say so first."
+        jsonl(t, [human('why no comment'), says(last)]); return quiet(run(stop(last)))
+      }],
       ['lets a turn through that a reply button opened', () => {
         jsonl(t, [human('fix the bug'), says(feedback), box([{ label: 'Commit', message: 'commit it' }]), human('commit it'), says('Committed.')])
         return quiet(run(stop('Committed.')))

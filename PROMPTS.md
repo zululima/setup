@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask about archiving in the next-step box, Archive first
+## prompt-feedback-box: send back feedback that faults a correction
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+## Ask about archiving in the next-step box, Archive first
+
+2026-12-04, commit [f70be1f](https://github.com/zululima/setup/commit/f70be1f021020379bfad364b1f4bbd6a75fba43b), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > [pasted: 11 lines of a local tool's status output]

@@ -11,6 +11,11 @@
 # comes from last_assistant_message, since Claude Code writes the transcript
 # from a queue and may not have written that message yet; only when the input
 # lacks the field is the turn's last text read from the transcript.
+#
+# When the section says the fault was Claude's and then that the prompt did not
+# say something, or that saying it would have saved a step, it sends the turn
+# back once too, since that blames a correction for Claude's own mistake. Both
+# phrase lists are a heuristic.
 
 set -u
 
@@ -39,6 +44,20 @@ fi
 [ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)" = false ] || exit 0
 last="$(printf '%s' "$input" | jq -c 'if has("last_assistant_message") then .last_assistant_message // "" else null end' 2>/dev/null)"
 [ -n "$last" ] || exit 0
+
+if printf '%s' "$last" | jq -e '
+  strings | select(test("prompt feedback"; "i")) | sub("^[\\s\\S]*prompt feedback"; ""; "i")
+  | test("(fault|mistake|misread(ing)?) was mine|my (fault|mistake|misread(ing)?)"; "i")
+    and test("\\b(prompt|ask|question|message|it|you) (didn.t|did not) (say|name)|would have saved"; "i")
+' >/dev/null 2>&1; then
+  echo "This Prompt feedback says the fault was yours, then that the prompt left something \
+out. The feedback never blames a prompt for what it or an earlier prompt gave, and a correction \
+names what you got wrong, so check the prompt and the session's earlier prompts for what you \
+called missing. Drop each remark on something they gave, with the rewrite built on it, and say \
+what the session changed to make the mistake rarer, with the commit, or that it changed nothing \
+and why. Write the section again as the turn's last message, without calling wrap_up again." >&2
+  exit 2
+fi
 
 jq -Rn -e --arg box "$box" --argjson last "$last" '
   def text: if type == "string" then . else [.[]? | select(.type == "text") | .text] | join("\n") end;
