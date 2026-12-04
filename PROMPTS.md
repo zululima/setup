@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep invented figures out of rewritten prompts
+## Name what a figure measures when units collide
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> none of those is 2tb of memory. [a note about power left out]
+
+## Keep invented figures out of rewritten prompts
+
+2026-12-04, commit [214c957](https://github.com/zululima/setup/commit/214c957c0f14e36de1fff60df49b6d80f00d515e), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [a question about hardware left out]
@@ -10070,6 +10077,7 @@ Stop, add it to dotclaude?)
 - sod: start of day
 - spdx: Software Package Data Exchange
 - ss: screenshot
+- tb: terabytes
 - tg: Telegram
 - tmp: the temporary directory, /tmp
 - tms: tai muuta sellaista, or the like

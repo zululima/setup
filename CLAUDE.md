@@ -254,7 +254,9 @@ apply to one repository belong in that repository's project memory.
   counted from, such as 3 of 4 issues closed or 1 of 5 data reads moved, and a figure short of done
   also says what holds it there, such as the endpoint it waits on. A figure that is a judgement is
   called one and names the facts it weighs. When a count and a judgement disagree, both are given. A
-  figure made from several counts names each beside it, such as seats and members.
+  figure made from several counts names each beside it, such as seats and members. A figure whose
+  unit another figure in the reply shares names what it measures, such as 2 TB storage beside 2 TB
+  memory.
 - A table of what changed since a point, such as progress since the last meeting, lists every row
   with its current figures, and its change column is left blank where a value stayed the same.
 - Steps written for a person outside a PR, in a README, a setup section or chat, are run here before
