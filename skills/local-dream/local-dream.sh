@@ -11,6 +11,8 @@
 #   local-dream.sh start      start dreaming; launchd keeps the worker up
 #   local-dream.sh stop       wake up: stop the worker, unload the model
 #   local-dream.sh status     whether it dreams, its job, what it did
+#   local-dream.sh follow     print each new job until dreaming stops, for a
+#                             Claude session's tasks pane
 #   local-dream.sh findings [since]  findings as JSON, from an ISO time on
 #   local-dream.sh pick [n]   up to n findings no dream run has had, strongest
 #                             first, as JSON, and records them as handed over
@@ -418,6 +420,21 @@ cmd_status() {
   echo "waiting for a dream run: $(backlog) findings, transcript reading pauses at $backlog_max"
 }
 
+cmd_follow() {
+  local last='' line
+  [ -e "$state/on" ] || { echo 'awake: not dreaming'; return 0; }
+  echo "dreaming since $(cat "$state/on")"
+  while [ -e "$state/on" ]; do
+    line="$(jq -r '"\(.job) \(.detail)"' "$state/job.json" 2> /dev/null)"
+    if [ -n "$line" ] && [ "$line" != "$last" ]; then
+      echo "$(now) $line"
+      last="$line"
+    fi
+    sleep 10
+  done
+  echo "$(now) awake: dreaming stopped"
+}
+
 cmd_findings() {
   jq -s --arg s "${1:-}" '[.[] | select(.at >= $s)]' "$out/findings.jsonl" 2> /dev/null || echo '[]'
 }
@@ -487,6 +504,7 @@ case "${1:-}" in
   start) cmd_start ;;
   stop) cmd_stop ;;
   status) cmd_status ;;
+  follow) cmd_follow ;;
   findings) cmd_findings "${2:-}" ;;
   pick) cmd_pick "${2:-}" ;;
   waiting) backlog ;;
@@ -494,5 +512,5 @@ case "${1:-}" in
   battery) cmd_battery "${2:-}" ;;
   once) cmd_once "${2:-}" "${3:-}" ;;
   worker) cmd_worker ;;
-  *) sed -n '3,25p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac

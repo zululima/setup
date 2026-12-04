@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Leave the start of each dream run to the user
+## Show local dreaming in the session's tasks pane
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> local dreaming should show in the background sidepane
+
+## Leave the start of each dream run to the user
+
+2026-12-04, commit [fbb42c0](https://github.com/zululima/setup/commit/fbb42c078dd634e32c7eedb2f11404960758450f), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > i dont think local dreaming is on nothing shows in background side

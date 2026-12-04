@@ -32,15 +32,18 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
 ## Dream and wake up
 
 - At a prompt that starts a dream run, such as a bare dream, and never at a review, the session
-  first runs `local-dream.sh start` and then the dream workflow, which decides from the plan's
-  limits whether Claude dreams too. When the workflow says nothing ran because a run on another
-  machine is still going, the session waits for that run with a Bash `run_in_background` loop that
-  reads `~/.claude/dream/running.json` once a minute, for at most 24 hours, and ends once the file
-  is gone or its `aliveEpoch` is over 30 minutes old, then starts the workflow again, bare. When it
-  says nothing ran for another reason, the reply says in a line that only the local model dreams,
-  with the workflow's reason. Otherwise it says that Claude dreams too, in the mode that the comment
-  under the meta block of `~/.claude/workflows/dream.js` gives for the day of the weekly reset, and
-  the weekly limit for all models at the start.
+  first runs `local-dream.sh start`. Unless that printed skipped, the next message runs
+  `local-dream.sh follow` with Bash `run_in_background` and calls `show_pane` with `tasks`, so local
+  dreaming shows in the session's tasks pane until it stops: `follow` prints each job the worker
+  takes up and ends within 10 seconds of a stop, from any session. Then comes the dream workflow,
+  which decides from the plan's limits whether Claude dreams too. When the workflow says nothing ran
+  because a run on another machine is still going, the session waits for that run with a Bash
+  `run_in_background` loop that reads `~/.claude/dream/running.json` once a minute, for at most 24
+  hours, and ends once the file is gone or its `aliveEpoch` is over 30 minutes old, then starts the
+  workflow again, bare. When it says nothing ran for another reason, the reply says in a line that
+  only the local model dreams, with the workflow's reason. Otherwise it says that Claude dreams too,
+  in the mode that the comment under the meta block of `~/.claude/workflows/dream.js` gives for the
+  day of the weekly reset, and the weekly limit for all models at the start.
 - Claude dreams on what the week would otherwise leave unused. On the day before the weekly reset
   and on the reset day that is what is left. On any other day the workflow first keeps back what
   the user's own work would use by the reset, at the highest own pace per day of this week and the
