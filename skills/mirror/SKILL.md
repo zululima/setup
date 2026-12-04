@@ -203,15 +203,16 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   from the app's usage card, which one session of the machine asks once a minute, and every session
   keeps them in `~/.claude/plan-limits.json` beside what `hooks/plan-limits.sh` writes from a
   terminal's status line, a window giving way only to the same window further along or to a later
-  one. It shows the tasks pane each time a window starts to show the session, from Claude's
-  `show_pane` with `tasks` to its `close_pane`, reading the app's layout every 5 seconds meanwhile,
-  and closes it on the first such read that finds a window showing the session after a `close_pane`
-  that none showed. It also starts the title of each open session in the app with that fire and the
-  minutes its own cache stays warm, renamed as they count down, an alarm clock in the last minute
-  or the ice cube, or with a gear emoji while the session's last turn ended with background work in
-  flight, which the `Stop` hook's input lists, and never for a session it started, after a rename
-  too, unless the user set the title by hand. It refuses a rename to a title longer than the sidebar
-  shows less 4 for the minutes, `floor((width - 112) / 7) - 4` characters and never under 16, from
+  one, or to a usage card figure over 10 points under it, which an early reset gives. It shows the
+  tasks pane each time a window starts to show the session, from Claude's `show_pane` with `tasks`
+  to its `close_pane`, reading the app's layout every 5 seconds meanwhile, and closes it on the
+  first such read that finds a window showing the session after a `close_pane` that none showed. It
+  also starts the title of each open session in the app with that fire and the minutes its own cache
+  stays warm, renamed as they count down, an alarm clock in the last minute or the ice cube, or with
+  a gear emoji while the session's last turn ended with background work in flight, which the `Stop`
+  hook's input lists, and never for a session it started, after a rename too, unless the user set
+  the title by hand. It refuses a rename to a title longer than the sidebar shows less 4 for the
+  minutes, `floor((width - 112) / 7) - 4` characters and never under 16, from
   `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user drags per machine.
 - The desktop app cuts the line at about 40 characters, so it stays within that with the cache
   first, and no hook adds it to the transcript as a notice.

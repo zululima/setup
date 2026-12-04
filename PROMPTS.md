@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Let a usage card reading undo a weekly figure stuck by a reset
+
+2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: Only the local model dreams on this Mac. The Claude dream run didn't start here because the CachyOS desktop's run is still going, and only one runs at a time. The local model reads no transcripts until the 1,243 waiting findings are checked.
+
+**2.**
+> why does only one run at a time? also cant you just wait in
+> background until the other one has finished if its really necessary
+
+**3.**
+> also why does week show 100%
+
 ## local-dream: work only with the lid shut, put apps away
 
-2026-12-03, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-03, commit [e4525fd](https://github.com/zululima/setup/commit/e4525fd8b3aac84939917e815cfb23f709a5ab6b), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > chrome, firefxo and signal seem stuck. is it because of the model

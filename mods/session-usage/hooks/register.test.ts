@@ -371,6 +371,16 @@ test('adds the 5-hour and weekly limits from the usage card, asked once a minute
   await clock.advance(60_000)
   expect(asked).toBe(2)
   expect(shown.at(-1)).toBe(`${FIRE} 28m, ${FIGURES}, ${FIVE} 70%, ${CALENDAR} 89%`)
+
+  // After an early reset the card is far under the figure on file, which it
+  // replaces, while the 5-hour figure two points over the card's stays.
+  const before = JSON.parse(files.get(LIMITS) ?? '{}')
+  const stale = [before.windows[0], { ...before.windows[1], percentUsed: 100 }]
+  files.set(LIMITS, JSON.stringify({ ...before, windows: stale }))
+  await clock.advance(60_000)
+  expect(asked).toBe(3)
+  expect(shown.at(-1)).toBe(`${FIRE} 27m, ${FIGURES}, ${FIVE} 70%, ${CALENDAR} 89%`)
+  expect(JSON.parse(files.get(LIMITS) ?? '{}').windows[1].percentUsed).toBe(89.4)
   // Each emoji counted as two columns, the keycap as its three code points
   expect(shown.every(text => [...(text ?? '')].length + 2 <= 40)).toBe(true)
 })

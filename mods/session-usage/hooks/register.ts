@@ -131,14 +131,19 @@ const reported = (rateLimits: SessionRateLimit[]) =>
 
 // A window on file gives way only to the same window further along or to a
 // later one, as plan-limits.sh merges them, so the reading an idle session
-// repeats never sets a figure back.
-const merge = (kept: Window[], fresh: Window[], now: number) =>
+// repeats never sets a figure back. An early reset, such as one taken from
+// claude.ai's Limit resets, keeps the window's end, so a card figure more
+// than RESET_DROP points under the one on file replaces it.
+const RESET_DROP = 10
+
+const merge = (kept: Window[], fresh: Window[], now: number, isCard = false) =>
   WINDOWS.flatMap(({ label }) => {
     const n = fresh.find(w => w.label === label && w.resetsEpoch > now)
     const o = kept.find(w => w.label === label && w.resetsEpoch > now)
     if (!n) return o ? [o] : []
     if (!o || n.resetsEpoch > o.resetsEpoch + 300) return [n]
-    return n.resetsEpoch < o.resetsEpoch - 300 || n.percentUsed < o.percentUsed ? [o] : [n]
+    if (n.resetsEpoch < o.resetsEpoch - 300) return [o]
+    return n.percentUsed < o.percentUsed && !(isCard && o.percentUsed - n.percentUsed > RESET_DROP) ? [o] : [n]
   })
 
 const plan = (now: number) =>
@@ -288,7 +293,7 @@ const onFile = async ($: EngineInterface) => {
 const store = async ($: EngineInterface, fresh: Window[], isChecked = false) => {
   const now = Math.floor((await $.clock.now()) / 1000)
   const old = await onFile($)
-  limits = merge(old?.windows ?? limits, fresh, now)
+  limits = merge(old?.windows ?? limits, fresh, now, isChecked)
   const path = await limitsPath($)
   if (!path || limits.length === 0) return
 
