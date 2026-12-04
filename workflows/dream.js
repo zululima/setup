@@ -26,8 +26,8 @@ export const meta = {
 // open backlog; with {review: true, gm: true}, as the gm skill runs it, the short review comes, and
 // the evals rerun with none of their lines shown, only at the first gm after the weekly reset. A
 // run, unlike a review, first turns off every light on the Hue bridge that HUE_BRIDGE and HUE_KEY
-// in ~/.config/hue-strip/env name, on a machine that has that file. On the machine that
-// ~/.claude/dream/claude-resets.json names, the first run or review of a day has the session put
+// in ~/.config/hue-strip/env name, on a machine that has that file and does not run macOS. On the
+// machine that ~/.claude/dream/claude-resets.json names, the first run or review of a day has the session put
 // each limit reset the user can still use on the calendar that file names, and take used ones off.
 // Optional args: {mode:
 // "eve", "final", "night" or "day", workAt: "HH:MM" the user starts on the reset day (default
@@ -600,13 +600,13 @@ const READ_LEDGERS = `jq -c 'select(.ledger) | {machine, ledger}' ${HISTORY_FILE
 // The carried transcripts are nearly all of that, so the scout gets each line with their count in their place, and the list itself, as objects, only when the run reads transcripts.
 const READ_HISTORY = `jq -c 'if has("pending") then .pendingCount = ((.pending // []) | length) | del(.pending) else . end' ${HISTORY_FILE} 2>/dev/null`
 const LAST_PENDING = `jq -c 'select(.ledger) | .pending // []' ${HISTORY_FILE} 2>/dev/null | tail -n 1`
-// Group 0 is every light on the bridge, and only the machine that holds the bridge's app key has the env file.
-const LIGHTS_OFF = `if [ -r ~/.config/hue-strip/env ]; then . ~/.config/hue-strip/env; curl -s -m 5 -X PUT "http://$HUE_BRIDGE/api/$HUE_KEY/groups/0/action" -d '{"on":false}' || echo "the bridge $HUE_BRIDGE did not answer"; else echo 'no Hue bridge set up on this machine'; fi`
+// Group 0 is every light on the bridge.
+const LIGHTS_OFF = `if [ "$(uname)" = Darwin ]; then echo 'left the Hue lights on: runs on macOS do not turn them off'; elif [ -r ~/.config/hue-strip/env ]; then . ~/.config/hue-strip/env; curl -s -m 5 -X PUT "http://$HUE_BRIDGE/api/$HUE_KEY/groups/0/action" -d '{"on":false}' || echo "the bridge $HUE_BRIDGE did not answer"; else echo 'no Hue bridge set up on this machine'; fi`
 phase('Scout')
-const pre = await dreamAgent(`First turn off the Hue lights: run this command as given and return what it prints as lights.
+const pre = await dreamAgent(`First run this Hue lights command as given and return what it prints as lights.
 ${LIGHTS_OFF}
 ${READ_USAGE} Then run date +%z and return it as utcOffset, and ${MACHINE_SH} and return it as machine. Then run ${READ_MARKER} and return the line it prints as running, or an empty string when it prints nothing. Then run ${READ_LEDGERS} and return each line it prints as historyLines, and run cat ${WEEKS_FILE} 2>/dev/null and return each line it prints as weekLines, both verbatim, in order, and an empty list when the command prints nothing. Then run ${READ_RESETS} and return what it prints as resetsRecord, verbatim, or an empty string when it prints nothing.`, { label: 'usage before the scout', phase: 'Scout', model: 'haiku', effort: 'low', schema: PRE_USAGE })
-if (pre && pre.lights) log(`Hue lights off: ${pre.lights}`)
+if (pre && pre.lights) log(`Hue lights: ${pre.lights}`)
 const preShift = ms => new Date(ms + parseOffset(pre && pre.utcOffset)).toISOString()
 let going = null
 try { going = pre && pre.running ? (typeof pre.running === 'string' ? JSON.parse(pre.running) : pre.running) : null } catch (e) { going = null }

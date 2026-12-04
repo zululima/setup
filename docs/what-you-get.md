@@ -369,7 +369,8 @@
   anything when it cannot see your limits. When two computers share `~/.claude`, only one run goes
   at a time, and each run estimates from the earlier runs of its own computer, since their plans may
   differ. When `~/.config/hue-strip/env` holds a Philips Hue bridge's address and app key as
-  `HUE_BRIDGE` and `HUE_KEY`, a run, unlike a review, first turns off every light on that bridge.
+  `HUE_BRIDGE` and `HUE_KEY`, a run, unlike a review, first turns off every light on that bridge,
+  except on macOS, where a run leaves them on.
 - [`agents/dream-worker.md`](../agents/dream-worker.md): a lighter agent for `/dream`, so it uses
   fewer tokens.
 
