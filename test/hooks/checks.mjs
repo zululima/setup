@@ -557,6 +557,42 @@ const suites = [
     ]
   }],
 
+  ['prompt-inbox.sh', run => {
+    const dir = path.join(home, 'prompts'), proc = path.join(home, 'proc')
+    const env = { PROMPT_INBOX_OS: 'Linux', CLAUDE_PROMPTS_DIR: dir, PROMPT_INBOX_PROC: proc }
+    const say = (prompt, extra = {}) => run({ hook_event_name: 'UserPromptSubmit', session_id: 'pi1', prompt }, { env: { ...env, ...extra } })
+    return [
+      ['says nothing on a Mac', () => quiet(say('hi', { PROMPT_INBOX_OS: 'Darwin' }))],
+      ['says nothing without the prompt folder', () => quiet(say('hi'))],
+      ['says in one line that nothing waits', () => {
+        fs.mkdirSync(path.join(dir, 'started'), { recursive: true })
+        return context(say('hi')).includes('no prompt file from the Mac waits')
+      }],
+      ['lists a stuck file with how far its report got, at a greeting with punctuation', () => {
+        write(path.join(dir, 'started/lock.md'), 'Test the lock.\n')
+        write(path.join(dir, 'started/lock-report.md'), '# lock report\n\nPart 1 passed, part 2 failed.\n')
+        const c = context(say('Moi!'))
+        return c.includes('started/lock.md, there since') && c.includes('# lock report, then "Part 1 passed, part 2 failed."') && !c.includes('lock-report.md,')
+      }],
+      ['lists a file the spawner has not taken', () => {
+        write(path.join(dir, 'pending/dusk.md'), 'Remove it.\n')
+        return context(say('hello')).includes('pending/dusk.md, there since') && context(say('hello')).includes('the spawner has not taken it')
+      }],
+      ['marks a file a to-do session still runs', () => {
+        write(path.join(proc, '123/environ'), 'HOME=/x\0CLAUDE_PROMPT_BATCH=lock.md dusk.md\0TERM=xterm\0')
+        const c = context(say('hi'))
+        fs.rmSync(proc, { recursive: true })
+        return c.includes('started/lock.md, there since') && c.includes('still runs it, so leave it')
+      }],
+      ['names what waits for the Mac', () => {
+        write(path.join(dir, 'mac/lights.md'), 'Get a key.\n')
+        return context(say('hei')).includes('Waiting in mac/ for the user to type on the Mac: lights.')
+      }],
+      ['says nothing at a prompt that only starts with a greeting', () => quiet(say('hi, fix the build'))],
+      ['says nothing at another one-word prompt', () => quiet(say('lights'))],
+    ]
+  }],
+
   ['git-fetch-prune.sh', run => {
     const origin = path.join(home, 'fetch-origin.git'), other = path.join(home, 'fetch-other'), work = path.join(home, 'fetch-work')
     const env = { CLAUDE_PROJECT_DIR: work }

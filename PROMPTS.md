@@ -6,9 +6,25 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## commit-messages: read each claim about the code against it
+## prompt-inbox: run unfinished prompt files at a greeting on Linux
 
 2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> does mac and cachyos remember to ask about the lights during next
+> prompt i make in cases like these
+
+Reply: Neither machine reminds you about lights when you write your next prompt. Only the Mac's morning gm lists it, and nothing checks whether the Mac is on home Wi-Fi. Nothing was changed.
+
+**4.** (answer to: shall I add a Mac hook that reminds you to type lights    while on home Wi-Fi?)
+> yes but it should work with all prompts we send to other computers.
+> probably on mac only during gm but on cachyos it should probably do
+> that too on hello or hi or something like that maybe lets build that
+> too so cachyos can process any things that hasnt been done yet there
+
+## commit-messages: read each claim about the code against it
+
+2026-12-04, commit [ac2383c](https://github.com/zululima/setup/commit/ac2383c9bd0dab080cdc49670456031d0020f3bb), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask to fix an upstream pull request's review comments left out]

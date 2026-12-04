@@ -236,6 +236,7 @@ mirrored=(
   hooks/usage-waiting.sh
   hooks/local-review-start.sh
   hooks/sync-conflicts.sh
+  hooks/prompt-inbox.sh
   hooks/plan-limits.sh
   hooks/verify-gate.sh
   hooks/ask-recall.sh

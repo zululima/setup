@@ -146,6 +146,9 @@
 - [`sync-conflicts.sh`](../hooks/sync-conflicts.sh): if you keep `~/.claude` the same on two
   computers with Syncthing, tells Claude about each file both changed at once, which Syncthing keeps
   twice, so Claude merges the two back. It does nothing otherwise.
+- [`prompt-inbox.sh`](../hooks/prompt-inbox.sh): if your two computers hand each other Claude Code
+  prompts as files in a synced folder, a greeting alone on the Linux one, such as hi, lists the
+  prompt files no session there finished, so Claude runs what is left. It does nothing otherwise.
 - [`plan-limits.sh`](../hooks/plan-limits.sh): a status line for Claude Code in a terminal, which
   shows how much of your plan's 5-hour and weekly limits is used, on the plans that report it, and
   keeps those figures in a file. With it `/dream` stops before your limits in a terminal session
