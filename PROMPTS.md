@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## claude-md-changed: block only a merge for a pull-requests skill change
+## Refresh the evals after the 5 Dec dream review
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: [a note on logged hours left out] The dream workflow is checking the waiting local findings. The full gm reply comes once that check and the dream review finish.
+
+**2.** Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+**3.** [an answer about other work left out] Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+**4.** (answer to: apply the 7 dream steps that need no question in a subagent on Opus 5.5 at xhigh?) Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+**5.** [an ask about other work left out] Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+**6.** [an answer about other work left out] Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+## claude-md-changed: block only a merge for a pull-requests skill change
+
+2026-12-05, commit [65b479a](https://github.com/zululima/setup/commit/65b479aca43feca2884c933fdc815bcc61faffb6), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 
