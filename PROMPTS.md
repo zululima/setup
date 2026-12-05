@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## no-own-chrome: let reads and test runs on Playwright's browser through
+## training-sets: name the Usage Policy when a reply cites the rule
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> [pasted: a line of Claude's reply]
+> what. why would i want that
+
+## no-own-chrome: let reads and test runs on Playwright's browser through
+
+2026-12-05, commit [4dcede6](https://github.com/zululima/setup/commit/4dcede649e83161855ee668f4ee6f9fcd8939b03), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

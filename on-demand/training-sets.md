@@ -11,4 +11,5 @@ trigger: tool :: . :: fine-tune|mlx_lm|mlx-lora|lora-adapter :: context
   without Anthropic's prior authorization, which its Usage Policy requires
   (https://www.anthropic.com/legal/aup). Such a set comes from the user's own words and labels or
   from sources whose terms allow training, and a reply that plans one names where its labels come
-  from.
+  from. A reply that gives this rule as the reason for a step names the Usage Policy as its source,
+  never the user's wish.
