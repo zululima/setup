@@ -35,14 +35,15 @@ export const meta = {
 // back instead of its default: none when the reset comes before workAt, else the most the user
 // spent outside dream runs on one of the last four reset days, or 2 windows when none is
 // measured>, since: "<ISO time>", only: [transcripts,
-// config, github, battery, local, rules, tools, waste, harness, doctor, anthropic, hn, finnish, skills,
-// projects, library, upstreams, prs, brief, subagents], all: true for every source, out: "<dir>",
+// config, github, battery, local, rules, tools, waste, harness, doctor, anthropic, hn, feeds, finnish,
+// skills, projects, library, upstreams, prs, brief, subagents], all: true for every source, out: "<dir>",
 // margin: <points to leave free, default 5>, pool: <default 7>, unattended: true for a run nobody
 // watches, which stops before its scout when the limits of the plan cannot be read}. Any run that
 // loses the limits it read starts no more work and reports. Skill repositories are listed in
 // ~/.claude/dream/skill-repos.txt as "owner/repo[/path] note", upstreams in
 // ~/.claude/dream/upstreams.txt as "upstream derived[,derived...] note", each a ~ path or
-// owner/repo[/path]. When it finishes, do what
+// owner/repo[/path], and the feeds of practitioners who build with AI in
+// ~/.claude/dream/idea-feeds.txt as "url note". When it finishes, do what
 // forTheSession in its result says; a reply says the result of the run, never that field name.
 // The Workflow tool's name dream starts the copy of this file the session loaded when it began, and
 // its scriptPath takes only a file in the session's working directory or a folder added to it, so a
@@ -71,16 +72,18 @@ const LIMITS_MINUTES = 5
 const BACKLOG_FILE = `${OUT}/backlog.json`
 // The glossary of Finnish words for terms from English: its own rules say how sessions use it and that the user's entries are final.
 const TERMS_FILE = '~/.claude/on-demand/finnish-terms.md'
-const SOURCES = ['transcripts', 'config', 'github', 'battery', 'local', 'rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'finnish', 'skills', 'projects', 'library', 'upstreams', 'prs', 'brief', 'subagents']
+const SOURCES = ['transcripts', 'config', 'github', 'battery', 'local', 'rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'feeds', 'finnish', 'skills', 'projects', 'library', 'upstreams', 'prs', 'brief', 'subagents']
 const TIER_PHASE = { 1: 'Recent', 2: 'Weekly', 3: 'Work', 4: 'Older' }
 const TIER_PREFIX = { 1: 'n', 2: 'w', 3: 'k', 4: 'd' }
-const CADENCE_HOURS = { transcripts: 0, config: 0, github: 20, battery: 20, local: 0, rules: 160, tools: 160, waste: 160, harness: 160, doctor: 160, anthropic: 160, hn: 160, finnish: 160, skills: 160, projects: 160, library: 160, upstreams: 160, prs: 160, brief: 0, subagents: 0 }
+const CADENCE_HOURS = { transcripts: 0, config: 0, github: 20, battery: 20, local: 0, rules: 160, tools: 160, waste: 160, harness: 160, doctor: 160, anthropic: 160, hn: 160, feeds: 160, finnish: 160, skills: 160, projects: 160, library: 160, upstreams: 160, prs: 160, brief: 0, subagents: 0 }
 // In eve and final runs a weekly source is due once per weekend, so a final run picks up what the eve run had no usage for.
 const WEEKEND_CADENCE_HOURS = 36
 const OVERDUE_HOURS = 7 * 24
 const LOOKBACK_DAYS = 7
 const HN_FIRST_DAYS = 30
 const HN_MIN_POINTS = 150
+const FEEDS_FILE = '~/.claude/dream/idea-feeds.txt'
+const FEEDS_FIRST_DAYS = 14
 const requested = Array.isArray(opts.only) && opts.only.length ? opts.only : SOURCES
 const unknown = requested.filter(s => !SOURCES.includes(s))
 if (unknown.length) log(`Ignoring unknown sources: ${unknown.join(', ')}`)
@@ -1590,6 +1593,8 @@ Read:
 - the weekly digests under https://code.claude.com/docs/en/whats-new/ for those weeks;
 - the Claude Platform release notes, https://platform.claude.com/docs/en/release-notes/overview, for the same time, and the pages of the docs index https://platform.claude.com/llms.txt that cover what they announce. Read the Managed Agents pages on dreams (https://platform.claude.com/docs/en/managed-agents/dreams), memory stores, scheduled deployments, multiagent orchestration and session budgets every time, since they do jobs this setup does by hand, and note anything on them that is new;
 - Anthropic's news at https://www.anthropic.com/news for posts in that time about Claude Code, models or the API;
+- Claude's blog, whose feed https://claude.com/resources/articles/rss.xml lists product posts and Claude Code guidance, for posts in that time;
+- Anthropic's research and engineering posts at https://www.anthropic.com/research and https://www.anthropic.com/engineering, which have no feed, for posts in that time about agents, safeguards, evals or Claude Code, such as a technique for containing agents that a hook could copy;
 - every model launch page and system card published in that time, such as https://www.anthropic.com/claude-fable-and-mythos-5-2, and the models overview, https://platform.claude.com/docs/en/about-claude/models/overview: each benchmark table, the effort and the cost per task beside each score, and what Anthropic says each model and effort level suits;
 - the unofficial trackers that rerun a fixed test on live models to catch a quiet drop, for their readings since the last check: NerfBench at https://www.bridgebench.ai/nerf-bench, the Claude Code tracker at https://marginlab.ai/trackers/claude-code, LiveNerf, AIStupidLevel at https://aistupidlevel.info and IsItNerfed at https://isitnerfed.org, and any newer one a web search for model degradation trackers finds. Note for each who runs it, how many tasks and runs a reading takes, the effort it runs at and the band it calls noise. A tracker that runs Claude Code itself, such as MarginLab's, catches a drop in the harness as much as in the model.
 Then read ~/.claude/skills/models/SKILL.md, ~/.claude/settings.json, ~/.claude/hooks/, ~/.claude/CLAUDE.md, ~/.claude/workflows/ and ~/.claude/skills/ and match each change against them:
@@ -1623,6 +1628,28 @@ curl -sG https://hn.algolia.com/api/v1/search --data-urlencode tags=story --data
 - a technique a hook, a rule or a workflow could copy: name the step and what it would do differently;
 - a claim about Claude Code or the Claude plan that contradicts what a rule assumes.
 A story that reports news with no consequence for this setup is no finding. Cite the article URL and https://news.ycombinator.com/item?id=<objectID> for every finding. Say in coverage how many stories you listed, which you picked, which you read and which failed to load.
+${BACKLOG_NOTE}
+${OUTPUT}
+${GROUND}`,
+  })
+}
+
+if (only.includes('feeds')) {
+  const feedsSince = new Date(lastRan.feeds || nowMs - FEEDS_FIRST_DAYS * 24 * 3600 * 1000).toISOString()
+  tasks.push({
+    source: 'feeds',
+    tier: 2,
+    label: 'idea feeds',
+    prompt: `Find what practitioners who build with AI wrote that this user's Claude Code setup should act on. The hn source reads Hacker News; this one reads the blogs, newsletters and lists the user picked for practical ideas.
+1. Read ${FEEDS_FILE}: one feed per line, its URL and a note, with # for comments. When the file is missing, return no findings and say so in coverage.
+2. Fetch each feed with curl -sL -A idea-feeds, sending nothing about the user, and list the items published after ${feedsSince} with title, date and link in a file in your scratch folder. A note may say how to read a line, such as which date in its URL to set to ${feedsSince.slice(0, 10)}.
+3. From the titles and summaries, pick only the items that touch this setup: Claude Code with its hooks, skills, plugins, subagents and workflows; coding agents with their memory, context, review and evals; agent security, sandboxes and prompt injection; local models; and how people run their day or team with agents. Leave the rest unopened.
+4. Read each picked item from the feed's own text where the feed carries the whole post, as Substack's feeds do, since Substack's terms forbid crawling its pages, and otherwise from its page with WebFetch, or curl when WebFetch fails. A paywalled post counts by its free part, a video by its title and description, and a repository by its README.
+5. Match each against ~/.claude/CLAUDE.md, ~/.claude/settings.json, ~/.claude/hooks/, ~/.claude/workflows/, ~/.claude/skills/ and the installed plugins under ~/.claude/plugins/:
+- a technique a hook, a rule, a skill or a workflow could copy: name the step and what it would do differently;
+- a skill, plugin or tool worth installing as it stands: kind "skill-adopt", with the install command in the proposal, never run;
+- a risk the setup is open to, or a claim about Claude Code or the Claude plan that contradicts what a rule assumes.
+An idea is a finding only when you can name the problem it solves for this user, with evidence from their setup, rules or transcripts that the problem exists. A post that only reports news is no finding. Cite the post's URL for every finding. Say in coverage how many items each feed listed, which you picked, which you read and which failed to load, and name a feed with no item in the last 60 days as stale.
 ${BACKLOG_NOTE}
 ${OUTPUT}
 ${GROUND}`,

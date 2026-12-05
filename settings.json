@@ -705,6 +705,16 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/honeytokens.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [
@@ -714,6 +724,16 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/own-hunks.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/honeytokens.sh\"",
             "timeout": 10
           }
         ]

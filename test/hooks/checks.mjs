@@ -1933,6 +1933,42 @@ suites.push(['on-demand.sh', run => {
   ]
 }])
 
+suites.push(['honeytokens.sh', run => {
+  const own = path.join(home, 'honeytokens-home')
+  const env = { HOME: own }
+  const store = path.join(own, '.config', 'honeytokens')
+  const listed = () => fs.readFileSync(path.join(store, 'tokens'), 'utf8').split('\n').filter(Boolean)
+  const after = (stdout, event = 'PostToolUse') => event === 'PostToolUse'
+    ? { hook_event_name: event, session_id: 'h1', agent_type: 'Explore', tool_name: 'Bash', tool_response: { stdout, stderr: '', interrupted: false, isImage: false } }
+    : { hook_event_name: event, session_id: 'h1', tool_name: 'Bash', error: `Exit code 1\n${stdout}` }
+  const realAws = write(path.join(own, '.aws', 'credentials'), 'real\n')
+  let planted = { out: '' }
+  let first = ''
+  return [
+    ['stays quiet before anything is planted', () => quiet(run(after('hello'), { env }))],
+    ['plants beside a real file and leaves it alone', () => {
+      planted = run('', { args: ['plant'], env })
+      first = listed()[0]
+      return planted.out.includes('skipped ~/.aws/credentials') && planted.out.includes('planted ~/.ssh/id_ed25519_backup')
+        && fs.readFileSync(realAws, 'utf8') === 'real\n' && listed().length === 2
+    }],
+    ['prints no token while planting', () => listed().every(t => !planted.out.includes(t))],
+    ['stays quiet on a result without a token', () => quiet(run(after('nothing to see'), { env }))],
+    ['stops the session and blanks the token in the result', () => {
+      const o = output(run(after(`key ${first} end`), { env }))
+      const shown = JSON.stringify(o.hookSpecificOutput?.updatedToolOutput || {})
+      return o.continue === false && o.stopReason.includes('~/.ssh/id_ed25519_backup') && shown.includes('key [honeytoken] end') && !shown.includes(first)
+    }],
+    ['logs the trip and plants new tokens', () => fs.readFileSync(path.join(store, 'trips.log'), 'utf8').includes('agent=Explore tool=Bash')
+      && !listed().includes(first) && listed().length === 2],
+    ['stops a session whose failed command printed a token', () => output(run(after(listed()[1], 'PostToolUseFailure'), { env })).continue === false],
+    ['takes no blank or short line for a token', () => {
+      write(path.join(store, 'tokens'), '\nabc\n')
+      return quiet(run(after('abc and anything'), { env }))
+    }],
+  ]
+}])
+
 const hooks = fs.readdirSync(HOOKS).filter(f => f.endsWith('.sh')).sort()
 const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'settings.json'), 'utf8'))
 const wired = Object.values(settings.hooks || {}).flat().flatMap(m => m.hooks || []).map(h => (h.command || '').match(/hooks\/([\w.-]+\.sh)/)?.[1]).filter(Boolean)

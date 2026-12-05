@@ -92,7 +92,7 @@ const marker = JSON.stringify({ machine: 'desk', runId: '2026-10-14', started: '
 // Work the pool starts, as against readings, listings and the scout.
 const work = s => /^(transcripts|prompt feedback|config|github|battery)( |$)/.test(s.label)
 // The weekly sources as a run that read them days before a scenario's time records them. Read 8 days before, they are due again but not a week past their cadence, so they keep their place behind tier 1.
-const WEEKLY = ['rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'finnish', 'skills']
+const WEEKLY = ['rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'feeds', 'finnish', 'skills']
 const ranWeekly = (time, more = {}) => JSON.stringify({ date: time.slice(0, 10), time, model: 'claude-opus-5-5', effort: 'xhigh', ledger: {}, sources: WEEKLY, ...more })
 const daysBefore = (sc, days) => new Date(Date.parse(sc.now) - days * 24 * 3600000).toISOString()
 const notOverdue = (sc, machine) => ({ ...sc, earlierHistory: [machine ? on(machine, ranWeekly(daysBefore(sc, 8))) : ranWeekly(daysBefore(sc, 8))] })
@@ -546,7 +546,7 @@ const scenarios = [
   ]],
   ['a final run with room for two pieces, no weekly source read yet', { ...sat, week: 94, sessions: 200 }, [
     ['reads weekly pieces and no transcripts', st => firstRead(st) === 'token waste' && !st.started.some(s => s.label.startsWith('transcripts '))],
-    ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, harness overlap, doctor, anthropic changes, hacker news, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
+    ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, harness overlap, doctor, anthropic changes, hacker news, idea feeds, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
     ['records the pieces it read', st => JSON.stringify(recorded(st).pieces) === '["token waste","harness overlap"]'],
     noHits,
   ]],

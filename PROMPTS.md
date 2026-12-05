@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refresh the evals after the 5 Dec dream review
+## Add a honeytokens hook and an idea feeds source to dream
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> investiage anthorpics honeytoken and if i should use that. also
+> [an aside about two sites left out] where could i look more of
+> those kind of ai ideas? [an aside about a site left out] could i
+> integrate that somehow to my dreaming?
+
+Reply: About 15 pro-AI sources are checked and have feeds a script can read. LinkedIn's and Reddit's terms both forbid scripts, so dreaming can't read either. Nothing is built yet: the dream's new feed source, the fix to its Anthropic source and the honeytoken hook wait for your pick.
+
+**2.** (answer to: which of these shall I build?)
+> Build both
+
+## Refresh the evals after the 5 Dec dream review
+
+2026-12-05, commit [cd16672](https://github.com/zululima/setup/commit/cd1667219b14eca1291ec8bc9de06bc563127f9e), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

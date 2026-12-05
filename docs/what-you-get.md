@@ -78,6 +78,12 @@
   alone, and lets the same question through the second time.
 - [`stack-held-by-peer.sh`](../hooks/stack-held-by-peer.sh): stops one Claude window from stopping
   Docker containers that another window is using.
+- [`honeytokens.sh`](../hooks/honeytokens.sh): stops a session or subagent that reads a fake secret,
+  after Anthropic's [honeytokens](https://www.anthropic.com/research/honeytokens). Run it once with
+  `plant` to put a fake AWS key, SSH key and GitHub token where no task reads, each around a random
+  token kept in `~/.config/honeytokens`. When a tool result holds one, it blanks the token, stops
+  the session, logs the trip and plants new tokens. It skips a path where a real file stands, and
+  `status` names the planted files and the last trips.
 
 ## Keeps git tidy
 
