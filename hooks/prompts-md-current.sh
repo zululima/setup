@@ -6,8 +6,9 @@
 # waiting, so the commit would leave it behind. The checkout comes from git -C
 # or a cd in the command, with a variable the command itself assigns filled in,
 # or else from the session's directory. An amend, the configuration checkout,
-# whose sync.sh rebuilds the file, a pull request branch that holds the file as
-# the default branch had it, and the same command run again go through.
+# whose sync.sh rebuilds the file, a pull request branch or a detached HEAD
+# that holds the file as the default branch had it where the two last met, and
+# the same command run again go through.
 
 set -u
 
@@ -86,7 +87,7 @@ remote=origin
 git -C "$top" remote get-url upstream >/dev/null 2>&1 && remote=upstream
 default="$(git -C "$top" symbolic-ref --quiet --short "refs/remotes/$remote/HEAD" 2>/dev/null)"
 default="${default#"$remote"/}"
-if [ -n "$branch" ] && [ -n "$default" ] && [ "$branch" != "$default" ] &&
+if [ -n "$default" ] && [ "$branch" != "$default" ] &&
   meet="$(git -C "$top" merge-base "$remote/$default" HEAD 2>/dev/null)" &&
   [ "$(git -C "$top" rev-parse -q --verify "$meet:PROMPTS.md")" = \
     "$(git -C "$top" rev-parse -q --verify HEAD:PROMPTS.md)" ]; then
