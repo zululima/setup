@@ -1704,6 +1704,7 @@ esac`)
 
   ['no-own-chrome.sh', run => {
     const binary = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    const playwright = '~/Library/Caches/ms-playwright/chromium-1140/chrome-mac/Chromium.app/Contents/MacOS/Chromium'
     return [
       ['refuses the Chrome binary run directly', () => refused(run(bash(`"${binary}" --headless --print-to-pdf=page.pdf page.html`)))],
       ['refuses Chromium by its command name', () => refused(run(bash('chromium --headless --screenshot page.html')))],
@@ -1716,6 +1717,13 @@ esac`)
       ['lets a page open in the Chrome that runs', () => quiet(run(bash('open -a "Google Chrome" page.html')))],
       ['lets Playwright start its own Chromium', () => quiet(run(bash('npx playwright test --project=chromium')))],
       ['lets a command that only names Chrome through', () => quiet(run(bash('pgrep -x "Google Chrome"')))],
+      ['lets pgrep and grep look for a running Chrome by its path', () => quiet(run(bash(`pgrep -f '${binary}' | head -1; ps -ax -o command | grep -i "${binary}"`)))],
+      ['lets a --version read through', () => quiet(run(bash(`"${binary}" --version`)))],
+      ['does not take a command name inside quotes for a start', () => quiet(run(bash("sed -i '' 's#fix: google-chrome --headless=new#fix: chrome#' preflight.test.ts")))],
+      ['lets a test run use Playwright\'s Chromium as CHROME_BIN', () => quiet(run(bash(`CHROME_BIN=${playwright} node --test example.test.ts`)))],
+      ['refuses Playwright\'s Chromium run directly', () => refused(run(bash(`${playwright} --headless --screenshot page.html`)))],
+      ['refuses Google Chrome as CHROME_BIN for a test run', () => refused(run(bash(`CHROME_BIN="${binary}" node --test example.test.ts`)))],
+      ['refuses a start after a read of the path', () => refused(run(bash(`ls "${binary}" && "${binary}" --headless page.html`)))],
     ]
   }],
 

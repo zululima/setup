@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: write a refused backlog part again one proposal at a time
+## no-own-chrome: let reads and test runs on Playwright's browser through
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: [a note on logged hours left out] The dream workflow is checking the waiting local findings. The full gm reply comes once that check and the dream review finish.
+
+**2.** Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+**3.** [an answer about other work left out] Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+**4.** (answer to: apply the 7 dream steps that need no question in a subagent on Opus 5.5 at xhigh?) Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+**5.** [an ask about other work left out] Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+**6.** [an answer about other work left out] Quoted under [aabd741](https://github.com/zululima/setup/commit/aabd741984c0d8f3d5c99a67d392a0404260f0d7).
+
+## dream: write a refused backlog part again one proposal at a time
+
+2026-12-05, commit [b75cc11](https://github.com/zululima/setup/commit/b75cc11302a10b4b7c22e34952d06bfd6aa5ced8), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > [an answer about training sets left out]

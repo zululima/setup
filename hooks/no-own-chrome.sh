@@ -5,8 +5,12 @@
 # `open` with --args or -n for Chrome. Rendering a page to a PDF or an image is
 # browser work for Claude in Chrome, and a Chrome the session starts itself
 # takes a Dock icon, can open a window over the user's work and keeps a profile
-# of its own. Heredoc bodies are not looked at. Playwright's own Chromium,
-# started through npx playwright, is not matched.
+# of its own. Not looked at: heredoc bodies, a --version read, the quoted
+# arguments of a command that only reads, such as pgrep, ps or grep, and a
+# command name such as google-chrome inside quotes. Playwright's own browsers
+# go through when npx playwright starts them, or when a command that runs tests
+# assigns one from Playwright's ms-playwright cache to a variable such as
+# CHROME_BIN. Google Chrome from /Applications stays refused there too.
 
 set -u
 
@@ -24,12 +28,25 @@ cmd="$(printf '%s\n' "$cmd" | awk '
       sub(/^<<-?[ \t]*/, "", d); gsub(/["'\'']/, "", d); delim = d; skip = 1 } }')"
 cmd="${cmd//\\$'\n'/ }"
 
+cmd="$(printf '%s\n' "$cmd" | sed -E -e ':a' \
+  -e "s/((^|[^[:alnum:]_.-])(pgrep|ps|grep|egrep|rg|ls|defaults)[[:space:]][^;&|'\"]*)('[^']*'|\"[^\"]*\")/\1_/" \
+  -e 'ta' \
+  -e "s/(\"[^\"]*\"|'[^']*'|[^[:space:];&|()\"']+)[[:space:]]+--version[[:space:]]*(\$|[;&|)])/_\2/g")"
+tests='(^|[^[:alnum:]_.-])(node[[:space:]]([^;&|]*[[:space:]])?--test'
+tests+='|(npm|pnpm|yarn)[[:space:]]+(run[[:space:]]+)?test|npx[[:space:]]+(playwright|vitest|jest))'
+cache="[A-Za-z_][A-Za-z0-9_]*=(\"[^\"]*/ms-playwright/[^\"]*\"|'[^']*/ms-playwright/[^']*'"
+cache+="|[^[:space:];&|\"']*/ms-playwright/[^[:space:];&|\"']*)"
+if printf '%s\n' "$cmd" | grep -Eq "$tests"; then
+  cmd="$(printf '%s\n' "$cmd" | sed -E "s#$cache#_#g")"
+fi
+bare="$(printf '%s\n' "$cmd" | sed -E "s/'[^']*'/_/g; s/\"[^\"]*\"/_/g")"
+
 hit=""
 case "$cmd" in
   *"Contents/MacOS/Google Chrome"* | *"Contents/MacOS/Chromium"* | *"Contents/MacOS/Google Chrome Canary"*)
     hit="the Chrome binary" ;;
 esac
-if [ -z "$hit" ] && printf '%s\n' "$cmd" | grep -Eq '(^|[;&|( ])(google-chrome(-stable)?|chromium(-browser)?|chrome) +--'; then
+if [ -z "$hit" ] && printf '%s\n' "$bare" | grep -Eq '(^|[;&|( ])(google-chrome(-stable)?|chromium(-browser)?|chrome) +--'; then
   hit="the Chrome binary"
 fi
 if [ -z "$hit" ] && printf '%s\n' "$cmd" | grep -Eiq '(^|[;&|( ])open +([^;&|]* )?-[a-z]*a +"?(Google Chrome|Chromium)' \
