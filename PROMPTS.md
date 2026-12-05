@@ -6,9 +6,31 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Link the session's GitHub repository in every reply
+## ask-recall: set the execute bit the hook never had
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: [a note on logged hours left out] The dream workflow is checking the waiting local findings. The full gm reply comes once that check and the dream review finish.
+
+**2.**
+> how much more longer?
+
+Reply: [a note on logged hours left out] The dream review found 8 setup changes, none applied yet: 7 need no question but wait for a subagent, and the gn removal (p5) gets asked.
+
+**3.** [an answer about other work left out]
+
+**4.** (answer to: apply the 7 dream steps that need no question in a subagent on Opus 5.5 at xhigh?)
+> Yes, Opus 5.5 xhigh
+
+**5.** [an ask about other work left out]
+
+**6.** [an answer about other work left out]
+
+## Link the session's GitHub repository in every reply
+
+2026-12-05, commit [43749f8](https://github.com/zululima/setup/commit/43749f8b89da5a8e4cdbf215556d51de46a67542), model claude-opus-5-5, effort xhigh.
 
 **87.**
 > always show the github repo link if theres some for the session
@@ -10156,6 +10178,7 @@ Stop, add it to dotclaude?)
 - gm: good morning, the alias that runs the start of day script
 - gm: good morning, the morning routine skill
 - gm: good morning, the start-of-day command
+- gn: good night, the end-of-day routine skill
 - GPU: graphics processing unit
 - h1: HTML heading level 1
 - HTML: HyperText Markup Language

@@ -1918,6 +1918,8 @@ suites.push(['every hook', () => [
   ['joins a command split over lines in a way bash 3.2 reads too', () => hooks.every(h => !fs.readFileSync(path.join(HOOKS, h), 'utf8').includes("//$'\\\\\\n'/"))],
   ['has checks in this file', () => hooks.every(h => suites.some(([name]) => name === h))],
   ['settings.json runs only hooks that exist', () => wired.every(h => hooks.includes(h))],
+  // Claude Code runs each hook's file itself, while the checks above run it through bash, which needs no execute bit.
+  ['settings.json runs only hooks that can be executed', () => wired.filter(h => hooks.includes(h)).every(h => fs.statSync(path.join(HOOKS, h)).mode & 0o111)],
 ]])
 
 let failed = 0
