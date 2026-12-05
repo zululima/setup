@@ -248,6 +248,7 @@ mirrored=(
   on-demand/notifications.md
   on-demand/simulators.md
   on-demand/terminal-tabs.md
+  on-demand/training-sets.md
   presence/install.sh
   presence/lock-listener.swift
   presence/lock-listener-kde.sh

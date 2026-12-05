@@ -122,8 +122,9 @@
   session the first time that happens, or holds a tool call once when the rule has to come before
   it. The files here: [`data-checks.md`](../on-demand/data-checks.md),
   [`local-stacks.md`](../on-demand/local-stacks.md), [`no-folder.md`](../on-demand/no-folder.md),
-  [`notifications.md`](../on-demand/notifications.md), [`simulators.md`](../on-demand/simulators.md)
-  and [`terminal-tabs.md`](../on-demand/terminal-tabs.md).
+  [`notifications.md`](../on-demand/notifications.md),
+  [`simulators.md`](../on-demand/simulators.md), [`terminal-tabs.md`](../on-demand/terminal-tabs.md)
+  and [`training-sets.md`](../on-demand/training-sets.md).
 - [`claude-md-changed.sh`](../hooks/claude-md-changed.sh): tells a running session when the rules,
   or the skill for pull requests, commit messages or models, were changed in another window.
 - [`permission-mode-changed.sh`](../hooks/permission-mode-changed.sh): tells a running session when

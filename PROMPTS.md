@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: say when reading is paused, lapse below the pause
+## Keep Claude's outputs out of sets that train a model
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> can i also dream review on mac my cachyos findings please
+
+Reply: The CachyOS run of 3 Dec left one proposal never reviewed: p1, a rule keeping Claude's outputs out of training sets. Its lost backlog writes are back in the backlog, and p1's script is rewritten for the on-demand rules and tested in a sandbox. Nothing is applied or committed yet.
+
+**2.** (answer to: add p1, the rule that keeps Claude's outputs out of training sets?)
+> a, add it
+
+## local-dream: say when reading is paused, lapse below the pause
+
+2026-12-05, commit [94fc6de](https://github.com/zululima/setup/commit/94fc6deaa7035706b4dfc4dcc36a0f496b3875c0), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 
