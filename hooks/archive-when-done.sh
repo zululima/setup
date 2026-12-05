@@ -25,13 +25,19 @@ if [ -n "$cwd" ] && branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>
   [ -z "$default" ] || [ "$branch" = "$default" ] || exit 0
 fi
 
+# A session that loaded the gm skill, the morning routine, passes in every turn:
+# it never archives itself, and its box holds the day's job offer or the recap
+# alone, never a question on whether its steps are done.
 jq -Rn -e --arg box mcp__ccd_turn__wrap_up '
   [inputs | fromjson? // empty] as $lines
   | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
      | last) as $turn
   | ([$lines[$turn:][] | select(.type == "assistant") | .message.content[]?
       | select(.type == "tool_use" and .name == $box)] | last) as $call
-  | $call != null
+  | ([$lines[] | select(.type == "assistant") | .message.content[]?
+      | select(.type == "tool_use" and .name == "Skill" and (.input.skill? // "") == "gm")]
+     | length) as $gm
+  | $gm == 0 and $call != null
     and (($call.input.ask // "") | tostring | length) == 0
     and (($call.input.actions // []) | length) == 0
 ' "$transcript" >/dev/null 2>&1 || exit 0
