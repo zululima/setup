@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add a honeytokens hook and an idea feeds source to dream
+## Refuse every later tool call of an agent that read a honeytoken
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: which of these shall I build?) Quoted under [975a7bd](https://github.com/zululima/setup/commit/975a7bdc59eb125f55997d8f86c0fafbb8478aa7).
+
+## Add a honeytokens hook and an idea feeds source to dream
+
+2026-12-05, commit [975a7bd](https://github.com/zululima/setup/commit/975a7bdc59eb125f55997d8f86c0fafbb8478aa7), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > investiage anthorpics honeytoken and if i should use that. also

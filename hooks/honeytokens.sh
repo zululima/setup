@@ -9,8 +9,10 @@
 # subagent read where it should not: the hook blanks the token in the result
 # Claude gets, stops the session, logs the trip and plants new tokens, so a
 # transcript that kept the old one trips no later reader. A path where a real
-# file already stands is skipped. `honeytokens.sh status` names the planted
-# files and the last trips.
+# file already stands is skipped. Run as a PreToolUse hook with `guard`, it
+# refuses every later tool call of an agent that tripped, until
+# `honeytokens.sh clear`. `honeytokens.sh status` names the planted files and
+# the last trips.
 
 set -u
 
@@ -89,9 +91,25 @@ status() {
 case "${1:-}" in
   plant) plant; exit ;;
   status) status; exit ;;
+  clear) rm -rf "$dir/tripped"; echo "Every tripped session may use tools again."; exit ;;
 esac
 
 command -v jq >/dev/null 2>&1 || exit 0
+field() { printf '%s' "$input" | jq -r "$1 // empty" 2>/dev/null; }
+marker() { printf '%s/tripped/%s_%s' "$dir" "$(field .session_id | tr -cd 'A-Za-z0-9-')" "$(field .agent_id | tr -cd 'A-Za-z0-9-')"; }
+
+# A failed tool call's output cannot be replaced and its continue: false does not stop the agent,
+# so the agent that tripped is refused every later tool call instead.
+if [ "${1:-}" = guard ]; then
+  [ -n "$(ls -A "$dir/tripped" 2>/dev/null)" ] || exit 0
+  input="$(cat)"
+  [ -e "$(marker)" ] || exit 0
+  reason="Honeytoken: this agent read a planted fake secret, so it may use no more tools. Start a new session, or run ~/.claude/hooks/honeytokens.sh clear after checking ~/.config/honeytokens/trips.log."
+  jq -n -c --arg reason "$reason" '{continue: false, stopReason: $reason,
+    hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
+  exit 0
+fi
+
 [ -s "$tokens" ] || exit 0
 input="$(cat)"
 hit="$(printf '%s' "$input" | grep -o -F -f <(grep -E "$shape" "$tokens") | head -n 1)"
@@ -100,7 +118,7 @@ hit="$(printf '%s' "$input" | grep -o -F -f <(grep -E "$shape" "$tokens") | head
 n="$(grep -n -x -F "$hit" "$tokens" | head -n 1 | cut -d: -f1)"
 where="$(sed -n "${n:-0}p" "$canaries" 2>/dev/null)"
 where="$(tilde "$where")"
-field() { printf '%s' "$input" | jq -r "$1 // empty" 2>/dev/null; }
+(umask 077 && mkdir -p "$dir/tripped" && : >"$(marker)")
 event="$(field .hook_event_name)"
 tool="$(field .tool_name)"
 agent="$(field .agent_type)"

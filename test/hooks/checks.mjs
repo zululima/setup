@@ -1939,8 +1939,9 @@ suites.push(['honeytokens.sh', run => {
   const store = path.join(own, '.config', 'honeytokens')
   const listed = () => fs.readFileSync(path.join(store, 'tokens'), 'utf8').split('\n').filter(Boolean)
   const after = (stdout, event = 'PostToolUse') => event === 'PostToolUse'
-    ? { hook_event_name: event, session_id: 'h1', agent_type: 'Explore', tool_name: 'Bash', tool_response: { stdout, stderr: '', interrupted: false, isImage: false } }
-    : { hook_event_name: event, session_id: 'h1', tool_name: 'Bash', error: `Exit code 1\n${stdout}` }
+    ? { hook_event_name: event, session_id: 'h1', agent_id: 'a1', agent_type: 'Explore', tool_name: 'Bash', tool_response: { stdout, stderr: '', interrupted: false, isImage: false } }
+    : { hook_event_name: event, session_id: 'h1', agent_id: 'a1', tool_name: 'Bash', error: `Exit code 1\n${stdout}` }
+  const guard = agent_id => run({ hook_event_name: 'PreToolUse', session_id: 'h1', agent_id, tool_name: 'Read', tool_input: {} }, { args: ['guard'], env })
   const realAws = write(path.join(own, '.aws', 'credentials'), 'real\n')
   let planted = { out: '' }
   let first = ''
@@ -1962,6 +1963,9 @@ suites.push(['honeytokens.sh', run => {
     ['logs the trip and plants new tokens', () => fs.readFileSync(path.join(store, 'trips.log'), 'utf8').includes('agent=Explore tool=Bash')
       && !listed().includes(first) && listed().length === 2],
     ['stops a session whose failed command printed a token', () => output(run(after(listed()[1], 'PostToolUseFailure'), { env })).continue === false],
+    ['refuses the agent that tripped every later tool call', () => decision(guard('a1')) === 'deny' && output(guard('a1')).continue === false],
+    ['lets another agent of the session use tools', () => quiet(guard('a2'))],
+    ['lets the agent use tools again after clear', () => run('', { args: ['clear'], env }).code === 0 && quiet(guard('a1'))],
     ['takes no blank or short line for a token', () => {
       write(path.join(store, 'tokens'), '\nabc\n')
       return quiet(run(after('abc and anything'), { env }))
