@@ -7,7 +7,10 @@
 # itself, and a turn that started nothing passes.
 # A turn passes too when stack-held-by-peer.sh records the stack as another
 # session's. That hook notes each start of a session in the git directory, and
-# this hook reads and removes the note when the session's turn ends.
+# this hook reads and removes the note when the session's turn ends. A turn
+# that ends with background work in flight, such as a test run that still uses
+# the stack, passes and keeps the note, so the first turn to end after that
+# work gets the send-back.
 
 set -u
 
@@ -22,6 +25,7 @@ repo="${CLAUDE_PROJECT_DIR:-$PWD}"
 common_dir="$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
 started="$common_dir/claude-stack-started-$session"
 [ -n "$common_dir" ] && [ -f "$started" ] || exit 0
+[ "$(printf '%s' "$input" | jq -r '.background_tasks // [] | length' 2>/dev/null)" = 0 ] || exit 0
 rm -f "$started"
 [ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)" = false ] || exit 0
 
@@ -37,5 +41,5 @@ projects="$(docker ps --format '{{.Label "com.docker.compose.project"}}\t{{.Labe
 holder="$(cut -f1 "$common_dir/claude-stack-holder" 2>/dev/null)"
 [ -z "$holder" ] || [ "$holder" = "$session" ] || exit 0
 
-echo "This turn started a stack and compose project $projects is still up. Stop it with the project's own stop command and say in the reply that it is stopped." >&2
+echo "This session started a stack and compose project $projects is still up. Stop it with the project's own stop command and say in the reply that it is stopped." >&2
 exit 2

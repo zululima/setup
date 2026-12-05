@@ -1257,6 +1257,12 @@ esac`)
       ['lets it through once the stack is down', () => { started(); return quiet(run(stop, { env: env(false) })) }],
       ['lets the second stop of a turn through', () => { started(); return quiet(run({ ...stop, stop_hook_active: true }, { env: env(true) })) }],
       ['lets a turn through that started nothing', () => quiet(run(stop, { env: env(true) }))],
+      ['waits while background work is in flight and keeps the note', () => {
+        started()
+        const r = run({ ...stop, background_tasks: [{ id: 'b1', type: 'shell', status: 'running' }] }, { env: env(true) })
+        return quiet(r) && fs.existsSync(path.join(work, '.git/claude-stack-started-s1'))
+      }],
+      ['sends it back at the first stop after that work', () => refused(run({ ...stop, background_tasks: [] }, { env: env(true) }))],
       ['leaves a stack another session holds to that session', () => {
         started()
         write(path.join(work, '.git/claude-stack-holder'), 's9\t/x\n')
