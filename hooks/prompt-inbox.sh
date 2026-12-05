@@ -15,7 +15,9 @@ set -u
 
 [ "${PROMPT_INBOX_OS:-$(uname)}" = Linux ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
-prompt="$(jq -r '.prompt // ""' 2>/dev/null)"
+# The desktop app puts a system-reminder block in front of the first prompt of a No folder session.
+prompt="$(jq -r '.prompt // "" | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "")
+  | gsub("^\\s+|\\s+$"; "")' 2>/dev/null)"
 word="$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z')"
 printf '%s' "$word" | grep -Eqx 'hi+|hey+|hello+|hei+|moi+|moro+|morjens|moikka|heippa|terve' || exit 0
 [ "${#prompt}" -le 20 ] || exit 0

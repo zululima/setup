@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## prompts-md-current: check a detached HEAD against the merge base too
+## prompt-inbox: find a greeting behind the app's system-reminder
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> hi
+
+Reply: The Remote Control server now runs here as a user service and its prompt is filed. sidebar.md is filed too, since 14 Nov's restore already did that work. The Sunshine removal is ready up to its sudo step, and pw-lock waits for one screen lock. photosync is still running in its own session.
+
+**2.** (answer to: did you lock and unlock the screen, and shall I start the sudo prompt?)
+> Done, start sudo
+
+## prompts-md-current: check a detached HEAD against the merge base too
+
+2026-12-05, commit [c74582c](https://github.com/zululima/setup/commit/c74582c88174e8d77a59b2dd7b982ba9ede2b24d), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

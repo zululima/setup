@@ -588,6 +588,9 @@ const suites = [
         write(path.join(dir, 'mac/lights.md'), 'Get a key.\n')
         return context(say('hei')).includes('Waiting in mac/ for the user to type on the Mac: lights.')
       }],
+      ['lists the files at a greeting behind the app\'s system-reminder block', () =>
+        context(say(`<system-reminder>\n${'The user started this session without a folder. '.repeat(80)}\n</system-reminder>\n\nhi`))
+          .includes('started/lock.md, there since')],
       ['says nothing at a prompt that only starts with a greeting', () => quiet(say('hi, fix the build'))],
       ['says nothing at another one-word prompt', () => quiet(say('lights'))],
     ]
