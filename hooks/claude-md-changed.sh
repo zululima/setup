@@ -10,13 +10,15 @@
 # and the commit-messages skill, a pull request command for the pull-requests
 # skill, and none for the models skill, whose rules shape no Bash, Edit or
 # Write call. That command is blocked once with the diff on stderr, unless
-# every change lies in a CLAUDE.md section named in context_only. A tool call
-# that starts while a file matches its copy and changes it within a minute is
-# the session's own edit and updates the copy, apart from an Edit or Write of
-# another of the files, a call during which sync.sh's log in the checkout's
-# git directory names the file as installed, which the sync at the start of
-# another session's prompt can do, and a sync.sh run with no such log.
-# Anything else missing lets the prompt or the command through.
+# every change lies in a CLAUDE.md section named in context_only or, when the
+# command merges no pull request, in the pull-requests skill: a PR body that
+# misses a new rule can be edited again, a merge cannot be undone. A tool
+# call that starts while a file matches its copy and changes it within a
+# minute is the session's own edit and updates the copy, apart from an Edit
+# or Write of another of the files, a call during which sync.sh's log in the
+# checkout's git directory names the file as installed, which the sync at the
+# start of another session's prompt can do, and a sync.sh run with no such
+# log. Anything else missing lets the prompt or the command through.
 # Claude Code saves hook context over 10,000 characters to a file and shows
 # the session only its first 2,000, so a longer diff comes as the new text of
 # each change, and what still does not fit comes with the next prompt or the
@@ -27,11 +29,12 @@ set -u
 config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 command -v jq >/dev/null 2>&1 || exit 0
 
-event="" key="" pr="" guarded="" tool="" call="" target="" syncs=""
+event="" key="" pr="" merge="" guarded="" tool="" call="" target="" syncs=""
 {
   IFS= read -r event
   IFS= read -r key
   IFS= read -r pr
+  IFS= read -r merge
   IFS= read -r guarded
   IFS= read -r tool
   IFS= read -r call
@@ -41,6 +44,7 @@ event="" key="" pr="" guarded="" tool="" call="" target="" syncs=""
   .hook_event_name // "",
   (.session_id // "") + (if (.agent_id // "") == "" then "" else "-" + .agent_id end),
   ((.tool_input.command // "") | test("(^|[^A-Za-z0-9_./-])gh pr (create|edit|merge)")),
+  ((.tool_input.command // "") | test("(^|[^A-Za-z0-9_./-])gh pr merge")),
   ((.tool_input.command // "") | test("(^|[^A-Za-z0-9_./-])(git( -[Cc] [^ ]+)* commit|gh pr (create|edit|merge))([^A-Za-z0-9_-]|$)") or test("(^|[^A-Za-z0-9_-])sync\\.sh --commit([^A-Za-z0-9_-]|$)")),
   .tool_name // "",
   .tool_use_id // "",
@@ -173,7 +177,11 @@ check() {
   # takes its first look as the copy it loaded.
   [ -f "$snapshot" ] || { cp "$file" "$snapshot" 2>/dev/null; return 0; }
   cmp -s "$file" "$snapshot" && { rm -f "$snapshot.rest"; return 0; }
-  [ "$file" = "${files[0]}" ] && context_only_diff "$snapshot" "$file" || stops=true
+  case "$file" in
+    "${files[0]}") context_only_diff "$snapshot" "$file" || stops=true ;;
+    "${files[1]}") [ "$merge" = true ] && stops=true ;;
+    *) stops=true ;;
+  esac
   lead="$name changed since this session last saw it. The diff below is $in_force"
   changes="$(diff -U2 "$snapshot" "$file" | tail -n +3)"
   if [ $((${#notes} + ${#lead} + ${#changes} + 3)) -gt "$limit" ]; then

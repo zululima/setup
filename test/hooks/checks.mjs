@@ -309,8 +309,14 @@ const suites = [
       ['takes a subagent\'s first look as its copy', () => quiet(run({ ...commit, agent_id: 'a1' }))],
       ['takes a copy of the pull-requests skill at session start', () => { write(skill, '- body\n'); return quiet(run(event('SessionStart', { session_id: 'md2' }))) }],
       ['lets a commit through after an edit of the skill alone', () => { write(skill, '- body\n- pictures\n'); return quiet(run({ ...commit, session_id: 'md2' })) }],
-      ['blocks the next gh pr edit once with the skill diff', () => { const r = run(prEdit); return refused(r) && r.err.includes('SKILL.md changed') && r.err.includes('+- pictures') }],
+      ['lets the next gh pr edit through with the skill diff as context', () => { const r = run(prEdit); return r.code === 0 && r.err === '' && context(r).includes('SKILL.md changed') && context(r).includes('+- pictures') }],
       ['then lets gh pr edit through', () => quiet(run(prEdit))],
+      ['blocks the next gh pr merge once with the skill diff', () => {
+        const merge = { ...prEdit, tool_input: { command: 'gh pr edit 7 --body-file body.md && gh pr merge 7 --squash' } }
+        write(skill, '- body\n- pictures\n- merge\n')
+        const r = run(merge)
+        return refused(r) && r.err.includes('+- merge') && quiet(run(merge))
+      }],
       ['adds the next edit of the skill to the next prompt', () => {
         write(skill, '- body\n- pictures\n- verify\n')
         const r = run(event('UserPromptSubmit', { session_id: 'md2' }))
@@ -429,10 +435,10 @@ const suites = [
         write(rules, '# Rules for all\n\n## Commit messages\n\n- wrap at 80\n\n## Running things\n\n- stop the stack\n- probe once\n\n## Releases\n\n- tag\n')
         return refused(run({ ...commit, session_id: 'md4' }))
       }],
-      ['still blocks gh pr edit for a skill change beside a Running things change', () => {
+      ['still blocks gh pr merge for a skill change beside a Running things change', () => {
         write(rules, '# Rules for all\n\n## Commit messages\n\n- wrap at 80\n\n## Running things\n\n- stop the stack\n- probe twice\n\n## Releases\n\n- tag\n')
         write(skill, '- body\n- n6\n')
-        const r = run({ ...prEdit, session_id: 'md4' })
+        const r = run({ ...prEdit, session_id: 'md4', tool_input: { command: 'gh pr merge 7 --squash' } })
         return refused(r) && r.err.includes('+- n6') && r.err.includes('+- probe twice')
       }],
       ['shows a 250-line diff as the new text of each change, up to its last line', () => {

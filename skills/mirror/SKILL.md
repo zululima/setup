@@ -49,7 +49,9 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   edit or merge, and for `~/.claude/CLAUDE.md` and the `commit-messages` skill to the next commit or
   `sync.sh --commit`. It blocks that command once with the diff, unless every change lies in a
   section of `~/.claude/CLAUDE.md` whose rules shape no commit message or PR body, such as Running
-  things. A change to the `models` skill holds no command: it comes with the next prompt alone.
+  things, or in the `pull-requests` skill and the command merges no PR: its diff then comes as
+  context with the result, and a PR body that misses a new rule gets another edit. A change to the
+  `models` skill holds no command: it comes with the next prompt alone.
 
 ## The checkout
 
