@@ -6,9 +6,41 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refuse every later tool call of an agent that read a honeytoken
+## Check skip lists before a bulk delete in a web page
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**16.**
+> [a question about a recommendation left out]
+
+Reply: [left out]
+
+**17.**
+> [an ask about copying photos to another machine left out]
+
+Reply: [left out]
+
+**18.**
+> [a question about mirroring deletions left out]
+
+Reply: [left out]
+
+**19.** (answer to: what happens to photos removed from the cloud?)
+> [an answer about keeping removed photos left out]
+
+Reply: [left out]
+
+**20.** (answer to: shall I clear the old photo service?)
+> [a go to clear a photo library left out]
+
+Reply: [left out]
+
+**21.** (answer to: is backup off, and shall I keep shared photos?)
+> [an answer about keeping shared photos left out]
+
+## Refuse every later tool call of an agent that read a honeytoken
+
+2026-12-05, commit [369053a](https://github.com/zululima/setup/commit/369053ab876ff44ecb79ee195fbc4fd9b5fd19b7), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: which of these shall I build?) Quoted under [975a7bd](https://github.com/zululima/setup/commit/975a7bdc59eb125f55997d8f86c0fafbb8478aa7).
 

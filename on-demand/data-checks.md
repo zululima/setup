@@ -1,5 +1,6 @@
 ---
 trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_-])jq[[:space:]] :: context
+trigger: tool :: ^mcp__claude-in-chrome__javascript_tool$ :: [Tt]rash|[Dd]elete|[Rr]emove :: context
 ---
 
 # Checks that find nothing
@@ -9,6 +10,10 @@ trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_-])jq[[:space:]] :: context
   counts the empty values in them, before a reply or a step that changes data rests on it. jq gives
   `null` for a field that is not there, with no error, and a join on nulls matches nothing, so a
   misnamed field reads as a clean result.
+- A list of items a bulk delete must skip, such as the shared photos a delete loop in a web page
+  leaves alone, is such a check: before the delete starts, count the empty ids and labels in it, and
+  test that each entry matches the item as the page the delete runs in shows it, since the same
+  item can carry another id in another view.
 - A step that removes or changes many items, such as a bulk delete or move, is bracketed by counts
   it should leave as they are, such as each album's or folder's size, taken before and after it. A
   count that moved is put right before the reply, which names it.
