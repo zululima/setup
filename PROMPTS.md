@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-when-done: let every turn of a gm session through
+## dream: write a refused backlog part again one proposal at a time
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> [an answer about training sets left out]
+
+Reply: [a reply about training sets left out]
+
+**4.**
+> [an answer about a labelling page left out]
+
+Reply: [a reply about a labelling page left out], and the dream workflow fix is not made.
+
+**5.**
+> [a question about a labelling page left out]. also fix the dream
+> workflow
+
+## archive-when-done: let every turn of a gm session through
+
+2026-12-05, commit [b5a48d3](https://github.com/zululima/setup/commit/b5a48d37965584bf3d1683805caeb9f1f0b9585d), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

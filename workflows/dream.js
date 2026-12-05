@@ -2218,17 +2218,31 @@ cat > ${PATCH_DIR}/merge.jq <<'EOF'
 ${MERGE_JQ}
 EOF
 Check patch.json with jq empty and return ok true when it parses.`, { label: 'backlog patch', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
-const partsWritten = await parallel(patchParts.map(part => () => dreamAgent(`Write ${part.file} (expand ~) ${HEREDOC}, one JSON object per line, exactly as given:
-cat > ${part.file} <<'EOF'
-${part.items.map(i => JSON.stringify(i)).join('\n')}
+const writePart = (file, items) => dreamAgent(`Write ${file} (expand ~) ${HEREDOC}, one JSON object per line, exactly as given:
+cat > ${file} <<'EOF'
+${items.map(i => JSON.stringify(i)).join('\n')}
 EOF
-Check that jq -c . ${part.file} prints ${part.items.length} lines, and return ok true when it does.`, { label: `backlog items ${part.file.split('/').pop()}`, phase: 'Report', model: 'haiku', effort: 'low', schema: OK })))
-const patchReady = Boolean(startedPatch && startedPatch.ok) && partsWritten.every(r => r && r.ok)
+Check that jq -c . ${file} prints ${items.length} lines, and return ok true when it does.`, { label: `backlog items ${file.split('/').pop()}`, phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
+const partsWritten = await parallel(patchParts.map(part => () => writePart(part.file, part.items)))
+// A hook can refuse a part for what one proposal's text says, so a part not written goes again a proposal at a time, and only the refused ones stay out of the backlog.
+const failedParts = patchParts.filter((part, n) => !(partsWritten[n] && partsWritten[n].ok))
+const retried = await parallel(failedParts.flatMap(part => part.items.map((item, i) => () =>
+  writePart(part.file.replace(/\.jsonl$/, `-${i + 1}.jsonl`), [item]).then(r => r && r.ok ? null : { key: item.key, title: item.title, list: /add-open/.test(part.file) ? 'open' : 'unchecked', file: part.file.replace(/\.jsonl$/, `-${i + 1}.jsonl`).split('/').pop() }))))
+const unwritten = retried.filter(Boolean)
+if (unwritten.length) log(`${unwritten.length} proposals could not be written to ${PATCH_DIR}: ${unwritten.map(u => u.title).join('; ')}`)
+const patchReady = Boolean(startedPatch && startedPatch.ok)
 const savedBacklog = patchReady ? await dreamAgent(`Merge a dream run's changes into its backlog with jq. Expand ~ in every path.
-1. Build the full patch: jq --slurpfile o <(cat ${PATCH_DIR}/add-open-*.jsonl 2>/dev/null | jq -s .) --slurpfile u <(cat ${PATCH_DIR}/add-unchecked-*.jsonl 2>/dev/null | jq -s .) '. + {addOpen: $o[0], addUnchecked: $u[0]}' ${PATCH_DIR}/patch.json > ${PATCH_DIR}/full.json
+${failedParts.length ? `0. Remove the parts that were written again a proposal at a time, so none is merged twice: rm -f ${failedParts.map(p => p.file).join(' ')}
+` : ''}1. Build the full patch: jq --slurpfile o <(cat ${PATCH_DIR}/add-open-*.jsonl 2>/dev/null | jq -s .) --slurpfile u <(cat ${PATCH_DIR}/add-unchecked-*.jsonl 2>/dev/null | jq -s .) '. + {addOpen: $o[0], addUnchecked: $u[0]}' ${PATCH_DIR}/patch.json > ${PATCH_DIR}/full.json
 2. ${backlogValid ? `Merge it: jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq ${BACKLOG_FILE} > ${backlogTarget}.tmp when ${BACKLOG_FILE} exists, else echo '{}' | jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq > ${backlogTarget}.tmp.` : `${BACKLOG_FILE} could not be read, so leave it alone: echo '{}' | jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq > ${backlogTarget}.tmp.`}
 3. Check ${backlogTarget}.tmp with jq empty, move it to ${backlogTarget}, and print the counts with jq '{open: (.open | length), closed: (.closed | length), unchecked: (.unchecked | length)}' ${backlogTarget}. Return ok true when the moved file parses.`, { label: 'write backlog', phase: 'Report', model: 'haiku', effort: 'low', schema: OK }) : null
-if (!(savedBacklog && savedBacklog.ok)) log(`Could not write ${backlogTarget}, the patch stays in ${PATCH_DIR}`)
+const backlogSaved = Boolean(savedBacklog && savedBacklog.ok)
+if (!backlogSaved) log(`Could not write ${backlogTarget}, the patch stays in ${PATCH_DIR}`)
+const UNWRITTEN_NOTE = !backlogSaved
+  ? ` This run could not write ${backlogTarget}: its changes wait in ${PATCH_DIR}. Say so in the reply, with that folder.`
+  : unwritten.length
+  ? ` A hook refused writing ${unwritten.length} of this run's proposals to the backlog, so they are not in ${backlogTarget}: ${unwritten.map(u => `${u.key} (${u.title}) for .${u.list}`).join('; ')}. Add each now without its text in any command, since that text is what the hook refused: in the run's transcript folder, the Transcript dir the Workflow tool printed when it launched the run, find the agent whose .meta.json names its file (${unwritten.map(u => u.file).join(', ')}), take the line between <<'EOF' and EOF of that agent's first prompt with jq -r and awk into a file in ~/.claude/drafts/dream/, check that the line's key is the one above, and append it with jq --slurpfile to that list of ${backlogTarget}, then check with jq empty and move the result over the backlog. Say in the reply which proposals were added this way.`
+  : ''
 
 const IMPACT_ORDER = { high: 0, medium: 1, low: 2 }
 const ordered = openItems
@@ -2314,7 +2328,7 @@ Sections, in this order:
 3. Changes to the setup: one line per impact level naming its ids, such as "High: p1, p2, p4. Medium: p3, p5.", and nothing else, since the dream review asks about each step with its title and evidence.
 4. Closed since the last run: each backlog item now applied or obsolete, in one line.
 5. Skills to try: proposals of kind "skill-adopt", with the repository link and the install command in a fenced block.
-6. Left out: one line per reason, for proposals and skipped work alike: the reason, how many, and for proposals their titles in a few words. The line on unchecked proposals says they carry over and are checked first in the next run.
+6. Left out: one line per reason, for proposals and skipped work alike: the reason, how many, and for proposals their titles in a few words. The line on unchecked proposals says they carry over and are checked first in the next run. A line on the proposals not written to the backlog below, when there are any, says a hook refused writing them and that the session that started the run adds them, and when the backlog itself was not written, a line says so and that the changes wait in ${PATCH_DIR}.
 7. Coverage: one line: the window in local time, the mode, the Claude Code version, how many transcript batches the run read of how many, how many other sources it read and skipped, and how many transcripts carry over to the next run${DEEP ? `, and how far back the deeper pass went: ${deepBack || 'nowhere'}` : ''}.
 8. Usage: a short table of each plan limit at the start and before this report. Then one line on pace, from pace below: the weekly points an hour the run spent with its pool of ${POOL}, and whether at that pace the points it had to spend at its start fitted in the time from its start to the cutoff. Then one line per phase with the most agents it ran at once, from agents below, and one line for each stretch in its alone list, over ${ALONE_MINUTES} minutes with one agent working: which agent, from when to when, and why the run waited on it, or for one marked released, that the run released it after ${TASK_MINUTES} minutes and went on without it. When usage is null below, give only the lines on agents.
 9. Weekly usage, the last section: a table with a row per weekly limit and the columns this week, with the local time of its reading and how long before the reset that was, last week, the 4-week average and the 52-week average, each average with the number of weeks it rests on, such as "58% (3 of 4 weeks)". Then one line on how many points of this week and of last week dream runs used. Say in one line which columns are empty because the log only goes back to the week ending ${recap ? recap.loggedSince.slice(0, 10) : 'this week'}, and${recap && recap.thisWeekInAverages ? '' : ' that'} the averages ${recap && recap.thisWeekInAverages ? 'count this week, since this is a final run' : 'leave this week out until a final run'}. Leave the section out when the weekly recap below is null.
@@ -2350,6 +2364,9 @@ ${JSON.stringify(unchecked.map(p => ({ id: p.id, kind: p.kind, title: p.title, p
 
 Skipped work, as JSON:
 ${JSON.stringify(skippedWork.map(s => ({ label: s.label, tier: s.tier, reason: s.reason })))}
+
+Not written to the backlog, as JSON (backlogWritten false means none of this run's changes reached it):
+${JSON.stringify({ backlogWritten: backlogSaved, proposals: unwritten.map(u => ({ key: u.key, title: u.title, list: u.list })) })}
 
 Usage, as JSON (windows are plan limits in percent used, ledger is percentage points and units of work measured this run per kind):
 ${JSON.stringify(startUsage ? { start: startUsage.windows, beforeReport: usage ? usage.windows : null, ledger, reserveForTomorrow: MODE === 'eve' ? RESERVE : null, estimatesFrom: pastRuns.length ? `${pastRuns.length} earlier runs` : 'defaults and this run' } : null)}
@@ -2421,7 +2438,7 @@ ${JSON.stringify(weekLine)}
 EOF
 ` : ''}Then check with tail -n 1 that each file ends with exactly its line${READS_TRANSCRIPTS ? '' : `, the history file's with the pending list of ${carriedCount} transcripts that jq added to it`}. Then remove this run's marker when the file still holds it, with this one command:
 jq -e 'select(.machine == "${MACHINE}" and .started == "${STARTED}")' ${MARKER_FILE} >/dev/null 2>&1 && rm -f ${MARKER_FILE}; echo done
-${Object.keys(scriptFiles).length && savedBacklog && savedBacklog.ok ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, check that with jq empty and move it over ${backlogTarget}. ` : ''}${LAPSES ? ` Then, only when uname -s prints Darwin, the one system local dreaming runs on, run ~/.claude/skills/local-dream/local-dream.sh lapse ${LOCAL_KEEP}, which keeps the ${LOCAL_KEEP} strongest findings of the local model that no dream run has had and moves the rest to ~/.claude/dream/local/lapsed.jsonl, so the local model reads again. ` : ''}Return ok true when all of it worked.`, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
+${Object.keys(scriptFiles).length && backlogSaved ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, check that with jq empty and move it over ${backlogTarget}. ` : ''}${LAPSES ? ` Then, only when uname -s prints Darwin, the one system local dreaming runs on, run ~/.claude/skills/local-dream/local-dream.sh lapse ${LOCAL_KEEP}, which keeps the ${LOCAL_KEEP} strongest findings of the local model that no dream run has had and moves the rest to ~/.claude/dream/local/lapsed.jsonl, so the local model reads again. ` : ''}Return ok true when all of it worked.`, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
 const recorded = Boolean(saved && saved.ok)
 if (!recorded) log(`Could not record this run in ${HISTORY_FILE}`)
 
@@ -2447,7 +2464,7 @@ const STOP = `Then read ${USAGE_CARD}, and add to the end of the report file a s
 const POINTS = `${MODE === 'final' ? 'Then' : `Then read ${USAGE_CARD}, and`} show in the chat only how many percentage points of the plan limits the run used: a table with a row per limit and the columns at the start of the run, from verification.start of this result, now, and points used, now minus the start, or "reset during the run" for a limit whose resetsAt moved since the start. Then say in one line that ${steps.length ? `${steps.length} proposals and the report wait` : 'the report waits'} for dream review, and end the reply with the step to start a new session in ~/Projects/setup and type "dream review" there, never in this session: the review shows the report and reads the backlog from their files, while this session would send its whole context again with each request. Nothing else of the run goes in the chat: not the report, its other figures, why the run stopped or the evals, which the review shows or runs.`
 
 return {
-  forTheSession: `${RESETS_NOTE}${report ? `The report file is ${report.path}.` : NO_REPORT} ${MODE === 'final' ? `${SPENT} ${WEEKS} ${STOP}` : ENERGY} ${POINTS}`,
+  forTheSession: `${RESETS_NOTE}${report ? `The report file is ${report.path}.` : NO_REPORT}${UNWRITTEN_NOTE} ${MODE === 'final' ? `${SPENT} ${WEEKS} ${STOP}` : ENERGY} ${POINTS}`,
   report: report ? report.path : null,
   scripts: SCRIPTS_DIR,
   verification: { weeklyTarget, stoppedBy, start: startUsage ? startUsage.windows : null, end: usage ? usage.windows : null },

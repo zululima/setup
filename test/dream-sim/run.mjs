@@ -109,7 +109,8 @@ export async function simulate(wf, sc) {
       if (prompt.includes(`'.pending = $p'`)) st.historyLine = JSON.stringify({ ...JSON.parse(st.historyLine), pending: lastPending() })
       return { ok: true }
     }
-    if (/^(backlog patch|backlog items|write backlog)/.test(label)) return { ok: true }
+    // A scenario can refuse a write by its label, as a hook refuses a command for what it says.
+    if (/^(backlog patch|backlog items|write backlog)/.test(label)) return { ok: !(sc.refuse && sc.refuse(label)) }
     return { findings: [{ kind: 'hook', title: `${label} a`, problem: 'p', proposal: 'q', target: '~/x', evidence: [], impact: 'low' }, { kind: 'hook', title: `${label} b`, problem: 'p', proposal: 'q', target: '~/x', evidence: [], impact: 'low' }], coverage: 'c' }
   }
 

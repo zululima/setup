@@ -54,6 +54,7 @@ const mergedBacklog = (st, sc) => {
   fs.rmSync(dir, { recursive: true })
   return out.status === 0 ? JSON.parse(out.stdout) : { open: [], closed: [] }
 }
+const refusedKey = st => { const p = st.prompts['backlog items add-open-1-1.jsonl'] || ''; return p ? JSON.parse(p.split("<<'EOF'\n")[1].split('\n')[0]).key : '' }
 const onPr = (key, waitsOn, more = {}) => ({ key, title: key, kind: 'hook', impact: 'high', target: '~/x', firstSeen: '2026-10-10', lastSeen: '2026-10-10', scriptFile: '', ...(waitsOn ? { waitsOn } : {}), ...more })
 const prRun = { ...wed, week: 30, sessions: 4, backlog: {
   valid: true,
@@ -335,6 +336,18 @@ const scenarios = [
     ['the prompt names every derived project and the note', st => /~\/Projects\/app, ~\/Projects\/app2/.test(st.prompts['upstream ~/Projects/template'] || '') && /the CLI the apps run/.test(st.prompts['upstream o/tool'] || '')],
     ['reads the default branch, never the work tree', st => /never from its work tree/.test(st.prompts['upstream o/tool'] || '')],
     ['the run records the source', st => /"upstreams"/.test(st.historyLine || '')],
+  ]],
+  ['a hook refuses the first part of new proposals and its first proposal', { ...wed, week: 30, sessions: 20, refuse: l => /^backlog items add-open-1(-1)?\.jsonl$/.test(l) }, [
+    ['writes that part again a proposal at a time', st => st.started.some(s => s.label === 'backlog items add-open-1-1.jsonl') && st.started.some(s => s.label === 'backlog items add-open-1-2.jsonl')],
+    ['still writes the backlog, without the part it wrote again', st => (st.prompts['write backlog'] || '').includes('rm -f ~/.claude/dream/2026-10-14-patch/add-open-1.jsonl')],
+    ['tells the session which proposal to add and from where', (st, r) => { const key = refusedKey(st); return Boolean(key) && r.forTheSession.includes(`A hook refused writing 1 of this run's proposals`) && r.forTheSession.includes(key) && r.forTheSession.includes('add-open-1-1.jsonl') }],
+    ['and the report', st => { const b = block(st, 'Not written to the backlog'); return b.backlogWritten === true && (b.proposals || []).map(p => p.key).join() === refusedKey(st) }],
+  ]],
+  ['a hook refuses the backlog write', { ...wed, week: 30, sessions: 20, refuse: l => l === 'write backlog' }, [
+    ['tells the session and the report that the changes wait in the patch folder', (st, r) => r.forTheSession.includes('This run could not write ~/.claude/dream/backlog.json: its changes wait in ~/.claude/dream/2026-10-14-patch') && block(st, 'Not written to the backlog').backlogWritten === false],
+  ]],
+  ['nothing refused', { ...wed, week: 30, sessions: 20 }, [
+    ['writes no proposal again and adds no note', (st, r) => !st.started.some(s => /^backlog items add-\w+-\d+-\d+\.jsonl$/.test(s.label)) && !/A hook refused|could not write/.test(r.forTheSession) && JSON.stringify(block(st, 'Not written to the backlog')) === '{"backlogWritten":true,"proposals":[]}'],
   ]],
   ['battery', { ...wed, week: 30, sessions: 4, args: { only: ['battery'] } }, [
     ['one agent reads the battery logs', st => st.labels.battery === 1],
