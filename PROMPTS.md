@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep Claude's outputs out of sets that train a model
+## Link the session's GitHub repository in every reply
 
 2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**87.**
+> always show the github repo link if theres some for the session
+
+## Keep Claude's outputs out of sets that train a model
+
+2026-12-05, commit [5c16841](https://github.com/zululima/setup/commit/5c16841da6989bf904012ee00c1a693fb4d28b68), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > can i also dream review on mac my cachyos findings please
