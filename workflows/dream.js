@@ -1460,7 +1460,7 @@ if (only.includes('local')) tasks.push(localTask('local', 1))
 const MAX_LOCAL_BATCHES = 120
 const localBatches = WEEKEND && only.includes('local') ? Math.min(MAX_LOCAL_BATCHES, Math.ceil(Math.max(0, (Number(scout.localWaiting) || 0) - LOCAL_PICK) / LOCAL_PICK)) : 0
 // A final run, or an eve run that no final run follows, then keeps the strongest that wait and lapses the rest, so the local model reads again.
-const LOCAL_KEEP = 60
+const LOCAL_KEEP = 48
 const LAPSES = (MODE === 'final' || RESET_FIRST) && only.includes('local')
 
 if (only.includes('battery')) {

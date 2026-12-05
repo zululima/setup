@@ -17,7 +17,7 @@
 #   local-dream.sh pick [n]   up to n findings no dream run has had, strongest
 #                             first, as JSON, and records them as handed over
 #   local-dream.sh waiting    how many findings no dream run has had
-#   local-dream.sh lapse [n]  keep the n strongest of those (60) and move the
+#   local-dream.sh lapse [n]  keep the n strongest of those (48) and move the
 #                             rest to lapsed.jsonl unchecked
 #   local-dream.sh battery pause|run  what the worker does on battery
 #   local-dream.sh once <transcript> [viewpoint]  read one transcript now
@@ -33,6 +33,8 @@ ctx="${LOCAL_DREAM_CTX:-16384}"
 need_gb="${LOCAL_DREAM_NEED_GB:-15}"
 # Five dream runs at 12 findings each.
 backlog_max="${LOCAL_DREAM_BACKLOG:-60}"
+# A lapse leaves room under the pause for one dream run's pick of 12.
+lapse_keep=$((backlog_max - 12))
 # A port of its own: the server on Ollama's default port is started outside
 # the sandbox by other tools.
 port=11435
@@ -341,6 +343,13 @@ cmd_worker() {
   shutdown
 }
 
+paused_note() {
+  local waiting
+  waiting="$(backlog)"
+  [ "$waiting" -ge "$backlog_max" ] || return 0
+  echo "paused: it reads no transcript while $waiting findings wait for a dream run, until fewer than $backlog_max wait; Litteroi transcription goes on"
+}
+
 cmd_start() {
   [ "$(uname)" = Darwin ] || { echo 'skipped: local dreaming runs on macOS only'; return 0; }
   command -v ollama > /dev/null || { echo 'skipped: ollama is not installed'; return 0; }
@@ -348,6 +357,7 @@ cmd_start() {
   mkdir -p "$state" "$out" "$(dirname "$plist")"
   if [ -e "$state/on" ] && alive "$(cat "$state/pid" 2> /dev/null)"; then
     echo "already: dreaming since $(cat "$state/on")"
+    paused_note
     return 0
   fi
   cat > "$plist" <<PLIST
@@ -375,6 +385,7 @@ PLIST
   launchctl bootout "gui/$(id -u)/$label" 2> /dev/null
   launchctl bootstrap "gui/$(id -u)" "$plist" || die 'launchd refused the job'
   echo "started: $model reads transcripts, with no internet, until local-dream.sh stop"
+  paused_note
 }
 
 summary() {
@@ -458,7 +469,7 @@ cmd_pick() {
 # Ranks as cmd_pick does. Lapsed findings stay in lapsed.jsonl, out of the
 # worker's count and every pick.
 cmd_lapse() {
-  local n="${1:-$backlog_max}" keep tmp
+  local n="${1:-$lapse_keep}" keep tmp
   [ -f "$out/findings.jsonl" ] || { echo 'lapsed 0, no findings'; return 0; }
   touch "$out/handed.txt"
   keep="$(mktemp)"

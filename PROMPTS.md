@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## local-dream: say when reading is paused, lapse below the pause
+
+2026-12-05, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: The dream run finished: it used 5 points of the weekly limit for all models and 1 of Fable's, and left 5 proposals and a report for dream review. Local dreaming is still up but only waits, since transcript reading pauses until a dream run checks the waiting findings.
+
+**2.**
+> im pretty sure you didnt dream locally. did you wait the whole time
+> for the lid to shut down
+
 ## models: load at a second failed try, name the Mac folder
 
-2026-12-04, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-04, commit [92e9e90](https://github.com/zululima/setup/commit/92e9e90ae9481b1ef6d1fa5302dff8c223c6db8a), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > does cachyos remember to suggest mac fable if the problem requires it

@@ -27,7 +27,9 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   quits the apps not needed then, such as the browsers and chat apps, and reopens them once the lid
   opens. On battery the worker goes on unless `local-dream.sh battery pause` was run, after which it
   waits while the Mac is on battery. On a machine without macOS, Ollama or the model, `start`
-  prints why it skipped.
+  prints why it skipped. While the findings that wait reach the pause, `start` adds a paused line,
+  and the reply on the start says that the local model reads no transcript then, never that it
+  reads.
 
 ## Dream and wake up
 
@@ -73,8 +75,8 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   that no run has had, strongest first, and its agent reads each one's transcript and keeps only
   what the transcript shows and no rule covers yet. What it keeps becomes a proposal like any other,
   checked again before the report. An eve or final run goes on in batches of 12 after its other
-  work, as far as the week's leftover usage goes. A final run on macOS then runs `lapse 60`,
-  which keeps the 60 strongest that wait and moves the rest unchecked to
-  `~/.claude/dream/local/lapsed.jsonl`, so the worker reads again.
+  work, as far as the week's leftover usage goes. A final run on macOS then runs `lapse 48`,
+  which keeps the 48 strongest that wait and moves the rest unchecked to
+  `~/.claude/dream/local/lapsed.jsonl`, so the worker reads again until 60 wait.
 - `~/.claude/dream/local/litteroi.log` holds what the transcriptions printed, warnings included,
   for the `litteroi` skill's next run.
