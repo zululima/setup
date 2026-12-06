@@ -127,10 +127,18 @@
   `~/.claude/on-demand/` says in its first lines when it applies, and the hook adds it to the
   session the first time that happens, or holds a tool call once when the rule has to come before
   it. The files here: [`data-checks.md`](../on-demand/data-checks.md),
+  [`forms.md`](../on-demand/forms.md), [`games.md`](../on-demand/games.md),
   [`local-stacks.md`](../on-demand/local-stacks.md), [`no-folder.md`](../on-demand/no-folder.md),
-  [`notifications.md`](../on-demand/notifications.md),
-  [`simulators.md`](../on-demand/simulators.md), [`terminal-tabs.md`](../on-demand/terminal-tabs.md)
-  and [`training-sets.md`](../on-demand/training-sets.md).
+  [`notifications.md`](../on-demand/notifications.md), [`programs.md`](../on-demand/programs.md),
+  [`simulators.md`](../on-demand/simulators.md),
+  [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
+  [`training-sets.md`](../on-demand/training-sets.md) and [`video.md`](../on-demand/video.md). A
+  rule that needs a fact about you, such as your work email for forms, reads it from a file of yours
+  under `~/.claude/about-me/` that it names, so the rule itself holds nothing private.
+- [`rules/causes.md`](../rules/causes.md): before Claude names the cause of a change, such as a
+  battery drain or an error that started on some day, it compares the same measure at a time without
+  the change, tests which of several changes does it, and calls a cause that no log or file shows a
+  guess. Claude Code reads every file in `~/.claude/rules/` in each session.
 - [`claude-md-changed.sh`](../hooks/claude-md-changed.sh): tells a running session when the rules,
   or the skill for pull requests, commit messages or models, were changed in another window.
 - [`permission-mode-changed.sh`](../hooks/permission-mode-changed.sh): tells a running session when
@@ -276,6 +284,33 @@
   ```
   A file named `signing-identity` beside it, holding the name of one of your code signing
   certificates, lets a rebuild keep the permission. Without it, each rebuild asks again.
+- [`display-maximise`](../display-maximise/display-maximise.swift): for a Mac you plug displays
+  into. When a display is connected, each window that filled its screen before fills the screen it
+  is now on again, once macOS has stopped moving windows around, and an app that quit with its
+  windows filling the screen gets them filled again when it reopens. It logs each run to
+  `~/Library/Logs/display-maximise.log` and needs the same Accessibility permission as `dock-gap`.
+  [`install.sh`](../display-maximise/install.sh) builds it and starts it at login, with an optional
+  `signing-identity` file beside it as for `dock-gap`:
+  ```zsh
+  ~/.claude/display-maximise/install.sh
+  ```
+- [`cookie-bridge`](../cookie-bridge/host.py): you stay signed in to your sites in the Chrome that
+  Claude in Chrome drives, without ever typing a password there. An extension in Firefox sends
+  Firefox's cookies and each site's local storage, then every change, through
+  [`host.py`](../cookie-bridge/host.py) to an extension in Chrome, or Chromium on Linux, which sets
+  them. The host keeps nothing on disk, and container tabs and private windows stay in Firefox.
+  [`install-host.sh`](../cookie-bridge/install-host.sh) registers the host for both browsers, and
+  you add the extensions from [`firefox/`](../cookie-bridge/firefox/manifest.json) and
+  [`chrome/`](../cookie-bridge/chrome/manifest.json) yourself.
+  [`front-tab`](../cookie-bridge/front-tab) shows a tab of Claude's in Chrome's window without
+  bringing Chrome in front of what you are doing.
+- [`machine-sync`](../machine-sync/link-project-keys.sh): for two computers that share `~/.claude`
+  through a file sync, one a Mac and one on Linux. Claude Code files each project's transcripts and
+  memory under its full path, which differs between the two, so the script merges the folders of the
+  second computer into the first's and links them, and both read and write the same memory. The
+  [systemd units](../machine-sync/linux/claude-project-keys.path) run it whenever a project folder
+  appears and every 10 minutes. It does nothing on the computer whose home a `canonical-home` file
+  beside it names.
 - [`skills/commit-messages`](../skills/commit-messages/SKILL.md): how Claude writes a commit
   message: the order of its parts, the prompts behind the change, and what it leaves out or redacts.
 - [`skills/pull-requests`](../skills/pull-requests/SKILL.md): how Claude writes a pull request: the
@@ -308,6 +343,16 @@
 - [`skills/chrome`](../skills/chrome/SKILL.md): how Claude works in your own Chrome: starting the
   extension hidden, reading the page before each click, uploading files, turning a page into a file
   and leaving sign-ins to you.
+- [`skills/shopping`](../skills/shopping/SKILL.md): for buying in Finland. Claude ranks products by
+  the number of reviews and their average before price, lists every rival with enough reviews, reads
+  the shop's service and return rates and the independent tests, compares a variant line by line
+  before calling it the same, looks for a cheaper way to the same need and checks what you already
+  own. It knows where verkkokauppa.com keeps these figures.
+- [`skills/message-drafts`](../skills/message-drafts/SKILL.md): the line and length limits for
+  drafts you send outside Slack, such as Signal messages that do not wrap on a phone, notes that fit
+  one screen and social media posts of at most 80 characters.
+- [`skills/game-artwork`](../skills/game-artwork/SKILL.md): art for a game you add to Steam comes
+  from real scans of the release, cropped to each Steam size, never stretched.
 - [`skills/pages`](../skills/pages/SKILL.md): where a page Claude makes for you goes, and the check
   that a page meant for a glance fits one laptop screen.
 - [`skills/emoji-and-stickers`](../skills/emoji-and-stickers/SKILL.md): when you add stickers or

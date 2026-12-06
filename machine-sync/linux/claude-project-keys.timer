@@ -1,0 +1,10 @@
+[Unit]
+Description=Run claude-project-keys every 10 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+Unit=claude-project-keys.service
+
+[Install]
+WantedBy=timers.target

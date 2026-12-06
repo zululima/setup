@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Cookie bridge",
+  "version": "1.4",
+  "description": "Sets in Chrome the cookies and local storage Firefox has, through a program on this computer.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyUulh0gHH3Vr1mfMAfBFUFNW30nMshzSzgN1kWBybSK7ZNujyBl3N4hZOtcm4sq6IDg9JRXvEfFmE3RxMVyKJTOlHm/FU1zmlKOuEz9QtXUSeh+SM4DVQpz8aaS/VZLsiBCgcS5zrupFbcWZU41UCNJ6OroS0DHFAOv0lSdmPKAfsOPCdD17kE5ep3YT+PNTq06zbNihsoynG6tdl8WytgbdgKErc3lR04F2vqSkoa4t/PFpHY2Bi7OJxy9RVvv26POCiHrNdwjNgqOA/GFffzPewnGjGtC8qJ1mdAqQKypdlL791+IAoSZscVgoh4YvQFf8xa8ZfT72MJJ0BN8w1wIDAQAB",
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "alarms",
+    "cookies",
+    "nativeMessaging",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "storage.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

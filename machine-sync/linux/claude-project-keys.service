@@ -1,0 +1,6 @@
+[Unit]
+Description=Link Claude Code project folders to the Mac's project keys
+
+[Service]
+Type=oneshot
+ExecStart=%h/.claude/machine-sync/link-project-keys.sh

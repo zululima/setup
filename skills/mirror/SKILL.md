@@ -61,10 +61,16 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   as project memory on top of the global file, so `settings.json` lists `**/setup/CLAUDE.md` in
   `claudeMdExcludes`. Claude Code reads no other mirrored file from a repository root, so nothing
   else needs a different name.
-- When a new file under `~/.claude` would help other people (a hook, a skill, a command, an agent),
-  add it to the list in `sync.sh` first and give it an entry in the checkout's
-  `docs/what-you-get.md`. The `README.md` stays one screen long: it says what the repository is,
-  shows its parts and links the docs.
+- Every file under `~/.claude` that would help other people, such as a hook, a skill, an on-demand
+  rule, a command, an agent or a helper script that a published file runs or names, is in the list
+  in `sync.sh` with an entry in the checkout's `docs/what-you-get.md`: a new one in the turn it is
+  made, and one moved or split out of a private file too. A skill or on-demand rule holds no
+  private detail, such as the user's name, family, devices, addresses, orders, accounts, employer
+  or an incident from their work or life. Such a fact goes into a private file, such as one under
+  `~/.claude/about-me/` or `~/.claude/machine-setups.md`, that the rule names by path, so the rule
+  itself is mirrored. A file stays out of the list only when what it says holds for the user
+  alone, such as their own glossary or a rule about their employer's tools. The `README.md` stays
+  one screen long: it says what the repository is, shows its parts and links the docs.
 
 ## sync.sh
 

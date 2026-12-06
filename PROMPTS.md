@@ -6,9 +6,25 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Stop making an idle Terminal tab a step for the user
+## Publish shopping, drafts and helper rules without private details
 
 2026-12-06, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**15.**
+> why is that file not in git. [a go on a basket change left out]
+
+Reply: [about the basket, left out] The shopping skill stays out of git until you choose.
+
+**16.**
+> ??? superlight has alot more reviews? also private details probably
+> shouldnt live on skills? shopping seems very public and not private.
+> publish those things just remote private details. publish other
+> things as well if theyre not there since other people benefit from
+> that. anything else not published that should have been in teh setup?
+
+## Stop making an idle Terminal tab a step for the user
+
+2026-12-06, commit [bcb455c](https://github.com/zululima/setup/commit/bcb455c8356b68920b2faeffbca9456f8509ad7e), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask for a video download tool left out]

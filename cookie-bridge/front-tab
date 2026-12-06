@@ -1,0 +1,12 @@
+#!/bin/sh
+
+# Makes a Claude in Chrome tab the one its Chrome window shows, without
+# bringing Chrome in front of the app the user is in: front-tab <tab id>,
+# the id tabs_context_mcp lists. Chrome's half of the bridge does the switch
+# through the Chrome-mode host.py, so it needs Chrome to have a window.
+
+case "${1:-}" in
+  ''|*[!0-9]*) echo "usage: front-tab <tab id>" >&2; exit 2 ;;
+esac
+printf '{"front":%s}\n' "$1" | nc -U -w 2 "$HOME/.claude/cookie-bridge/run/chrome.sock" ||
+  { echo "front-tab: no Chrome-mode host; is Chrome open with the bridge loaded?" >&2; exit 1; }

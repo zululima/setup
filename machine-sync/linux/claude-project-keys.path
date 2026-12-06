@@ -1,0 +1,9 @@
+[Unit]
+Description=Run claude-project-keys when a project folder appears
+
+[Path]
+PathChanged=%h/.claude/projects
+Unit=claude-project-keys.service
+
+[Install]
+WantedBy=default.target

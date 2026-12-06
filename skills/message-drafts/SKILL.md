@@ -1,0 +1,25 @@
+---
+name: message-drafts
+description: Drafts the user sends outside Slack: Signal messages, notes for Standard Notes, emails and social media posts, with their line and length limits. Load before drafting a Signal message, a Standard Notes note, an email or a post for LinkedIn, Instagram or Facebook.
+---
+
+# Signal, Standard Notes, email and social media drafts
+
+For a draft, the prompts about drafts for the same app or recipient carry over a format settled in
+another session, such as a line width.
+
+- Signal drafts: every line is a complete statement of at most 40 characters, never a sentence
+  carried onto the next line, each URL on a line of its own, and the whole message under 800
+  characters. On a 6.1-inch iPhone the bubble holds about 46 to 51 characters a line, so a
+  sentence broken across lines leaves stubs that look like wrapping, and Signal folds a message
+  behind "Read more" at character 800.
+- Standard Notes on a phone: a note fits on one screen with no scrolling. On a 6.1-inch iPhone 52
+  to 57 characters fit on a line and 32 lines on the screen. Keep a note to about 30 lines of at
+  most 40 characters, each a complete statement, with a short cue after a comma on the line it
+  belongs to instead of columns padded with spaces, which a proportional font cannot line up.
+- Emails drafted for the user are short, with no bullet lists and no parallel series, such as
+  three clauses or sentences of the same shape, since those read as AI-written.
+- Social media posts, such as a company's post on LinkedIn, Instagram and Facebook: the post text
+  is at most 80 characters in all, counted with `len()` in Python before the draft is shown, and
+  what does not fit goes into the picture or is left out, never into a longer text. The limit
+  holds on every network and for every version of a post.

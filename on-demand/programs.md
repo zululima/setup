@@ -1,0 +1,32 @@
+---
+trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: (~|\$HOME|/Users/[^/]+|/home/[^/]+)/(bin|Misc/bin|\.local/bin)/|Library/LaunchAgents|\.config/systemd/user|\.config/autostart|programs\.txt :: block
+trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kdialog --passivepopup :: block
+trigger: tool :: ^PushNotification$ :: . :: context
+trigger: prompt :: myhelp|notif|ilmoitu|launchagent|systemd
+---
+
+# Programs made for the user
+
+Where the user's list of programs lives, the command that prints it and the notifiers they keep
+are in `~/.claude/about-me/programs.md`, a private file.
+
+- A session that makes a program for the user, a command or one that runs on its own, such as a
+  script in `~/bin` or `~/.local/bin`, a LaunchAgent, a systemd user unit or an autostart entry,
+  adds its line to that list in the same turn, in the format the list's head gives, and changes or
+  removes the line when it changes or removes the program.
+- A command is checked in a shell with a clean environment before the reply calls it done, since
+  the Bash tool inherits a PATH from the Claude app that a new terminal may lack: on a Mac with
+  `env -i HOME=$HOME USER=$USER TERM=xterm-256color /bin/zsh -lic 'whence <name>'`, and with bash
+  as the login shell with `env -i HOME=$HOME USER=$USER TERM=xterm-256color /bin/bash -lic 'type
+  <name>'`.
+- A session adds a notifier of any kind, a command, hook, app setting or scheduled task, only when
+  the user asks for one, and a request to stop notifications covers every source that posts one,
+  each found and turned off in the same turn, never only the kind its examples name.
+- A test or takeover that asks the user to keep off the computer, such as a lid kept shut, is
+  started by the turn that asks for it as a background task that waits for the user's step, and
+  that turn ends with the step, since the user reads only a turn's closing message. The session
+  sends a `PushNotification` the moment the task no longer needs the computer, saying it is free,
+  as in "lid test done, you can open the laptop", so the steps say to wait for that push and give
+  no time. This is the exception to the rule in `~/.claude/CLAUDE.md` that no session waits in the
+  background on a step the user takes by hand. The tool has no setting to keep a notification up:
+  the phone keeps it on its lock screen until cleared.

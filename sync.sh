@@ -244,12 +244,36 @@ mirrored=(
   hooks/on-demand.sh
   hooks/honeytokens.sh
   on-demand/data-checks.md
+  on-demand/forms.md
+  on-demand/games.md
   on-demand/local-stacks.md
   on-demand/no-folder.md
   on-demand/notifications.md
+  on-demand/programs.md
   on-demand/simulators.md
   on-demand/terminal-tabs.md
   on-demand/training-sets.md
+  on-demand/video.md
+  rules/causes.md
+  cookie-bridge/host.py
+  cookie-bridge/install-host.sh
+  cookie-bridge/front-tab
+  cookie-bridge/chrome/manifest.json
+  cookie-bridge/chrome/background.js
+  cookie-bridge/chrome/storage.js
+  cookie-bridge/chrome/icons/16.png
+  cookie-bridge/chrome/icons/48.png
+  cookie-bridge/chrome/icons/128.png
+  cookie-bridge/firefox/manifest.json
+  cookie-bridge/firefox/background.js
+  cookie-bridge/firefox/storage.js
+  cookie-bridge/firefox/icons/16.png
+  cookie-bridge/firefox/icons/48.png
+  cookie-bridge/firefox/icons/128.png
+  machine-sync/link-project-keys.sh
+  machine-sync/linux/claude-project-keys.path
+  machine-sync/linux/claude-project-keys.service
+  machine-sync/linux/claude-project-keys.timer
   presence/install.sh
   presence/lock-listener.swift
   presence/lock-listener-kde.sh
@@ -262,6 +286,8 @@ mirrored=(
   pause/pause.sh
   pause/install.sh
   dock-gap/install.sh
+  display-maximise/install.sh
+  display-maximise/display-maximise.swift
   dock-gap/dock-gap-fix.swift
   mods/session-usage/.claude-plugin/plugin.json
   mods/session-usage/hooks/hooks.json
@@ -286,6 +312,9 @@ mirrored=(
   skills/share/share-session.sh
   skills/share/write-to-branch.sh
   skills/chrome/SKILL.md
+  skills/shopping/SKILL.md
+  skills/message-drafts/SKILL.md
+  skills/game-artwork/SKILL.md
   skills/emoji-and-stickers/SKILL.md
   skills/pages/SKILL.md
   skills/portfolio-work/SKILL.md
