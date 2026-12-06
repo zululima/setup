@@ -29,32 +29,35 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   has to become a file draws it on a canvas in a Chrome tab, an HTML layout through an SVG
   `foreignObject` with each font named by its installed family or inlined as a data URL, never a
   keyword such as `-apple-system` or a linked web font, and posts the blob to the bridge's `/save`
-  from a page the bridge serves. A job Chrome cannot do this way is asked about first. A Google API
-  is read through Google's OAuth 2.0 Playground with the narrowest read-only scope the user said yes
-  to, a grant the session removes under `myaccount.google.com/connections` once the read is done.
-  A sign-in page in a Chrome tab for a site the user is signed in to in Firefox means the cookie
-  bridge's copy fell short, so before that sign-in goes to the user the session checks that Firefox
-  runs and has loaded a page of the site since it started, since the bridge's script runs only in a
-  loaded page and a tab Firefox restored but nobody opened sends no local storage, that the site's
-  cookies and local storage reached the tab, whose key `cookie-bridge-written` lists the items the
-  bridge wrote, and that the Chrome tab runs the same app as Firefox's tab, since two apps on one
-  origin, such as Telegram Web's `/a/` and `/k/`, keep a login under different keys. It reads the
-  page's own code for signed-in state kept elsewhere, such as in IndexedDB or session storage, which
-  the bridge does not carry, and names the cause in the reply. When only an unloaded Firefox tab
-  stands in the way, the step for the user is to open that tab in Firefox, never the sign-in.
-  The user calls the cookie bridge the bridge or the proton bridge too, so those words mean it,
-  never Proton Mail Bridge or another program of that name. On a machine where it is not set up,
-  with no `run/` folder in `~/.claude/cookie-bridge`, setting it up is the step before any sign-in:
-  `install-host.sh` registers the host for both browsers, and the user adds each half.
-  When a step needs the user in the browser, such as a sign-in, personal data to type or a click the
-  session may not make, the session opens the page that step happens on in a tab of its group,
-  leaves that tab open, selects it with `~/.claude/cookie-bridge/front-tab <tab id>`, puts the
-  cursor in the field to fill and names the tab in the reply, and the turn ends with `wrap_up` and
-  `blocked`, so the sidebar marks the session as waiting on the user. A source behind the user's
-  sign-in, such as Apple's developer downloads, is such a step, never one left unread or called not
-  checked. A step that hands the user input to type in the browser names the button that saves it,
-  and the session reads that page as it stands before its first navigate, reload or click away from
-  it, saves what is still unsaved and leaves only once the input is saved.
+  from a page the bridge serves. A job Chrome cannot do this way is asked about first. Google
+  Workspace data, such as Calendar, Gmail or Drive, is read through Google's own MCP connector for
+  that product, never through the OAuth 2.0 Playground or another call to a Workspace REST API,
+  since Google's terms for AI tools hold an agent to Google's MCP servers and let Google cut off an
+  account that goes around them. A product with no such connector, such as Meet, is read on its own
+  page in Chrome, or the reply names it as not read. A sign-in page in a Chrome tab for a site the
+  user is signed in to in Firefox means the cookie bridge's copy fell short, so before that sign-in
+  goes to the user the session checks that Firefox runs and has loaded a page of the site since it
+  started, since the bridge's script runs only in a loaded page and a tab Firefox restored but
+  nobody opened sends no local storage, that the site's cookies and local storage reached the tab,
+  whose key `cookie-bridge-written` lists the items the bridge wrote, and that the Chrome tab runs
+  the same app as Firefox's tab, since two apps on one origin, such as Telegram Web's `/a/` and
+  `/k/`, keep a login under different keys. It reads the page's own code for signed-in state kept
+  elsewhere, such as in IndexedDB or session storage, which the bridge does not carry, and names the
+  cause in the reply. When only an unloaded Firefox tab stands in the way, the step for the user is
+  to open that tab in Firefox, never the sign-in. The user calls the cookie bridge the bridge or the
+  proton bridge too, so those words mean it, never Proton Mail Bridge or another program of that
+  name. On a machine where it is not set up, with no `run/` folder in `~/.claude/cookie-bridge`,
+  setting it up is the step before any sign-in: `install-host.sh` registers the host for both
+  browsers, and the user adds each half. When a step needs the user in the browser, such as a
+  sign-in, personal data to type or a click the session may not make, the session opens the page
+  that step happens on in a tab of its group, leaves that tab open, selects it with
+  `~/.claude/cookie-bridge/front-tab <tab id>`, puts the cursor in the field to fill and names the
+  tab in the reply, and the turn ends with `wrap_up` and `blocked`, so the sidebar marks the session
+  as waiting on the user. A source behind the user's sign-in, such as Apple's developer downloads,
+  is such a step, never one left unread or called not checked. A step that hands the user input to
+  type in the browser names the button that saves it, and the session reads that page as it stands
+  before its first navigate, reload or click away from it, saves what is still unsaved and leaves
+  only once the input is saved.
 - A file the user needs from a site, such as an invoice or a receipt for an expense claim, is the
   session's to fetch: it downloads the file in Chrome into the work's `~/Downloads` folder and files
   it where it goes, such as an expense app's web page, leaving the user only the sign-in and the yes
