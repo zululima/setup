@@ -6,9 +6,32 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refresh the evals after the 6 Dec dream review
+## Stop making an idle Terminal tab a step for the user
 
 2026-12-06, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask for a video download tool left out]
+
+**2.**
+> [an ask about a package update and a new session left out]
+
+**4.**
+> Yes, ready
+
+Reply: [a report on the package update left out]
+
+**5.**
+> Yes, start it
+
+Reply: The package update finished in a Terminal tab the user typed the sudo password in, and that tab stays open until the user closes it.
+
+**6.**
+> why do i need to clos ethe tab. also archive
+
+## Refresh the evals after the 6 Dec dream review
+
+2026-12-06, commit [7a3b7b1](https://github.com/zululima/setup/commit/7a3b7b1b3c0e1fb98b36dcd0e014291139ccbd88), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 
