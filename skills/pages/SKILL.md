@@ -47,7 +47,9 @@ description: Pages and documents read in a browser, such as an HTML page, a sche
 - A project's CLAUDE.md holds what Claude runs, such as build, test, verify, install, launch and
   logs, and the rules the code follows. One-time manual setup goes in a doc under `docs/` that
   CLAUDE.md or AGENTS.md indexes. The README says what the project is, shows its parts and every way
-  to use or try it, and holds no getting-started prompt to paste into Claude Code.
+  to use or try it, and holds no prompt to paste into Claude Code that gets someone started with the
+  project or installs it. A prompt stays only where Claude Code itself runs the tool, such as a
+  practice exam that Claude Code asks.
 - A page or document a session writes, such as a README, states as fact only what a source in the
   session shows: the user's words, a log, the code, or the page of a project it names. A reason no
   one gave stays out, and a claim about another project, such as whether it is still maintained, is

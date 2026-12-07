@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Count input text in the rule on training sets
+## Keep install prompts for Claude Code out of READMEs too
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [c606e93](https://github.com/zululima/setup/commit/c606e93bea106ee97172a678e91cd6d98935f932).
+
+Reply: Removed the paste-into-Claude-Code getting-started prompt from 8 repos and the pages rule that added it. [the rest, about a downstream project and other repositories, left out]
+
+**2.** (answer to: done with the steps, and which remaining Claude Code install prompts should go?)
+> Done, a
+
+## Count input text in the rule on training sets
+
+2026-12-07, commit [79afeed](https://github.com/zululima/setup/commit/79afeed089473b95e57602db25636670d982d809), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > is my current local model training/tuning illegal
