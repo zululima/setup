@@ -241,6 +241,7 @@ mirrored=(
   hooks/plan-limits.sh
   hooks/verify-gate.sh
   hooks/ask-recall.sh
+  hooks/models-reread.sh
   hooks/safeguard-flag-suggest.sh
   hooks/on-demand.sh
   hooks/honeytokens.sh

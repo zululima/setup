@@ -527,6 +527,11 @@
             "type": "command",
             "command": "\"$HOME/.claude/hooks/ask-recall.sh\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/models-reread.sh\"",
+            "timeout": 15
           }
         ]
       },

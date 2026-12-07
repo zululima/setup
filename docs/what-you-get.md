@@ -78,6 +78,11 @@
   are not asked what you already said. It reads the question in the desktop app's next-step box or
   at the end of the closing message, leaves go-ahead questions and questions about a step you take
   alone, and lets the same question through the second time.
+- [`models-reread.sh`](../hooks/models-reread.sh): before Claude asks in the desktop app's next-step
+  box which model and effort to start work on, it checks that the turn has read the `models` skill's
+  file, and otherwise sends Claude back to read it. A copy of the skill loaded earlier in the
+  session, or kept by a compaction, can be older than the file, which decides the picks and which
+  one the first button takes.
 - [`stack-held-by-peer.sh`](../hooks/stack-held-by-peer.sh): stops one Claude window from stopping
   Docker containers that another window is using.
 - [`honeytokens.sh`](../hooks/honeytokens.sh): stops a session or subagent that reads a fake secret,

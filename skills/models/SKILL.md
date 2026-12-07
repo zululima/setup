@@ -210,7 +210,10 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   response, and in a subagent on that rung for research and chart reading.
 - Right before a question under this section, the session reads the section from this file again:
   `~/.claude/hooks/claude-md-changed.sh` adds a change to this skill to the session's next prompt,
-  so a change made since its last prompt would otherwise reach it only after the question.
+  so a change made since its last prompt would otherwise reach it only after the question, and a
+  copy of this skill that loaded earlier in the session, one a compaction kept included, can be
+  older than the file. The `PreToolUse` hook `~/.claude/hooks/models-reread.sh` sends back a
+  `wrap_up` whose question or buttons name a model and an effort until the turn has read this file.
 - A session keeps its own task whatever the verdict, and no reply asks to move it to a cheaper
   model. A reply that kept a task off its row for the limit, or started work on a second rung,
   gives what `pace.sh` printed for the limit that binds.

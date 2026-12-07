@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Put a download link under each video in a PR body
+## Have Claude read the models skill again before a model question
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**23.** (answer to: start the new PR's session on Opus 5.5 at high effort, or at xhigh?)
+> xhigh. it should recommend that as the cmd enter one
+
+## Put a download link under each video in a PR body
+
+2026-12-07, commit [571cd2a](https://github.com/zululima/setup/commit/571cd2ab0254c19751843eca020e742f30e3fa57), model claude-opus-5-5, effort xhigh.
 
 **14.**
 > why cant i download the fi video from github easily
