@@ -19,8 +19,8 @@ runs the new version once iCloud brings it over.
 | car-volume | the phone connects to the car's Bluetooth FM transmitter | turns Do Not Disturb on, then reads `state/airpods.txt`: with the AirPods in, the sound stays on them; otherwise it moves the sound to the car and sets the volume to 100% |
 | car-off | the phone disconnects from the car | turns Do Not Disturb off and, unless the AirPods are in, sets the volume to 25% and pauses |
 
-The last four run from personal automations set to Run Immediately. The Do Not Disturb steps and
-car-off were added on 4 December 2026 and are not yet seen working on a drive.
+The last four run from personal automations on the phone. The Do Not Disturb steps and car-off were
+added on 4 December 2026 and are not yet seen working on a drive.
 
 ## Why it works this way
 

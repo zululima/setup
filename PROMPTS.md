@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check a zsh script's syntax with zsh in sync.sh
+## Say only what the notes show about the phone's automations
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**17.** Quoted under [acc8238](https://github.com/zululima/setup/commit/acc8238879ac521548721549d4a433d50eaf00c5).
+
+## Check a zsh script's syntax with zsh in sync.sh
+
+2026-12-07, commit [44c751a](https://github.com/zululima/setup/commit/44c751a1964bb165549aea8916cd6cb546f1165a), model claude-opus-5-5, effort xhigh.
 
 **17.** Quoted under [acc8238](https://github.com/zululima/setup/commit/acc8238879ac521548721549d4a433d50eaf00c5).
 
