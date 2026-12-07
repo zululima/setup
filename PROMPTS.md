@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have Claude read the models skill again before a model question
+## Drop the Claude Code getting-started prompt from READMEs
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> remove the getting started from all my repos regarding claude code
+
+## Have Claude read the models skill again before a model question
+
+2026-12-07, commit [1eb596a](https://github.com/zululima/setup/commit/1eb596a76165645a8e06b1cbc6639d407802d223), model claude-opus-5-5, effort xhigh.
 
 **23.** (answer to: start the new PR's session on Opus 5.5 at high effort, or at xhigh?)
 > xhigh. it should recommend that as the cmd enter one

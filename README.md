@@ -13,12 +13,7 @@ flowchart TD
 
 **Docs:** [how it works](docs/how-it-works.md), [what you get](docs/what-you-get.md), [how I
 work](docs/how-i-work.md), [my Mac](docs/mac.md), [my Linux desktop](docs/linux.md), [my
-iPhone](docs/iphone.md), [evals](docs/evals.md), [install](docs/install.md). New here? Paste this
-into Claude Code:
-
-```text
-clone github.com/zululima/setup into ~/Projects and help me pick what to install
-```
+iPhone](docs/iphone.md), [evals](docs/evals.md), [install](docs/install.md).
 
 [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0): `CLAUDE.md`, `PROMPTS.md`, `docs/`, `SKILL.md` files, this
 README. [AGPL-3.0-or-later](LICENSE): the rest.
