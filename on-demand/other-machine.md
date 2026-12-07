@@ -1,0 +1,83 @@
+---
+trigger: start :: os=Linux
+trigger: prompt :: cachyos|syncthing|claude-prompts|other machine|other computer|pöytäkone|toinen kone|linux
+trigger: tool :: ^(Write|Edit|MultiEdit)$ :: \.claude/settings(\.local)?\.json :: block
+trigger: tool :: . :: claude-prompts|settings(\.local)?\.json|managed-settings :: context
+trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|settings__set_setting) :: . :: context
+---
+
+# The M5 Air and the CachyOS desktop
+
+- Prompts for Claude Code on the CachyOS desktop go in `~/Misc/claude-prompts/pending/<word>.md` on
+  the M5 Air, the Syncthing folder `misc` shared with `cachyos-x8664`, and the desktop starts them
+  by itself: "lets make it so that my cachyos instead just spawns a new session that has some
+  things i should do on my cachyos based on my macos ok? since im not near my cachyos"
+  [2026-11-09], replacing one typed word per file ("cant you just put those to some syncthing
+  folder", 2026-11-07). Claude's reading: once `claude-prompts/setup-spawner.md` has run there, a
+  systemd path unit starts one tmux session of Claude Code for each batch of new files; it moves
+  each file to `started/`, then to `done/` with a `<word>-report.md` beside it, and a failed one
+  stays in `started/`. The setup ran on the desktop on 2026-11-09 (`done/setup-spawner-report.md`).
+  Since 2026-11-25 these sessions run without Remote Control: "i dont really need these
+  notifications like i had nothing to do with remote on my phone" [2026-11-25], said about the
+  iPhone's "Remote control enabled: cachyos to-dos" notifications from two of them. A later session
+  reads `done/` for a desktop result before asking about it. A session whose files all reached
+  `done/` ends itself: "make it so that those wont get listed again there permanently"
+  [2026-11-13], said about three Remote Control rows left from finished runs, and its
+  transcript stays out of the desktop app's Import offer: "dont store them in claude code cli
+  importables cuz ill just click those imported here again" [2026-11-14], said about three such
+  sessions the Import button had turned into sidebar rows; how both work is in
+  `~/.claude/machine-setups.md`. A step for the desktop is such a file also while the
+  desktop's Claude Code is at its usage limit: "??? what happened to the rule of not putting long
+  stuff like that but syncing and givinf commands like restore" [2026-11-14], said after a reply
+  gave a `python3` command with a script's path to type on the desktop, because the session that
+  ran `sidebar.md` there had stopped at the usage limit. Claude's reading: the file waits in
+  `pending/` until the desktop can run it, and the reply names its word, never a command.
+- Prompts for Claude Code on the M5 Air go the other way through the same folder, as
+  `~/Misc/claude-prompts/mac/<word>.md` written on the CachyOS desktop, never as a prompt to paste:
+  "what. why not something more simple via syncthing like fix" [2026-11-13], said after a reply gave
+  a five-part prompt to paste on the Mac. On the M5 Air, a prompt that is one word alone, with a
+  file of that name in `~/Misc/claude-prompts/mac/`, is the user's prompt: run that file's text as
+  if the user typed it, then move it to `done/` with a `<word>-report.md` beside it. Claude's
+  reading: the reply names only the word to type, and `mac/` keeps the file out of the desktop's
+  own one-word lookup and its spawner. Typing the word is no step for the user to keep in mind: "nope.
+  gm should notify of those for me not me remember" [2026-12-06], said after a desktop reply that
+  moved two sessions to the Mac listed typing their words, and the steps one of them carried, as
+  steps. Claude's reading: gm on the M5 Air lists each file in `mac/` for as long as it stays there,
+  so the reply that writes one names its word and what it does in a line and says gm brings it up,
+  and neither it nor a later reply lists the word, or the steps the file carries, among the user's
+  steps or asks in its next-step box whether it ran. Work a reply recommends doing on the other
+  machine is offered the same way: "well i cant tell you to start the build now can i now that im
+  on linux or did you mean like "garmin" on mac claude code" [2026-11-29], said after a desktop
+  reply recommended building a watch face on the M5 Air and ended with "tell me to start the
+  build". Claude's reading: such a reply writes the file, or offers to, and names its word, and
+  never offers to start that work in its own session.
+- `~/.claude` is the same on the M5 Air and the CachyOS desktop: "make ALL my claude things sync to
+  my cachyos so that they both have the same context always. like memories etc" [2026-11-09].
+  Claude's reading: Syncthing folder `claude` carries every rule, memory note, skill, hook,
+  transcript and draft both ways since `align.md` ran on the desktop on 2026-11-09, so a fact a
+  session writes under `~/.claude` needs no prompt to reach the desktop; a prompt is for work done
+  there. A file named `*.sync-conflict-*` under `~/.claude` is
+  a copy both machines changed at once, and the `UserPromptSubmit` hook
+  `~/.claude/hooks/sync-conflicts.sh` names each one: merge it into the file it is named after and
+  delete it.
+- The Claude desktop app's own state does not sync: "why hasnt the no folders rule synced here?"
+  [2026-12-05], asked on the desktop about the sidebar's grouping, which a Mac session had set to
+  none on 2026-12-02. Claude's reading: the app keeps its sidebar view, Code tab settings and
+  hidden recent folders in its own storage, `~/Library/Application Support/Claude` on the M5 Air
+  and `~/.config/Claude` on the desktop, which Syncthing does not carry, and the two apps sign in
+  to different accounts, so account settings do not cross either. A session that changes such
+  state on one machine makes the same change on the other in that turn, through a prompt file as
+  above, unless the change is meant for that machine alone.
+- Claude Code on the CachyOS desktop signs in with the user's personal Claude account: "bruh lets not
+  do that to the cachyos desktop because that claude uses my personal claude account"
+  [2026-11-23], said after a session put the feedback switches that the employer's rule on AI
+  tools calls for into the synced `~/.claude/settings.json`. Claude's reading: a setting meant for
+  work, or for one of the two machines, goes where only that machine reads it, such as
+  `/Library/Application Support/ClaudeCode/managed-settings.json` on the M5 Air, and never into a
+  file under `~/.claude`.
+- Work topics stay out of replies on the CachyOS desktop: "also dont mention my work stuff at my
+  desktop pls" [2026-11-14], said after the closing reply of a desktop session about moving
+  packages to Arch builds named the unmirrored commits and the two work PRs that still link
+  an older commit. Claude's reading: in a session on the desktop, no reply, list of steps or
+  next-step box names a work item, such as a pull request at work, unless that
+  session's task is that work.

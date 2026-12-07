@@ -243,18 +243,29 @@ mirrored=(
   hooks/safeguard-flag-suggest.sh
   hooks/on-demand.sh
   hooks/honeytokens.sh
+  on-demand/away-mode.md
+  on-demand/code-signing.md
+  on-demand/cv-review.md
   on-demand/data-checks.md
+  on-demand/drafts.md
+  on-demand/finnish-terms.md
   on-demand/forms.md
   on-demand/games.md
+  on-demand/iphone-photos.md
   on-demand/local-stacks.md
   on-demand/no-folder.md
   on-demand/notifications.md
+  on-demand/other-machine.md
   on-demand/programs.md
+  on-demand/schedule.md
   on-demand/simulators.md
   on-demand/terminal-tabs.md
   on-demand/training-sets.md
   on-demand/video.md
+  rules/about-me.md
   rules/causes.md
+  rules/known-abbreviations.md
+  rules/machine-setups.md
   cookie-bridge/host.py
   cookie-bridge/install-host.sh
   cookie-bridge/front-tab
@@ -277,6 +288,7 @@ mirrored=(
   presence/install.sh
   presence/lock-listener.swift
   presence/lock-listener-kde.sh
+  lid-sleep/lid-sleep.sh
   energy/install.sh
   energy/energy-sampler.swift
   energy/report.py
@@ -285,6 +297,7 @@ mirrored=(
   overload/Info.plist
   pause/pause.sh
   pause/install.sh
+  pause/more-names
   dock-gap/install.sh
   display-maximise/install.sh
   display-maximise/display-maximise.swift
@@ -315,6 +328,8 @@ mirrored=(
   skills/shopping/SKILL.md
   skills/message-drafts/SKILL.md
   skills/game-artwork/SKILL.md
+  skills/cachyos/SKILL.md
+  skills/cachyos/poweroff-after.sh
   skills/emoji-and-stickers/SKILL.md
   skills/pages/SKILL.md
   skills/portfolio-work/SKILL.md
@@ -330,7 +345,11 @@ mirrored=(
   skills/local-review/local-review.sh
   skills/recall/SKILL.md
   skills/recall/recall.py
+  skills/recall/sources.txt
   workflows/dream.js
+  dream/idea-feeds.txt
+  dream/skill-repos.txt
+  dream/evals-checkout.txt
   agents/dream-worker.md
 )
 

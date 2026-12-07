@@ -61,16 +61,24 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   as project memory on top of the global file, so `settings.json` lists `**/setup/CLAUDE.md` in
   `claudeMdExcludes`. Claude Code reads no other mirrored file from a repository root, so nothing
   else needs a different name.
-- Every file under `~/.claude` that would help other people, such as a hook, a skill, an on-demand
-  rule, a command, an agent or a helper script that a published file runs or names, is in the list
-  in `sync.sh` with an entry in the checkout's `docs/what-you-get.md`: a new one in the turn it is
-  made, and one moved or split out of a private file too. A skill or on-demand rule holds no
-  private detail, such as the user's name, family, devices, addresses, orders, accounts, employer
-  or an incident from their work or life. Such a fact goes into a private file, such as one under
-  `~/.claude/about-me/` or `~/.claude/machine-setups.md`, that the rule names by path, so the rule
-  itself is mirrored. A file stays out of the list only when what it says holds for the user
-  alone, such as their own glossary or a rule about their employer's tools. The `README.md` stays
-  one screen long: it says what the repository is, shows its parts and links the docs.
+- Every file under `~/.claude` that makes up the setup is published, those that hold for the user
+  alone included, such as their glossary, the skill for one of their machines or the rules on how
+  they want answers: each hook, skill, on-demand rule, rule file, command, agent, list a published
+  script reads and helper script that a published file runs or names. Each is in the list in
+  `sync.sh` with an entry in the checkout's `docs/what-you-get.md`: a new one in the turn it is
+  made, and one moved or split out of a private file too. A setup that lives outside `~/.claude`,
+  such as a shortcut on the user's phone or a service on one of their machines, is described in the
+  checkout's `docs/`, with its source files where they can be published. Only what would be
+  insecure or would expose something private stays out: a secret, key, token, certificate identity
+  or device ID, the lists of the scan and the mirrors, the user's name and pronouns, their family,
+  health, money, addresses, accounts and orders, another person's name, and their employer, clients
+  and work. Such a detail goes into a private file that the published one names by path, such as
+  one under `~/.claude/about-me/`, `~/.claude/machine-setups.md`, or a private file in
+  `~/.claude/rules/` for what every session needs. A file whose subject is such a detail, such as a
+  rule about the employer's tools, stays private whole. A file published from a private one keeps
+  the user's quoted words and their dates, less any private detail in them, and a later correction
+  added to it takes the same form. The `README.md` stays one screen long: it says what the
+  repository is, shows its parts and links the docs.
 
 ## sync.sh
 
@@ -310,8 +318,10 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 - Commits there carry the identity configured in the checkout, and the rule in `~/.claude/CLAUDE.md`
   about never overriding the git author applies to it as it stands: the user's own name with a
   disposable address.
-- That repository never contains another person's name, an employer, client or customer name, a
-  project name, a secret, or anything else that discloses what the user works on. The user's own
+- That repository never contains another person's name, an employer, client or customer name, the
+  name of a work project or of a private group the user belongs to, a secret, or anything else that
+  discloses what the user works on. A public project of the user's own, such as an open-source
+  repository under the same account, may be named. The user's own
   name may stand in the history, as the author or in a quoted prompt, but in no published file,
   which the scan enforces. No email address either: the disposable address lives in the checkout's
   git config and nowhere else. Redact quoted prompts with square brackets where needed, as for

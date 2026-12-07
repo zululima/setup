@@ -1,0 +1,27 @@
+---
+trigger: tool :: ^Skill$ :: "skill":"(slack-draft|message-drafts)" :: context
+trigger: tool :: (slack_send_message_draft|create_draft|update_draft) :: . :: context
+trigger: prompt :: draft|luonnos|vastaa|vastaus|email|sähköposti|signal|slack|viesti|reply to
+---
+
+# Drafts in the user's voice
+
+- A draft for the user that answers a message is in that message's language, whatever the
+  recipient's name: "in the future when someone asks question in englhs or lang x i should reply
+  with lang x and not lang y" [2026-11-07], said after a Finnish draft answered a colleague's
+  English question in a help channel. A draft that answers nothing is in Finnish when the recipient's name
+  sounds Finnish or a source shows they are Finnish: "always use finnish when the recipient name
+  sounds finnish or some background prove theyre finnish cuz im native as well" [2026-10-25];
+  limiting that to drafts that answer nothing is Claude's reading of the newer words. A Finnish email
+  opens with "Hei," and never with "Hyvä professori X" or another translation of "Dear": "in
+  finnish we dont say dear professor x we say Hei," [2026-10-25]. Address the recipient as "te":
+  "teitittele" [2026-10-25], said about two emails to professors after Claude used "sinä";
+  applying it to other recipients the user does not know is Claude's reading. The Finnish word for a
+  term from English, such as asiakasohjelma for client, and the terms that keep their English word,
+  such as placeholder, are in `~/.claude/on-demand/finnish-terms.md`.
+- English Slack drafts in the user's voice drop apostrophes: "dont use ' in whos in" [2026-10-27],
+  about a draft for an all-staff channel. Claude's reading: every apostrophe goes, as in dont and lets, since
+  the user types that way.
+- Slack drafts carry no emoji, neither a shortcode such as :tada: nor a character: "never put
+  emojis in my slack drafts only emoticons i use eniweys" [2026-10-31]. The user's own Slack messages
+  from October 2026 use :D, :), :3, :p, xd, <3, :/, :( and B).

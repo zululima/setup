@@ -1,0 +1,74 @@
+---
+trigger: prompt :: iphone|phone|puhelin|kuva|photo|picture|image|screenshot|kuvakaappau|shortcut|pikakomen|double tap|back tap|car-volume|automation|automaatio
+trigger: tool :: . :: iphone-shots|iCloud~is~workflow|shortcuts (run|list|sign) :: context
+---
+
+# Pictures from the user's iPhone
+
+The user, 2026-11-28: "can mac just read my photos from my iphone xr? so that i wouldnt have to remote
+paste images from there", then "a, Back Tap", picked over iCloud Photos and a cable.
+
+Claude's reading:
+
+- A double tap on the back of the iPhone XR runs the shortcut send-to-mac, which saves the newest
+  photo or screenshot as a JPEG in iCloud Drive > Shortcuts > iphone-shots. On the M5 Air that is
+  `~/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents/iphone-shots/`.
+- When the user points to a picture on their phone, such as "the last image i took", the session reads
+  the newest file there, after `brctl download <file>` when it is not local yet, and never asks
+  the user to paste it. The first picture took 4 to 10 minutes to reach the Mac, so when the folder is
+  empty or its newest file is older than the picture the user means, the session keeps checking for up
+  to 10 minutes before the reply says the double tap has not synced or did not run.
+- The user, 2026-12-02: "could the double tap remove the screenshots from my icloud and photos after
+  youve read it". Claude's reading: in the turn a session reads a picture from that folder, it moves
+  it to `~/.claude/drafts/iphone-photos/shots/`, so iCloud Drive keeps none and the notes that cite
+  a picture by name find it there.
+- A step on the phone names only labels seen in its own screenshots, never ones from Apple's
+  guides: on 2026-11-28 a session gave "Ask Before Running" from Apple's Shortcuts guide for iOS
+  18.0, and the Wi-Fi automation screen on the phone's iOS 18.7.12 (`IMG_5516.jpeg` in
+  `~/.claude/drafts/iphone-photos/shots/`) shows Run After Confirmation and Run Immediately instead,
+  with no switch for notifications. When no screenshot shows the screen yet, the step asks for one
+  by double tap before naming its controls. A prompt the phone shows while a shortcut runs, such as
+  one asking whether it may delete photos, counts too: until a screenshot shows its buttons, the
+  step says in plain words what to allow, as on 2026-12-02, after a reply named "Delete Always"
+  from a web guide.
+- A shortcut a session builds for the phone is only a file in iCloud Drive > Shortcuts until it is
+  added to the Shortcuts library, and the phone runs only the copy in its library. The user,
+  2026-12-01: "what. i thought you created the car-volume?", said after a reply asked which
+  car-volume the phone had run, while the newer one still lay only in iCloud Drive. The M5 Air's
+  Shortcuts app shares that library through iCloud. Its import offers Replace for a shortcut of
+  the same name, but on 2026-12-01 Replace kept the old copy under its old id, renamed with " 1"
+  after an iCloud push, so an automation that runs the shortcut may still run the old copy. The
+  fix that worked: Edit > Select All and Copy in the new one's editor, Select All, the Delete key
+  and Paste in the old one's, delete the new one from its right-click menu, then File > Rename.
+  Edit > Paste puts actions before the selected one, so steps for the end of an If's first branch
+  are pasted with Otherwise alone selected, and a click on empty space clears the selection.
+  `shortcuts list --show-identifiers` and Shortcuts Events' `action count` read the library with
+  no window. A Get File step needs its folder set: without one the editor shows "Get file from
+  Shortcut Input" and the step finds nothing; Clear in that token's popover sets it to Shortcuts.
+  The editor's tokens open only on a real mouse click (a CGEvent), not on AXPress, and `shortcuts
+  run` needs `< /dev/null` and may not exit after a run that ends cleanly, so its log in
+  BackgroundShortcutRunner shows which actions ran. When the scroll wheel does nothing in the
+  editor, Home and End jump to the top and bottom. A copy made with File > Duplicate, with the
+  steps the Mac must not run removed, such as Set Focus, runs on the Mac to show which If branch a
+  change takes, and is deleted after. Claude's reading: the session adds a new version
+  there itself, after asking for the Shortcuts window, and reads from the Mac's library which
+  version the phone has, rather than handing the add or that question to the user; until the
+  library has a new version, a reply says the phone still runs the old one.
+- The user, 2026-12-03: "riding a car didnt put a dnd mode on. very dangerous of you", after sessions
+  had put car-volume into the Wave-BT-FM connected automation without ever seeing that automation's
+  steps, then "lollll why didnt you add the dnd 😃 also shouldn that be in teh shortcut instead of
+  the automation?", after a reply handed the user phone steps to add it to the automation. The user,
+  2026-12-04: "what. you have already seen the automation :D", after a reply asked for a
+  screenshot of that automation, whose steps the user had given in words on 2026-12-01 and
+  2026-12-03. Claude's reading: before a session has the user put a shortcut it built into a phone
+  automation, or changes a shortcut such an automation runs, it knows the automation's whole
+  content, from a screenshot or from the user's own words, which the Car entry of
+  `~/.claude/about-me/profile.md` records. Before a step asks the user for a screenshot or a fact
+  about the phone, the session reads that entry and searches the user's earlier prompts for it with
+  `recall.py --role user`, and asks only for what neither holds. A step that keeps
+  the user safe, such as turning on Do Not Disturb while driving ("i just want dnd no different
+  autolla ajo dnd so probably in the shortcut not in automation", 2026-12-04), runs before anything that can
+  fail: as the first action of the shortcut the automation runs, which the session adds itself in
+  the Mac's editor, and only where that editor cannot offer it, as the automation's first step. The
+  reply that hands over such a change names that step and where it sits.
+- The setup and what is still to do are in the Pictures entry of `~/.claude/about-me/profile.md`.

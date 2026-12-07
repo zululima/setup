@@ -12,8 +12,9 @@ flowchart TD
 ```
 
 **Docs:** [how it works](docs/how-it-works.md), [what you get](docs/what-you-get.md), [how I
-work](docs/how-i-work.md), [my Mac](docs/mac.md), [evals](docs/evals.md),
-[install](docs/install.md). New here? Paste this into Claude Code:
+work](docs/how-i-work.md), [my Mac](docs/mac.md), [my Linux desktop](docs/linux.md), [my
+iPhone](docs/iphone.md), [evals](docs/evals.md), [install](docs/install.md). New here? Paste this
+into Claude Code:
 
 ```text
 clone github.com/zululima/setup into ~/Projects and help me pick what to install

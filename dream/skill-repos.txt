@@ -1,0 +1,2 @@
+# One GitHub repository per line: owner/repo or owner/repo/path, then an optional note.
+rage/course-material-agent-skills course material review skills for courses.mooc.fi teachers: not to install, mine for ideas worth stealing, such as its evals, its setup flow, its example preference and rule files, and how its review skills check claims, links and language versions

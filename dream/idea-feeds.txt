@@ -1,0 +1,16 @@
+# One feed per line: its URL, then a note. The dream's feeds source reads them weekly for
+# practical ideas from people who build with AI. Lines starting with # are skipped.
+https://simonwillison.net/tags/claude-code.atom Simon Willison on Claude Code; his whole blog is https://simonwillison.net/atom/everything/
+https://dev.to/api/articles?tag=claudecode&top=7&per_page=30 DEV Community: the week's top posts tagged claudecode, as JSON
+https://every.to/feeds/global.xml Every: essays on running a company on agents, some paywalled
+https://api.github.com/search/repositories?q=topic:claude-code+created:%3EDATE&sort=stars&order=desc&per_page=15 GitHub: new repositories on the claude-code topic by stars, as JSON; set DATE to the window's first day
+https://anchor.fm/s/1035b1568/podcast/rss Lenny's How I AI: people show the AI workflows they use, titles and descriptions only
+https://newsletter.pragmaticengineer.com/feed The Pragmatic Engineer: how named companies build with AI, partly paywalled
+https://www.latent.space/feed Latent Space: AI engineering interviews and the AINews digest
+https://www.youtube.com/feeds/videos.xml?channel_id=UCLKPca3kwwd-B59HNr-_lvA AI Engineer conference talks, titles and descriptions only
+https://newsletter.kentbeck.com/feed Kent Beck: programming with agents
+https://registerspill.thorstenball.com/feed Thorsten Ball: weekly links from a builder of coding agents
+https://lucumr.pocoo.org/feed.atom Armin Ronacher: agentic coding in practice
+https://ghuntley.com/rss/ Geoffrey Huntley: agentic coding in practice
+https://www.dbreunig.com/feed.xml Drew Breunig: context engineering
+https://www.oneusefulthing.org/feed Ethan Mollick: AI at work

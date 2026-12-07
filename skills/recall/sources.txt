@@ -1,0 +1,10 @@
+# More files for recall.py to index, one "<kind> <glob>" per line. A glob that
+# matches nothing on a machine is skipped.
+meeting ~/Litteroi/*/muistio.md
+meeting ~/Litteroi/*/korjattu.md
+note ~/.claude/about-me/*.md
+note ~/.claude/machine-setups.md
+note ~/.claude/family-and-car.md
+note ~/.claude/dream/*.md
+note ~/.claude/drafts/**/handoff.md
+note ~/.claude/archive/**/handoff.md

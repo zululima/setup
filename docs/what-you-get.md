@@ -134,11 +134,29 @@
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
   [`training-sets.md`](../on-demand/training-sets.md) and [`video.md`](../on-demand/video.md). A
   rule that needs a fact about you, such as your work email for forms, reads it from a file of yours
-  under `~/.claude/about-me/` that it names, so the rule itself holds nothing private.
+  under `~/.claude/about-me/` that it names, so the rule itself holds nothing private. These hold
+  for me alone and show the same mechanism at work: [`away-mode.md`](../on-demand/away-mode.md) for
+  steps left in Chrome while a shut lid puts apps away,
+  [`code-signing.md`](../on-demand/code-signing.md) for the certificate my tools are signed with,
+  [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
+  [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
+  [`finnish-terms.md`](../on-demand/finnish-terms.md), my glossary of Finnish words for terms from
+  English, [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures and shortcuts from [my
+  iPhone](iphone.md), [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux
+  desktop that share `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working
+  hours.
 - [`rules/causes.md`](../rules/causes.md): before Claude names the cause of a change, such as a
   battery drain or an error that started on some day, it compares the same measure at a time without
   the change, tests which of several changes does it, and calls a cause that no log or file shows a
   guess. Claude Code reads every file in `~/.claude/rules/` in each session.
+- [`rules/about-me.md`](../rules/about-me.md): how I want answers, with the corrections behind each
+  in my own words: the shell of each machine, answers for Finland in metric units, copy-ready
+  blocks, tables and numbered sources, one-liners I can type, and tests that need my eyes or ears
+  asked about first. [`rules/known-abbreviations.md`](../rules/known-abbreviations.md) lists the
+  abbreviations Claude may leave unexplained, and
+  [`rules/machine-setups.md`](../rules/machine-setups.md) points to the private files about my
+  machines, family and car. My pronouns and the names of people and organisations sit in private
+  files beside them.
 - [`claude-md-changed.sh`](../hooks/claude-md-changed.sh): tells a running session when the rules,
   or the skill for pull requests, commit messages or models, were changed in another window.
 - [`permission-mode-changed.sh`](../hooks/permission-mode-changed.sh): tells a running session when
@@ -245,6 +263,13 @@
   session as working from your prompt until it finishes, holds the display on with `caffeinate`
   while any is, and lets go about 40 seconds after the last one finishes, since a display held on
   with the lid shut uses more battery. It does nothing while sleep is on. Mac only.
+- [`lid-sleep`](../lid-sleep/lid-sleep.sh): for a Mac with sleep turned off. A LaunchAgent runs it
+  every 60 seconds: with the lid shut and no external display it turns the display off, and while
+  `work-awake.sh` holds the display on for a working session, or my hotspot watcher runs, it dims
+  the display within 2 seconds of the lid shutting and brings the brightness back as the lid opens.
+  While dimmed it removes the presence marker, so Claude's pushes reach the phone. It runs
+  `~/bin/display-brightness`, a helper outside this repository, and logs to
+  `~/Library/Logs/lid-sleep.log`. Mac only, with no installer yet.
 - [`overload`](../overload/install.sh): a menu bar app for the Mac. One item shows the battery: the
   percentage over a bar as full as it, yellow at 20% and red at 10%. The other stays hidden until
   something needs a look, then shows one symbol for the first that applies: the CPU, memory
@@ -265,7 +290,7 @@
   local review runs, holds new ones off and unloads every model Ollama holds, then prints the free
   memory and what is still busy. `resume` undoes only what the pauses since the last resume did. A
   frozen test may time out once it runs again. The `overload` menu runs both too. Command names
-  listed one per line in `~/.claude/pause/more-names` are frozen too.
+  listed one per line in [`~/.claude/pause/more-names`](../pause/more-names) are frozen too.
   [`install.sh`](../pause/install.sh) links both names into `~/.local/bin`:
   ```zsh
   ~/.claude/pause/install.sh
@@ -353,6 +378,12 @@
   one screen and social media posts of at most 80 characters.
 - [`skills/game-artwork`](../skills/game-artwork/SKILL.md): art for a game you add to Steam comes
   from real scans of the release, cropped to each Steam size, never stretched.
+- [`skills/cachyos`](../skills/cachyos/SKILL.md): [my Linux desktop](linux.md), which runs CachyOS:
+  upgrades vetted and staged by a timer, AUR packages built from plain git clones, the packages that
+  look unused, one sudo prompt per task, screenshots that never take over an open Spectacle, config
+  files that hold keys read by their key names alone, and a power-off once the work is done, which
+  [`poweroff-after.sh`](../skills/cachyos/poweroff-after.sh) arms before anything can stop for an
+  approval.
 - [`skills/pages`](../skills/pages/SKILL.md): where a page Claude makes for you goes, and the check
   that a page meant for a glance fits one laptop screen.
 - [`skills/emoji-and-stickers`](../skills/emoji-and-stickers/SKILL.md): when you add stickers or
@@ -398,7 +429,9 @@
   sessions said, your memory notes and your meeting notes, by keywords, by meaning and by regex, so
   Claude looks there before it asks you something it was told before. The index stays on your
   computer and the meaning part runs in Ollama there, so it costs none of your Claude plan. Without
-  Ollama and `qwen3-embedding:0.6b` (about 640 MB) it searches by keywords alone.
+  Ollama and `qwen3-embedding:0.6b` (about 640 MB) it searches by keywords alone. More files to
+  index go in [`sources.txt`](../skills/recall/sources.txt) as a kind and a glob per line, mine
+  being meeting notes and my private background files.
 - [`skills/mirror`](../skills/mirror/SKILL.md): how Claude keeps this copy and my own `~/.claude`
   the same, and what it must never publish here. Claude reads it only before it changes the setup,
   which keeps the rules every session reads shorter.
@@ -411,18 +444,21 @@
   `CLAUDE.md` is followed, broken or never triggered, each hook helped, was noise or got in the way
   when it acted, and each skill was loaded and its result used, so one that never helps comes back
   as a proposal to change or remove it. Type `/dream review` in a new session to read its report and
-  go through the changes. When `~/.claude/dream/evals-checkout.txt` names a copy of this repository,
-  the review also reruns the [evals](evals.md) and publishes their numbers. When you keep a glossary
-  at `~/.claude/on-demand/finnish-terms.md`, with a list headed "Use the Finnish word" and one
-  headed "Keep the English word", `/dream` also reads the Finnish your sessions wrote and proposes
-  entries for the terms from English it has none for: the Finnish Wikipedia's article title or a
-  term bank decides the word, and a term with neither keeps its English one. Started with
-  `unattended: true`, as a timer on a computer nobody sits at would, it stops before it reads
-  anything when it cannot see your limits. When two computers share `~/.claude`, only one run goes
-  at a time, and each run estimates from the earlier runs of its own computer, since their plans may
-  differ. When `~/.config/hue-strip/env` holds a Philips Hue bridge's address and app key as
-  `HUE_BRIDGE` and `HUE_KEY`, a run, unlike a review, first turns off every light on that bridge,
-  except on macOS, where a run leaves them on.
+  go through the changes. When [`dream/evals-checkout.txt`](../dream/evals-checkout.txt) names a
+  copy of this repository, the review also reruns the [evals](evals.md) and publishes their numbers.
+  When you keep a glossary at `~/.claude/on-demand/finnish-terms.md`, with a list headed "Use the
+  Finnish word" and one headed "Keep the English word", `/dream` also reads the Finnish your
+  sessions wrote and proposes entries for the terms from English it has none for: the Finnish
+  Wikipedia's article title or a term bank decides the word, and a term with neither keeps its
+  English one. Started with `unattended: true`, as a timer on a computer nobody sits at would, it
+  stops before it reads anything when it cannot see your limits. When two computers share
+  `~/.claude`, only one run goes at a time, and each run estimates from the earlier runs of its own
+  computer, since their plans may differ. When `~/.config/hue-strip/env` holds a Philips Hue
+  bridge's address and app key as `HUE_BRIDGE` and `HUE_KEY`, a run, unlike a review, first turns
+  off every light on that bridge, except on macOS, where a run leaves them on. Once a week it also
+  reads the feeds listed in [`dream/idea-feeds.txt`](../dream/idea-feeds.txt) for practical ideas
+  from people who build with AI, and the repositories in
+  [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth borrowing from.
 - [`agents/dream-worker.md`](../agents/dream-worker.md): a lighter agent for `/dream`, so it uses
   fewer tokens.
 

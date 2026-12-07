@@ -224,3 +224,31 @@ LaunchAgents in `~/Library/LaunchAgents` start these at login:
   window, so I see it whenever that display is otherwise empty. It has its own repository,
   [https://github.com/zululima/qobuz-cover-wall](https://github.com/zululima/qobuz-cover-wall), with
   its install steps.
+
+Added on 7 December 2026 from the list of programs Claude made for me, which `myhelp` prints, not
+read from the Mac itself:
+
+- [lid-sleep](../lid-sleep/lid-sleep.sh), which turns the display off when the lid closes, with
+  sleep kept off, and keeps it on but dimmed while a Claude session works, so the Mac does not lock.
+- [display-maximise](../display-maximise/install.sh) and [dock-gap](../dock-gap/install.sh) from
+  this repository.
+- Local dreaming: while it is on, a local model with no internet reads Claude transcripts and
+  transcribes recorded meetings, as [the local-dream skill](../skills/local-dream/SKILL.md) says.
+- A training queue that runs queued model training only while the lid is shut, and `away-apps`,
+  which quits Firefox, Chrome, Signal and Slack while training or local dreaming runs with the lid
+  shut and opens them again when the lid opens.
+- A keeper of macOS's mic and camera log lines, which a check of my hours reads.
+- A RustDesk helper that adds each device this Mac's RustDesk saves to the Linux desktop's RustDesk,
+  without its password.
+
+## Commands
+
+Also from that list:
+
+| Command | What it does |
+| --- | --- |
+| `hotspot`, `h` | joins the iPhone's hotspot through Control Center and holds it until I type `h` again; a helper then goes back to the office or home Wi-Fi once it is in range |
+| `macbooks` | lists the MacBooks on the network I am on, with each model's name from Apple's pages |
+| `pause`, `resume` | from this repository, see [what you get](what-you-get.md) |
+| `pw` | copies an easy-to-type password until Enter, a screen lock or a restart |
+| `myhelp` | lists the programs Claude made for me, on this Mac and on the [Linux desktop](linux.md) |
