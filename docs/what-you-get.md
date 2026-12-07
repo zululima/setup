@@ -334,11 +334,11 @@
   ```zsh
   ~/.claude/display-maximise/install.sh
   ```
-- [`iphone-shortcuts`](iphone.md#shortcuts): the five shortcuts my iPhone runs for Claude, as
-  unsigned files copied from the Shortcuts library.
-  [`send-to-mac.plist`](../iphone-shortcuts/send-to-mac.plist) sends the newest photo or screenshot
-  to the Mac on a double tap on the back of the phone.
-  [`airpods-in.plist`](../iphone-shortcuts/airpods-in.plist) and
+- [`iphone-shortcuts`](iphone.md#shortcuts): the six shortcuts my iPhone runs for Claude, as
+  unsigned files. [`send-to-mac.plist`](../iphone-shortcuts/send-to-mac.plist) sends the newest
+  photo or screenshot to the Mac on a double tap on the back of the phone, and
+  [`send-photos-to-mac.plist`](../iphone-shortcuts/send-photos-to-mac.plist) sends the photos I
+  share to it from the Share menu. [`airpods-in.plist`](../iphone-shortcuts/airpods-in.plist) and
   [`airpods-out.plist`](../iphone-shortcuts/airpods-out.plist) note whether the AirPods are in.
   [`car-volume.plist`](../iphone-shortcuts/car-volume.plist) and
   [`car-off.plist`](../iphone-shortcuts/car-off.plist) turn Do Not Disturb on and off and set the

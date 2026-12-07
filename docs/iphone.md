@@ -4,16 +4,17 @@ The shortcuts and automations Claude built for my iPhone, as the Mac's Shortcuts
 on 7 December 2026. The rules Claude follows for them are in
 [`on-demand/iphone-photos.md`](../on-demand/iphone-photos.md).
 
-Claude writes a new shortcut as a file on the Mac and signs it with `shortcuts sign --mode anyone`,
-and I import it on the phone from iCloud Drive > Shortcuts. The Mac's Shortcuts app shares the
-phone's library through iCloud, so Claude makes later changes in the Mac's editor, and the phone
-runs the new version once iCloud brings it over.
+Claude writes a new shortcut as a file on the Mac, signs it with `shortcuts sign --mode anyone` into
+iCloud Drive > Shortcuts and, once I say yes to the Shortcuts window, adds it to the Mac's library.
+The Mac's Shortcuts app shares the phone's library through iCloud, so Claude also makes later
+changes in the Mac's editor, and the phone runs the new version once iCloud brings it over.
 
 ## Shortcuts
 
 | Shortcut | Runs when | What it does |
 | --- | --- | --- |
 | [send-to-mac](../iphone-shortcuts/send-to-mac.plist) | I double-tap the back of the phone (Back Tap) | saves the newest photo or screenshot as a JPEG in iCloud Drive > Shortcuts > iphone-shots, where Claude Code on the Mac reads it, then deletes it from Photos if it was a screenshot |
+| [send-photos-to-mac](../iphone-shortcuts/send-photos-to-mac.plist) | I pick photos in Photos and share them to it from the Share menu, or run it on its own and pick them then | saves each as a JPEG in the same iphone-shots folder, with the date the photo was taken, and deletes nothing |
 | [airpods-in](../iphone-shortcuts/airpods-in.plist) | the AirPods connect | writes 1 to `state/airpods.txt` in iCloud Drive > Shortcuts, moves the sound to the AirPods and turns the volume down to 50% if it is over 60%, then moves it and turns it down again 2 seconds later |
 | [airpods-out](../iphone-shortcuts/airpods-out.plist) | the AirPods disconnect | writes 0 there |
 | [car-volume](../iphone-shortcuts/car-volume.plist) | the phone connects to the car's Bluetooth FM transmitter | turns Do Not Disturb on, then reads `state/airpods.txt`: with the AirPods in, it moves the sound to them and turns it down to 50% if it is over 60%; otherwise it moves the sound to the car and sets the volume to 100%, unless the file says by then that the AirPods are in |
@@ -23,10 +24,11 @@ The last four run from personal automations on the phone. The files car-volume a
 `state/` show both running on drives since 5 December 2026. The turn-down to 50% was added on 7
 December 2026 and is not yet seen working with the AirPods.
 
-Each link opens the shortcut as an unsigned property list copied from the Mac's library. Its Change
-Playback Destination steps name the device but leave out its Bluetooth address, so pick your own
-AirPods and car device in each after import, and it has no icon, so it imports with the default one.
-`shortcuts sign` reads only the binary form, so convert the file first. For car-off:
+Each link opens the shortcut as an unsigned property list. send-photos-to-mac is the file Claude
+wrote, icon included. The others are copied from the Mac's library and have no icon, so they import
+with the default one, and their Change Playback Destination steps name the device but leave out its
+Bluetooth address, so pick your own AirPods and car device in each after import. `shortcuts sign`
+reads only the binary form, so convert the file first. For car-off:
 
 ```zsh
 plutil -convert binary1 -o "${TMPDIR}car-off.shortcut" \
@@ -37,6 +39,8 @@ plutil -convert binary1 -o "${TMPDIR}car-off.shortcut" \
 
 ## Why it works this way
 
+- send-to-mac sends only the newest picture, so an older photo, or several at once, goes through
+  send-photos-to-mac in the Share menu.
 - Shortcuts has no action that tells which audio output or Bluetooth device is connected, only one
   that sets the output, so the AirPods automations keep that state in a file the car shortcuts read.
 - The Mac can read neither the phone's Focus state nor its automation runs, so car-volume and

@@ -307,6 +307,7 @@ mirrored=(
   display-maximise/display-maximise.swift
   dock-gap/dock-gap-fix.swift
   iphone-shortcuts/send-to-mac.plist
+  iphone-shortcuts/send-photos-to-mac.plist
   iphone-shortcuts/airpods-in.plist
   iphone-shortcuts/airpods-out.plist
   iphone-shortcuts/car-volume.plist

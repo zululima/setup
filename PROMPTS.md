@@ -6,9 +6,36 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Put the closing question last when a session has no wrap_up
+## Publish send-photos-to-mac, the Share menu photo shortcut
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> how to get iphone photos a shortcut that sends it to mac or icloud
+
+Reply: You already have this: a double tap on the back of the iPhone XR runs send-to-mac, which saves the newest photo or screenshot to iCloud Drive, where the Mac reads it. It sends only the newest picture.
+
+**2.** (answer to: shall I add a Share menu version for older photos?)
+> Yes, add it
+
+Reply: send-photos-to-mac is built and signed in iCloud Drive > Shortcuts with a yellow picture icon, but it isn't in your Shortcuts library yet, so the phone can't use it. Your profile notes record it.
+
+**3.** (answer to: ready for the Shortcuts window on the Mac?)
+> Yes, go ahead
+
+Reply: send-photos-to-mac is now in your Shortcuts library with a yellow picture icon, and the Mac's editor shows every step set right. It hasn't run on the phone yet, and it couldn't save on the Mac because of an unanswered Privacy window.
+
+**4.**
+> not sure where it goes
+
+Reply: send-photos-to-mac works from the phone: a photo you took on 3 Dec reached the Mac's iphone-shots folder at 15:23 today, full size with its date kept. It's still in that folder, and your profile notes record the run.
+
+**5.** (answer to: shall I publish it in the setup repository?)
+> Yes, publish it
+
+## Put the closing question last when a session has no wrap_up
+
+2026-12-07, commit [91fe4e4](https://github.com/zululima/setup/commit/91fe4e4b7dad0fa162e1d998c40dd40c7109828a), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > no cmd enter prompt?
