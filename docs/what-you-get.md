@@ -145,13 +145,13 @@
   [`remote-branches.md`](../on-demand/remote-branches.md),
   [`simulators.md`](../on-demand/simulators.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
-  [`training-sets.md`](../on-demand/training-sets.md) and [`video.md`](../on-demand/video.md). A
-  rule that needs a fact about you, such as your work email for forms, reads it from a file of yours
-  under `~/.claude/about-me/` that it names, so the rule itself holds nothing private. These hold
-  for me alone and show the same mechanism at work: [`away-mode.md`](../on-demand/away-mode.md) for
-  steps left in Chrome while a shut lid puts apps away,
-  [`code-signing.md`](../on-demand/code-signing.md) for the certificate my tools are signed with,
-  [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
+  [`training-sets.md`](../on-demand/training-sets.md), [`uninstalls.md`](../on-demand/uninstalls.md)
+  and [`video.md`](../on-demand/video.md). A rule that needs a fact about you, such as your work
+  email for forms, reads it from a file of yours under `~/.claude/about-me/` that it names, so the
+  rule itself holds nothing private. These hold for me alone and show the same mechanism at work:
+  [`away-mode.md`](../on-demand/away-mode.md) for steps left in Chrome while a shut lid puts apps
+  away, [`code-signing.md`](../on-demand/code-signing.md) for the certificate my tools are signed
+  with, [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
   [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
   [`estimates.md`](../on-demand/estimates.md) for estimates of my own work,
   [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training queued to run while the

@@ -266,6 +266,7 @@ mirrored=(
   on-demand/simulators.md
   on-demand/terminal-tabs.md
   on-demand/training-sets.md
+  on-demand/uninstalls.md
   on-demand/video.md
   rules/about-me.md
   rules/causes.md

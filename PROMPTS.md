@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Answer Finnish official and association matters in Finnish
+## Remove an uninstalled app's Dock tile in the same turn
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> why is there microsoft edge at the bottom bar. remove it
+
+## Answer Finnish official and association matters in Finnish
+
+2026-12-07, commit [aebf9b2](https://github.com/zululima/setup/commit/aebf9b2a5851262e4d99d370db43405118b309d6), model claude-opus-5-5, effort xhigh.
 
 **44.**
 > [a question about an association's board meeting left out] also mikä
