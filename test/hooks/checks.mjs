@@ -820,7 +820,8 @@ const suites = [
       ['sends back a reply that only mentions another session being archived', () => { jsonl(t, [human('fix it'), box({})]); return refused(run(stop('Fixed. The spawner had already archived itself, and `archive_session` was not needed.'))) }],
       ['tells a spawner to archive itself instead of writing the line', () => { jsonl(t, [human('fix it'), box({})]); const r = run(stop('Fixed.')); return refused(r) && r.err.includes('archive_session with self') }],
       ['puts a step the user takes into the box as a Done question', () => { jsonl(t, [human('fix it'), box({})]); const r = run(stop('Fixed. Drive and tell me.')); return refused(r) && r.err.includes('call wrap_up again now with that question and Done as its first button') }],
-      ['lets every turn of a gm session through', () => { jsonl(t, [human('gm'), uses('Skill', { skill: 'gm' }), box({}), human('and build it'), box({}), says('Built.')]); return quiet(run(stop('Built.'))) }],
+      ['has a gm session ask whether to archive, never archive itself or ask for Done', () => { jsonl(t, [human('gm'), uses('Skill', { skill: 'gm' }), box({}), human('a'), box({}), says('Added.')]); const r = run(stop('Added. Next: 1. Drive and tell me.')); return refused(r) && r.err.includes('A gm session') && r.err.includes('Archive as its first button') && !r.err.includes('archive_session with self') && !r.err.includes('Done as its first button') }],
+      ['lets a gm turn through whose box offers the day\'s job', () => { jsonl(t, [human('gm'), uses('Skill', { skill: 'gm' }), box({ ask: 'Start the next issue?', actions: [{ label: 'Yes' }] }), says('Next: 1. Review.')]); return quiet(run(stop('Next: 1. Review.'))) }],
     ]
   }],
 

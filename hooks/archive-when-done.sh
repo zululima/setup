@@ -38,10 +38,9 @@ if [ -n "$cwd" ] && branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>
   fi
 fi
 
-# A session that loaded the gm skill, the morning routine, passes in every turn:
-# it never archives itself, and its box holds the day's job offer or the recap
-# alone, never a question on whether its steps are done.
-jq -Rn -e --arg box mcp__ccd_turn__wrap_up '
+# A session that loaded the gm skill, the morning routine, gets a message of its
+# own: it never archives itself and never asks whether the day's steps are done.
+kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
   [inputs | fromjson? // empty] as $lines
   | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
      | last) as $turn
@@ -50,10 +49,23 @@ jq -Rn -e --arg box mcp__ccd_turn__wrap_up '
   | ([$lines[] | select(.type == "assistant") | .message.content[]?
       | select(.type == "tool_use" and .name == "Skill" and (.input.skill? // "") == "gm")]
      | length) as $gm
-  | $gm == 0 and $call != null
-    and (($call.input.ask // "") | tostring | length) == 0
-    and (($call.input.actions // []) | length) == 0
-' "$transcript" >/dev/null 2>&1 || exit 0
+  | if $call != null
+      and (($call.input.ask // "") | tostring | length) == 0
+      and (($call.input.actions // []) | length) == 0
+    then (if $gm > 0 then "gm" else "plain" end)
+    else empty end
+' "$transcript" 2>/dev/null)"
+[ -n "$kind" ] || exit 0
+
+if [ "$kind" = gm ]; then
+  echo "The next-step box asked nothing. A gm session with no job offer and no other question \
+open asks whether to archive it, since the steps of its Next list are the user's day and keep it \
+open no longer: call wrap_up again now with that question, Archive as its first button, a reply \
+rather than the app's archive action, which Cmd+Enter presses, and Not yet as its second, then end \
+the message by asking it too. It never archives itself, also after it started a session, and never \
+asks whether the day's steps are done." >&2
+  exit 2
+fi
 
 echo "The next-step box asked nothing and no background work is in flight. When nothing is \
 left for the user or the session to do, its PRs merged or closed, the box asks whether to archive \
