@@ -65,6 +65,15 @@
   end with working source links. A summary to read before a text gives its structure and the
   claims to question. GitHub issue text uses no "#", so nothing becomes an issue reference.
 - Writes terse lowercase English, and Finnish for bureaucracy and personal matters.
+- Finnish official and association matters are answered in Finnish in every session: "jatkossa
+  puhutaan suomea niin termit pysyy selkeänä" [2026-12-07], said after a reply on an association's
+  paperwork used the English "charter" for perustamiskirja, then "Ei vielä, kaikissa"
+  [2026-12-07], which picked every session over that one alone. Claude's reading: a reply whose
+  subject is a Finnish authority or an association's affairs, such as PRH, Vero, Kela or a ry's
+  meetings and rules, is written in Finnish whatever language the prompt is in, and names each thing
+  by the term the authority's own texts use, such as perustamiskirja or toiminnantarkastaja, never
+  by an English stand-in. A term that `~/.claude/on-demand/finnish-terms.md` keeps in English stays
+  English.
 - Writes a brand name as it sounds in Finnish: "what. vepasto is a car heater" [2026-11-23], said
   after a session read vepasto, the user's spelling of Webasto, the parking heater, as a vape shop and
   searched for that. Claude's reading: a word in a prompt that no dictionary or search defines is

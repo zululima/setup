@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Wait for fine-tune-queue jobs as a background task
+## Answer Finnish official and association matters in Finnish
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**44.**
+> [a question about an association's board meeting left out] also mikä
+> on charter. jatkossa puhutaan suomea niin termit pysyy selkeänä
+
+Reply: [an answer about the meeting left out] Charter tarkoitti perustamiskirjaa.
+
+**46.** (answer to: ovatko vaiheet valmiit, ja puhunko viranomais- ja yhdistysasioista suomea kaikissa istunnoissa?)
+> Ei vielä, kaikissa
+
+## Wait for fine-tune-queue jobs as a background task
+
+2026-12-07, commit [e7ba12f](https://github.com/zululima/setup/commit/e7ba12f97f48d210593c8f0f4cc0c81cdf9d17e9), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > really? still? no cog nor background tasks show
