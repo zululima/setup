@@ -356,6 +356,8 @@ mirrored=(
   skills/recall/SKILL.md
   skills/recall/recall.py
   skills/recall/sources.txt
+  skills/test-value/SKILL.md
+  skills/test-value/test-value.py
   workflows/dream.js
   dream/idea-feeds.txt
   dream/skill-repos.txt

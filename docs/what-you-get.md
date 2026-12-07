@@ -457,6 +457,11 @@
   Ollama and `qwen3-embedding:0.6b` (about 640 MB) it searches by keywords alone. More files to
   index go in [`sources.txt`](../skills/recall/sources.txt) as a kind and a glob per line, mine
   being meeting notes and my private background files.
+- [`skills/test-value`](../skills/test-value/SKILL.md): how often a failing test in your Claude Code
+  sessions caught a real mistake, per repository and month. It pairs each failing test run in your
+  transcripts with the next passing one, has Sonnet label each pair as a real catch, a stale test, a
+  test written before its code, noise or unclear, and keeps the labels so the next run sends only
+  new pairs. Each machine labels its own sessions, through `claude -p` on your plan.
 - [`skills/mirror`](../skills/mirror/SKILL.md): how Claude keeps this copy and my own `~/.claude`
   the same, and what it must never publish here. Claude reads it only before it changes the setup,
   which keeps the rules every session reads shorter.

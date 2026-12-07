@@ -6,9 +6,29 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Note that the user reads no code, only results
+## Add test-value: how often a failing test caught a real break
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> ok so clearly we have some wrong assumptions here. you may be right
+> on having tests on all repos, but,
+> > your review time
+> i do not review code anymore. i only check results if even those
+> anymore. take notes.
+>
+> also could we have maybe some metric analytics of tests being useful?
+> like claude making code that breaks a test, which breaks correctly?
+> [an ask for tests in another project left out]
+
+Reply: I was wrong to count your review time as a cost, and I've written that down. From now on, when a session weighs a cost it counts Claude's usage and the results you check, never time spent reading code. This is now in `~/.claude/rules/about-me.md`, pushed to [an address] as...
+
+**4.** (answer to: which way should I build the test metric: a, b or c?)
+> a, model labels
+
+## Note that the user reads no code, only results
+
+2026-12-07, commit [bb7285c](https://github.com/zululima/setup/commit/bb7285cc8fe322f368a9977c6e71c90403c3d922), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > should i put some free ci to each repo like setup?
