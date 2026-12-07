@@ -30,7 +30,10 @@ description: Pages and documents read in a browser, such as an HTML page, a sche
   a translation of Search as a verb or a noun, is asked on a string of each doubtful use, never as
   one word for all of them. A term the user answers with a new word comes back as one row for each
   string that uses it, with the word in the form that string needs, since a language such as
-  Finnish inflects it differently in each; a term the user accepts adds no rows. A document modelled on another keeps its page size and page count: a copy
+  Finnish inflects it differently in each; a term the user accepts adds no rows. An item about past
+  work, such as whether a claim about an old session holds, asks what the page itself shows, and its
+  question says so, since the user does not recall most past sessions; an answer stands for an item
+  whose shown part does not settle it. A document modelled on another keeps its page size and page count: a copy
   of a one-page A4 landscape PDF is one A4 landscape page, never a page stretched to fit the
   content.
 - Questions a reader answers, such as those of a quiz, a practice exam or an exercise, each fold

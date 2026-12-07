@@ -6,9 +6,31 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Drop the Claude Code getting-started prompt from READMEs
+## pages: ask about past work from what the page shows
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.**
+> [an answer about training sets left out]
+
+Reply: [a reply about training sets left out]
+
+**8.**
+> [a question about a labelling page left out]
+
+Reply: The Findings tab now asks its question in plain words, with Yes, No and Can't tell buttons and the rule for each kind of finding; it fits one 1440x730 screen. Nothing is labelled yet: 0 of 53 findings, 0 of 56 clips.
+
+**9.**
+> [a report about a labelling server left out]
+
+Reply: [a reply about a labelling server left out]
+
+**10.**
+> wtf. i cant remember things that happened in september :D
+
+## Drop the Claude Code getting-started prompt from READMEs
+
+2026-12-07, commit [c606e93](https://github.com/zululima/setup/commit/c606e93bea106ee97172a678e91cd6d98935f932), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > remove the getting started from all my repos regarding claude code
