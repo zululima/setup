@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## iphone-shortcuts: publish the five iPhone shortcuts
+## Add an on-demand rule for estimates of the user's own work
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> also next time give estimates the way i work with claude code. this
+> shouldnt be a 6h coding
+
+## iphone-shortcuts: publish the five iPhone shortcuts
+
+2026-12-07, commit [b44faf6](https://github.com/zululima/setup/commit/b44faf68eee2b20c6728d06c4841568d47ea8cb3), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

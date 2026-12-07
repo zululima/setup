@@ -148,6 +148,7 @@
   [`code-signing.md`](../on-demand/code-signing.md) for the certificate my tools are signed with,
   [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
   [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
+  [`estimates.md`](../on-demand/estimates.md) for estimates of my own work,
   [`finnish-terms.md`](../on-demand/finnish-terms.md), my glossary of Finnish words for terms from
   English, [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures and shortcuts from [my
   iPhone](iphone.md), [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux

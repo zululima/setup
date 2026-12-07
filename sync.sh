@@ -249,6 +249,7 @@ mirrored=(
   on-demand/cv-review.md
   on-demand/data-checks.md
   on-demand/drafts.md
+  on-demand/estimates.md
   on-demand/finnish-terms.md
   on-demand/forms.md
   on-demand/games.md

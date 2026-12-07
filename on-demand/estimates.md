@@ -1,0 +1,17 @@
+---
+trigger: prompt :: (^|[^[:alpha:]])(how long|kauanko|kuinka kauan|estimate|estimates|arvio|arvioi|arvioida|työmäärä)([^[:alpha:]]|$)
+trigger: reply-words :: estimate|estimates|estimated|arvio|arvion|arvioni :: 1
+---
+
+# Estimates of the user's own work
+
+The user, 2026-12-07: "also next time give estimates the way i work with claude code. this
+shouldnt be a 6h coding", said after a reply put four small changes at 5 to 6 hours of work.
+
+- An estimate of work the user does with Claude Code, such as a feature, a fix, a pull request or a
+  document, counts the time it takes that way, never hours of work by hand. It is measured on the
+  user's earlier sessions of a like size: a session starts at the first line of its
+  `~/.claude/prompt-log/<session id>.jsonl` and ends at its result, such as the pull request's
+  `createdAt` from `gh pr view`. The reply names the sessions it measured, each with its time.
+- The waits the work holds, such as a review, a CI run or another team's change, stand apart from
+  that time, each with whom it waits on, and are never added to it as work.
