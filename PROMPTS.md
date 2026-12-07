@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix: leave teammates' branches to them in delete-leftover-branch.sh
+## archive-files: rewrite paths in waiting prompt files
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> wait why isnt the [a session's name] session here from cachyos like
+> i asked
+
+## fix: leave teammates' branches to them in delete-leftover-branch.sh
+
+2026-12-07, commit [f6f252c](https://github.com/zululima/setup/commit/f6f252c6a78cbb21162a9d884963efdab4a49327), model claude-opus-5-5, effort xhigh.
 
 **20.** (answer to: which exception shall I set up for deleting leftover branches?) Quoted under [57418e5](https://github.com/zululima/setup/commit/57418e54b28e05baf4fd5d54fcbbb0b4a8a890c3).
 

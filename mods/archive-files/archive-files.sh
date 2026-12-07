@@ -2,8 +2,9 @@
 
 # Moves what an archived desktop session left behind, its drafts folder to
 # ~/.claude/archive/<task>/ and the ~/Downloads folder and files named after it
-# to ~/Archive/<task>/, where Finder shows them, and rewrites the memory notes
-# and background files that name an old path. The
+# to ~/Archive/<task>/, where Finder shows them, and rewrites the memory notes,
+# background files and prompt files still waiting in ~/Misc/claude-prompts
+# that name an old path. The
 # archive-files mod runs it whenever the desktop app rewrites its index of
 # archived sessions. That index and the session records beside it are the
 # app's own undocumented files, so an app update can stop this without an
@@ -127,7 +128,7 @@ named_by_open_session() {
 rewrite_notes() {
   local old=$1 new=$2 f
   for f in "$HOME"/.claude/projects/*/memory/*.md "$HOME"/.claude/rules/*.md "$HOME"/.claude/about-me/*.md \
-    "$HOME"/.claude/*.md; do
+    "$HOME"/.claude/*.md "$HOME"/Misc/claude-prompts/{mac,pending,started}/*.md; do
     [ -f "$f" ] && [ "$f" != "$HOME/.claude/CLAUDE.md" ] || continue
     grep -qF -e "~/${old#"$HOME"/}" -e "$old" "$f" || continue
     cp "$f" "$work/note"
