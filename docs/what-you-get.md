@@ -327,6 +327,16 @@
   ```zsh
   ~/.claude/display-maximise/install.sh
   ```
+- [`iphone-shortcuts`](iphone.md#shortcuts): the five shortcuts my iPhone runs for Claude, as
+  unsigned files copied from the Shortcuts library.
+  [`send-to-mac.plist`](../iphone-shortcuts/send-to-mac.plist) sends the newest photo or screenshot
+  to the Mac on a double tap on the back of the phone.
+  [`airpods-in.plist`](../iphone-shortcuts/airpods-in.plist) and
+  [`airpods-out.plist`](../iphone-shortcuts/airpods-out.plist) note whether the AirPods are in.
+  [`car-volume.plist`](../iphone-shortcuts/car-volume.plist) and
+  [`car-off.plist`](../iphone-shortcuts/car-off.plist) turn Do Not Disturb on and off and set the
+  sound and the volume as the phone joins and leaves the car. [My iPhone](iphone.md) says when each
+  runs and how to sign one for the phone.
 - [`cookie-bridge`](../cookie-bridge/host.py): you stay signed in to your sites in the Chrome that
   Claude in Chrome drives, without ever typing a password there. An extension in Firefox sends
   Firefox's cookies and each site's local storage, then every change, through

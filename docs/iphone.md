@@ -1,7 +1,7 @@
 # My iPhone
 
-The shortcuts and automations Claude built for my iPhone, as Claude's notes recorded them on 4
-December 2026. The rules Claude follows for them are in
+The shortcuts and automations Claude built for my iPhone, as the Mac's Shortcuts library held them
+on 7 December 2026. The rules Claude follows for them are in
 [`on-demand/iphone-photos.md`](../on-demand/iphone-photos.md).
 
 Claude writes a new shortcut as a file on the Mac and signs it with `shortcuts sign --mode anyone`,
@@ -13,14 +13,27 @@ runs the new version once iCloud brings it over.
 
 | Shortcut | Runs when | What it does |
 | --- | --- | --- |
-| send-to-mac | I double-tap the back of the phone (Back Tap) | saves the newest photo or screenshot as a JPEG in iCloud Drive > Shortcuts > iphone-shots, where Claude Code on the Mac reads it, then deletes it from Photos if it was a screenshot |
-| airpods-in | the AirPods connect | writes 1 to `state/airpods.txt` in iCloud Drive > Shortcuts, then moves the sound to the AirPods |
-| airpods-out | the AirPods disconnect | writes 0 there |
-| car-volume | the phone connects to the car's Bluetooth FM transmitter | turns Do Not Disturb on, then reads `state/airpods.txt`: with the AirPods in, the sound stays on them; otherwise it moves the sound to the car and sets the volume to 100% |
-| car-off | the phone disconnects from the car | turns Do Not Disturb off and, unless the AirPods are in, sets the volume to 25% and pauses |
+| [send-to-mac](../iphone-shortcuts/send-to-mac.plist) | I double-tap the back of the phone (Back Tap) | saves the newest photo or screenshot as a JPEG in iCloud Drive > Shortcuts > iphone-shots, where Claude Code on the Mac reads it, then deletes it from Photos if it was a screenshot |
+| [airpods-in](../iphone-shortcuts/airpods-in.plist) | the AirPods connect | writes 1 to `state/airpods.txt` in iCloud Drive > Shortcuts, moves the sound to the AirPods and turns the volume down to 50% if it is over 60%, then moves it and turns it down again 2 seconds later |
+| [airpods-out](../iphone-shortcuts/airpods-out.plist) | the AirPods disconnect | writes 0 there |
+| [car-volume](../iphone-shortcuts/car-volume.plist) | the phone connects to the car's Bluetooth FM transmitter | turns Do Not Disturb on, then reads `state/airpods.txt`: with the AirPods in, it moves the sound to them and turns it down to 50% if it is over 60%; otherwise it moves the sound to the car and sets the volume to 100%, unless the file says by then that the AirPods are in |
+| [car-off](../iphone-shortcuts/car-off.plist) | the phone disconnects from the car | turns Do Not Disturb off and, unless the AirPods are in, sets the volume to 25% and pauses |
 
-The last four run from personal automations on the phone. The Do Not Disturb steps and car-off were
-added on 4 December 2026 and are not yet seen working on a drive.
+The last four run from personal automations on the phone. The files car-volume and car-off write in
+`state/` show both running on drives since 5 December 2026. The turn-down to 50% was added on 7
+December 2026 and is not yet seen working with the AirPods.
+
+Each link opens the shortcut as an unsigned property list copied from the Mac's library. Its Change
+Playback Destination steps name the device but leave out its Bluetooth address, so pick your own
+AirPods and car device in each after import, and it has no icon, so it imports with the default one.
+`shortcuts sign` reads only the binary form, so convert the file first. For car-off:
+
+```zsh
+plutil -convert binary1 -o "${TMPDIR}car-off.shortcut" \
+  ~/.claude/iphone-shortcuts/car-off.plist && \
+  shortcuts sign --mode anyone --input "${TMPDIR}car-off.shortcut" \
+  --output ~/Library/Mobile\ Documents/iCloud~is~workflow~my~workflows/Documents/car-off.shortcut
+```
 
 ## Why it works this way
 

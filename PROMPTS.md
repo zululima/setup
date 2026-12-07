@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## other-machine: gm starts the Mac's waiting prompt files
+## iphone-shortcuts: publish the five iPhone shortcuts
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+Reply: Nothing published yet: macOS blocks reading the Shortcuts library from its database, and the shortcuts command has no export, so the five shortcuts can only be copied from the Shortcuts window. The prompt file waits in mac/started/.
+
+**2.** (answer to: shall I open the Shortcuts window?)
+> Yes, go ahead
+
+## other-machine: gm starts the Mac's waiting prompt files
+
+2026-12-07, commit [3136f99](https://github.com/zululima/setup/commit/3136f9953000c0b4279724af4706ba2a8e0821d3), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: Should gm start each waiting Mac prompt as its own    session?)
 > Yes, gm starts them

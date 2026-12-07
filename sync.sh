@@ -304,6 +304,11 @@ mirrored=(
   display-maximise/install.sh
   display-maximise/display-maximise.swift
   dock-gap/dock-gap-fix.swift
+  iphone-shortcuts/send-to-mac.plist
+  iphone-shortcuts/airpods-in.plist
+  iphone-shortcuts/airpods-out.plist
+  iphone-shortcuts/car-volume.plist
+  iphone-shortcuts/car-off.plist
   mods/session-usage/.claude-plugin/plugin.json
   mods/session-usage/hooks/hooks.json
   mods/session-usage/hooks/register.ts
