@@ -6,9 +6,25 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep install prompts for Claude Code out of READMEs too
+## Let Claude's text stand as masked input in training sets
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> [an answer about another data set left out]
+
+**3.**
+> how are they tuned from anthropics output? arent they trained based
+> on my output or deterministic system logs
+
+Reply: Gemma and gpt-oss learn to write only your answers. Claude's text is only in what they read, and the training's loss skips it. Whether that still counts as using Claude's output is a reading of the policy, and that's the open choice. Nothing changed this turn.
+
+**4.** (answer to: what should happen to the Gemma and gpt-oss tunings?)
+> Narrow the rule
+
+## Keep install prompts for Claude Code out of READMEs too
+
+2026-12-07, commit [b95df64](https://github.com/zululima/setup/commit/b95df64f4ed053d9481d79f84a96ed3d162aef09), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [c606e93](https://github.com/zululima/setup/commit/c606e93bea106ee97172a678e91cd6d98935f932).
 
