@@ -251,6 +251,7 @@ mirrored=(
   on-demand/data-checks.md
   on-demand/drafts.md
   on-demand/estimates.md
+  on-demand/fine-tune-queue.md
   on-demand/finnish-terms.md
   on-demand/forms.md
   on-demand/games.md
