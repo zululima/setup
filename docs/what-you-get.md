@@ -46,7 +46,9 @@
 - [`no-own-email-in-requests.sh`](../hooks/no-own-email-in-requests.sh): stops Claude from sending
   your own email address to a website, in a User-Agent, a From header, a mailto contact, a link or a
   web search, also from a script it writes. It reads your addresses from your Claude account, your
-  git settings and `~/.claude/own-addresses.txt`, so they are never written in the hook.
+  git settings and `~/.claude/own-addresses.txt`, so they are never written in the hook. It also
+  stops your name in a User-Agent or a From header, read from your git settings and
+  `~/.claude/own-names.txt`.
 - [`no-secrets-in-commands.sh`](../hooks/no-secrets-in-commands.sh): stops Claude from typing a
   password, token or key into a command, where "Yes, and don't ask again" would save it in the
   project's `.claude/settings.local.json` and the transcript would keep it. Claude reads the value

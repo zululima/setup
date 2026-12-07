@@ -1147,6 +1147,17 @@ const suites = [
       ['lets a mailto link in a page through', () => quiet(run(tool('Write', { file_path: path.join(home, 'x.html'), content: `<a href="mailto:${own}">mail</a>\n` })))],
       ['lets the address through where it reaches no website', () => quiet(run(bash(`git log --author=${own}`)))],
       ['lets another person\'s address through', () => quiet(run(bash(`curl -A "tool (${address('someone')})" https://api.example.org`)))],
+      ['refuses the git name in a User-Agent, written in a script too', () => refusedFor(run(bash('curl -s -A "test-plan/1.0" https://api.example.org')), 'a User-Agent')
+        && refusedFor(run(tool('Write', { file_path: path.join(home, 'x.py'), content: "headers = {'User-Agent': 'tool/1.0 (Test)'}\n" })), 'a User-Agent')],
+      ['refuses the git name in a From header', () => refusedFor(run(bash("curl -H 'From: Test' https://api.example.org")), 'a From header')],
+      ['lets the name through outside a header', () => quiet(run(bash(`curl -A "tool/1.0" -o ${path.join(home, 'test', 'out.json')} https://api.example.org/test`)))
+        && quiet(run(tool('Write', { file_path: path.join(home, 'x.txt'), content: 'From: Test\nTo: someone\n' })))],
+      ['takes names from own-names.txt', () => {
+        const names = write(path.join(config, 'own-names.txt'), '# team\nExample Team\n')
+        const r = refusedFor(run(bash('curl -A "tool/1.0 (Example Team)" https://api.example.org')), 'a User-Agent')
+        fs.rmSync(names)
+        return r
+      }],
       ['takes addresses from own-addresses.txt and the environment', () => {
         write(listed, `# work\n${address('work', 'example.org')}\n`)
         const fromFile = refusedFor(run(tool('WebFetch', { url: `https://x.example.net/?e=${address('work', 'example.org')}` })), 'a URL')

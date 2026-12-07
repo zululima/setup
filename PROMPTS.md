@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say only what the notes show about the phone's automations
+## Refuse the user's name in a User-Agent or a From header
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: [the morning report on the user's work left out] The dream review then asked whether to add p1, the name guard in the email hook.
+
+**2.** (answer to: add p1, the name guard in the email hook?)
+> a, add it
+
+## Say only what the notes show about the phone's automations
+
+2026-12-07, commit [770ca27](https://github.com/zululima/setup/commit/770ca278bdad184173b59bc60fd97263b86d172d), model claude-opus-5-5, effort xhigh.
 
 **17.** Quoted under [acc8238](https://github.com/zululima/setup/commit/acc8238879ac521548721549d4a433d50eaf00c5).
 

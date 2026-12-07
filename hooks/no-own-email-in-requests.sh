@@ -8,6 +8,9 @@
 # untracked ~/.claude/own-addresses.txt, one per line, so none is written here.
 # A script that reads the address while it runs from a file it was not given
 # in the same call is not seen.
+#
+# It also refuses your own name in a User-Agent or a From header: each word
+# of git's user.name and each line of the untracked ~/.claude/own-names.txt.
 
 set -u
 
@@ -26,6 +29,56 @@ text="$(jq -r '.tool_input
      (.edits // [] | .[].new_string)]
   | map(select(type == "string")) | join("\n")' <<<"$input")"
 lower="$(printf '%s' "$text" | tr '[:upper:]' '[:lower:]')"
+
+# The user's names, words of three letters or more, count only inside the
+# value of a User-Agent or a From header, since every home path holds the
+# login name. They are checked before the address test below, which ends the
+# hook when the text holds no address.
+words() { tr '[:upper:]' '[:lower:]' | tr -c '[:alnum:]\n' ' ' | tr -s ' ' | sed -E 's/^ //; s/ $//'; }
+agent=''
+from=''
+case "$tool:$lower" in
+  WebFetch:* | WebSearch:*) ;;
+  *agent* | *curl* | *wget* | *from*)
+    agent="$(printf '%s\n' "$text" | grep -Eo \
+      -e "(^|[^[:alnum:]_-])curl[[:space:]]([^|;&]*[[:space:]])?(-[[:alpha:]]*A|--user-agent)[[:space:]=]*('[^']*'|\"[^\"]*\"|[^[:space:]'\"]+)" \
+      -e "(^|[^[:alnum:]_-])wget[[:space:]]([^|;&]*[[:space:]])?(-[[:alpha:]]*U|--user-agent)[[:space:]=]*('[^']*'|\"[^\"]*\"|[^[:space:]'\"]+)" \
+      -e "[Uu][Ss][Ee][Rr][-_ ]?[Aa][Gg][Ee][Nn][Tt](['\"]?[[:space:]]*[:=,(][[:space:]]*[[:alpha:]]?['\"][^'\"]*|[[:space:]]*:[^'\"]*)" |
+      sed -E 's/^.*[[:space:]](-[[:alpha:]]*[AU]|--user-agent)[[:space:]=]*//' | words | tr '\n' ' ')"
+    from="$(printf '%s\n' "$text" | grep -Eo \
+      -e "(-H|--header)[[:space:]=]*['\"]?[Ff][Rr][Oo][Mm]:[^'\"]*" \
+      -e "['\"][Ff][Rr][Oo][Mm]['\"][[:space:]]*:[[:space:]]*[[:alpha:]]?['\"][^'\"]*" |
+      sed -E 's/^[^:]*:[[:space:]]*//' | words | tr '\n' ' ')"
+    ;;
+esac
+if [ -n "${agent// /}${from// /}" ]; then
+  cwd="$(jq -r '.cwd // empty' <<<"$input")"
+  names="$(
+    {
+      { git config --global user.name; [ -n "$cwd" ] && git -C "$cwd" config user.name; } 2>/dev/null |
+        tr -s '[:space:]' '\n'
+      grep -v '^#' "$HOME/.claude/own-names.txt" 2>/dev/null
+    } | words | awk 'length >= 3' | sort -u
+  )"
+  where=()
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    case " $agent " in *" $name "*) where+=("a User-Agent") ;; esac
+    case " $from " in *" $name "*) where+=("a From header") ;; esac
+  done <<<"$names"
+  if [ "${#where[@]}" -gt 0 ]; then
+    places="$(printf '%s\n' "${where[@]}" | sort -ru | paste -sd, - | sed 's/,/ and /')"
+    cat >&2 <<MSG
+Refused by ~/.claude/hooks/no-own-email-in-requests.sh: this call would send
+the user's own name to a website, or writes a script that would, in
+${places}. A site that asks scripts to say who runs them is no reason to name
+the user. Send a generic User-Agent such as claude-code/<version>, or leave the
+name out. If the user asked in chat for their name to go to this site, give
+them the command to run themselves.
+MSG
+    exit 2
+  fi
+fi
 case "$lower" in
   *@* | *%40* | *claude_code_user_email* | *user.email* | *oauthaccount*) ;;
   *) exit 0 ;;
