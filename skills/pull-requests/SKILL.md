@@ -515,11 +515,15 @@ GitHub.
   in the box is the user's and stays.
 - In the body, the video follows a sentence of its own as a bare attachment URL in a paragraph of
   its own, with a blank line before and after it: GitHub renders that as a player, and a URL on the
-  line under text, or a `[name](url)` link, as a link. In steps given elsewhere, each picture goes
-  at the start of the step it shows, never on the line with the number: that line holds the number
-  and one short clause naming what the picture shows, the picture follows on its own line under it,
-  indented to the step, and the step's text comes after the picture. Write the body back with `gh pr
-  edit`.
+  line under text, or a `[name](url)` link, as a link. Under the player stands a line of its own
+  that downloads the video, the word Download, the file's name, a colon and the same attachment URL
+  as a link whose text is the whole address, as in `Download video-fi.mp4: [<URL>](<URL>)`: GitHub's
+  player offers no download, and in a private repository the address it plays expires minutes after
+  the page loads, while the attachment URL stays valid for everyone with access. In steps given
+  elsewhere, each picture goes at the start of the step it shows, never on the line with the number:
+  that line holds the number and one short clause naming what the picture shows, the picture follows
+  on its own line under it, indented to the step, and the step's text comes after the picture. Write
+  the body back with `gh pr edit`.
 - Redo the pairs after every push that changes what is on screen, the way the prompts block is
   refreshed, so no reviewer judges a stale picture, then rebuild the review page, and record the
   video again where it shows the change, its new URL in place of the old one.

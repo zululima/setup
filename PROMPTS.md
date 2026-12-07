@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add an on-demand rule for estimates of the user's own work
+## Put a download link under each video in a PR body
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**14.**
+> why cant i download the fi video from github easily
+
+Reply: GitHub shows a video in a pull request's text as a player with no download link, and in this private repository its address expires 5 minutes after the page loads. The Finnish video is already on your Mac in [a folder].
+
+**15.** (answer to: should pull request videos get a download link from now     on?)
+> Yes, add links
+
+## Add an on-demand rule for estimates of the user's own work
+
+2026-12-07, commit [ab78fb0](https://github.com/zululima/setup/commit/ab78fb013bf6856a2b8b4d8fdfb8dae6c491a4c4), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > also next time give estimates the way i work with claude code. this
