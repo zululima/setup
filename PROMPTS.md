@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pages: ask about past work from what the page shows
+## Check each repository for a sign-off before its commit
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [c606e93](https://github.com/zululima/setup/commit/c606e93bea106ee97172a678e91cd6d98935f932).
+
+## pages: ask about past work from what the page shows
+
+2026-12-07, commit [9a6043c](https://github.com/zululima/setup/commit/9a6043c021aed0a59d6ff563d02129ded32c2c16), model claude-opus-5-5, effort xhigh.
 
 **7.**
 > [an answer about training sets left out]
