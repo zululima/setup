@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat: let Claude delete leftover GitHub branches through a guard
+## fix: leave teammates' branches to them in delete-leftover-branch.sh
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**20.** (answer to: which exception shall I set up for deleting leftover branches?) Quoted under [57418e5](https://github.com/zululima/setup/commit/57418e54b28e05baf4fd5d54fcbbb0b4a8a890c3).
+
+## feat: let Claude delete leftover GitHub branches through a guard
+
+2026-12-07, commit [57418e5](https://github.com/zululima/setup/commit/57418e54b28e05baf4fd5d54fcbbb0b4a8a890c3), model claude-opus-5-5, effort xhigh.
 
 **19.**
 > cant  i add an exception so you can delete leftover branches behalf

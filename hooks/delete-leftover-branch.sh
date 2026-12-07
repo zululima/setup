@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 
 # Deletes branches on a repository's origin remote that were the head of a
-# closed or merged pull request, only when nothing would be lost, by the test
-# git-prune-gone-branches.sh applies to local branches: every commit, or a
-# patch-equivalent one, is already on the base remote's default branch or in
-# such a pull request, whose head GitHub keeps. It refuses the default branch,
-# a protected branch, a branch with an open pull request and any branch a pull
-# request was ever made into. Deleted names and hashes go to
-# claude-code-deleted-remote-branches.log in the git directory, with the push
-# that brings each one back.
+# closed or merged pull request opened by the account gh is signed in to, only
+# when nothing would be lost, by the test git-prune-gone-branches.sh applies
+# to local branches: every commit, or a patch-equivalent one, is already on
+# the base remote's default branch or in such a pull request, whose head
+# GitHub keeps. It refuses the default branch, a protected branch, a branch
+# with an open pull request and any branch a pull request was ever made into.
+# Deleted names and hashes go to claude-code-deleted-remote-branches.log in
+# the git directory, with the push that brings each one back.
 #
 #   delete-leftover-branch.sh [-C <repo>] [--dry-run] <branch>...
 #
@@ -77,6 +77,8 @@ github_slug() {
 base_slug="$(github_slug "$base_remote")" || base_slug=""
 head_slug="$(github_slug origin)" || head_slug=""
 gh_api() { GH_PROMPT_DISABLED=1 gh api "$@" 2>/dev/null; }
+me="$(gh_api user --jq .login)"
+[ -n "$me" ] || { printf 'cannot tell the GitHub account gh is signed in to\n' >&2; exit 2; }
 
 plural() { [ "$1" -eq 1 ] && printf '%s' "$2" || printf '%s' "$3"; }
 
@@ -98,7 +100,7 @@ unmatched() {
 # Prints "delete<TAB>reason" or "keep<TAB>reason" for one branch on origin.
 judge() {
   local name="$1" hash="$2"
-  local prs state merged pr_hash number kind left note="" protected slug bases
+  local prs state merged pr_hash number author kind left note="" protected slug bases
   if [ "$name" = "$default_branch" ] || [ "$name" = "$origin_default" ]; then
     printf 'keep\tthe default branch\n'
     return
@@ -130,7 +132,7 @@ judge() {
     fi
   done
   prs="$(gh_api -X GET "repos/$base_slug/pulls" -f state=all -f per_page=20 -f "head=${head_slug%%/*}:$name" \
-    --jq '.[] | "\(.state)\t\(.merged_at != null)\t\(.head.sha)\t\(.number)"')" || {
+    --jq '.[] | "\(.state)\t\(.merged_at != null)\t\(.head.sha)\t\(.number)\t\(.user.login)"')" || {
     printf 'keep\tpull request lookup failed\n'
     return
   }
@@ -138,9 +140,14 @@ judge() {
     printf 'keep\tno pull request found\n'
     return
   fi
-  while IFS="$(printf '\t')" read -r state merged pr_hash number; do
+  while IFS="$(printf '\t')" read -r state merged pr_hash number author; do
     if [ "$state" = open ]; then
       printf 'keep\topen pull request #%s\n' "$number"
+      return
+    fi
+    # A teammate's branch is theirs to delete, even when nothing would be lost.
+    if [ "$author" != "$me" ]; then
+      printf 'keep\tpull request #%s by %s\n' "$number" "$author"
       return
     fi
   done <<PRS
@@ -154,7 +161,7 @@ PRS
     printf 'delete\tpatches on %s/%s\n' "$base_remote" "$default_branch"
     return
   fi
-  while IFS="$(printf '\t')" read -r state merged pr_hash number; do
+  while IFS="$(printf '\t')" read -r state merged pr_hash number author; do
     kind=closed
     [ "$merged" = true ] && kind=merged
     if ! fetch_pr_head "$number" "$pr_hash"; then
