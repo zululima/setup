@@ -6,7 +6,9 @@
 # asked nothing, no background work is in flight and the working directory is
 # on its repository's default branch, or on another that this session never
 # worked on, it sends the turn back once. A shared checkout can sit on a peer
-# session's branch while this one only reads or triages issues. The box call is
+# session's branch while this one only reads or triages issues. A turn with no
+# box call, as in a session without the wrap_up tool, counts as asking nothing
+# when the last line of its closing message is no question. The box call is
 # read from the transcript, whose format Claude Code does not document, so a
 # change there makes this hook quietly pass.
 
@@ -44,20 +46,56 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
   [inputs | fromjson? // empty] as $lines
   | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
      | last) as $turn
-  | ([$lines[$turn:][] | select(.type == "assistant") | .message.content[]?
-      | select(.type == "tool_use" and .name == $box)] | last) as $call
+  | [$lines[$turn:][] | select(.type == "assistant") | .message.content[]?] as $out
+  | ([$out[] | select(.type == "tool_use" and .name == $box)] | last) as $call
+  | ([$out[] | select(.type == "text") | .text] | last // "") as $text
+  | ([$out[] | select(.type == "tool_use" and (.name | endswith("archive_session")))]
+     | length) as $archived
   | ([$lines[] | select(.type == "assistant") | .message.content[]?
       | select(.type == "tool_use" and .name == "Skill" and (.input.skill? // "") == "gm")]
      | length) as $gm
-  | if $call != null
-      and (($call.input.ask // "") | tostring | length) == 0
-      and (($call.input.actions // []) | length) == 0
-    then (if $gm > 0 then "gm" else "plain" end)
+  | (if $gm > 0 then "gm" else "plain" end) as $who
+  | if $call != null then
+      (if (($call.input.ask // "") | tostring | length) == 0
+          and (($call.input.actions // []) | length) == 0
+       then "\($who) box" else empty end)
+    elif $archived == 0 and ($text | test("\\S"))
+      and (($text | split("\n") | map(select(test("\\S"))) | last)
+           | test("\\?[*_`)\\s]*$") | not)
+    then "\($who) line"
     else empty end
 ' "$transcript" 2>/dev/null)"
 [ -n "$kind" ] || exit 0
 
-if [ "$kind" = gm ]; then
+if [ "$kind" = "gm line" ]; then
+  echo "The closing message ends with no question. A gm session with no job offer and no other \
+question open asks whether to archive it, since the steps of its Next list are the user's day and \
+keep it open no longer. With no wrap_up call, the message's last line is the next-step box: write \
+the closing message again in full, ending with that question alone on its last line, after Prompt \
+feedback, where the app draws its buttons, Archive as the first answer, and call wrap_up with it \
+first where the session has that tool. It never archives itself, also after it started a session, \
+and never asks whether the day's steps are done." >&2
+  exit 2
+fi
+
+if [ "$kind" = "plain line" ]; then
+  echo "The closing message ends with no question and no background work is in flight. With no \
+wrap_up call, the message's last line is the next-step box: write the closing message again in \
+full, ending with its question alone on its last line, after Prompt feedback, where the app draws \
+its buttons, and call wrap_up with it first where the session has that tool. When nothing is left \
+for the user or the session to do, its PRs merged or closed, that question asks whether to archive \
+the session, Archive as the first answer. A spawner, a session that handed its task to another or \
+started the next job's session with nothing else left, asks nothing: when every call of the \
+hand-over returned without an error, call archive_session with self now, as the turn's last call, \
+and write nothing more. When something is still left, such as an open PR, name it in a last \
+message instead. Work of the session's own that needs no answer, such as a mirrored edit not yet \
+committed, is no such thing: do it now. When the user's answer is left, the question asks it, the \
+session's pick first. When a step the user takes is left, the question asks whether it is done, \
+Done first." >&2
+  exit 2
+fi
+
+if [ "$kind" = "gm box" ]; then
   echo "The next-step box asked nothing. A gm session with no job offer and no other question \
 open asks whether to archive it, since the steps of its Next list are the user's day and keep it \
 open no longer: call wrap_up again now with that question, Archive as its first button, a reply \

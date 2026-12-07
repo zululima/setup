@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Remove an uninstalled app's Dock tile in the same turn
+## archive-when-done: read the last line when no box ran
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> why no archive prompt
+
+## Remove an uninstalled app's Dock tile in the same turn
+
+2026-12-07, commit [152cf42](https://github.com/zululima/setup/commit/152cf42e7cc946ff48436a26d694cbe9c622c621), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > why is there microsoft edge at the bottom bar. remove it
