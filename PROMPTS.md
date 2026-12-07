@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Drop the PR review page everywhere and remove its builder
+## Show the gear while a session's queued jobs wait
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> [a go to queue a training job left out]
+
+**6.**
+> shouldnt this session have cog icon
+
+Reply: This session has no gear because none of its own background work is running. The Gemma jobs wait in the training queue's launchd job, outside the session. Nothing changed this turn.
+
+**7.** (answer to: should a session show the gear while jobs it queued wait for the lid?)
+> Yes, add it
+
+## Drop the PR review page everywhere and remove its builder
+
+2026-12-07, commit [8a10767](https://github.com/zululima/setup/commit/8a10767259560455b341dde9594f4e972f80ffa7), model claude-opus-5-5, effort xhigh.
 
 **27.** Quoted under [0880a34](https://github.com/zululima/setup/commit/0880a34c4eb211a4eca6c43c10b5ca21193e27a5).
 

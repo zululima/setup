@@ -222,8 +222,9 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
   else t.retryAt = now + RETRY
 }
 
-const markOf = (t: Titled, now: number, waiting: Set<string>) => {
-  if (t.isOwn ? isWaiting : waiting.has(t.sessionId)) return GEAR
+const markOf = (t: Titled, now: number, waiting: Set<string>, queued: Set<string>) => {
+  const isQueued = queued.has(t.sessionId) && !(t.isOwn && isBusy)
+  if ((t.isOwn ? isWaiting : waiting.has(t.sessionId)) || isQueued) return GEAR
   const left = (t.isOwn ? (usage?.coldAt ?? 0) : t.coldAt) - now
 
   return t.isOwn && isBusy && left < 60_000 ? FIRE : warmth(left)
@@ -234,15 +235,17 @@ const markOf = (t: Titled, now: number, waiting: Set<string>) => {
 // cold. This session's own is warm while a turn runs, before the transcript
 // shows when it goes cold.
 // A gear stands for both while a session's turn has ended with background work
-// in flight, never for a session it started. One pass at a time, so two never
+// in flight, or between its turns while a job it queued outside it waits or
+// runs, never for a session it started. One pass at a time, so two never
 // rename the same session.
 const retitle = ($: EngineInterface) =>
   (titling = titling.then(async () => {
     const now = await $.clock.now()
     const waiting = await waitingSessions($, now)
+    const queued = await queuedSessions($)
     if (!isBusy) isWaiting = waiting.has(await $.session.id())
     for (const t of titled.values()) {
-      const mark = markOf(t, now, waiting)
+      const mark = markOf(t, now, waiting, queued)
       if (t.source !== 'user' && !t.title.startsWith(`${mark} `) && t.retryAt <= now) await rename($, t, mark, now)
     }
   }).catch(() => undefined))
@@ -401,6 +404,32 @@ const waitingSessions = async ($: EngineInterface, now: number) => {
   const isFresh = (e: (typeof entries)[number]) => now - e.mtimeMs < STALE && (e.name !== id || e.mtimeMs >= loadedAt)
 
   return new Set(entries.filter(isFresh).map(e => e.name))
+}
+
+// A queue outside the sessions, such as fine-tune-queue, writes a file under
+// usage-queued for each job a session adds, named for the session's id and the
+// job and holding the path of the job's file, which the queue moves away once
+// the job is done. A file whose path is gone is emptied, as usage-waiting's are.
+let queuedDir: string | undefined
+
+const queuedSessions = async ($: EngineInterface) => {
+  if (queuedDir === undefined) {
+    const dir = await configDir($)
+    queuedDir = dir === undefined ? '' : `${dir}/usage-queued`
+  }
+  const queued = new Set<string>()
+  if (!queuedDir || titled.size === 0) return queued
+
+  for (const e of await $.fs.list(queuedDir).catch(() => [])) {
+    if (e.kind !== 'file') continue
+    const marker = `${queuedDir}/${e.name}`
+    const job = (await $.fs.read(marker).catch(() => '')).trim()
+    const isThere = job ? await $.fs.exists(job).catch(() => undefined) : undefined
+    if (isThere) queued.add(e.name.split('.')[0] ?? '')
+    else if (isThere === false) await $.fs.write(marker, '').catch(() => undefined)
+  }
+
+  return queued
 }
 
 // The desktop app rewrites its index of archived sessions on each archive, just
@@ -699,7 +728,7 @@ export const register: Register = on => {
     if (!isSelf && !t) return next(e)
 
     const now = await $.clock.now()
-    const mark = t ? markOf(t, now, await waitingSessions($, now)) : FIRE
+    const mark = t ? markOf(t, now, await waitingSessions($, now), await queuedSessions($)) : FIRE
     const title = `${mark} ${bare(e.title)}`
     const renamed = await next({ ...e, title })
     if (t && renamed.deny === undefined && renamed.isError !== true) t.title = title

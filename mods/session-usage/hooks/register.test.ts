@@ -522,6 +522,7 @@ test('marks a title with a gear while its file under usage-waiting is fresh', as
     return { value: undefined }
   })
   on('fs.list', ($, e) => {
+    if (e.path === '/config/usage-queued') return { value: [] }
     expect(e.path).toBe(dir)
     const entries = [...files].filter(([path]) => path.startsWith(`${dir}/`))
     return {
@@ -582,6 +583,86 @@ test('marks a title with a gear while its file under usage-waiting is fresh', as
   await clock.advance(30_000)
   expect(titles()).toEqual([`${FIRE} 28m This work`, `${FIRE} 58m Store status`])
   expect(files.get(own)?.text).toBe('')
+})
+
+test('marks a title with a gear while a job its session queued is in the queue', async ($, on) => {
+  const records = new Map([
+    [record('own'), { title: 'This work', titleSource: 'auto' }],
+    [record('store'), { title: 'Store status', titleSource: 'tool' }],
+  ])
+  const dir = '/config/usage-queued'
+  const jobs = new Set(['/queue/1-train.job', '/queue/2-score.job'])
+  const markers = new Map([
+    [`${dir}/abc.1-train`, '/queue/1-train.job\n'],
+    [`${dir}/def.2-score`, '/queue/2-score.job\n'],
+  ])
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CONFIG_DIR: '/config' })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next')
+      return ran(
+        `${titleRow(0, 'This work', 'own', 'own', 'auto', 'abc')}\n` +
+          `${titleRow(NOW + 3_600_000, 'Store status', 'title', 'store', 'tool', 'def')}\n`,
+      )
+    if (e.argv[1] === '--status') return warmFor(30)
+    return ran('')
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.stat', () => ({ value: { kind: 'file', size: 4, mtimeMs: NOW - 600_000, isLink: false } }))
+  on('fs.write', ($, e) => {
+    if (markers.has(e.path)) markers.set(e.path, e.text)
+    return { value: undefined }
+  })
+  on('fs.list', ($, e) => {
+    if (e.path !== dir) return { value: [] }
+    return {
+      value: [...markers].map(([path, text]) => ({
+        name: path.slice(dir.length + 1),
+        kind: 'file' as const,
+        size: text.length,
+        mtimeMs: NOW,
+        isLink: false,
+      })),
+    }
+  })
+  on('fs.exists', ($, e) => ({ value: jobs.has(e.path) }))
+  on('fs.read', ($, e) => {
+    const marker = markers.get(e.path)
+    if (marker !== undefined) return { value: marker }
+    const found = records.get(e.path)
+    return found ? { value: JSON.stringify(found) } : { deny: 'missing' }
+  })
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+    const { session_id: id, title } = e.args as { session_id: string; title: string }
+    const path = `/me/sessions/org/account/${id}.json`
+    records.set(path, { ...records.get(path)!, title, titleSource: 'tool' })
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+
+  const titles = () => ['own', 'store'].map(id => records.get(record(id))?.title)
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()).toEqual([`${GEAR} This work`, `${GEAR} Store status`])
+
+  // A turn of its own keeps the cache warm meanwhile.
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(1)
+  expect(titles()).toEqual([`${FIRE} 29m This work`, `${GEAR} Store status`])
+  await $.turn.complete({ ...TURN, turnId: 't1' })
+  await clock.advance(1)
+  expect(titles()).toEqual([`${GEAR} This work`, `${GEAR} Store status`])
+
+  // The queue moves a finished job away, and its file is emptied.
+  jobs.delete('/queue/2-score.job')
+  await clock.advance(15_000)
+  expect(titles()).toEqual([`${GEAR} This work`, `${FIRE} 59m Store status`])
+  expect(markers.get(`${dir}/def.2-score`)).toBe('')
 })
 
 test('tries a rename the app declines again ten minutes later', async ($, on) => {
