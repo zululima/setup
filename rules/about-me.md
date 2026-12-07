@@ -113,6 +113,15 @@
   an edit never run. Before the ask, and again after every edit, the tool a test with the user's input
   depends on runs end to end with each event path firing at least once, such as by a click the
   session waits for over the window under test.
+- A microphone of the user's comes on only after the user says yes to it: "Yes, add the rule"
+  [2026-12-07], the answer to "Should sessions ask you before they turn on the Mac's microphone?",
+  asked after a session testing a voice call joined a room from an app on the Mac in the middle of a
+  turn and the menu bar's orange microphone lit up while the user was chatting elsewhere. Claude's
+  reading: a step that turns on a microphone on any of the user's devices, such as joining a call or
+  voice room, starting a recording or running a speech test, is asked about first in the next-step
+  box, also inside a task the user already said go to and in a test whose result a log shows. The
+  question names the app, what the microphone is for and how long it stays on or how many joins it
+  covers, the yes covers only that, and the reply after it says whether the microphone is off again.
 
 Background on identity, family, health, money, education, work, projects, devices and interests is
 in `~/.claude/about-me/profile.md`, which no session loads on its own. Read it when a request is

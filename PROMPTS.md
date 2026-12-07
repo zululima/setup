@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have a gm session ask whether to archive once nothing waits on it
+## about-me: ask before turning on a microphone
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> why is this cucked again
+
+Reply: The orange mic in your menu bar was [an app of the user's] on the Mac. The [app's] voice-call session joined its voice room from 08:54:50 to 08:55:21 to chase a failed iPhone join. Nothing is broken. That session is still testing and may turn the mic on again.
+
+**2.** (answer to: should sessions ask you before they turn on the Mac's microphone?)
+> Yes, add the rule
+
+## Have a gm session ask whether to archive once nothing waits on it
+
+2026-12-07, commit [7669e2c](https://github.com/zululima/setup/commit/7669e2c4c5ee3a5b87aa72d5ff4689b2240085c8), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > why no cmd enter ask archive
