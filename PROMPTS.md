@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Ask to archive when the checkout sits on another session's branch
+
+2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [27b102b](https://github.com/zululima/setup/commit/27b102be9389750bc51481b956fdba27e2348237).
+
+**2.**
+> [an answer about a downstream project left out]
+
+**3.**
+> and why pray tell did you not cmd enter ask me to arhive
+
 ## Publish shopping, drafts and helper rules without private details
 
-2026-12-06, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-06, commit [55ea153](https://github.com/zululima/setup/commit/55ea1539ad289495aec56d933c50c0b7d1c5f20b), model claude-opus-5-5, effort xhigh.
 
 **15.**
 > why is that file not in git. [a go on a basket change left out]

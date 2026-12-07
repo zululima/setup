@@ -4,9 +4,11 @@
 # asks in its next-step box whether to archive it, and a spawner, which handed
 # its task to another session, archives itself. When the turn's next-step box
 # asked nothing, no background work is in flight and the working directory is
-# on no branch but its repository's default one, it sends the turn back once.
-# The box call is read from the transcript, whose format Claude Code does not
-# document, so a change there makes this hook quietly pass.
+# on its repository's default branch, or on another that this session never
+# worked on, it sends the turn back once. A shared checkout can sit on a peer
+# session's branch while this one only reads or triages issues. The box call is
+# read from the transcript, whose format Claude Code does not document, so a
+# change there makes this hook quietly pass.
 
 set -u
 
@@ -22,7 +24,18 @@ cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
 if [ -n "$cwd" ] && branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>/dev/null)"; then
   default="$(git -C "$cwd" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
   default="${default#origin/}"
-  [ -z "$default" ] || [ "$branch" = "$default" ] || exit 0
+  if [ -n "$default" ] && [ "$branch" != "$default" ]; then
+    jq -Rn -e --arg cwd "$cwd" '
+      [inputs | fromjson? // empty | select(.type == "assistant") | .message.content[]?
+       | select(.type == "tool_use")
+       | select(
+           ((.name == "Edit" or .name == "Write" or .name == "NotebookEdit")
+             and ((.input.file_path // .input.notebook_path // "") | startswith($cwd + "/")))
+           or (.name == "Bash" and ((.input.command // "")
+             | test("git[^|;&]* (commit|push|switch|merge|rebase)|gh pr (create|edit|merge|checkout)"))))]
+      | length > 0
+    ' "$transcript" >/dev/null 2>&1 && exit 0
+  fi
 fi
 
 # A session that loaded the gm skill, the morning routine, passes in every turn:
