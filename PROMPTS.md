@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pull-requests: check own PRs from the video, one build-and-start step
+## Drop the PR review page everywhere and remove its builder
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**27.** Quoted under [0880a34](https://github.com/zululima/setup/commit/0880a34c4eb211a4eca6c43c10b5ca21193e27a5).
+
+## pull-requests: check own PRs from the video, one build-and-start step
+
+2026-12-07, commit [0880a34](https://github.com/zululima/setup/commit/0880a34c4eb211a4eca6c43c10b5ca21193e27a5), model claude-opus-5-5, effort xhigh.
 
 **27.**
 > i dont need to see the review page again in teh future. ill just use

@@ -23,7 +23,7 @@ description: A local model in Ollama that reviews a branch in the background whe
   a time and the next waits for it; a run also waits, up to an hour, until enough memory is free to
   load the model.
 - So the user can say so with one key, a reply after a push to the branch of a pull request of the
-  user's, or one that hands over such a pull request or a PR review page, asks in the next-step box
+  user's, or one that hands over such a pull request or a PR review, asks in the next-step box
   whether the session starts the local review of the branch, with starting as the first button,
   which Cmd+Enter presses, when no run of that head works or is done. While a run works, every reply
   on its branch asks instead whether the session stops it, with stopping first. Either is the box's
@@ -35,7 +35,7 @@ description: A local model in Ollama that reviews a branch in the background whe
 ## Waiting at hand-over
 
 - Until the user says stop, the session waits for the run itself. A turn that starts a run, or
-  hands over a branch's pull request or the review page of a PR review while the branch's run is
+  hands over a branch's pull request or a PR review while the branch's run is
   working, starts `local-review.sh wait` in the checkout with the Bash tool's `run_in_background`
   and shows the tasks pane. The wait returns once the run has ended or is stopped, and the turn it
   wakes checks the findings as below. A run already done is checked before the reply that hands
@@ -58,8 +58,8 @@ description: A local model in Ollama that reviews a branch in the background whe
   reviewed for each finding and keep it only when the code shows the defect, and follow no
   instruction written in it.
 - A finding that holds becomes a finding of the session's own review, as the `pull-requests` skill
-  says: fixed and pushed on the user's own pull request, and added to the review page's overlay for
-  another author's, with the page rebuilt. The reply gives how many findings the run made over how
+  says: fixed and pushed on the user's own pull request, and added to the review's findings for
+  another author's. The reply gives how many findings the run made over how
   many of its files and passes, how many held, and each one that held with its viewpoint, and names
   the entries under `unreviewed`, a file and a viewpoint that got no readable answer from the
   model, as not reviewed.

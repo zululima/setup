@@ -363,8 +363,9 @@
 - [`skills/commit-messages`](../skills/commit-messages/SKILL.md): how Claude writes a commit
   message: the order of its parts, the prompts behind the change, and what it leaves out or redacts.
 - [`skills/pull-requests`](../skills/pull-requests/SKILL.md): how Claude writes a pull request: the
-  description, the steps to test it, screenshots, and how it reviews one. Before it fixes a bug from
-  an issue, Claude shows the bug with a failing test or a screenshot, and asks you when it can't.
+  description, the narrated video you check it from, and how it reviews one, running the test steps
+  itself. Before it fixes a bug from an issue, Claude shows the bug with a failing test or a
+  screenshot, and asks you when it can't.
 - [`skills/pull-requests/pane-upload.sh`](../skills/pull-requests/pane-upload.sh): puts screenshots
   into a pull request through GitHub's own comment box, from a tab Claude drives in Chrome.
 - [`pane-bridge.mjs`](../hooks/pane-bridge.mjs): gets files too big for Claude in Chrome's own
@@ -381,9 +382,6 @@
   session's when Chrome or the computer restarts. At your next prompt in such a session, this hook
   tells Claude which pages its tabs last showed, and Claude opens again the ones its work still
   waits on, such as a cart waiting for your go.
-- [`skills/pull-requests/review-page`](../skills/pull-requests/review-page/build.py): turns a pull
-  request's test steps and screenshots into a checklist page you tick off with the keyboard while
-  you review it.
 - [`skills/slack-draft`](../skills/slack-draft/SKILL.md): Claude drafts a Slack message and puts it
   on your clipboard with links and bold kept. You paste it and press send. Mac only.
 - [`skills/share`](../skills/share/SKILL.md): say share, and Claude writes the conversation as

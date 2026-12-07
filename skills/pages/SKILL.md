@@ -1,6 +1,6 @@
 ---
 name: pages
-description: Pages and documents read in a browser, such as an HTML page, a schedule, a project's README, CLAUDE.md or docs, a Markdown doc on GitHub or a PR's review page: where they go, the one-screen check at 1440x730, answers folded under questions and warnings of a known date. Load before making or changing such a page or document.
+description: Pages and documents read in a browser, such as an HTML page, a schedule, a project's README, CLAUDE.md or docs or a Markdown doc on GitHub: where they go, the one-screen check at 1440x730, answers folded under questions and warnings of a known date. Load before making or changing such a page or document.
 ---
 
 # Pages
@@ -12,7 +12,7 @@ description: Pages and documents read in a browser, such as an HTML page, a sche
 - A page meant to be taken in at a glance, such as a schedule, a roadmap, a status page or a whole
   README, fits one MacBook screen without scrolling: a table or columns in place of a long list, and
   one line per row or bar. Check it, and every other page a session makes for the user to open in a
-  browser, such as a PR's review page, with a viewport screenshot at 1440x730, about the browser
+  browser with a viewport screenshot at 1440x730, about the browser
   area of a 13-inch MacBook Air, taken as the page first opens, unscrolled, with the site's own
   header above the content, never after scrolling the content into view and never with a taller or
   full-page one alone. In Claude in Chrome, whose `resize_window` sizes the whole window, that is

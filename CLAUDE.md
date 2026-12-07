@@ -132,10 +132,10 @@ apply to one repository belong in that repository's project memory.
   one still joins dependent commands with `&&`. A command that a sentence describes rather than asks
   the reader to run, such as a note that `gh pr create --body-file` replaces the template, stays
   inline.
-- A step in a list is no exception, and the test steps of a PR's review page are where this slips:
-  the fenced block goes under the step, indented to it, not inline in the step's sentence. A step
-  that tells the reader to do something a command does, such as "recreate the database" or "restart
-  the container", gives that command in a block, never a description of it, and an alternative ("or
+- A step in a list is no exception, and the test steps for a PR are where this slips: the fenced
+  block goes under the step, indented to it, not inline in the step's sentence. A step that tells
+  the reader to do something a command does, such as "recreate the database" or "restart the
+  container", gives that command in a block, never a description of it, and an alternative ("or
   recreate X instead") gets its own block or is left out.
 - Answer first, then only what changes what the reader does next, then stop. No recap, no "check by
   hand" section, no command to check later how something turned out or to redo a fix should it come
@@ -282,17 +282,17 @@ apply to one repository belong in that repository's project memory.
   from the user, such as someone in a Slack thread who asked to be told when the work is done, makes
   such a step, linked to the message they wrote, its `thread_ts` and `cid` included. An address the
   reader only reads, such as the page that should now open, stays inline. A local web page, PDF,
-  image or sound the user opens or uploads, such as a PR's review page or a PDF or picture in
-  `~/Downloads`, gets its `file://` address in a `text` block of its own to paste into Firefox,
-  never an `open`, `open -a Firefox` or `open -R` command, which plays a sound in Apple Music.
-  Sounds to compare go on one HTML page with a player each. Any other file in the session's folders
-  that the reader opens gets a Markdown link to its path, which the app opens on a click. Any other
-  file outside them, such as a spreadsheet in `~/Downloads`, gets the command that opens it in its
-  default app, `open` with its full `~` path, or in a named app, such as `code`, in a `bash` block
-  of its own, whose Run button opens it. A file outside the session's folders is never sent with
-  SendUserFile or linked, a `file://` or an app-scheme link, such as `vscode://`, included, since
-  the app's side pane, where a click on either lands, opens only the session's folders and asks the
-  user to add the folder instead, and the user adds none for this.
+  image or sound the user opens or uploads, such as a PDF or picture in `~/Downloads`, gets its
+  `file://` address in a `text` block of its own to paste into Firefox, never an `open`, `open -a
+  Firefox` or `open -R` command, which plays a sound in Apple Music. Sounds to compare go on one
+  HTML page with a player each. Any other file in the session's folders that the reader opens gets a
+  Markdown link to its path, which the app opens on a click. Any other file outside them, such as a
+  spreadsheet in `~/Downloads`, gets the command that opens it in its default app, `open` with its
+  full `~` path, or in a named app, such as `code`, in a `bash` block of its own, whose Run button
+  opens it. A file outside the session's folders is never sent with SendUserFile or linked, a
+  `file://` or an app-scheme link, such as `vscode://`, included, since the app's side pane, where a
+  click on either lands, opens only the session's folders and asks the user to add the folder
+  instead, and the user adds none for this.
 
 ## Prompt feedback
 
@@ -576,15 +576,15 @@ apply to one repository belong in that repository's project memory.
   pick, which Cmd+Enter presses, and its second the other answer, or of several the likeliest. With
   more than two, the closing message also letters them all, the pick first as `a` and marked
   recommended, each with what it costs, and the user types a letter or their own words. Those
-  letters end that message under a heading of their own, after everything but a review page's
-  address and Prompt feedback, never inside a section on something else, such as a finding, where it
-  hides. A reply asks one question, the box's: of several open ones it asks the one that holds up
-  the most work, and each other waits for the reply after an answer, which asks it. Work that does
-  not hang on the answer is done first, and nothing that does is built before it comes. A draft to
-  confirm, such as issue titles or a message, stands in that message item by item, never in a
-  next-step box question that points at the reply above, which the box hides. Every question, in the
-  box, on a page or in the text, puts its choice in plain words, such as "share them?" or "keep them
-  out of Slack?", never as a double negative such as "leave them unshared?".
+  letters end that message under a heading of their own, after everything but Prompt feedback, never
+  inside a section on something else, such as a finding, where it hides. A reply asks one question,
+  the box's: of several open ones it asks the one that holds up the most work, and each other waits
+  for the reply after an answer, which asks it. Work that does not hang on the answer is done first,
+  and nothing that does is built before it comes. A draft to confirm, such as issue titles or a
+  message, stands in that message item by item, never in a next-step box question that points at the
+  reply above, which the box hides. Every question, in the box, on a page or in the text, puts its
+  choice in plain words, such as "share them?" or "keep them out of Slack?", never as a double
+  negative such as "leave them unshared?".
 - Software outside the project is installed only with the user's yes. Before an install, say in a
   line what the tool is and why it is needed. Ask rules in `settings.json` then prompt for `brew`,
   `pipx`, `uv tool`, `npm -g`, `cargo`, `go` and `gem` installs in every permission mode,

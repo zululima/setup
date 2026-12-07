@@ -1,6 +1,6 @@
 ---
 name: pull-requests
-description: Procedures for a pull request: the bug shown first, body, How to verify, review page, merge, pictures and issues, and the About settings of the user's repository. Load before starting work on an issue, and before opening, editing, reviewing or merging a PR, writing its test steps, capturing pictures for one, opening a GitHub issue or changing one's body or assignees, or creating or publishing a repository of the user's.
+description: Procedures for a pull request: the bug shown first, body, How to verify, reviews, merge, pictures and issues, and the About settings of the user's repository. Load before starting work on an issue, and before opening, editing, reviewing or merging a PR, writing its test steps, capturing pictures for one, opening a GitHub issue or changing one's body or assignees, or creating or publishing a repository of the user's.
 ---
 
 # Pull requests
@@ -196,8 +196,8 @@ GitHub.
   neither leaves the section out. The session works out the steps and runs them itself, and the user
   checks the PR from its video, with no review page. The rest of this section holds for those steps,
   for steps given in chat and for checking the steps of a PR another author opened.
-- Test steps for a change under review, on its review page or given in chat, end with the last
-  check. No step switches the checkout back to the branch it was on before: the next review's
+- Test steps for a change under review, the ones the session runs or gives in chat, end with the
+  last check. No step switches the checkout back to the branch it was on before: the next review's
   checkout replaces the branch anyway, and where to go next is the reader's call. Automated checks
   come first, the verify command and then end to end, and the manual pass comes last, unless the
   user says otherwise: a failing spec shows before the slow part, and end to end never follows the
@@ -219,9 +219,8 @@ GitHub.
   on the same port inside and outside its container, so the address the output prints is the one the
   reader opens, and no step tells the reader to ignore an address the terminal prints.
 - A session that works in a worktree of its own detaches it from the PR's branch, with `git switch
-  --detach` there, before the reply that hands over the steps or the review page: git refuses to
-  switch the reader's checkout to a branch another worktree holds, so the first step fails.
-  `build.py` checks this and exits 1, naming the command, while a worktree still holds the branch.
+  --detach` there, before the reply that hands over the steps or the PR: git refuses to switch the
+  reader's checkout to a branch another worktree holds, so the first step fails.
 - A command step that runs for minutes, such as the second, ends after its subshell with a
   notification that says how the run went and brings the reader's terminal to the front when
   clicked, so the reader can work elsewhere meanwhile: `(...) && m=passed || m=failed;
@@ -254,39 +253,28 @@ GitHub.
   type and uses the shortest string the seed data does not contain, checked with a search in the
   grid first. A value the reader types that is hard to keep in mind, such as a number sequence, an
   ID or a long name, goes in a `text` block of its own under the sentence that types it, so the
-  review page copies it with one key, while a short word such as `a`, `herv` or `company1` stays
-  inline. Every value the reader types stands in inline code wherever a step names it, in its
-  translation on the review page too, so it reads as data to enter and never as a word of the
-  sentence: type `a` in **Name**. Bold stays for the labels on screen alone. Every action the reader
-  takes is written down, also the ones that feel obvious: copy the address before pasting it, open
-  the new tab before pasting into it, log in again after logging out. A step never relies on
-  something the reader has not been told to do. A step that opens a page gives its full local
-  address, such as `http://localhost:3000/items`, in a `text` block of its own under the step, never
-  the page's name alone and never inline, so the reader copies it in one click instead of hunting
-  through the navigation. Steps run in the order their data needs, deletions last. A step that uses
-  a seeded record says it comes from the seed and what to type to find it. Where the screen shows a
-  stand-in, such as placeholder data, a mock or an unwired part, or a part that ignores the step's
-  input, the step says so. A limitation found while building goes into its step, not only into the
-  reply.
-- The user checks a PR of their own from its narrated video, made as Screenshots and recordings
-  says, and no session builds a review page for it. The reply of the session that opens a PR, or
-  pushes a commit that changes what a reviewer would check, gives the checks it ran with their
-  results, and no step list and no page address.
-- Each step of the page shows alone on the screen, so each explains itself: a before and after pair,
-  and a manual step that reaches a screen the PR changes, opens with two or three plain sentences on
-  what the PR changed there and why, the why taken from the issue, a tester's report or whatever the
-  change answers, before what the reader does or should see. A command step says what its check
-  proves about the change.
-- The review page is in Finnish, for the people who read it. The PR body, its steps and everything
-  else an agent reads or works from stay English, since models work best in English, unless the
-  repository's agent instructions give the PR description another language: then the summary, the
-  list of changes and the notes under them are in that language, written in it from the facts, while
-  the closing line keeps GitHub's English keyword, the only kind that closes an issue, and quoted
-  prompts stay as typed. For the steps on the page, the session writes the steps in English as
-  above, then once per build translates each step's title and text, and each finding and added step,
-  into the overlay's `fi`, as `build.py` describes, keeping commands, addresses and values in their
-  blocks as they are. The translation is only for the page: no session reads it or the page back,
-  and a later build translates the English again.
+  reader copies it with one click, while a short word such as `a`, `herv` or `company1` stays
+  inline. Every value the reader types stands in inline code wherever a step names it, so it reads
+  as data to enter and never as a word of the sentence: type `a` in **Name**. Bold stays for the
+  labels on screen alone. Every action the reader takes is written down, also the ones that feel
+  obvious: copy the address before pasting it, open the new tab before pasting into it, log in again
+  after logging out. A step never relies on something the reader has not been told to do. A step
+  that opens a page gives its full local address, such as `http://localhost:3000/items`, in a `text`
+  block of its own under the step, never the page's name alone and never inline, so the reader
+  copies it in one click instead of hunting through the navigation. Steps run in the order their
+  data needs, deletions last. A step that uses a seeded record says it comes from the seed and what
+  to type to find it. Where the screen shows a stand-in, such as placeholder data, a mock or an
+  unwired part, or a part that ignores the step's input, the step says so. A limitation found while
+  building goes into its step, not only into the reply.
+- No session builds a review page, for a PR of the user's or in a review of another author's. The
+  user checks a PR of their own from its narrated video, made as Screenshots and recordings says.
+  The reply of the session that opens a PR, or pushes a commit that changes what a reviewer would
+  check, gives the checks it ran with their results, and no step list and no page address.
+- The PR body, its steps and everything else an agent reads or works from are in English, since
+  models work best in English, unless the repository's agent instructions give the PR description
+  another language: then the summary, the list of changes and the notes under them are in that
+  language, written in it from the facts, while the closing line keeps GitHub's English keyword, the
+  only kind that closes an issue, and quoted prompts stay as typed.
 - Where someone else reviews the repository's PRs, as its project memory or the user says, the user
   still checks the change first, from its video. Before opening the PR, the session reads the
   project memory note on who reviews which PRs. The reply that opens the PR, or the first one after
@@ -320,52 +308,13 @@ GitHub.
   `unbind_pr` any other PR it reports, so the sidebar row shows the PR under review: the app keeps a
   PR the session inherited from the checkout or from the session that started it, such as the
   previous review's.
-- The steps the reader follows go on a review page, never into the reply, so they cannot drift from
-  what the PR holds. Build it with `review-page/build.py` beside this skill, run in the checkout as
-  `python3 -I ~/.claude/skills/pull-requests/review-page/build.py <owner/repo#n> --review
-  <overlay.json>`. It writes the page to `.reviews/<repo>-<n>.html` in the checkout, a folder it
-  adds to the checkout's `.git/info/exclude` so git never sees it, and it is a local file, never an
-  Artifact. The script takes any steps the PR body's How to verify? holds, as GitHub holds them,
-  embeds the PR's screenshots, downloaded with the `gh` token, and adds from the overlay the
-  review's results, its findings, the steps it adds, which are all the steps of a PR whose body
-  holds none and then stand under Steps rather than Added by the review, the pictures its `shots`
-  gives a step, and the before and after pairs, each a step with a slider whose line the reader
-  drags, or takes all the way with the arrow keys, the right one showing the after picture whole and
-  the left one the before picture, as time reads left to right, with the before and after tags at
-  the top on either side of the line, moving with it, and the tag of a picture shown whole in the
-  middle. The findings come first, as steps, so the reader can request changes before the manual
-  pass, then the pairs. A finding fixed during the review carries `fixed` with its commit and stays
-  off the page, since the reader has nothing left to do about it; the reply names the fix. A
-  result's name says in plain words what ran, such as manual steps replayed by a script, and its
-  detail is a few words, what ran on which head with what count, such as 119 of 119 on abc1234, and
-  the script refuses a longer one. The browser tab reads Review PR and the number, with a tick for
-  an icon. Checks that failed or did not run and the count of open findings go in a box above the
-  steps, and a review where all is well shows none. The page numbers its steps from 1 across all
-  sections and opens on the first step not done, so its keys work at once. Enter ticks the step and
-  moves to the next one, and Shift+Enter moves to the previous one, each scrolled to the top of the
-  window, alone on the screen with nothing of the steps before or after it in view, and a section's
-  first step brings the section's heading and note along. The up and down arrows move the same way
-  without a tick, `x` clears a tick or sets one and stays, `c` copies the step's first command or
-  address and `o` opens its screenshot. The current step lists these keys under its title, the up
-  and down arrows aside, with the arrow keys drawn as arrows rather than named, and its first block
-  says that `c` copies it, so the page has no key list of its own. The steps take the whole width of
-  the window, under the PR's name, which scrolls away, and a thin progress bar, which stays. A
-  step's screenshots are as large as the window allows: the page tries the step's text beside them
-  and under them in columns, keeps the layout that shows them largest, and leaves no room empty that
-  a larger screenshot or the text could fill. An address in a `text` block is a link on the page.
-  The ticks live in the browser's storage for that file, so a later review of the same PR rebuilds
-  the page at the same path and they stay; the session cannot read them, so the reader says how far
-  they got.
-- The reply gives the results of the verify command and the end to end run, then the findings and
-  the fixes made, and no step list of its own. Where the review ends with a review to paste, as
-  below, the findings stand only there. It ends with the PR's page on GitHub, as a link whose text
-  is the whole address, and under it the review page's `file://` address, with the full path from
-  the root, in a `text` block of its own, which the user copies into Firefox's address bar, as
-  `~/.claude/CLAUDE.md` says for every local page. The block is the last thing before Prompt
-  feedback, where the reader's eye is when they go to copy it. A reply that leaves the user nothing
-  to do on the PR, such as one that hands it to another reviewer or says the session can be
-  archived, gives the PR's page alone and no review page address: the page is for the user's own
-  pass over the steps, so its address reads as work still waiting.
+- The steps stay with the session: it runs them itself, the manual ones replayed by a script against
+  the screen, and the user goes through none of them by hand. The reply gives the results first,
+  each a few words on what ran on which head with what count, such as manual steps replayed by a
+  script, 119 of 119 on abc1234, with any check that failed or did not run named first, then the
+  findings, each fixed one with its commit, and no step list. Where the review ends with a review to
+  paste, as below, the findings stand only there. It ends with the PR's page on GitHub, as a link
+  whose text is the whole address.
 - Once no finding of a review of a PR another author opened is left open, the reply asks in its
   next-step box whether the session approves and merges it, naming any PR the merge waits on, such
   as the one that holds its base branch, unless the PR's reviews or comments name someone else to
@@ -398,39 +347,31 @@ GitHub.
   prompt there themself, it approves with no comment. While `~/.claude/hooks/no-github-posts.sh`
   refuses it, the session approves with no comment and merges, and the reply says so first, then
   gives the PR's address and the comment in a `text` block for the user to post there as a comment.
-- Where the PR's steps fall short, the overlay's `added_steps` put the fix on the page, marked as
-  added by the review: the two command steps when the PR lacks them (an empty `after` puts a step
-  before the PR's first), a step for a change the PR's steps skip, and the bug steps below. They
-  take the standing form above, from the screen, and a step that runs a command carries it in a
-  block under it. Open every picture of the PR at full size before checking its step against the
-  screen.
+- Where the PR's steps fall short, the session works out the missing ones, the two command steps
+  when the PR lacks them and a step for a change the PR's steps skip, in the standing form above,
+  from the screen, and runs them too. Open every picture of the PR at full size before checking its
+  step against the screen.
 - Before a PR is opened and in every review, check it against what people asked to change on the
   repository's PRs of the last 30 days, leaving out bots and Copilot's reviews. `gh pr list
   --state all --search 'updated:>=<date>' --json number,url,reviews` gives the review bodies, and
   `gh api --paginate 'repos/<owner>/<repo>/pulls/comments?since=<date>'` and the same with
   `issues/comments` give the inline and conversation comments. A correction counts wherever it
-  applies to what the PR changes, also one made about another page, such as where a back link
-  lands or how a field looks. Before opening, fix each miss on the branch. In a review each miss
-  is a finding that quotes the comment and links it, and the overlay's `results` carry the check,
-  with how many corrections applied and how many of those the PR follows. A correction about the How
-  to verify section is left out of a review, as the last bullet says.
+  applies to what the PR changes, also one made about another page, such as where a back link lands
+  or how a field looks. Before opening, fix each miss on the branch. In a review each miss is a
+  finding that quotes the comment and links it, and the reply's results carry the check, with how
+  many corrections applied and how many of those the PR follows. A correction about the How to
+  verify section is left out of a review, as the last bullet says.
 - Each finding carries its severity, high, medium or low. Every finding that is not low gets the
   shortest reproduction that shows it, so the reviewer can send the author back to fix it before
   reviewing anything by hand: from the stack running the PR's branch on its seed data, the fewest
   numbered steps that bring the bug out, then what happens, what should happen instead and, when the
   review found it, the code that causes it, as GitHub markdown in a fenced block under the finding,
-  in the reply and in the overlay. The reproduction is run here as written before it goes in.
-- Every bug the review finds has a step on the page where the reader sees it: an added step right
-  after the step that reaches the state, opening with "Bug (finding n):", that gives the clicks that
-  bring the bug out, then what the screen shows and what it should show instead. The finding's
-  `step` names it, so the reader can go from either to the other. The bug's step undoes any change
-  the later steps do not expect. A bug nothing on screen can show, such as a race or a path no click
-  reaches, says so in its finding.
-- A review says nothing about the PR's How to verify section, in the reply or on the page: no
-  finding, no `missed` entry and no command steps or step text written for the PR's body. Where
-  those steps fall short, the added steps above give the reader what they need without comment, and
-  the review to paste, or the reproductions where there is none, stay the one thing in the reply
-  written for the author.
+  in the reply. The reproduction is run here as written before it goes in. A bug nothing on screen
+  can show, such as a race or a path no click reaches, says so in its finding.
+- A review says nothing about the PR's How to verify section in the reply: no finding and no command
+  steps or step text written for the PR's body. Where those steps fall short, the steps the session
+  works out above cover it without comment, and the review to paste, or the reproductions where
+  there is none, stay the one thing in the reply written for the author.
 - A reply that suggests the next PR review, such as once the PR before it is merged, suggests it in
   a session of its own, never as more work in this session: a next-step box question, as the models
   skill says, and on the user's yes a `start_session` call with the whole brief. Before it suggests
@@ -462,22 +403,21 @@ GitHub.
 
 - A PR of the user's that changes what a web page shows gets a narrated video of the change, a draft
   PR too, made with the installed skill that records story videos, as its `SKILL.md` says, in the
-  turn that opens the PR. It gets no before and after pairs, which had only the review page to go
-  to, and the PR body holds no picture but the video. A manual step given in chat gets a screenshot
-  of the state it describes, so the reader sees what should happen before acting. Where no such
-  skill is installed, or the change shows only where it cannot record, such as in a phone app, a
-  recording comes only where motion is the point, or where the change is visual and the repository
-  asks for one, in its pull request template or in the agent instructions it keeps in context
-  (`AGENTS.md`, `CLAUDE.md`). A repository may keep such asks out of the template so the body
-  carries only what a reviewer reads, and they bind as much there.
+  turn that opens the PR. It gets no before and after pairs, and the PR body holds no picture but
+  the video. A manual step given in chat gets a screenshot of the state it describes, so the reader
+  sees what should happen before acting. Where no such skill is installed, or the change shows only
+  where it cannot record, such as in a phone app, a recording comes only where motion is the point,
+  or where the change is visual and the repository asks for one, in its pull request template or in
+  the agent instructions it keeps in context (`AGENTS.md`, `CLAUDE.md`). A repository may keep such
+  asks out of the template so the body carries only what a reviewer reads, and they bind as much
+  there.
 - Capture them from the local stack on fixture data with a scratch Playwright script in the
   scratchpad, on the repository's Playwright install, never a config change in the repository: one
-  PNG per side of a pair, or per manual step given in chat, named after the screen or the step, with
-  `before` or `after` in a pair's names. A recording without the video skill is a WebM made with
-  `slowMo` of about 400 ms on the browser launch and a pause of two or three seconds at every state
-  a step describes, since a Playwright run at full speed is too fast to follow. Fixture data is what
-  the project's own start command leaves, so capture on a stack that no end to end run has touched
-  since its last clean start: specs add records the reader's stack lacks.
+  PNG per manual step given in chat, named after the step. A recording without the video skill is a
+  WebM made with `slowMo` of about 400 ms on the browser launch and a pause of two or three seconds
+  at every state a step describes, since a Playwright run at full speed is too fast to follow.
+  Fixture data is what the project's own start command leaves, so capture on a stack that no end to
+  end run has touched since its last clean start: specs add records the reader's stack lacks.
 - The video has one chapter per acceptance criterion of the issue the PR closes, or per screen the
   PR changes where the issue lists none, is narrated in the language of the PR body, and is recorded
   on the same freshly started stack as the screenshots. The app's UI skill, which signs in and moves
@@ -488,17 +428,17 @@ GitHub.
   transcription model, nothing checked the narration by ear, and the reply that hands over the PR
   says so.
 - Each PNG holds only the part of the screen its step is about, such as the open dialog or the list
-  the step changes, taken with `locator.screenshot()` or a `clip`, so it stays legible at the size
-  the review page gives it. The window around that part, a dimmed backdrop, empty margins and parts
-  the step does not mention are left out. A picture already taken whole is cropped to that part with
-  `sips -c` and `--cropOffset` before it is uploaded.
-- Open every picture with Read before it is uploaded or goes into a page, and check that it shows
+  the step changes, taken with `locator.screenshot()` or a `clip`, so it stays legible at the size a
+  reply shows it. The window around that part, a dimmed backdrop, empty margins and parts the step
+  does not mention are left out. A picture already taken whole is cropped to that part with `sips
+  -c` and `--cropOffset` before it is uploaded.
+- Open every picture with Read before it is uploaded or goes into a reply, and check that it shows
   the state its step describes and nothing a freshly started stack would not show.
 - Whenever a video exists for a PR and shows what it changes, upload it to the PR in the same turn
-  it is made, without asking first: a reply never ends with one waiting for a go. The pictures and
-  the review page stay local. Upload the video through GitHub's own editor in Chrome, where the user
-  is signed in: drop the files into the PR's comment box, copy the markdown GitHub puts there, and
-  clear the box without posting. Run `~/.claude/skills/pull-requests/pane-upload.sh -C
+  it is made, without asking first: a reply never ends with one waiting for a go. The pictures stay
+  local. Upload the video through GitHub's own editor in Chrome, where the user is signed in: drop
+  the files into the PR's comment box, copy the markdown GitHub puts there, and clear the box
+  without posting. Run `~/.claude/skills/pull-requests/pane-upload.sh -C
   <checkout> push
   <file>...`. It pushes the files on a throwaway branch and prints the JavaScript to run with
   Claude in Chrome's `javascript_tool` on the PR's page, which returns the markdown and clears the
