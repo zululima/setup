@@ -96,6 +96,11 @@
   from an old one.
 - [`git-prune-gone-branches.sh`](../hooks/git-prune-gone-branches.sh): deletes old branches when no
   work would be lost, and lists the ones it kept.
+- [`delete-leftover-branch.sh`](../hooks/delete-leftover-branch.sh): lets Claude delete a branch on
+  GitHub whose pull request is closed or merged, only when no work would be lost, and never the
+  default branch, a protected one or one that pull requests go into. One allow rule for it in
+  `settings.json` lets it past auto mode, and
+  [`remote-branches.md`](../on-demand/remote-branches.md) sends a plain delete there.
 - [`git-submodule-update-after-switch.sh`](../hooks/git-submodule-update-after-switch.sh): keeps
   submodules, repos inside a repo, in step after Claude switches branch.
 
@@ -132,6 +137,7 @@
   [`forms.md`](../on-demand/forms.md), [`games.md`](../on-demand/games.md),
   [`local-stacks.md`](../on-demand/local-stacks.md), [`no-folder.md`](../on-demand/no-folder.md),
   [`notifications.md`](../on-demand/notifications.md), [`programs.md`](../on-demand/programs.md),
+  [`remote-branches.md`](../on-demand/remote-branches.md),
   [`simulators.md`](../on-demand/simulators.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
   [`training-sets.md`](../on-demand/training-sets.md) and [`video.md`](../on-demand/video.md). A

@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## about-me: ask before turning on a microphone
+## feat: let Claude delete leftover GitHub branches through a guard
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**19.**
+> cant  i add an exception so you can delete leftover branches behalf
+> of me
+
+Reply: Yes, you can add one: a narrow allow rule in your settings lets a matching command skip the auto mode check, and nothing in your settings overrides that. Nothing is set up yet, and the old [work branch] is still on GitHub.
+
+**20.** (answer to: which exception shall I set up for deleting leftover branches?)
+> a, guarded command
+
+## about-me: ask before turning on a microphone
+
+2026-12-07, commit [f917760](https://github.com/zululima/setup/commit/f9177608faf30b9a3bb1aabc01b722fe5780b030), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > why is this cucked again

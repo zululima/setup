@@ -190,6 +190,7 @@ mirrored=(
   hooks/git-fetch-prune.sh
   hooks/git-fetch-before-remote-base.sh
   hooks/git-prune-gone-branches.sh
+  hooks/delete-leftover-branch.sh
   hooks/git-submodule-update-after-switch.sh
   hooks/check-not-piped.sh
   hooks/no-git-checkout.sh
@@ -257,6 +258,7 @@ mirrored=(
   on-demand/notifications.md
   on-demand/other-machine.md
   on-demand/programs.md
+  on-demand/remote-branches.md
   on-demand/schedule.md
   on-demand/simulators.md
   on-demand/terminal-tabs.md
