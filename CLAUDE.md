@@ -304,9 +304,11 @@ apply to one repository belong in that repository's project memory.
   user typed no prompt for the turn: a reply button of the next-step box, whose words Claude wrote,
   a peer session's message, an idle or task notification, or a spawned task's opening prompt, which
   another session wrote. The closing reply goes in the text right after the next-step box call,
-  never before it, where the app can cut it to a summary. It is written there in full: the answer,
-  any draft the question asks about, the steps still to do and this section, never a pointer to
-  anything above it, text or file, and never the box's question again.
+  never before it, where the app can cut it to a summary. With no `wrap_up` tool, the box's question
+  is the message's last line, alone and after this section, where the app can draw its buttons. It
+  is written there in full: the answer, any draft the question asks about, the steps still to do and
+  this section, never a pointer to anything above it, text or file, and never the box's question
+  again.
 - Before the section names something as missing from the prompt, check everything the prompt and the
   session's earlier prompts gave, their screenshots to their edges included. A line of text cut off
   by a screenshot's edge, or a scroll bar that ends short of its track, shows that the content goes
@@ -451,10 +453,10 @@ apply to one repository belong in that repository's project memory.
   that work, such as a setting or a fix to something a session left running.
 - Never send, schedule or edit a Slack message, whether a channel post, a thread reply or a DM:
   every word sent goes out under the user's name, and the user writes and sends those. Every Slack
-  message the user could send, plain or formatted, is drafted with the `slack-draft` skill, which
-  says when a draft goes on the clipboard and what the reply then shows. Any other draft comes only
-  when the user asks for one: no reply offers, recommends or asks about a Slack draft or a rewrite
-  of one on the session's own initiative, in its text, its steps or its next-step box.
+  message the user could send, plain or formatted, is drafted with the `slack-draft` skill. Any
+  other draft comes only when the user asks for one: no reply offers, recommends or asks about a
+  Slack draft or a rewrite of one on the session's own initiative, in its text, its steps or its
+  next-step box.
 - A search for what the user asks about, such as whether the office has some item, and the reading
   before drafting a message for the user to send, such as a Slack reply or an email, cover every
   source that could bear on it: the sources the project's memory lists for its subject, every

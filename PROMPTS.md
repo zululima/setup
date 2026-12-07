@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show the gear while a session's queued jobs wait
+## Put the closing question last when a session has no wrap_up
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> no cmd enter prompt?
+
+## Show the gear while a session's queued jobs wait
+
+2026-12-07, commit [5e60615](https://github.com/zululima/setup/commit/5e60615e704beb576d2bec99e181ab9b0311826f), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > [a go to queue a training job left out]
