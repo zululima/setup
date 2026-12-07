@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-files: rewrite paths in waiting prompt files
+## other-machine: gm starts the Mac's waiting prompt files
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: Should gm start each waiting Mac prompt as its own    session?)
+> Yes, gm starts them
+
+## archive-files: rewrite paths in waiting prompt files
+
+2026-12-07, commit [33caeeb](https://github.com/zululima/setup/commit/33caeebbb898f63ffc27ac2b1505d7dea6123365), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > wait why isnt the [a session's name] session here from cachyos like
