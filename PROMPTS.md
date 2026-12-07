@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let Claude's text stand as masked input in training sets
+## pull-requests: check own PRs from the video, one build-and-start step
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**27.**
+> i dont need to see the review page again in teh future. ill just use
+> [the story video skill]. also only give one command for the building
+
+## Let Claude's text stand as masked input in training sets
+
+2026-12-07, commit [2def76a](https://github.com/zululima/setup/commit/2def76a561145bdda77a8283ca8723122c66e23f), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > [an answer about another data set left out]

@@ -179,10 +179,10 @@ GitHub.
   session resolves the finding's thread itself. The reply to the user lists, per thread, what
   changed, in which commit, and that the thread is resolved, so the user can still answer it or open
   it again.
-- After a commit that answers review threads, read the review page against each thread. A fix that
-  changes what a screen shows gets a before and after pair, or a new after picture in the pair that
-  already shows that screen, and the summary sentence and the list are rewritten when they no longer
-  cover the PR. A fix nothing on screen shows needs no pair.
+- After a commit that answers review threads, read the PR body against each thread. A fix that
+  changes what a page shows gets the PR's video recorded again, and the summary sentence and the
+  list are rewritten when they no longer cover the PR. A fix nothing on screen shows needs no new
+  video.
 
 ## How to verify
 
@@ -193,10 +193,9 @@ GitHub.
   it that no such source gives, such as a data state the seed lacks or a backend quirk the check
   runs into, in a sentence or two, never as a step. They stand where the section stood, without its
   heading and the comment under it, since a heading is too large for a sentence or two. A PR with
-  neither leaves the section out. The steps the session works out go into the overlay of the PR's
-  review page, which stays a local file and never goes into the PR, since GitHub serves an attached
-  HTML file as a download. The rest of this section holds for those steps, for steps given in chat
-  and for checking the steps of a PR another author opened.
+  neither leaves the section out. The session works out the steps and runs them itself, and the user
+  checks the PR from its video, with no review page. The rest of this section holds for those steps,
+  for steps given in chat and for checking the steps of a PR another author opened.
 - Test steps for a change under review, on its review page or given in chat, end with the last
   check. No step switches the checkout back to the branch it was on before: the next review's
   checkout replaces the branch anyway, and where to go next is the reader's call. Automated checks
@@ -204,12 +203,14 @@ GitHub.
   user says otherwise: a failing spec shows before the slow part, and end to end never follows the
   manual steps.
 - The automated part is two command steps, each one fenced block joined with `&&`, since each
-  is a sequence that should stop at its first failure. The first, run in a tab of its own,
-  fetches, switches to the branch, updates the submodules and starts the stack. The second, in
-  another tab, runs whatever the stack needs after a switch (a cache clear, a build), the verify
-  command and the end to end run. Both run in a subshell that opens with `cd` into the checkout, as
-  in `(cd ~/Projects/<repo> && git fetch --all --prune && ...)`, since the reader pastes them into a
-  new terminal, which starts in `~`. The manual steps follow them.
+  is a sequence that should stop at its first failure. The first, run in a tab of its own, fetches,
+  switches to the branch, updates the submodules and starts the stack. A stack that has to be built
+  before it starts, such as a static site's, builds in that first step too, joined to the start with
+  `&&`, so one command gets the app up and no step builds alone. The second, in another tab, runs
+  whatever the stack needs after a switch (a cache clear, a build), the verify command and the end
+  to end run. Both run in a subshell that opens with `cd` into the checkout, as in `(cd
+  ~/Projects/<repo> && git fetch --all --prune && ...)`, since the reader pastes them into a new
+  terminal, which starts in `~`. The manual steps follow them.
 - The reader of a verify step is at a terminal and pastes, so a step without its block sends them to
   look the command up.
 - A command step needs nothing the session left on the machine, such as a container volume of
@@ -267,11 +268,10 @@ GitHub.
   stand-in, such as placeholder data, a mock or an unwired part, or a part that ignores the step's
   input, the step says so. A limitation found while building goes into its step, not only into the
   reply.
-- The user checks a PR of their own on the review page that Reviewing a PR describes, built from the
-  steps the session works out, as the overlay's `added_steps`, and the before and after pairs in its
-  `compare`. The session that opens a PR, or pushes a commit that changes what a reviewer would
-  check, builds the page in the same turn with the checks it ran as the overlay's results, and its
-  reply ends with the page's address as a review's reply does.
+- The user checks a PR of their own from its narrated video, made as Screenshots and recordings
+  says, and no session builds a review page for it. The reply of the session that opens a PR, or
+  pushes a commit that changes what a reviewer would check, gives the checks it ran with their
+  results, and no step list and no page address.
 - Each step of the page shows alone on the screen, so each explains itself: a before and after pair,
   and a manual step that reaches a screen the PR changes, opens with two or three plain sentences on
   what the PR changed there and why, the why taken from the issue, a tester's report or whatever the
@@ -288,11 +288,10 @@ GitHub.
   blocks as they are. The translation is only for the page: no session reads it or the page back,
   and a later build translates the English again.
 - Where someone else reviews the repository's PRs, as its project memory or the user says, the user
-  still checks the change by hand first, so the session builds the page and the reply ends with its
-  address as for any other PR. Before opening the PR, the session reads the project memory note on
-  who reviews which PRs. The reply that opens the PR, or the first one after its checks pass, also
-  asks whether the session marks it ready and requests that person's review, also when the issue
-  keeps work outside the PR.
+  still checks the change first, from its video. Before opening the PR, the session reads the
+  project memory note on who reviews which PRs. The reply that opens the PR, or the first one after
+  its checks pass, also asks whether the session marks it ready and requests that person's review,
+  also when the issue keeps work outside the PR.
 
 ## Reviewing a PR
 
@@ -461,21 +460,14 @@ GitHub.
 
 ## Screenshots and recordings
 
-- Each screen a PR of the user's changes gets a before and after pair: a PNG of the base branch,
-  taken on a freshly started stack before the session's first code change, and a PNG of the PR's
-  branch, of the same part of the screen at the same viewport and clip, so the two are the same
-  size, which `build.py` checks. The pairs go into the overlay's `compare` from the PR's drafts
-  folder and onto the review page alone; the PR body holds no picture. A pair missed before the
-  first change is taken before the page is handed over, the before picture from a checkout of the
-  base branch such as a worktree, and `build.py` refuses the page of a PR whose body holds no steps
-  while its overlay has neither `compare` nor `no_pairs`, the reason it has no pair, such as that it
-  changes no screen. A manual step given in chat gets a screenshot of the state it describes, so the
-  reader sees what should happen before acting. A PR that changes what a web page shows also gets a
-  narrated video of the change, a draft PR too, made with the installed skill that records story
-  videos, as its `SKILL.md` says, in the turn that opens the PR, with the pairs. Where no such skill
-  is installed, or the change shows only where it cannot record, such as in a phone app, a recording
-  comes on top only where motion is the point, or where the change is visual and the repository asks
-  for one, in its pull request template or in the agent instructions it keeps in context
+- A PR of the user's that changes what a web page shows gets a narrated video of the change, a draft
+  PR too, made with the installed skill that records story videos, as its `SKILL.md` says, in the
+  turn that opens the PR. It gets no before and after pairs, which had only the review page to go
+  to, and the PR body holds no picture but the video. A manual step given in chat gets a screenshot
+  of the state it describes, so the reader sees what should happen before acting. Where no such
+  skill is installed, or the change shows only where it cannot record, such as in a phone app, a
+  recording comes only where motion is the point, or where the change is visual and the repository
+  asks for one, in its pull request template or in the agent instructions it keeps in context
   (`AGENTS.md`, `CLAUDE.md`). A repository may keep such asks out of the template so the body
   carries only what a reviewer reads, and they bind as much there.
 - Capture them from the local stack on fixture data with a scratch Playwright script in the
@@ -524,9 +516,8 @@ GitHub.
   that line holds the number and one short clause naming what the picture shows, the picture follows
   on its own line under it, indented to the step, and the step's text comes after the picture. Write
   the body back with `gh pr edit`.
-- Redo the pairs after every push that changes what is on screen, the way the prompts block is
-  refreshed, so no reviewer judges a stale picture, then rebuild the review page, and record the
-  video again where it shows the change, its new URL in place of the old one.
+- Record the video again after every push that changes what it shows, the way the prompts block is
+  refreshed, so no reviewer judges a stale picture, its new URL in place of the old one.
 
 ## Issues
 
