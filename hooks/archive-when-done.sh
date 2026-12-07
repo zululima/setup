@@ -8,7 +8,9 @@
 # worked on, it sends the turn back once. A shared checkout can sit on a peer
 # session's branch while this one only reads or triages issues. A turn with no
 # box call, as in a session without the wrap_up tool, counts as asking nothing
-# when the last line of its closing message is no question. The box call is
+# when the last line of its closing message is no question, and goes back too
+# when that line is a bare archive question, which the app's box turns into its
+# own archive action in place of a reply. The box call is
 # read from the transcript, whose format Claude Code does not document, so a
 # change there makes this hook quietly pass.
 
@@ -63,6 +65,10 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
       and (($text | split("\n") | map(select(test("\\S"))) | last)
            | test("\\?[*_`)\\s]*$") | not)
     then "\($who) line"
+    elif $archived == 0
+      and (($text | split("\n") | map(select(test("\\S"))) | last // "")
+           | test("^[*_`\\s]*archive (this|the) session\\?[*_`)\\s]*$"; "i"))
+    then "archive line"
     else empty end
 ' "$transcript" 2>/dev/null)"
 [ -n "$kind" ] || exit 0
@@ -92,6 +98,15 @@ message instead. Work of the session's own that needs no answer, such as a mirro
 committed, is no such thing: do it now. When the user's answer is left, the question asks it, the \
 session's pick first. When a step the user takes is left, the question asks whether it is done, \
 Done first." >&2
+  exit 2
+fi
+
+if [ "$kind" = "archive line" ]; then
+  echo "The closing message asks to archive the session in the words of the app's own archive \
+action, and the app's next-step box drawn from the last line then offers that action, which \
+Ctrl+Enter does not press, in place of a reply. Write the closing message again in full, ending \
+with \"Shall I write the handoff and archive this session?\" alone on its last line, after Prompt \
+feedback, so the box offers the reply first." >&2
   exit 2
 fi
 

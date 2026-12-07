@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add test-value: how often a failing test caught a real break
+## archive-when-done: send back a bare archive question on the last line
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> interesting no ctrl enter prompt again. fix then poweroff
+
+## Add test-value: how often a failing test caught a real break
+
+2026-12-07, commit [dda31c9](https://github.com/zululima/setup/commit/dda31c9b319a1596846dfadcd2def98a9976437c), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > ok so clearly we have some wrong assumptions here. you may be right
