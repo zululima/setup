@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Publish the files that hold for the user alone, and document them
+## Check a zsh script's syntax with zsh in sync.sh
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**17.** Quoted under [acc8238](https://github.com/zululima/setup/commit/acc8238879ac521548721549d4a433d50eaf00c5).
+
+## Publish the files that hold for the user alone, and document them
+
+2026-12-07, commit [acc8238](https://github.com/zululima/setup/commit/acc8238879ac521548721549d4a433d50eaf00c5), model claude-opus-5-5, effort xhigh.
 
 **17.**
 > [an answer about a purchase left out] also publish also the ones

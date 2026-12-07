@@ -986,12 +986,18 @@ if [ "${#scan_files[@]}" -gt 0 ]; then
   scan_credentials " in a private file"
 fi
 
+syntax_check() {
+  case "$(head -n 1 "$1")" in
+    *zsh*) if command -v zsh >/dev/null; then zsh -n "$1"; fi ;;
+    *) bash -n "$1" ;;
+  esac
+}
 for path in sync.sh reflow.sh "${mirrored[@]}"; do
   copy="$(check_copy "$path")"
-  case "$copy" in *.sh) bash -n "$copy" || failed=1 ;; esac
+  case "$copy" in *.sh) syntax_check "$copy" || failed=1 ;; esac
 done
 for path in ${scan_files[@]+"${scan_files[@]}"}; do
-  case "$path" in *.sh) bash -n "$path" || failed=1 ;; esac
+  case "$path" in *.sh) syntax_check "$path" || failed=1 ;; esac
 done
 for path in "${mirrored[@]}"; do
   entry="$path"
