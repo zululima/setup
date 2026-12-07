@@ -6,9 +6,33 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-when-done: read the last line when no box ran
+## Note that the user reads no code, only results
 
 2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> should i put some free ci to each repo like setup?
+
+Reply: No, I wouldn't add CI (continuous integration: checks GitHub runs automatically on every push) to your own repos. Also, setup doesn't actually have any. There's no `.github/workflows` folder in the checkout, and GitHub lists no workflows for it. Its checks run on your machine instead: a...
+
+**2.**
+> so are all ci free on all repos? shouldnt i just make everytime tests
+> its free compute
+
+Reply: No, Actions isn't free on every repo, but in practice it's free for you, because every repo under [an address] is public. Listing your private repos with your `repo`-scoped `gh` token returned 0. Your account is on GitHub Pro [3].
+
+**3.**
+> ok so clearly we have some wrong assumptions here. you may be right
+> on having tests on all repos, but,
+> > your review time
+> i do not review code anymore. i only check results if even those
+> anymore. take notes.
+>
+> [an ask for test metrics and for tests in another project left out]
+
+## archive-when-done: read the last line when no box ran
+
+2026-12-07, commit [8bc3f49](https://github.com/zululima/setup/commit/8bc3f49cd28408d84c6b6f42c8b9012e49158e02), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > why no archive prompt
@@ -10697,6 +10721,7 @@ Stop, add it to dotclaude?)
 - ccybsa4.0: CC BY-SA 4.0, Creative Commons Attribution-ShareAlike 4.0
 - cd: change directory, the shell command
 - char: character
+- CI: continuous integration
 - cicd: CI/CD, continuous integration and delivery
 - cmd: the Command key
 - co2: carbon dioxide

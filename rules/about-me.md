@@ -58,6 +58,11 @@
 - Likes ideas attacked ("grill me and find problems with this approach"), one probing question
   at a time with a recommended answer. Offers a ready Claude Code prompt when a manual
   investigation drags on.
+- Reads no code: "i do not review code anymore. i only check results if even those anymore. take
+  notes." [2026-12-07], said after a reply weighed tests against the user's review time. Claude's
+  reading: a cost a reply weighs, such as for tests, CI or a refactor, counts Claude's usage and the
+  results the user checks, never time spent reading code, and checks a session runs itself, such as
+  tests, stand where a review by the user would.
 - No dictation: "i will not to do dictation its slow and i cant do that i work with other people
   around me" [2026-11-23], said after a reply ranked push-to-talk dictation among the ideas worth
   building. Claude's reading: no reply suggests dictation, voice input or a tool built on them.
