@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refresh the evals after the 8 Dec dream review
+## Check device batteries before blaming a rumble test on code
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: has the job run and is the stick back?)
+> Done, no buzz
+
+Reply: The first job built xone with the trigger patch, installed the udev rule and wrote three buzzes, but none was felt, and the cause is not found yet. A second job, xone-trigger-feel.sh, is on the SHARE stick (tested against virtual pads, stick ejected) and will log your felt or not-felt answer for...
+
+**6.**
+> are you sure batteries arent just low
+
+Reply: No rumble at all reached [the pad tested], and xone reported its battery Low since 07:09. A multi-pad test job that logs each pad's battery is on the stick and ejected; it has not run yet.
+
+**7.** (answer to: has the multi-pad job run with fresh batteries?)
+> Done
+
+## Refresh the evals after the 8 Dec dream review
+
+2026-12-08, commit [2ae3fa8](https://github.com/zululima/setup/commit/2ae3fa83e1e71bdd132553ff7e61fdd6766c6465), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 
