@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Drop the company form from organisation names in messages
+## Give a step's Slack text as its draft, and drop the pointer rule
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> yeah no by my last message i meant html. [an ask about a work
+> project left out]
+
+## Drop the company form from organisation names in messages
+
+2026-12-08, commit [3c02243](https://github.com/zululima/setup/commit/3c0224386273c9757b4020b40bd5212cd437dbce), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > ei tarvii pistää jatkossa Oy viesteihin
