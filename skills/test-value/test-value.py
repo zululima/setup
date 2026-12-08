@@ -8,6 +8,8 @@ both machines share.
 
   test-value.py             extract, label this machine's new pairs, report
   test-value.py --no-label  extract and report, no model calls
+  test-value.py --batches DIR   write this machine's new pairs for subagents to label
+  test-value.py --merge DIR     add the labels the subagents wrote, then report
 """
 
 import argparse
@@ -33,11 +35,15 @@ RUN = re.compile(r"\b(pytest|unittest|vitest|jest|phpunit|playwright test|go tes
 NOT_RUN = re.compile(r"^\s*(grep|rg|cat|sed|head|tail|ls|find|git|echo|wc|less)\b")
 FAILED = re.compile(r"\bFAILED\b|\b[1-9]\d* (failed|failing|errors?)\b|^FAIL\b|Exit code [1-9]", re.M)
 TESTFILE = re.compile(r"(^|/)(tests?|__tests__|spec|e2e|playwright)(/|$)|[._-](test|spec)s?\.\w+$|(^|/)test_[^/]+$")
+WRITES = re.compile(r"\bsed\s+(-\w+\s+)*-i|\bperl\s+-\w*i|write_text\(|\.write\(|open\([^)]*['\"][wa]b?\+?['\"]|"
+                    r"\bcat\s*>|\btee\b|\b(cp|mv|patch)\s|\bgit\s+(restore|checkout|stash|apply|revert|reset)\b")
+PATH = re.compile(r"[\w.~/@+-]+\.\w+")
 CD = re.compile(r"^\(?\s*cd\s+([^\s&;|)]+)\s*&&")
 
 SYSTEM = """You label failing test runs from Claude Code sessions. Each case gives the failing test
 command and the end of its output, test files edited earlier in the session, the edits and commands
-made before the next passing run, and that passing command. Give each case one label:
+made before the next passing run, and that passing command. Edits include Bash commands that write
+files, and a command may change files itself before its tests run. Give each case one label:
 - regression: an existing test caught a real mistake in code changed in the session, and the fix
   changed that code rather than what the test expects.
 - stale: what the test expected was outdated or wrong, or the behaviour changed on purpose, so the
@@ -132,8 +138,13 @@ def extract():
                 cmd = inp.get("command") or ""
                 is_run = bool(RUN.search(cmd)) and not NOT_RUN.match(cmd)
                 if not is_run:
+                    writes = bool(WRITES.search(cmd))
+                    if writes:
+                        edited.extend(PATH.findall(cmd))
                     for pr in open_pairs.values():
-                        if len(pr["commands"]) < 15:
+                        if writes:
+                            pr["edits"].append(f"ran in Bash:\n{clip(cmd, 600)}")
+                        elif len(pr["commands"]) < 15:
                             pr["commands"].append(clip(cmd, 200))
                     continue
                 m = CD.match(cmd)
@@ -146,13 +157,13 @@ def extract():
                 if failed and pr is None:
                     open_pairs[repo] = {
                         "id": f"{session}:{b.get('id')}", "repo": repo, "machine": machine, "time": ts,
-                        "fail_command": clip(cmd, 300), "fail_output": clip(out, 2500), "last_output": "",
+                        "fail_command": clip(cmd, 1500), "fail_output": clip(out, 2500), "last_output": "",
                         "tests_edited_before": sorted({f for f in edited if TESTFILE.search(f)})[-10:],
                         "edits": [], "commands": []}
                 elif failed:
                     pr["last_output"] = clip(out, 1200)
                 elif pr is not None:
-                    pr["pass_command"] = clip(cmd, 300)
+                    pr["pass_command"] = clip(cmd, 800)
                     pairs.append(open_pairs.pop(repo))
         for pr in open_pairs.values():
             pr["unresolved"] = True
@@ -176,12 +187,12 @@ def load_labels():
 
 
 def case_text(pr):
-    edits = "\n".join(pr["edits"][:20]) or "(no Edit or Write call)"
+    edits = "\n".join(pr["edits"][:20]) or "(no Edit or Write call, no Bash command that writes files)"
     cmds = "\n".join(pr["commands"]) or "(none)"
     return (f"## case {pr['id']}\nrepository: {pr['repo']}\nfailing command: {pr['fail_command']}\n"
             f"failing output:\n{pr['fail_output']}\n"
             + (f"output of a later failing run:\n{pr['last_output']}\n" if pr["last_output"] else "")
-            + f"test files edited earlier in the session: {', '.join(pr['tests_edited_before']) or 'none'}\n"
+            + f"test files edited earlier in the session, Bash included: {', '.join(pr['tests_edited_before']) or 'none'}\n"
             f"edits before the next pass:\n{edits}\ncommands before the next pass:\n{cmds}\n"
             f"passing command: {pr['pass_command']}\n")
 
@@ -200,30 +211,83 @@ def label_batch(batch):
              "--system-prompt", SYSTEM, "--output-format", "json", "--json-schema", json.dumps(SCHEMA)],
             input=prompt, capture_output=True, text=True, cwd=empty, env=claude_env(), timeout=600)
     if p.returncode:
-        raise RuntimeError(f"claude -p failed: {(p.stderr or p.stdout).strip()[:500]}")
+        try:
+            why = json.loads(p.stdout).get("result")
+        except ValueError:
+            why = None
+        raise RuntimeError(f"claude -p failed: {(why or p.stderr or p.stdout).strip()[:500]}")
     out = json.loads(p.stdout)
     got = out.get("structured_output") or json.loads(out.get("result") or "{}")
     return got.get("labels", []), out
 
 
-def label(pairs, limit):
+def unlabelled(pairs, limit=10**6):
     labels = load_labels()
-    todo = [pr for pr in pairs if not pr.get("unresolved") and pr["machine"] == this_machine()
+    return [pr for pr in pairs if not pr.get("unresolved") and pr["machine"] == this_machine()
             and pr["id"] not in labels][:limit]
+
+
+def add_labels(got, ids):
     os.makedirs(STORE, exist_ok=True)
+    done = 0
+    with open(LABELS, "a") as f:
+        for r in got:
+            if r.get("id") in ids and r.get("label") in LABEL_NAMES:
+                f.write(json.dumps({"id": r["id"], "label": r["label"], "reason": r.get("reason", ""),
+                                    "model": MODEL, "effort": EFFORT}) + "\n")
+                done += 1
+    return done
+
+
+def label(pairs, limit):
+    todo = unlabelled(pairs, limit)
     done = 0
     for i in range(0, len(todo), BATCH):
         batch = todo[i:i + BATCH]
-        got, _ = label_batch(batch)
-        ids = {pr["id"] for pr in batch}
-        with open(LABELS, "a") as f:
-            for r in got:
-                if r.get("id") in ids and r.get("label") in LABEL_NAMES:
-                    f.write(json.dumps({"id": r["id"], "label": r["label"], "reason": r.get("reason", ""),
-                                        "model": MODEL, "effort": EFFORT}) + "\n")
-                    done += 1
+        try:
+            got, _ = label_batch(batch)
+        except (RuntimeError, subprocess.SubprocessError, ValueError) as e:
+            print(f"labelling stopped: {e}\nSKILL.md says how to label through subagents with --batches.",
+                  file=sys.stderr)
+            break
+        done += add_labels(got, {pr["id"] for pr in batch})
         print(f"labelled {done} of {len(todo)}", file=sys.stderr)
     return len(todo)
+
+
+def write_batches(pairs, out, size=16):
+    todo = unlabelled(pairs)
+    os.makedirs(os.path.join(out, "results"), exist_ok=True)
+    ids = {}
+    for n, i in enumerate(range(0, len(todo), size), 1):
+        name, batch = f"batch-{n:02d}", todo[i:i + size]
+        with open(os.path.join(out, name + ".md"), "w") as f:
+            f.write("Label these cases.\n\n" + "\n".join(case_text(pr) for pr in batch))
+        ids[name] = [pr["id"] for pr in batch]
+    with open(os.path.join(out, "ids.json"), "w") as f:
+        json.dump(ids, f, indent=1)
+    with open(os.path.join(out, "instructions.txt"), "w") as f:
+        f.write(SYSTEM + "\nWrite the answer for batch-NN.md to results/batch-NN.json as\n"
+                '{"labels": [{"id": "<case id>", "label": "<label>", "reason": "<reason>"}]}\n')
+    print(f"{len(todo)} cases in {len(ids)} batches in {out}")
+
+
+def merge_batches(out):
+    with open(os.path.join(out, "ids.json")) as f:
+        ids = json.load(f)
+    labels, added = load_labels(), 0
+    for name, want in sorted(ids.items()):
+        try:
+            with open(os.path.join(out, "results", name + ".json")) as f:
+                got = json.load(f).get("labels", [])
+        except (OSError, ValueError) as e:
+            print(f"{name}: {e}", file=sys.stderr)
+            continue
+        added += add_labels([r for r in got if r.get("id") not in labels], set(want))
+        missing = set(want) - {r.get("id") for r in got if r.get("label") in LABEL_NAMES}
+        if missing:
+            print(f"{name}: no valid label for {len(missing)} of {len(want)} cases", file=sys.stderr)
+    print(f"added {added} labels", file=sys.stderr)
 
 
 def report(runs, pairs):
@@ -261,12 +325,19 @@ def main():
     ap.add_argument("--no-label", action="store_true", help="make no model calls")
     ap.add_argument("--limit", type=int, default=10**6, help=argparse.SUPPRESS)
     ap.add_argument("--dump", metavar="ID", help=argparse.SUPPRESS)
+    ap.add_argument("--batches", metavar="DIR", help="write this machine's new pairs for subagents to label")
+    ap.add_argument("--merge", metavar="DIR", help="add the labels subagents wrote under DIR/results")
     args = ap.parse_args()
     runs, pairs = extract()
     if args.dump:
         print(next(case_text(pr) for pr in pairs if pr["id"] == args.dump))
         return
-    if not args.no_label:
+    if args.batches:
+        write_batches(pairs, args.batches)
+        return
+    if args.merge:
+        merge_batches(args.merge)
+    elif not args.no_label:
         label(pairs, args.limit)
     report(runs, pairs)
 

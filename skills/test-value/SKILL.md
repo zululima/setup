@@ -11,6 +11,16 @@ description: How often a failing test in a Claude Code session caught a real bre
   and prints a table per repository and one per month. Reading the transcripts takes about a
   minute, and each batch of 8 pairs is one `claude -p` call on Sonnet 5.5 at medium effort, with no
   tools, hooks, MCP servers or saved session.
+- When a `claude -p` call fails, such as when the standalone command-line tool is signed out while
+  the desktop app is signed in, the run says so and still prints the report. The session then
+  labels through subagents: `test-value.py --batches` with a folder in its scratchpad writes this
+  machine's unlabelled pairs there as `batch-NN.md` files of 16 cases with `instructions.txt`, one
+  Agent call per batch on Sonnet 5.5 at medium effort reads both and writes `results/batch-NN.json`,
+  and `test-value.py --merge` with the same folder adds every valid label and prints the report.
+  The subagents run under the desktop app's account, the one this machine's sessions ran under.
+- The case text a model reads holds the failing and passing commands nearly whole, the Edit and
+  Write calls, and the Bash commands that write files, such as a `python3` heredoc, `sed -i` or
+  `git restore`. `test-value.py --dump` with a pair's id prints it.
 - The labels: `regression`, an existing test caught a real mistake and the fix changed the code,
   which is the catch the count is for; `stale`, the test expected something outdated or wrong and
   the fix changed the test; `red`, a test written in the session failed before its code existed;

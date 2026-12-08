@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: wait while a training job is queued
+## test-value: count Bash edits, label through subagents if signed out
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [a task another Claude session wrote, left out] Quoted under [812f476](https://github.com/zululima/setup/commit/812f476244a367b44587dfe76d47635f613df9b5).
+
+Reply: All 130 resolved Mac test-failure pairs now have labels. None is a regression: 91 noise, 17 unclear, 16 red, 6 stale. The report is in test-value-report.md beside the prompt file in mac/done. The script's own labeller could not run because the Mac's claude command-line tool is signed out, and...
+
+**2.** (answer to: shall I fix test-value.py's case text and signed-out fallback here, on Opus 5.5 at xhigh?)
+> Yes, fix it here
+
+## local-dream: wait while a training job is queued
+
+2026-12-08, commit [7e16978](https://github.com/zululima/setup/commit/7e1697888247fc2f9a13decededb31f577ac626d), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: should queued training run before local dreaming reads?)
 > Yes, training first
