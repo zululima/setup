@@ -6,9 +6,30 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add an on-demand rule on where a device's ports come from
+## local-dream: read on past 60 findings and lapse the weakest
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: Claude did not dream: the weekly limit is at 35%, and the workflow keeps the rest back for your own work until Saturday's reset. The local model is transcribing 1 Litteroi meeting. It reads no transcripts while 63 findings wait.
+
+**2.** (answer to: wake up and stop dreaming?) Quoted under [5b1fe23](https://github.com/zululima/setup/commit/5b1fe232bf7a0b858fbba54168f511c2088db041).
+
+Reply: Local dreaming is stopped and its launchd job is removed. It transcribed 1 Litteroi meeting and read no transcripts. Claude did not dream this run, so nothing is waiting for review.
+
+**3.**
+> shouldnt local dreaming keep doing something all the time? mac was
+> cold in the morning
+
+Reply: The local worker ran from 17:59 to 06:11 but read no transcripts. 63 findings were waiting, over its pause of 60, and only a dream run clears them, 12 at a time. Nothing is changed yet, and local dreaming is stopped.
+
+**4.** (answer to: which fix should I build for the idle worker?)
+> a, rolling cap
+
+## Add an on-demand rule on where a device's ports come from
+
+2026-12-08, commit [3048430](https://github.com/zululima/setup/commit/304843032a277e240ff774b07a0086bf7c0e1eaa), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about bad sound from speakers, a mixer and a TV left out]

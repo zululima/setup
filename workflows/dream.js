@@ -1462,9 +1462,6 @@ if (only.includes('local')) tasks.push(localTask('local', 1))
 // An eve or final run checks the findings left after the first batch in batches of the same size, after its other work, as far as its room goes; each batch picks its own when it starts, so a batch the run drops hands none over.
 const MAX_LOCAL_BATCHES = 120
 const localBatches = WEEKEND && only.includes('local') ? Math.min(MAX_LOCAL_BATCHES, Math.ceil(Math.max(0, (Number(scout.localWaiting) || 0) - LOCAL_PICK) / LOCAL_PICK)) : 0
-// A final run, or an eve run that no final run follows, then keeps the strongest that wait and lapses the rest, so the local model reads again.
-const LOCAL_KEEP = 48
-const LAPSES = (MODE === 'final' || RESET_FIRST) && only.includes('local')
 
 if (only.includes('battery')) {
   const batterySince = lastRan.battery ? findTime(lastRan.battery) : scout.lookbackFrom
@@ -2465,7 +2462,7 @@ ${JSON.stringify(weekLine)}
 EOF
 ` : ''}Then check with tail -n 1 that each file ends with exactly its line${READS_TRANSCRIPTS ? '' : `, the history file's with the pending list of ${carriedCount} transcripts that jq added to it`}. Then remove this run's marker when the file still holds it, with this one command:
 jq -e 'select(.machine == "${MACHINE}" and .started == "${STARTED}")' ${MARKER_FILE} >/dev/null 2>&1 && rm -f ${MARKER_FILE}; echo done
-${Object.keys(scriptFiles).length && backlogSaved ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, check that with jq empty and move it over ${backlogTarget}. ` : ''}${LAPSES ? ` Then, only when uname -s prints Darwin, the one system local dreaming runs on, run ~/.claude/skills/local-dream/local-dream.sh lapse ${LOCAL_KEEP}, which keeps the ${LOCAL_KEEP} strongest findings of the local model that no dream run has had and moves the rest to ~/.claude/dream/local/lapsed.jsonl, so the local model reads again. ` : ''}Return ok true when all of it worked.`, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
+${Object.keys(scriptFiles).length && backlogSaved ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, check that with jq empty and move it over ${backlogTarget}. ` : ''}Return ok true when all of it worked.`, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
 const recorded = Boolean(saved && saved.ok)
 if (!recorded) log(`Could not record this run in ${HISTORY_FILE}`)
 

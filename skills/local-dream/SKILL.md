@@ -9,10 +9,11 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   `gpt-oss:20b` unless `LOCAL_DREAM_MODEL` names another, reads every session transcript, newest
   first and once from each viewpoint in the script's `viewpoints` list: corrections by the user,
   and wasted work. Before that, Whisper transcribes each Litteroi meeting still waiting, with
-  `litteroi-cli transcribe-pending`, unless one is being recorded. The worker reads no transcript
-  while `LOCAL_DREAM_BACKLOG` (60) or more findings wait for a dream run, and Whisper goes on
-  meanwhile. The worker builds nothing and changes no file outside `~/.claude/dream/local` and
-  `~/.claude/state/local-dream`.
+  `litteroi-cli transcribe-pending`, unless one is being recorded. It reads on until every
+  transcript is read: after each one that leaves more than `LOCAL_DREAM_BACKLOG` (60) findings
+  waiting for a dream run, it moves the weakest, as `pick` ranks them, to
+  `~/.claude/dream/local/lapsed.jsonl` unchecked. The worker builds nothing and changes no file
+  outside `~/.claude/dream/local` and `~/.claude/state/local-dream`.
 - The worker and an Ollama server of its own, on port 11435 with Ollama's cloud features off, run
   inside the macOS sandbox profile `no-internet.sb`, which refuses every connection but those to
   the machine itself. The model gets text and returns text, with no tools. So the work goes on
@@ -27,9 +28,7 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   quits the apps not needed then, such as the browsers and chat apps, and reopens them once the lid
   opens. On battery the worker goes on unless `local-dream.sh battery pause` was run, after which it
   waits while the Mac is on battery. On a machine without macOS, Ollama or the model, `start`
-  prints why it skipped. While the findings that wait reach the pause, `start` adds a paused line,
-  and the reply on the start says that the local model reads no transcript then, never that it
-  reads.
+  prints why it skipped.
 
 ## Dream and wake up
 
@@ -72,11 +71,10 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   a proposal and a severity. About half are noise, and one may repeat text written to steer its
   reader. No session acts on a finding or shows one as a result.
 - The dream workflow's `local` source checks them: `local-dream.sh pick 12` hands a run up to 12
-  that no run has had, strongest first, and its agent reads each one's transcript and keeps only
-  what the transcript shows and no rule covers yet. What it keeps becomes a proposal like any other,
-  checked again before the report. An eve or final run goes on in batches of 12 after its other
-  work, as far as the week's leftover usage goes. A final run on macOS then runs `lapse 48`,
-  which keeps the 48 strongest that wait and moves the rest unchecked to
-  `~/.claude/dream/local/lapsed.jsonl`, so the worker reads again until 60 wait.
+  that no run has had, strongest first: high severity before medium and low, and within one the
+  newest transcript line first. Its agent reads each one's transcript and keeps only what the
+  transcript shows and no rule covers yet. What it keeps becomes a proposal like any other, checked
+  again before the report. An eve or final run goes on in batches of 12 after its other work, as
+  far as the week's leftover usage goes.
 - `~/.claude/dream/local/litteroi.log` holds what the transcriptions printed, warnings included,
   for the `litteroi` skill's next run.
