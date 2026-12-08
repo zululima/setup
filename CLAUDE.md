@@ -39,14 +39,6 @@ apply to one repository belong in that repository's project memory.
   whether the pin moved. `gh pr checkout` is a switch too and leaves submodules alone unless
   given `--recurse-submodules`. This holds for switches run and for switch commands given to the
   user.
-- Every rebase keeps each commit's original dates: run it with `--committer-date-is-author-date`, in
-  commands run and in commands given to the user. A plain rebase keeps the author date but sets the
-  committer date to the time of the rebase, and GitHub shows the committer date on a commit's page,
-  in the commit list and in a pull request's Commits tab, so every rebased commit there looks
-  written on the day of the rebase. Git has no config setting for the flag. An `-x` step that amends
-  each commit sets the committer date again, so it runs the amend with `GIT_COMMITTER_DATE` set to
-  the commit's author date, and a `--reset-author` in it comes with `--date` set to that date too,
-  since on its own it resets the author date as well.
 
 ## Pull requests
 
@@ -375,8 +367,12 @@ apply to one repository belong in that repository's project memory.
 - A command given to the user works when pasted into a new terminal, which starts in `~`. Every
   file it names has its full `~` path, and a command that runs inside a checkout uses the tool's
   directory flag or a subshell, such as `(cd ~/Projects/<repo> && make test)`, also when it is
-  quoted from a README whose paths are relative to the checkout. A file such a command reads or
-  writes that belongs to no checkout goes in `~/Downloads` unless the user names a folder.
+  quoted from a README whose paths are relative to the checkout. It works on a machine with no clone
+  yet: it clones the repository first when its folder is missing, as in `([ -d ~/Projects/<repo> ]
+  || git clone <origin URL> ~/Projects/<repo>) && (cd ~/Projects/<repo> && ...)`, with the URL the
+  checkout's `origin` remote gives, and fetches anything else it needs that a clone lacks, such as
+  an env file git ignores, or names where that comes from. A file such a command reads or writes
+  that belongs to no checkout goes in `~/Downloads` unless the user names a folder.
 - `~/Downloads` holds only files the user opens, sends or uploads, such as a PDF or a spreadsheet,
   and files a session downloads to set something up, never an HTML page. A file the user is to
   share, such as a poster to print or a QR code to post, goes in `~/Downloads/<task>/`, one folder

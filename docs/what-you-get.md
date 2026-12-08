@@ -142,7 +142,7 @@
   [`device-specs.md`](../on-demand/device-specs.md), [`forms.md`](../on-demand/forms.md),
   [`games.md`](../on-demand/games.md), [`local-stacks.md`](../on-demand/local-stacks.md),
   [`no-folder.md`](../on-demand/no-folder.md), [`notifications.md`](../on-demand/notifications.md),
-  [`programs.md`](../on-demand/programs.md),
+  [`programs.md`](../on-demand/programs.md), [`rebase-dates.md`](../on-demand/rebase-dates.md),
   [`remote-branches.md`](../on-demand/remote-branches.md),
   [`simulators.md`](../on-demand/simulators.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),

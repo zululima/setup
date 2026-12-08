@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## about-me: match a heard name by sound against search results
+## Clone a missing checkout in commands given to the user
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**30.**
+> that command supposes i have git cloned the project already.
+
+## about-me: match a heard name by sound against search results
+
+2026-12-08, commit [f980c4f](https://github.com/zululima/setup/commit/f980c4f56da8cdb2d22479687f3269f444c933a6), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about a shop a stranger mentioned left out]

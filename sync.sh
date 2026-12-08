@@ -263,6 +263,7 @@ mirrored=(
   on-demand/notifications.md
   on-demand/other-machine.md
   on-demand/programs.md
+  on-demand/rebase-dates.md
   on-demand/remote-branches.md
   on-demand/schedule.md
   on-demand/simulators.md
