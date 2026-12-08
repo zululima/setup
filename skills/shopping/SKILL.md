@@ -49,6 +49,11 @@ description: Finding, comparing and buying products and parts in Finland: review
   already owns: the devices in the user's background file, their orders at the shops they use and
   the order confirmations in every mailbox they use. An item found there is listed as owned with
   its source in place of a purchase, and each source the session could not read is named.
+- A pickup point, parcel locker or store that an order goes to is the one nearest the delivery
+  address among all that the shop and its carriers offer, never the one a checkout picks by itself.
+  A point that `~/.claude/family-and-car.md` names for that address comes first. Otherwise the
+  session compares the walking distance of every point offered before it picks, names the point
+  picked and its distance in the reply, and adds it to that file for the next order.
 
 ## Verkkokauppa.com
 

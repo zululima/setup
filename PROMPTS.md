@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give a step's Slack text as its draft, and drop the pointer rule
+## shopping: pick the pickup point nearest home, not the default
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.** (answer to: has the order been paid?)
+> valmis. next time you shouldnt put [a petrol station's pickup point]
+> there since its farther away than [a nearer shop's]. generalize and
+> fix for future
+
+## Give a step's Slack text as its draft, and drop the pointer rule
+
+2026-12-08, commit [bdf04bc](https://github.com/zululima/setup/commit/bdf04bc57f96ea33cdea45130952210d2eac4140), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > yeah no by my last message i meant html. [an ask about a work
