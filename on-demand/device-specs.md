@@ -1,0 +1,14 @@
+---
+trigger: tool :: ^WebSearch$ :: specifications|specs|owner.?s manual|headphone|jack|ports :: context
+trigger: prompt-words :: jack|port|ports|output|outputs|input|inputs|specs|liitäntä|liitännät :: 1
+---
+
+# What a device has
+
+- A port, control or feature a reply says one of the user's devices has, such as a headphone jack
+  on a TV, comes from the maker's own spec page or owner's manual for that model. A third-party
+  spec sheet that lists something the maker's page leaves out is no source for it. When the maker's
+  page is silent, its pages for sister models of the same year show whether the maker lists that
+  feature at all, and an owner's manual that covers several models marks what depends on the model.
+  A step that relies on the feature waits until one of those settles it, and a reply that cannot
+  settle it says so and asks for a photo of that side of the device.

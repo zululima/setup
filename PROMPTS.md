@@ -6,9 +6,34 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Add an on-demand rule on where a device's ports come from
+
+2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about bad sound from speakers, a mixer and a TV left out]
+
+**2.**
+> [a question on whether that setup should sound fine left out]
+
+**3.**
+> [a report of a test with a laptop left out]
+
+**4.**
+> [a question on speaker switch settings left out]
+
+**5.**
+> [a question on speaker switch settings left out]
+
+**6.**
+> [a question on speaker switch settings left out]
+
+**7.**
+> [a question on whether the TV has a headphone jack left out]
+
 ## archive-when-done: send back a bare archive question on the last line
 
-2026-12-07, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-07, commit [a6f8b3d](https://github.com/zululima/setup/commit/a6f8b3db49c160e420190057b753775a2aacfd7c), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > interesting no ctrl enter prompt again. fix then poweroff

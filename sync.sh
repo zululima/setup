@@ -249,6 +249,7 @@ mirrored=(
   on-demand/code-signing.md
   on-demand/cv-review.md
   on-demand/data-checks.md
+  on-demand/device-specs.md
   on-demand/drafts.md
   on-demand/estimates.md
   on-demand/fine-tune-queue.md

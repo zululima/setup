@@ -139,9 +139,10 @@
   `~/.claude/on-demand/` says in its first lines when it applies, and the hook adds it to the
   session the first time that happens, or holds a tool call once when the rule has to come before
   it. The files here: [`data-checks.md`](../on-demand/data-checks.md),
-  [`forms.md`](../on-demand/forms.md), [`games.md`](../on-demand/games.md),
-  [`local-stacks.md`](../on-demand/local-stacks.md), [`no-folder.md`](../on-demand/no-folder.md),
-  [`notifications.md`](../on-demand/notifications.md), [`programs.md`](../on-demand/programs.md),
+  [`device-specs.md`](../on-demand/device-specs.md), [`forms.md`](../on-demand/forms.md),
+  [`games.md`](../on-demand/games.md), [`local-stacks.md`](../on-demand/local-stacks.md),
+  [`no-folder.md`](../on-demand/no-folder.md), [`notifications.md`](../on-demand/notifications.md),
+  [`programs.md`](../on-demand/programs.md),
   [`remote-branches.md`](../on-demand/remote-branches.md),
   [`simulators.md`](../on-demand/simulators.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
