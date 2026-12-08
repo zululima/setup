@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: read on past 60 findings and lapse the weakest
+## local-dream: wait while a training job is queued
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: should queued training run before local dreaming reads?)
+> Yes, training first
+
+## local-dream: read on past 60 findings and lapse the weakest
+
+2026-12-08, commit [577ff90](https://github.com/zululima/setup/commit/577ff908ada9bde53a0dad8f4b1b666404610b43), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 

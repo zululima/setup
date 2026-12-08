@@ -46,6 +46,8 @@ out="$HOME/.claude/dream/local"
 label=local.claude.local-dream
 plist="$HOME/Library/LaunchAgents/$label.plist"
 litteroi="$HOME/Applications/Litteroi.app/Contents/MacOS/litteroi-cli"
+training_queue="$HOME/.local/share/fine-tune/queue"
+training_label=local.claude.fine-tune-queue
 viewpoints=(corrections friction)
 chunk_chars=24000
 quiet_minutes=60
@@ -103,6 +105,13 @@ power_ok() {
   [ "$(cat "$base/battery" 2> /dev/null)" = run ] && return 0
   on_battery && return 1
   return 0
+}
+
+# A job in fine-tune-queue's queue goes first. Its file stays there until the
+# job ends, and the queue starts it only while this worker waits or idles.
+training_waits() {
+  ls "$training_queue"/*.job > /dev/null 2>&1 \
+    && launchctl print "gui/$(id -u)/$training_label" > /dev/null 2>&1
 }
 
 # ~/bin/away-apps quits the apps not needed while the lid is shut and reopens
@@ -273,6 +282,7 @@ job_transcripts() {
   while IFS=$'\t' read -r vp size path; do
     [ -e "$state/on" ] || return 0
     power_ok || return 0
+    training_waits && return 0
     [ -f "$path" ] || continue
     if read_one "$path" "$vp"; then
       printf '%s\t%s\t%s\t%s\n' "$vp" "$size" "$path" "$(now)" >> "$out/read.tsv"
@@ -310,6 +320,13 @@ cmd_worker() {
   while [ -e "$state/on" ]; do
     if ! power_ok; then
       if lid_shut; then set_job waiting 'on battery'; else set_job waiting 'for the lid to shut'; fi
+      unload
+      away release dream
+      nap 60
+      continue
+    fi
+    if training_waits; then
+      set_job waiting 'for queued training'
       unload
       away release dream
       nap 60
