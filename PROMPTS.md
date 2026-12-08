@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check device batteries before blaming a rumble test on code
+## drafts: name work done ahead of an agreement by its purpose
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> kuulostaa kuumottavalta sanoa että julkaisimme tuotantoon kun tuosta
+> ei ole sovittu. sanoita jotenkin paremmin
+
+## Check device batteries before blaming a rumble test on code
+
+2026-12-08, commit [33cb075](https://github.com/zululima/setup/commit/33cb075afb26ff0034044b57992fbbdd45921a51), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: has the job run and is the stick back?)
 > Done, no buzz

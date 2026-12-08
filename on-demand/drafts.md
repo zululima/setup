@@ -25,3 +25,10 @@ trigger: prompt :: draft|luonnos|vastaa|vastaus|email|sähköposti|signal|slack|
 - Slack drafts carry no emoji, neither a shortcode such as :tada: nor a character: "never put
   emojis in my slack drafts only emoticons i use eniweys" [2026-10-31]. The user's own Slack messages
   from October 2026 use :D, :), :3, :p, xd, <3, :/, :( and B).
+- A draft that tells its readers about work done ahead of what they have agreed names that work by
+  what it was for, such as a test, and says what it left unchanged for them, never in words that
+  read as the agreed step itself: "kuulostaa kuumottavalta sanoa että julkaisimme tuotantoon kun
+  tuosta ei ole sovittu" [2026-12-08], said about a draft for a channel shared with other
+  organisations that opened with "we released to production" for a test deploy to a production
+  host no name pointed at yet. Claude's reading: it holds for every draft in the user's voice, in
+  any language and to any reader.
