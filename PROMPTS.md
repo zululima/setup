@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep what a step says inside the step, not behind a pointer
+## Drop the company form from organisation names in messages
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> ei tarvii pistää jatkossa Oy viesteihin
+
+## Keep what a step says inside the step, not behind a pointer
+
+2026-12-08, commit [9ec74c7](https://github.com/zululima/setup/commit/9ec74c700b755064721d770dff8b7c06b7089842), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > proposal above?
@@ -10938,7 +10945,7 @@ Stop, add it to dotclaude?)
 - mon: Monday
 - ofc: of course
 - osm: OpenStreetMap
-- oy: osakeyhtiö, the Finnish limited company form
+- Oy: osakeyhtiö, the Finnish limited company form
 - p13: step 13 of the dream review
 - p14: step 14 of the dream review
 - p15: step 15 of the dream review
