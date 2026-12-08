@@ -234,9 +234,10 @@ read from the Mac itself:
   this repository.
 - Local dreaming: while it is on, a local model with no internet reads Claude transcripts and
   transcribes recorded meetings, as [the local-dream skill](../skills/local-dream/SKILL.md) says.
-- A training queue that runs queued model training only while the lid is shut, and `away-apps`,
-  which quits Firefox, Chrome, Signal and Slack while training or local dreaming runs with the lid
-  shut and opens them again when the lid opens.
+- A training queue that runs queued model training one job at a time, lid open or shut, and says how
+  much memory and time each job takes, from the earlier runs of its script and model, and
+  `away-apps`, which quits Firefox, Chrome, Signal and Slack whenever the lid shuts while training
+  or local dreaming runs and opens them again as the lid opens.
 - A keeper of macOS's mic and camera log lines, which a check of my hours reads.
 - A RustDesk helper that adds each device this Mac's RustDesk saves to the Linux desktop's RustDesk,
   without its password.

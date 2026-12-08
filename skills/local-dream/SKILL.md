@@ -25,18 +25,20 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
 - `local-dream.sh start` installs the launchd job `local.claude.local-dream`, which macOS restarts
   after a crash or a restart of the Mac for as long as the file `on` stands in the state folder.
   `stop` removes both, unloads the model and prints what the run did. `status` says whether it
-  dreams and on what. The worker works only while the lid is shut: within 5 seconds of the lid
-  opening it stops the read or transcription in hand, unloads the model and waits for the lid to
-  shut again, so the open Mac keeps its memory. While it works, `~/bin/away-apps`, where installed,
-  quits the apps not needed then, such as the browsers and chat apps, and reopens them once the lid
-  opens. On battery the worker goes on unless `local-dream.sh battery pause` was run, after which it
+  dreams and on what. The worker works lid open or shut. `start` and `status` print an estimate:
+  the memory the model takes, as Ollama last loaded it or else its size on disk, the readings left
+  at the mean time of the last 300, the Litteroi meetings waiting at the mean time and peak memory
+  of earlier ones, and the memory free now. While the worker holds it, `~/bin/away-apps`, where
+  installed, quits the apps not needed whenever the lid shuts, such as the browsers and chat apps,
+  and reopens them as the lid opens. On battery the worker goes on unless `local-dream.sh battery pause` was run, after which it
   waits while the Mac is on battery. On a machine without macOS, Ollama or the model, `start`
   prints why it skipped.
 
 ## Dream and wake up
 
 - At a prompt that starts a dream run, such as a bare dream, and never at a review, the session
-  first runs `local-dream.sh start`. Unless that printed skipped, the next message runs
+  first runs `local-dream.sh start`, and the reply that reports the run gives the estimate line it
+  printed. Unless that printed skipped, the next message runs
   `local-dream.sh follow` with Bash `run_in_background` and calls `show_pane` with `tasks`, so local
   dreaming shows in the session's tasks pane until it stops: `follow` prints each job the worker
   takes up and ends within 10 seconds of a stop, from any session. Then comes the dream workflow,

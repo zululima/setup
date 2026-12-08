@@ -8,9 +8,11 @@
 # needs nor can reach the internet. The model gets text and returns text: it
 # has no tools. Its findings are claims for a Claude dream run to check.
 #
-#   local-dream.sh start      start dreaming; launchd keeps the worker up
+#   local-dream.sh start      start dreaming; launchd keeps the worker up;
+#                             says how heavy the work left is and how long
 #   local-dream.sh stop       wake up: stop the worker, unload the model
-#   local-dream.sh status     whether it dreams, its job, what it did
+#   local-dream.sh status     whether it dreams, its job, what it did, the
+#                             same estimate
 #   local-dream.sh follow     print each new job until dreaming stops, for a
 #                             Claude session's tasks pane
 #   local-dream.sh findings [since]  findings as JSON, from an ISO time on
@@ -96,12 +98,9 @@ set_job() {
 
 on_battery() { pmset -g batt | head -1 | grep -q 'Battery Power'; }
 
-lid_shut() { ioreg -r -k AppleClamshellState -d 4 | grep -q '"AppleClamshellState" = Yes'; }
-
-# Work only while the lid is shut, so the open Mac keeps its memory. Battery
-# pause: no work on battery either. run: work whatever the power.
+# Lid open or shut. Battery pause: no work on battery. run: work whatever the
+# power.
 power_ok() {
-  lid_shut || return 1
   [ "$(cat "$base/battery" 2> /dev/null)" = run ] && return 0
   on_battery && return 1
   return 0
@@ -114,23 +113,18 @@ training_waits() {
     && launchctl print "gui/$(id -u)/$training_label" > /dev/null 2>&1
 }
 
-# ~/bin/away-apps quits the apps not needed while the lid is shut and reopens
-# them when it opens; a Mac without it keeps them.
+# ~/bin/away-apps quits the apps not needed whenever the lid shuts while the
+# worker holds it, and reopens them as it opens; a Mac without it keeps them.
 away() { [ -x "$HOME/bin/away-apps" ] && "$HOME/bin/away-apps" "$@" > /dev/null 2>&1; return 0; }
 
-watch_lid() {
-  local was=1
+# The highest memory footprint the process reaches, sampled every 5 s.
+peak_of() {
+  local p m=0
   while alive "$1"; do
-    if lid_shut; then was=1; elif [ "$was" = 1 ]; then kill -USR1 "$1"; was=0; fi
+    p="$(footprint -f bytes --noCategories -p "$1" 2> /dev/null | awk '$1 == "phys_footprint_peak:" { print $2 }')"
+    [ "${p:-0}" -gt "$m" ] && m="$p" && echo "$m" > "$2"
     sleep 5
   done
-}
-
-lid_opened() {
-  [ -n "${child:-}" ] && { pkill -TERM -P "$child"; kill "$child"; } 2> /dev/null
-  unload
-  away release dream
-  set_job waiting 'for the lid to shut'
 }
 
 ensure_server() {
@@ -152,7 +146,7 @@ unload() {
 }
 
 shutdown() {
-  trap - TERM INT USR1
+  trap - TERM INT
   [ -n "${child:-}" ] && kill "$child" 2> /dev/null
   unload
   away release dream
@@ -179,12 +173,23 @@ job_litteroi() {
   unload
   away hold dream $$
   echo "== $(now)" >> "$out/litteroi.log"
-  if ! held "$litteroi" transcribe-pending >> "$out/litteroi.log" 2>&1 && ! power_ok; then
-    log 'litteroi: stopped, the lid opened'
+  local t0 peak="$state/litteroi-peak"
+  t0="$(date +%s)"
+  rm -f "$peak"
+  "$litteroi" transcribe-pending >> "$out/litteroi.log" 2>&1 &
+  child=$!
+  peak_of "$child" "$peak" &
+  local code=0
+  wait "$child" || code=$?
+  child=
+  if [ "$code" -ne 0 ] && ! power_ok; then
+    log 'litteroi: stopped, on battery'
     return 0
   fi
   jq -n -c --arg at "$(now)" --arg machine "$host" --argjson n "$n" \
-    '{at: $at, machine: $machine, job: "litteroi", meetings: $n}' >> "$out/done.jsonl"
+    --argjson s "$(($(date +%s) - t0))" --argjson peak "$(cat "$peak" 2> /dev/null || echo null)" \
+    '{at: $at, machine: $machine, job: "litteroi", meetings: $n, seconds: $s, peak: $peak}' \
+    >> "$out/done.jsonl"
 }
 
 # One line per message: the time, who spoke and the text with its line breaks
@@ -230,6 +235,8 @@ ask() {
      + if ($model | startswith("gpt-oss")) then {think: "medium"} else {} end' > "$tmp/request.json"
   rm -f "$tmp/response.json"
   held curl -s -m 1200 "$api/api/chat" -d @"$tmp/request.json" -o "$tmp/response.json" || return 1
+  curl -s -m 2 "$api/api/ps" | jq -r '[.models[].size] | max // empty' > "$state/model-bytes.new" 2> /dev/null \
+    && [ -s "$state/model-bytes.new" ] && mv "$state/model-bytes.new" "$state/model-bytes"
   jq -e -r '.message.content' "$tmp/response.json" > "$tmp/answer.json" 2> /dev/null || return 1
   jq -c '.findings[]?' "$tmp/answer.json" > "$tmp/found.jsonl" 2> /dev/null || return 1
   local line quote hit
@@ -268,16 +275,25 @@ read_one() {
 
 # Reads every transcript not yet read at its present size, newest first, once
 # from each viewpoint. Returns 1 when none was left to read.
-job_transcripts() {
-  local todo="$state/todo.tsv" did=1 vp size path
+# The readings not yet made at each transcript's present size, newest first:
+# viewpoint, size and path.
+list_todo() {
+  local vp files
   touch "$out/read.tsv"
+  files="$(mktemp)"
   find "$HOME/.claude/projects" -name '*.jsonl' -not -path '*/subagents/*' \
     -size +4 -mmin +"$quiet_minutes" -exec stat -f '%m	%z	%N' {} + 2> /dev/null \
-    | sort -rn | cut -f 2- > "$state/files.tsv"
+    | sort -rn | cut -f 2- > "$files"
   for vp in "${viewpoints[@]}"; do
     awk -F '\t' -v vp="$vp" 'FILENAME == ARGV[1] { seen[$1 "\t" $2 "\t" $3] = 1; next }
-      !((vp "\t" $1 "\t" $2) in seen) { print vp "\t" $1 "\t" $2 }' "$out/read.tsv" "$state/files.tsv"
-  done > "$todo"
+      !((vp "\t" $1 "\t" $2) in seen) { print vp "\t" $1 "\t" $2 }' "$out/read.tsv" "$files"
+  done
+  rm -f "$files"
+}
+
+job_transcripts() {
+  local todo="$state/todo.tsv" did=1 vp size path
+  list_todo > "$todo"
   [ -s "$todo" ] || return 1
   while IFS=$'\t' read -r vp size path; do
     [ -e "$state/on" ] || return 0
@@ -309,17 +325,66 @@ backlog() {
   echo "${n:-0}"
 }
 
+gb() { awk -v b="$1" 'BEGIN { printf "%.1f GB", b / 1073741824 }'; }
+
+span() {
+  awk -v s="$1" 'BEGIN { s = int(s); m = int((s + 30) / 60)
+    if (s < 90) printf "%d s", s; else if (m < 90) printf "%d min", m
+    else printf "%d h %d min", m / 60, m % 60 }'
+}
+
+# How heavy and how long the work left is: the model's memory as Ollama last
+# loaded it, else its size on disk; the readings left at the mean time of the
+# last 300, leaving out gaps over 30 minutes, when it waited; and the Litteroi
+# meetings waiting at the mean time and peak memory of earlier ones.
+estimate() {
+  local total bytes name tag manifest left pace n per peak
+  total="$(sysctl -n hw.memsize)"
+  bytes="$(cat "$state/model-bytes" 2> /dev/null)"
+  if [ -n "$bytes" ]; then
+    printf 'about %s of the %s memory while %s reads' "$(gb "$bytes")" "$(gb "$total")" "$model"
+  else
+    name="${model%%:*}" tag="${model#*:}"
+    [ "$tag" = "$model" ] && tag=latest
+    manifest="${OLLAMA_MODELS:-$HOME/.ollama/models}/manifests/registry.ollama.ai/library/$name/$tag"
+    bytes="$(jq '[.layers[].size] | add' "$manifest" 2> /dev/null)"
+    printf 'memory not measured yet, more than the %s %s takes on disk, of %s' \
+      "$(gb "${bytes:-0}")" "$model" "$(gb "$total")"
+  fi
+  left="$(list_todo | wc -l | tr -d ' ')"
+  pace="$(tail -300 "$out/read.tsv" 2> /dev/null | cut -f 4 | jq -R -s '
+    [split("\n")[] | select(length > 0) | fromdate]
+    | [range(1; length) as $i | .[$i] - .[$i - 1] | select(. > 0 and . <= 1800)]
+    | if length > 0 then add / length | floor else empty end')"
+  if [ "$left" -eq 0 ]; then
+    printf '; every transcript is read'
+  elif [ -n "$pace" ]; then
+    printf '; %s readings left at about %s each, about %s' "$left" "$(span "$pace")" "$(span $((left * pace)))"
+  else
+    printf '; %s readings left, time not measured yet' "$left"
+  fi
+  [ -x "$litteroi" ] && n="$("$litteroi" status 2> /dev/null | grep -c '^litteroimatta')"
+  if [ "${n:-0}" -gt 0 ]; then
+    per="$(jq -s '[.[] | select(.job == "litteroi" and .seconds)]
+      | if length > 0 then (map(.seconds) | add) / (map(.meetings) | add) | floor else empty end' \
+      "$out/done.jsonl" 2> /dev/null)"
+    peak="$(jq -s '[.[] | select(.job == "litteroi") | .peak // empty] | max // empty' "$out/done.jsonl" 2> /dev/null)"
+    printf '; first Whisper transcribes %s Litteroi meetings' "$n"
+    [ -n "$per" ] && printf ', about %s' "$(span $((n * per)))" || printf ', time not measured yet'
+    [ -n "$peak" ] && printf ' at about %s' "$(gb "$peak")"
+  fi
+  printf '; about %s free now\n' "$(gb $((total / 100 * $(memory_pressure 2> /dev/null | awk -F': ' '/free percentage/ { sub("%", "", $2); print $2 }'))))"
+}
+
 cmd_worker() {
   mkdir -p "$state" "$out"
   echo $$ > "$state/pid"
   child=
   trap shutdown TERM INT
-  trap lid_opened USR1
-  watch_lid $$ &
   log "worker up, $model"
   while [ -e "$state/on" ]; do
     if ! power_ok; then
-      if lid_shut; then set_job waiting 'on battery'; else set_job waiting 'for the lid to shut'; fi
+      set_job waiting 'on battery'
       unload
       away release dream
       nap 60
@@ -357,6 +422,7 @@ cmd_start() {
   mkdir -p "$state" "$out" "$(dirname "$plist")"
   if [ -e "$state/on" ] && alive "$(cat "$state/pid" 2> /dev/null)"; then
     echo "already: dreaming since $(cat "$state/on")"
+    echo "estimate: $(estimate)"
     return 0
   fi
   cat > "$plist" <<PLIST
@@ -383,7 +449,8 @@ PLIST
   now > "$state/on"
   launchctl bootout "gui/$(id -u)/$label" 2> /dev/null
   launchctl bootstrap "gui/$(id -u)" "$plist" || die 'launchd refused the job'
-  echo "started: $model reads transcripts, with no internet, until local-dream.sh stop"
+  echo "started: $model reads transcripts, with no internet, lid open or shut, until local-dream.sh stop"
+  echo "estimate: $(estimate)"
 }
 
 summary() {
@@ -425,7 +492,7 @@ cmd_status() {
     echo 'awake: not dreaming'
   fi
   echo "on battery: $(cat "$base/battery" 2> /dev/null || echo pause)"
-  echo "left to read: $(wc -l < "$state/todo.tsv" 2> /dev/null | tr -d ' ') readings at the last count"
+  echo "estimate: $(estimate)"
   echo "waiting for a dream run: $(backlog) findings, the strongest $backlog_max kept"
 }
 

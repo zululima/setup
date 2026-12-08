@@ -256,6 +256,7 @@ mirrored=(
   on-demand/finnish-terms.md
   on-demand/forms.md
   on-demand/games.md
+  on-demand/heavy-local-work.md
   on-demand/iphone-photos.md
   on-demand/local-stacks.md
   on-demand/no-folder.md

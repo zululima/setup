@@ -84,6 +84,25 @@ free_gb() {
   fi
 }
 
+# The memory the model takes: as Ollama holds it while loaded, else its size on
+# disk, which loading grows by its context.
+model_memory() {
+  local bytes name tag total
+  total="$( (sysctl -n hw.memsize 2> /dev/null || awk '/^MemTotal:/ { print $2 * 1024 }' /proc/meminfo) \
+    | awk '{ printf "%.0f GB", $1 / 1073741824 }')"
+  bytes="$(curl -s -m 2 "$api/api/ps" 2> /dev/null \
+    | jq -r --arg m "$model" '[.models[] | select(.name == $m) | .size] | max // empty' 2> /dev/null)"
+  if [ -n "$bytes" ]; then
+    echo "$model holds about $(awk -v b="$bytes" 'BEGIN { printf "%.1f GB", b / 1073741824 }') of the $total memory"
+  else
+    name="${model%%:*}" tag="${model#*:}"
+    [ "$tag" = "$model" ] && tag=latest
+    bytes="$(jq '[.layers[].size] | add' \
+      "${OLLAMA_MODELS:-$HOME/.ollama/models}/manifests/registry.ollama.ai/library/$name/$tag" 2> /dev/null)"
+    echo "$model takes $(awk -v b="${bytes:-0}" 'BEGIN { printf "%.1f GB", b / 1073741824 }') on disk and more once loaded, of the $total memory"
+  fi
+}
+
 ensure_server() {
   server_up && return 0
   command -v ollama > /dev/null || return 1
@@ -208,6 +227,7 @@ cmd_status() {
   local d any=0 pace
   pace="$(cat "$state/pace" 2> /dev/null)"
   [ -e "$state/off" ] && echo "automatic starts: off" || echo "automatic starts: on"
+  echo "memory: $(model_memory), $(free_gb) GB free now"
   for d in "$state"/runs/*/; do
     [ -f "$d/status.json" ] || continue
     any=1

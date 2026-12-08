@@ -155,10 +155,12 @@
   with, [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
   [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
   [`estimates.md`](../on-demand/estimates.md) for estimates of my own work,
-  [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training queued to run while the
-  lid is shut, which the session that queued it waits for as a background task,
+  [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training run through a queue,
+  which the session that queued it waits for as a background task,
   [`finnish-terms.md`](../on-demand/finnish-terms.md), my glossary of Finnish words for terms from
-  English, [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures and shortcuts from [my
+  English, [`heavy-local-work.md`](../on-demand/heavy-local-work.md) for model work on my Mac, which
+  runs lid open or shut and says how much memory and time it takes,
+  [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures and shortcuts from [my
   iPhone](iphone.md), [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux
   desktop that share `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working
   hours.

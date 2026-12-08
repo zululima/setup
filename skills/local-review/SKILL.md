@@ -43,7 +43,8 @@ description: A local model in Ollama that reviews a branch in the background whe
 - A reply that hands over while the run works says how far it got, its pass and viewpoint, and how
   long it needs at least to finish that pass and all of them, as `local-review.sh status` prints
   them, with the pace the time rests on: the run's own seconds per file, or before its first file
-  the last run's. A run still waiting for memory says so, since no estimate covers that wait. A
+  the last run's, and the memory its model takes, from the `memory` line of the same output. A run
+  still waiting for memory says so, since no estimate covers that wait. A
   file with no readable answer counts as not reviewed from that viewpoint.
 
 ## Checking the findings

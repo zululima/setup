@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## drafts: name work done ahead of an agreement by its purpose
+## Run local heavy work lid open or shut, with an estimate
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> we should probably not make lid close be a condition for local heavy
+> work. i like that when lid closed the non necessary apps get closed
+> temporarily but waiting for lid close for local heavy work should be
+> removed. instead local heavy work should tell how heavy and how long
+> on estimate it will take
+
+## drafts: name work done ahead of an agreement by its purpose
+
+2026-12-08, commit [a635cc9](https://github.com/zululima/setup/commit/a635cc90b8ca932c383f10be077ead0b5c4034cb), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > kuulostaa kuumottavalta sanoa että julkaisimme tuotantoon kun tuosta
