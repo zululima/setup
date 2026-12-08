@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Clone a missing checkout in commands given to the user
+## Keep what a step says inside the step, not behind a pointer
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> proposal above?
+
+## Clone a missing checkout in commands given to the user
+
+2026-12-08, commit [ed6712e](https://github.com/zululima/setup/commit/ed6712e6e9f78795311e712293aaccdf958c5d53), model claude-opus-5-5, effort xhigh.
 
 **30.**
 > that command supposes i have git cloned the project already.

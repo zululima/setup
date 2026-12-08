@@ -218,11 +218,13 @@ apply to one repository belong in that repository's project memory.
   reply Archive. A job the user takes up once a session offers it, such as finishing recorded
   meetings, leaves nothing: it is no step in the list either.
 - Steps the user carries out are written in the order they are done, in one numbered list from the
-  first to the last. How to do one of them, such as how to start a screen recording, goes into that
-  step, never into a section of its own placed before steps that have to come first. A value the
-  user copies to paste somewhere else, such as an app-specific password for a command's prompt, is
-  copied last: the command that asks for it is copied and started in an earlier step, and the value
-  is made and copied after it, so no other copy replaces it on the clipboard before the paste.
+  first to the last. How to do one of them, such as how to start a screen recording, and what it
+  says, such as each point to raise or propose in a thread, goes into that step, never into a
+  section of its own placed before steps that have to come first or behind a pointer such as "the
+  proposal above". A value the user copies to paste somewhere else, such as an app-specific password
+  for a command's prompt, is copied last: the command that asks for it is copied and started in an
+  earlier step, and the value is made and copied after it, so no other copy replaces it on the
+  clipboard before the paste.
 - Steps through a process that a project's README walks through, such as making and using what the
   session built, are listed as that README lists them, in its words and with only its blocks, such
   as the prompt to paste. A command that a session in that process gives the user or runs itself
