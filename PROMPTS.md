@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## test-value: count Bash edits, label through subagents if signed out
+## Refresh the evals after the 8 Dec dream review
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+## test-value: count Bash edits, label through subagents if signed out
+
+2026-12-08, commit [0d5c565](https://github.com/zululima/setup/commit/0d5c565df8e7f11a2c3b015f4bf7e7710dc5e9cc), model claude-opus-5-5, effort xhigh.
 
 **1.** [a task another Claude session wrote, left out] Quoted under [812f476](https://github.com/zululima/setup/commit/812f476244a367b44587dfe76d47635f613df9b5).
 
