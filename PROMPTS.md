@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Run local heavy work lid open or shut, with an estimate
+## about-me: match a heard name by sound against search results
 
 2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about a shop a stranger mentioned left out]
+
+Reply: No new or free electronics shop turned up near the office in map, web and chat searches, and the place was not identified.
+
+**2.**
+> free new or something like that near [the] offices
+
+## Run local heavy work lid open or shut, with an estimate
+
+2026-12-08, commit [af6750f](https://github.com/zululima/setup/commit/af6750f352b81af3fb44efdfc33bd33bdf922560), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > we should probably not make lid close be a condition for local heavy

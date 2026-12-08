@@ -84,7 +84,12 @@
   searched for that. Claude's reading: a word in a prompt that no dictionary or search defines is
   first tried as a Finnish spelling of a brand or loanword by its sounds, such as v for w and p for
   b, and when no such reading fits the rest of the prompt, the turn asks what the word means before
-  any search rests on a guess.
+  any search rests on a guess. "free new or something like that near [the] offices" [2026-12-08],
+  said after a session read "a free new place where i can buy cheap electronics", heard from a
+  stranger, as plain words and warned of street scams, while a used-computer shop whose name sounds
+  like those words stood in its own map results. Claude's reading: a name the user only heard, even
+  one made of dictionary words, is also matched by its sounds against the names the session's
+  searches return, and a match leads the reply.
 - A download a task needs runs with no ask first, whatever its size: "yes always download stuff
   as needed dont ask things like that" [2026-11-25], said after a reply asked whether to pull a
   669 MB Playwright image. Before a download of over 1 GB, run `netstat -rn -f inet | grep
