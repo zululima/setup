@@ -206,6 +206,9 @@
 - [`sync-conflicts.sh`](../hooks/sync-conflicts.sh): if you keep `~/.claude` the same on two
   computers with Syncthing, tells Claude about each file both changed at once, which Syncthing keeps
   twice, so Claude merges the two back. It does nothing otherwise.
+- [`delete-sync-conflict.sh`](../hooks/delete-sync-conflict.sh): lets Claude delete such a copy once
+  it is merged, and refuses any other file, so one allow rule for it in `settings.json` lets it past
+  auto mode.
 - [`prompt-inbox.sh`](../hooks/prompt-inbox.sh): if your two computers hand each other Claude Code
   prompts as files in a synced folder, a greeting alone on the Linux one, such as hi, lists the
   prompt files no session there finished, so Claude runs what is left. It does nothing otherwise.

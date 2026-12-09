@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Let auto mode delete Syncthing conflict copies
+
+2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> maybe gimme commands so your automode can delete the copy. i have to
+> do this all the time
+
 ## shopping: pick the pickup point nearest home, not the default
 
-2026-12-08, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-08, commit [10c41eb](https://github.com/zululima/setup/commit/10c41eb517a1ca15325ce1f1c65d8825c431fc18), model claude-opus-5-5, effort xhigh.
 
 **6.** (answer to: has the order been paid?)
 > valmis. next time you shouldnt put [a petrol station's pickup point]
