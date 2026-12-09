@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Call the next-step box again after any later tool call
+## Ask about archiving with a reply button, never the app's action
 
 2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** Quoted under [9e97f37](https://github.com/zululima/setup/commit/9e97f37ff61f0ff7e513522e13c8861213f195a0).
+
+Reply: That was my mistake. In the turn that asked about archiving, I called the next-step box first, then a Stop hook made me read a file, and I wrote the reply after that read without calling the box again.
+
+**5.**
+> [a screenshot of that reply, whose next-step box shows the archive
+> question with no button]
+
+## Call the next-step box again after any later tool call
+
+2026-12-09, commit [9e97f37](https://github.com/zululima/setup/commit/9e97f37ff61f0ff7e513522e13c8861213f195a0), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > what happened to prompt

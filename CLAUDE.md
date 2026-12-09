@@ -216,8 +216,9 @@ apply to one repository belong in that repository's project memory.
 - When nothing is left for the user or the session to do, its PRs merged, closed or left to a
   reviewer who merges them and each option it offered to build either built or declined, the closing
   reply says so and the next-step box asks whether to archive the session, its first button the
-  reply Archive. A job the user takes up once a session offers it, such as finishing recorded
-  meetings, leaves nothing: it is no step in the list either.
+  reply Archive, never the app's archive action, which Cmd+Enter does not press. A job the user
+  takes up once a session offers it, such as finishing recorded meetings, leaves nothing: it is no
+  step in the list either.
 - Steps the user carries out are written in the order they are done, in one numbered list from the
   first to the last. How to do one of them, such as how to start a screen recording, goes into that
   step, never into a section of its own placed before steps that have to come first. A value the
