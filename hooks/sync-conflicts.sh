@@ -38,6 +38,6 @@ and $((count - 20)) more"
 
 jq -n --arg count "$count" --arg list "$list" '{hookSpecificOutput: {
   hookEventName: "UserPromptSubmit",
-  additionalContext: "Syncthing kept \($count) file(s) of the Claude Code configuration twice, because two machines changed them before they synced. Each copy below sits beside the file it is named after, the part from .sync-conflict- on left out. Merge each copy that still exists into that file, keeping what each version adds, delete the copy with ~/.claude/hooks/delete-sync-conflict.sh followed by its path as listed, and name each merge in the reply in one line:\n\($list)"
+  additionalContext: "Syncthing kept \($count) file(s) of the Claude Code configuration twice, because two machines changed them before they synced. Each copy below sits beside the file it is named after, the part from .sync-conflict- on left out. Other sessions get the same list and may handle a copy first, so check again that a copy exists right before any step or reply that names it. Merge each copy that still exists into that file, keeping what each version adds, delete the copy with ~/.claude/hooks/delete-sync-conflict.sh followed by its path as listed, and name each merge in the reply in one line:\n\($list)"
 }}'
 exit 0

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let auto mode delete Syncthing conflict copies
+## Have sessions recheck a conflict copy before naming it
 
 2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: done adding the rule, so I can test it?)
+> Done, test it
+
+## Let auto mode delete Syncthing conflict copies
+
+2026-12-09, commit [f5f091a](https://github.com/zululima/setup/commit/f5f091a229f71267b5207a4bfcba17da6dfc1350), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > maybe gimme commands so your automode can delete the copy. i have to
