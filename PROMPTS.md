@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: start the dream review from the run's reply
+## dream: leave work out on a host whose account may not read it
 
 2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: should dream runs on the desktop skip work pull requests and projects, and leave them to the Mac?)
+> Yes, skip them
+
+## dream: start the dream review from the run's reply
+
+2026-12-09, commit [5c49287](https://github.com/zululima/setup/commit/5c49287da01d0c3ecb276585f59c4b04d8577829), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 

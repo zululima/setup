@@ -184,7 +184,7 @@ const SESSION = {
 
 const SCOUT = {
   type: 'object',
-  required: ['now', 'today', 'utcOffset', 'machine', 'runId', 'since', 'lookbackFrom', 'installedVersion', 'previousReports', 'sessions', 'skillRepos', 'model', 'effort', 'usage', 'historyLines', 'weekLines', 'backlog', 'ruleSections', 'repos', 'upstreams', 'prs'],
+  required: ['now', 'today', 'utcOffset', 'machine', 'runId', 'since', 'lookbackFrom', 'installedVersion', 'previousReports', 'sessions', 'skillRepos', 'model', 'effort', 'usage', 'historyLines', 'weekLines', 'backlog', 'ruleSections', 'repos', 'upstreams', 'prs', 'workOwners'],
   properties: {
     now: { type: 'string' },
     today: { type: 'string' },
@@ -224,8 +224,8 @@ const SCOUT = {
       type: 'array',
       items: {
         type: 'object',
-        required: ['path', 'projectDirs'],
-        properties: { path: { type: 'string' }, projectDirs: { type: 'array', items: { type: 'string' } } },
+        required: ['path', 'projectDirs', 'owner'],
+        properties: { path: { type: 'string' }, projectDirs: { type: 'array', items: { type: 'string' } }, owner: { type: 'string', description: 'The owner in its origin remote URL, or empty' } },
       },
     },
     upstreams: {
@@ -236,6 +236,7 @@ const SCOUT = {
         properties: { upstream: { type: 'string' }, derived: { type: 'array', items: { type: 'string' } }, note: { type: 'string' } },
       },
     },
+    workOwners: { type: 'array', items: { type: 'string' } },
     prs: {
       type: 'array',
       items: {
@@ -424,6 +425,8 @@ const dreamAgent = (prompt, opts = {}) => {
 
 // hostname is missing on some Linux installs, uname is not.
 const MACHINE_SH = 'uname -n | cut -d. -f1'
+// work-hosts.txt lists the hosts whose Claude Code account may read work; the owners= line of shared-memories.conf names whose repositories are work.
+const WORK_OWNERS_SH = `f=~/.claude/dream/work-hosts.txt; if [ -f "$f" ] && ! grep -qxF "$(${MACHINE_SH})" "$f"; then sed -n 's/^owners=//p' ~/.claude/shared-memories.conf 2>/dev/null | tr ', ' '\\n\\n' | grep .; fi`
 // The file holds only the windows that have use in them, so a 5-hour window not yet open reads as the card shows it: empty, five hours long from now.
 const READ_LIMITS = `jq -c --arg m "$(${MACHINE_SH})" 'select(.machine == $m and now - .writtenEpoch < ${LIMITS_MINUTES * 60}) | [.windows[] | select(.resetsEpoch > now) | {label, percentUsed, resetsAt}] | select(any(.label | test("all models"))) | if any(.label | test("hour")) then . else [{label: "5-hour limit", percentUsed: 0, resetsAt: (now + 18000 | floor | todate)}] + . end' ${LIMITS_FILE} 2>/dev/null`
 const READ_USAGE = `Run date -u +%Y-%m-%dT%H:%M:%SZ and return it as now. Then load the tool mcp__ccd_session_mgmt__get_usage with ToolSearch and call it with no arguments. When its plan status is "ok", return available true and its plan windows exactly as reported: label, percentUsed and resetsAt. When ToolSearch finds no such tool, as in a terminal session, or its plan status is anything but "ok", read the limits the status line and the usage mod keep instead, with this command: ${READ_LIMITS}
@@ -685,10 +688,11 @@ const scout = await dreamAgent(`Set up a dream run, a review of this user's Clau
 9. Run ${READ_HISTORY} and return each line it prints verbatim as historyLines, oldest first, or an empty list when it prints nothing. ${requested.includes('transcripts') ? `Run ${LAST_PENDING} | jq -c '.[]' and return each object it prints as pending, every field as printed and every object, never shortened or summarised, or an empty list when it prints nothing.` : 'Return an empty pending list.'} Return the lines of ${WEEKS_FILE} verbatim as weekLines, oldest first, or an empty list when the file does not exist.
 10. Run ${BACKLOG_INDEX} and return its output as backlog, parsed, every field as jq prints it, never shortened or summarised. When the file does not exist, return valid true and empty lists; when jq fails on it, return valid false and empty lists.
 11. ${requested.includes('rules') ? 'Return as ruleSections the headings of ~/.claude/CLAUDE.md that start with "## ", without the "## ", in file order.' : 'Return an empty ruleSections list.'}
-12. ${requested.includes('projects') ? `Find the repositories the user worked in: for each project folder holding one of the files ${FIND_MAIN} prints whose last user or assistant record is after lookbackFrom, read the cwd fields of those transcripts with jq -r 'select(.cwd) | .cwd' FILE | sort -u. Keep a cwd that is inside a git work tree, and map it to its main checkout, the parent of git -C <cwd> rev-parse --path-format=absolute --git-common-dir. Leave out ~/.claude and everything below it, and any path containing scratch-workspaces. Return each main checkout once, as a ~ path in path, with the project directory names that led to it in projectDirs.` : 'Return an empty repos list.'}
+12. ${requested.includes('projects') ? `Find the repositories the user worked in: for each project folder holding one of the files ${FIND_MAIN} prints whose last user or assistant record is after lookbackFrom, read the cwd fields of those transcripts with jq -r 'select(.cwd) | .cwd' FILE | sort -u. Keep a cwd that is inside a git work tree, and map it to its main checkout, the parent of git -C <cwd> rev-parse --path-format=absolute --git-common-dir. Leave out ~/.claude and everything below it, and any path containing scratch-workspaces. Return each main checkout once, as a ~ path in path, with the project directory names that led to it in projectDirs, and as owner the owner part of the URL git -C <path> remote get-url origin prints, such as octocat for https://github.com/octocat/app.git, or an empty string when it has no origin.` : 'Return an empty repos list.'}
 13. ${requested.includes('prs') ? 'List the open pull requests the user authored: gh search prs --author @me --state open --limit 100 --json url,title,repository,number,isDraft,updatedAt. Keep one only when it was updated in the last 14 days or its repository is the origin or upstream remote of a checkout under ~/Projects (git -C <checkout> remote -v), since old contributions elsewhere are not the user\'s current work. Return each with repo as its repository nameWithOwner. Return an empty list when gh fails.' : 'Return an empty prs list.'}
 14. ${requested.includes('upstreams') ? `Read ${UPSTREAMS_FILE} if it exists. Each non-empty line not starting with # names an upstream, a ~ path to its checkout or owner/repo on GitHub, optionally followed by /path to a folder inside it, then after whitespace the projects derived from it as ~ paths to their checkouts, separated by commas, then optionally a note after whitespace. Return each as upstream, derived and note, the note empty when there is none, and leave out a derived path that is not a git checkout. Return an empty list when the file is missing.` : 'Return an empty upstreams list.'}
 15. ${requested.includes('local') ? 'Run ~/.claude/skills/local-dream/local-dream.sh waiting and return the number it prints as localWaiting, or 0 when the script is missing or prints no number.' : 'Return 0 as localWaiting.'}
+16. Run ${WORK_OWNERS_SH} and return each line it prints as workOwners, or an empty list when it prints nothing.
 ${GROUND}`, { label: 'scout', schema: SCOUT })
 
 if (!scout) {
@@ -698,6 +702,10 @@ if (!scout) {
 // Two machines with a plan each can share this folder: the runs of both are on record, and a run estimates from its own machine's. A row from before the machine was recorded counts as this machine's.
 const MACHINE = String(scout.machine || '').replace(/[^A-Za-z0-9._-]/g, '')
 const mine = r => !r.machine || !MACHINE || r.machine === MACHINE
+// On a host whose Claude Code account may not read work, the work owners' repositories stay out of the run.
+const WORK_OWNERS = (scout.workOwners || []).map(o => String(o).trim().toLowerCase()).filter(o => /^[a-z0-9._-]+$/.test(o))
+const isWork = owner => WORK_OWNERS.includes(String(owner || '').toLowerCase())
+const WORK_SKIP = WORK_OWNERS.length ? `\nLeave out every pull request, issue, repository and project owned by ${WORK_OWNERS.join(' or ')}: this machine's Claude Code account may not read work, so never open, list the contents of or quote one of them.` : ''
 const STARTED = String(scout.now).replace(/[^0-9TZ:.-]/g, '')
 // Every usage reading and every wait rewrites the marker with the time, the run's sign of life.
 const PULSE = `printf '{"machine":"%s","runId":"%s","started":"%s","alive":"%s","aliveEpoch":%s}\\n' '${MACHINE}' '${String(scout.runId).replace(/[^A-Za-z0-9._-]/g, '')}' '${STARTED}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u +%s)" > ${MARKER_FILE}`
@@ -783,6 +791,7 @@ const modeNote = {
 log(`Run ${scout.runId}: ${scout.since} to ${scout.now} (${scout.sinceReason || 'default'}), Claude Code ${scout.installedVersion}, ${scout.sessions.length} transcripts${carriedCount ? ` and ${carriedCount} carried over` : ''}. This is ${modeNote}. Due: ${only.join(', ')}${notDue.length ? `. Not due yet: ${notDue.join(', ')}` : ''}`)
 if (only.includes('skills') && !scout.skillRepos.length) log(`No skill repositories listed in ${REPOS_FILE}, skipping that source`)
 if (only.includes('upstreams') && !scout.upstreams.some(u => u.derived.length)) log(`No upstreams with derived projects listed in ${UPSTREAMS_FILE}, skipping that source`)
+if (WORK_OWNERS.length) log(`This machine's Claude Code account may not read work, so the repositories of ${WORK_OWNERS.join(', ')} stay out of the run${only.includes('library') ? ', the shared library with them' : ''}`)
 
 const backlogValid = Boolean(scout.backlog && scout.backlog.valid)
 const listOf = name => (backlogValid && Array.isArray(scout.backlog[name]) ? scout.backlog[name] : []).filter(i => i && i.title)
@@ -1435,7 +1444,7 @@ if (only.includes('github')) {
 2. List pull requests the user authored, updated on or after ${githubSince}: gh search prs --author @me --updated ">=${githubSince}" --limit 50 --json url,title,repository,state.
 3. For each, read the reviews and review comments by human accounts, not bots, with gh pr view --json reviews,comments and gh api repos/OWNER/REPO/pulls/N/comments. Also read how the description changed when a reviewer asked for it.
 4. Group what reviewers asked for: a convention Claude missed, a rule that would have prevented it, a step in "How to verify" that did not work, a picture or command that was missing.
-Read only. Never comment, review, resolve a thread or edit anything on GitHub.
+Read only. Never comment, review, resolve a thread or edit anything on GitHub.${WORK_SKIP}
 ${WINDOW}
 ${OUTPUT}
 ${GROUND}`,
@@ -1695,7 +1704,7 @@ ${GROUND}`,
   })
 }
 
-for (const r of only.includes('projects') ? scout.repos : []) {
+for (const r of only.includes('projects') ? scout.repos.filter(r => !isWork(r.owner)) : []) {
   tasks.push({
     source: 'projects',
     tier: 3,
@@ -1713,7 +1722,7 @@ ${GROUND}`,
   })
 }
 
-if (only.includes('library')) {
+if (only.includes('library') && !WORK_OWNERS.length) {
   tasks.push({
     source: 'library',
     tier: 3,
@@ -1741,7 +1750,7 @@ for (const u of only.includes('upstreams') ? scout.upstreams.filter(u => u.deriv
     source: 'upstreams',
     tier: 3,
     label: `upstream ${u.upstream}`,
-    prompt: `Find what the projects derived from ${u.upstream} should take over from it, read only. The derived projects: ${u.derived.join(', ')}.${u.note ? ` The user's note on it: ${u.note}` : ''}
+    prompt: `Find what the projects derived from ${u.upstream} should take over from it, read only.${WORK_SKIP} The derived projects: ${u.derived.join(', ')}.${u.note ? ` The user's note on it: ${u.note}` : ''}
 1. Read every repository as its default branch stands on its canonical remote, never from its work tree, which may hold another session's branch. For a checkout, run git -C <checkout> fetch --all --prune, the one write this prompt allows, take the upstream remote when there is one and origin otherwise, find its default branch with git remote show <remote>, and read with git log, git show and git ls-tree on <remote>/<branch>. Never switch, check out, pull, merge, reset or stash. Read an owner/repo upstream with gh api.
 2. Find the point each derived project started from: a template name, version or upstream commit it records, or else the date of its first commit. List what the upstream changed after that point, from its git log and changelog.
 3. For each derived project, find what it lacks or holds an outdated copy of: the Claude Code and agent setup (CLAUDE.md, AGENTS.md, .claude/, .agents/, skills and rules), scripts, lint, test and CI configuration, and security fixes. For a tool the project runs, also a new command or flag that would replace something its scripts or docs do by hand, and one they use that the tool removed or deprecated. For a library of shared setups and notes, a skill, rule or note there that applies to the derived project.
@@ -1753,7 +1762,7 @@ ${GROUND}`,
   })
 }
 
-const prList = only.includes('prs') ? scout.prs.slice().sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0)) : []
+const prList = only.includes('prs') ? scout.prs.filter(p => !isWork(String(p.repo).split('/')[0])).sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0)) : []
 if (prList.length > MAX_PRS) log(`Reviewing the ${MAX_PRS} most recently updated of ${prList.length} open pull requests`)
 
 const reviewPrompt = pr => `Review the open pull request ${pr.url}, "${pr.title}"${pr.isDraft ? ', a draft' : ''}, for defects the user should fix before anyone else reviews it.
@@ -1768,7 +1777,7 @@ Findings, as JSON, by index:
 ${JSON.stringify(review.findings.map((f, index) => ({ index, ...f })))}
 ${GROUND}`
 
-const BRIEF_PROMPT = `Write the user's brief for Monday morning from GitHub, read only.
+const BRIEF_PROMPT = `Write the user's brief for Monday morning from GitHub, read only.${WORK_SKIP}
 - Open pull requests the user authored: gh search prs --author @me --state open --limit 30 --json url,title,repository,isDraft,updatedAt. For each, gh pr view <url> --json reviewDecision,statusCheckRollup,mergeable,reviewRequests, and the unresolved review threads from gh api graphql (pullRequest, reviewThreads, isResolved).
 - Pull requests waiting for the user's review: gh search prs --review-requested @me --state open --limit 30 --json url,title,repository,updatedAt.
 - Issues assigned to the user: gh search issues --assignee @me --state open --limit 30 --json url,title,repository,updatedAt.
