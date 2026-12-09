@@ -19,6 +19,11 @@ another session, such as a line width.
   belongs to instead of columns padded with spaces, which a proportional font cannot line up.
 - Emails drafted for the user are short, with no bullet lists and no parallel series, such as
   three clauses or sentences of the same shape, since those read as AI-written.
+- An email drafted for the user ends with their Gmail signature, as their newest sent email shows
+  it, with no closing phrase or name of the session's own above it. `create_draft` with
+  `includeSignature` can append nothing, so the session copies the signature into the body itself
+  and reads the draft back with `get_draft`. A draft the user has edited in Gmail is the base for
+  every later change: the session reads it with `get_draft` first and keeps their edits.
 - Social media posts, such as a company's post on LinkedIn, Instagram and Facebook: the post text
   is at most 80 characters in all, counted with `len()` in Python before the draft is shown, and
   what does not fit goes into the picture or is left out, never into a longer text. The limit

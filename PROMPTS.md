@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have sessions recheck a conflict copy before naming it
+## message-drafts: end emails with the user's Gmail signature
 
 2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> [an ask about an email's wording left out] käytä aina mun gmail
+> signaturee. [a question about a product idea left out]
+
+## Have sessions recheck a conflict copy before naming it
+
+2026-12-09, commit [280ffe6](https://github.com/zululima/setup/commit/280ffe63b2e14d39f12e8326e8f83d105fa5144e), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: done adding the rule, so I can test it?)
 > Done, test it
