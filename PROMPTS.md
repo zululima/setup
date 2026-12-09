@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## other-machine: stop asking whether hi ran on the desktop
+## Call the next-step box again after any later tool call
 
 2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> what happened to prompt
+
+Reply: I can read "prompt" two ways here, so I haven't changed anything yet. Work repository: [an address].
+
+**4.**
+> you asked for archive but no cmd enter prompt
+
+## other-machine: stop asking whether hi ran on the desktop
+
+2026-12-09, commit [f169a3d](https://github.com/zululima/setup/commit/f169a3d6caa31cc7f13fa33e2b9eddf316b8e502), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > lol what ill say it when i get there

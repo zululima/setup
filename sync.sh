@@ -260,6 +260,7 @@ mirrored=(
   on-demand/heavy-local-work.md
   on-demand/iphone-photos.md
   on-demand/local-stacks.md
+  on-demand/next-step-box.md
   on-demand/no-folder.md
   on-demand/notifications.md
   on-demand/other-machine.md
