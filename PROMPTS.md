@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask about archiving with a reply button, never the app's action
+## dream: start the dream review from the run's reply
 
 2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: The dream run finished here. It used this much of the plan limits:
+
+**2.**
+> should i start it here or on mac? also if here why no ctrl enter to
+> spawn a session
+
+## Ask about archiving with a reply button, never the app's action
+
+2026-12-09, commit [00bfeb4](https://github.com/zululima/setup/commit/00bfeb4dda0f205c1c06a21136d13a41bb0f4d31), model claude-opus-5-5, effort xhigh.
 
 **4.** Quoted under [9e97f37](https://github.com/zululima/setup/commit/9e97f37ff61f0ff7e513522e13c8861213f195a0).
 
