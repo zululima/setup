@@ -18,8 +18,11 @@ trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|se
   each file to `started/`, then to `done/` with a `<word>-report.md` beside it, and a failed one
   stays in `started/`. A greeting such as hi on the desktop takes up every file left there, as the
   Greeting section of the `cachyos` skill says: "couldnt this go with the hi" [2026-12-09], said
-  after a reply offered a new prompt for four files stuck in `started/`. Claude's reading: a reply
-  that finds files stuck there names hi on the desktop as the step, never a new prompt for them. The
+  after a reply offered a new prompt for four files stuck in `started/`, then "lol what ill say it
+  when i get there" [2026-12-09], said after a next-step box asked whether they had said hi on the
+  desktop yet. Claude's reading: a reply that finds files stuck there says in one line that the
+  next hi on the desktop takes them up, writes no new prompt for them, and neither lists the
+  greeting among the user's steps nor asks in any reply or next-step box whether it ran. The
   setup ran on the desktop on 2026-11-09 (`done/setup-spawner-report.md`).
   Since 2026-11-25 these sessions run without Remote Control: "i dont really need these
   notifications like i had nothing to do with remote on my phone" [2026-11-25], said about the
