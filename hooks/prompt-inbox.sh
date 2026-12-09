@@ -9,6 +9,9 @@
 # alone, such as hi or moi, puts every such file in the context, in name order,
 # with whether a session still runs it and how far its report got, and names the
 # files in mac/ that wait for the Mac, so the greeted session runs what is left.
+# A to-do session whose transcript has not changed for PROMPT_INBOX_IDLE_MIN
+# minutes (default 30) is called stopped, with its tmux pane, since one that
+# ended its turn with a file left waits for input nobody types.
 # Any other prompt, or the Mac, lets the prompt through without a word.
 
 set -u
@@ -29,8 +32,30 @@ when() {
   { stat -c %y "$1" 2>/dev/null || stat -f %Sm -t '%F %H:%M' "$1" 2>/dev/null; } | cut -c1-16
 }
 
-live="$(grep -a -o 'CLAUDE_PROMPT_BATCH=[^[:cntrl:]]*' "${PROMPT_INBOX_PROC:-/proc}"/[0-9]*/environ 2>/dev/null |
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null; }
+
+proc="${PROMPT_INBOX_PROC:-/proc}"
+projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+idle_limit="${PROMPT_INBOX_IDLE_MIN:-30}"
+now="$(date +%s)"
+
+live="$(grep -a -o 'CLAUDE_PROMPT_BATCH=[^[:cntrl:]]*' "$proc"/[0-9]*/environ 2>/dev/null |
   sed 's/^.*CLAUDE_PROMPT_BATCH=//')"
+
+# One line per to-do session's claude process, the one started with --session-id:
+# id|pane|batch. Its children inherit the batch but not the flag.
+runs=""
+for env in "$proc"/[0-9]*/environ; do
+  [ -r "$env" ] || continue
+  batch="$(tr '\0' '\n' <"$env" 2>/dev/null | sed -n 's/^CLAUDE_PROMPT_BATCH=//p')"
+  [ -n "$batch" ] || continue
+  id="$(tr '\0' ' ' <"$(dirname "$env")/cmdline" 2>/dev/null |
+    grep -o -E -- '--session-id[= ][0-9A-Za-z-]+' | head -n 1 | sed 's/^--session-id[= ]//')"
+  [ -n "$id" ] || continue
+  pane="$(tr '\0' '\n' <"$env" | sed -n 's/^TMUX_PANE=//p')"
+  runs="$runs$id|$pane|$batch
+"
+done
 
 list=""
 for f in "$dir"/started/*.md "$dir"/pending/*.md; do
@@ -39,7 +64,30 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   case "$name" in *-report) continue ;; esac
   stage="$(basename "$(dirname "$f")")"
   line="- $stage/$name.md, there since $(when "$f")"
-  if printf '%s\n' "$live" | grep -Eq "(^|[^A-Za-z0-9_.-])$name\.md($|[^A-Za-z0-9_.-])"; then
+  match="(^|[^A-Za-z0-9_.-])$name[.]md($|[^A-Za-z0-9_.-])"
+  run="$(printf '%s' "$runs" | awk -F'|' -v re="$match" '$3 ~ re { print $1 "|" $2; exit }')"
+  if [ -n "$run" ]; then
+    rid="${run%%|*}"
+    rpane="${run#*|}"
+    transcript="$(find "$projects" -maxdepth 2 -name "$rid.jsonl" 2>/dev/null | head -n 1)"
+    if [ -n "$transcript" ]; then
+      idle=$(( (now - $(mtime "$transcript")) / 60 ))
+      seen="its transcript last changed $idle minutes ago"
+    else
+      idle=$(( (now - $(mtime "$f")) / 60 ))
+      seen="it has written no transcript in the $idle minutes since the file was written"
+    fi
+    tname=""
+    if [ -n "$rpane" ] && command -v tmux >/dev/null 2>&1; then
+      tname="$(tmux display-message -p -t "$rpane" '#{session_name}' 2>/dev/null)"
+    fi
+    where="Claude Code session $rid in tmux ${tname:+session $tname, }pane ${rpane:-unknown}"
+    if [ "$idle" -ge "$idle_limit" ]; then
+      line="$line: $where holds it, but $seen, so it has stopped: settle it as the Greeting section says"
+    else
+      line="$line: $where still runs it, so leave it"
+    fi
+  elif printf '%s\n' "$live" | grep -Eq "$match"; then
     line="$line: a to-do session still runs it, so leave it"
   elif [ "$stage" = pending ]; then
     line="$line: the spawner has not taken it"

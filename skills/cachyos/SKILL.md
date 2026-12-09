@@ -28,6 +28,15 @@ Mac sent here that no session finished. The `UserPromptSubmit` hook
 answers the greeting:
 
 - Leaves a file that a to-do session still runs, and names its tmux session from `tmux ls`.
+- Settles a file whose to-do session the hook calls stopped, one whose transcript has not changed
+  for 30 minutes, since a session that ended its turn with a file left stays open waiting for input
+  nobody types. It reads that session's pane with `tmux capture-pane -p -t <pane>`. A command
+  still running there leaves the file as above. Any other pane, such as a finished turn, a dialog,
+  a usage limit or a question, ends that tmux session with `tmux kill-session`, and the file runs
+  as below, from where that session's transcript and report stopped; a question the pane put to
+  the user goes into this session's next-step box. The user, 2026-12-09: "Done, extend hi", the
+  answer to whether hi should also look into to-do runs hung for hours, asked after four files had
+  sat in `started/` since 8 December with nothing reaching `done/`.
 - Checks each other file against what holds now: the machine itself, `~/.claude/machine-setups.md`
   and the newer reports in `done/`. A file whose work is done another way, or that a newer prompt
   or note replaced, moves with its report to `done/`, the report ending with a line on why it did

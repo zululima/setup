@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## other-machine: send stuck desktop prompts to the hi greeting
+## prompt-inbox: call hung to-do runs stopped so hi takes them over
 
 2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: shall I make hi look into runs hung for hours?)
+> Done, extend hi
+
+## other-machine: send stuck desktop prompts to the hi greeting
+
+2026-12-09, commit [c5da287](https://github.com/zululima/setup/commit/c5da287a74a5800c9b775770571f0f9a8b65fa1e), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about a sign-in setup on both machines left out]
