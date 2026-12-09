@@ -16,7 +16,11 @@ trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|se
   folder", 2026-11-07). Claude's reading: once `claude-prompts/setup-spawner.md` has run there, a
   systemd path unit starts one tmux session of Claude Code for each batch of new files; it moves
   each file to `started/`, then to `done/` with a `<word>-report.md` beside it, and a failed one
-  stays in `started/`. The setup ran on the desktop on 2026-11-09 (`done/setup-spawner-report.md`).
+  stays in `started/`. A greeting such as hi on the desktop takes up every file left there, as the
+  Greeting section of the `cachyos` skill says: "couldnt this go with the hi" [2026-12-09], said
+  after a reply offered a new prompt for four files stuck in `started/`. Claude's reading: a reply
+  that finds files stuck there names hi on the desktop as the step, never a new prompt for them. The
+  setup ran on the desktop on 2026-11-09 (`done/setup-spawner-report.md`).
   Since 2026-11-25 these sessions run without Remote Control: "i dont really need these
   notifications like i had nothing to do with remote on my phone" [2026-11-25], said about the
   iPhone's "Remote control enabled: cachyos to-dos" notifications from two of them. A later session

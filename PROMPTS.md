@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## message-drafts: end emails with the user's Gmail signature
+## other-machine: send stuck desktop prompts to the hi greeting
 
 2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about a sign-in setup on both machines left out]
+
+**2.** (answer to: have you done the steps on the Mac?)
+> Done
+
+Reply: The desktop's to-do prompts have stalled since 8 Dec 21:26, with four files left in started/.
+
+**3.**
+> couldnt this go with the hi
+
+## message-drafts: end emails with the user's Gmail signature
+
+2026-12-09, commit [0946b0b](https://github.com/zululima/setup/commit/0946b0b228aefd6b1efd5fd79658ddf11c57a77e), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > [an ask about an email's wording left out] käytä aina mun gmail
