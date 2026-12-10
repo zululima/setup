@@ -16,3 +16,13 @@ trigger: prompt :: steam|dualsense|controller|ohjain|rumble|vibrat|haptic|(^|[^[
   `capacity_level` under `/sys/class/power_supply/` on Linux or a log that records it, and a test
   job of its own logs that level beside each result. A level reported low is the first cause the
   reply names, and the next test runs on fresh or charged batteries.
+
+# Resolutions under Proton
+
+- A game under Proton draws only at a size in Wine's mode list: the screen's size, a fixed set of
+  standard sizes and the display's own modes (`get_screen_sizes` in `dlls/win32u/sysparams.c` of
+  Valve's wine). Launch arguments such as `-width` and `-height`, a config file and the game's own
+  menu fall back to a listed size when asked for another. Any other size, such as a console's
+  1152x640, comes only from a gamescope screen of that size, whose display then reports it as its
+  largest mode. Before a session offers a route to a size, it checks the route against this list,
+  and a route it could not check is offered as untried.

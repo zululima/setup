@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## slack-draft: keep links off code text
+## Check a resolution against Proton's mode list first
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**9.** (answer to: should the job or gamescope set 1152x640?)
+> Done, the job (a)
+
+Reply: The GTA IV install job now sets 1152x640 itself, and it's on the SHARE stick with the whole pack. Every file on the stick checked out and the stick is ejected. It hasn't run on the Steam Machine yet, and nothing has shown yet that the picture comes out at 1152x640 there.
+
+**12.**
+> gta iv works on steam machine now i think
+
+Reply: GTA IV starts on the Steam Machine, but the stick isn't in the Mac. So nothing has confirmed yet that the mods loaded or that the game draws at 1152x640. That waits on the report job's log on the stick.
+
+**13.** (answer to: has the report run, with the stick now in the Mac?)
+> Done
+
+## slack-draft: keep links off code text
+
+2026-12-10, commit [2322a93](https://github.com/zululima/setup/commit/2322a9323ab9bffc376d58c1373804136e5a85fb), model claude-opus-5-5, effort xhigh.
 
 **1.** [an ask about a downstream project left out]
 
