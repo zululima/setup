@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add release-docs.md: read a project's docs at its release
+## mirror: run sync.sh bare, and never chain an edit with it
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: shall I install a disk imaging program, with your sudo password in a terminal tab?) Quoted under [223a683](https://github.com/zululima/setup/commit/223a683cb0fd80a7d7f304994e4084b74d46e896).
+
+## Add release-docs.md: read a project's docs at its release
+
+2026-12-10, commit [6e30eff](https://github.com/zululima/setup/commit/6e30eff055c59213805f25cfc73c5bd58b30b795), model claude-opus-5-5, effort xhigh.
 
 **1.** [an ask about self-hosting a personal server left out] Quoted under [223a683](https://github.com/zululima/setup/commit/223a683cb0fd80a7d7f304994e4084b74d46e896).
 

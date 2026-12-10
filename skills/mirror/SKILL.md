@@ -151,7 +151,10 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   leaves a file in `.git/own-hunks/pending` that can go the same way. A scan hit in a file the run
   does not name only keeps that file out of the mirror copy. A mirrored JSON file changed locally
   goes back into the checkout's key order first, so `claude plugin` and the `/plugin` dialog may
-  change `settings.json`.
+  change `settings.json`. The run stands bare, with no pipe after it, since the allow rule for
+  `sync.sh` matches nothing else. An edit or `git restore` of a published file runs in a command
+  of its own, never chained with `sync.sh`, since own-hunks records nothing for a command that runs
+  it, so `--commit` would put back an edit that such a command undid.
 - `sync.sh` also copies every published file into each directory listed in `sync-mirrors.txt`, an
   optional file beside it that git ignores, removes there what the checkout has deleted, and prints
   each directory it copied into. With `--commit` it then commits and pushes in each of them with the
