@@ -14,3 +14,6 @@ trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: . :: context
   about what a word meant included, since the app draws no buttons for a question in the text
   alone. A question still open from an earlier reply, such as whether to archive the session, goes
   into the box again once the question that held it back is answered.
+- A step of the session's that a wait on someone else holds up and that needs the user's go, such
+  as a copy that takes the Mac over, is still asked in the box ahead, as in "ready for the copy
+  once the watch is in?".

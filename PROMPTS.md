@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: watch the phone folder for new names, not dates
+## rules: give a wait on someone else a button that ends it
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: are you signed in?)
+> [an answer about a sign-in left out]
+
+Reply: [a summary of a work task left out]
+
+**6.**
+> maybe have cmd enter for that tell me when its up
+
+## on-demand: watch the phone folder for new names, not dates
+
+2026-12-10, commit [53263fe](https://github.com/zululima/setup/commit/53263fe3130ed7604c219d13e650aef92eb739f8), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: did you double tap again?)
 > Done

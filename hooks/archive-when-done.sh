@@ -129,7 +129,10 @@ the message by asking it too. A spawner, a session that handed its task to anoth
 next job's session with nothing else left, asks nothing: when every call of the hand-over returned \
 without an error, call archive_session with self now, as the turn's last call, and write nothing \
 more. When something is still left, such as an open PR or an error of the hand-over, name it in a \
-last message instead, without calling wrap_up again. Work of the session's own that needs \
+last message instead, without calling wrap_up again. When it waits on someone else and the user is \
+to say when that wait is over, such as a memo to be posted, call wrap_up again now asking whether \
+it is over, its first button the user's word that it is, such as Memo is up, which Cmd+Enter \
+presses, then end the message by asking it too. Work of the session's own that needs \
 no answer, such as a mirrored edit not yet committed, is no such thing: do it now. When the user's \
 answer is left, the box should have asked it: call wrap_up again now with that question, its \
 first button the session's pick, which Cmd+Enter presses. When a step the user takes is left, \
