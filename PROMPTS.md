@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## dream: hand work sessions to a host whose account may read them
+
+2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: should desktop dream runs also leave out work session transcripts and memory, keeping them for the Mac's next run?)
+> Yes, skip those too
+
+**5.**
+> Try again
+
 ## dream: leave work out on a host whose account may not read it
 
-2026-12-09, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-09, commit [1b4443d](https://github.com/zululima/setup/commit/1b4443d38dad690c1065230f92c4228893f4a305), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: should dream runs on the desktop skip work pull requests and projects, and leave them to the Mac?)
 > Yes, skip them

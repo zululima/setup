@@ -92,6 +92,7 @@ const MAX_PRS = 12
 // The findings of the local model one run checks: each one that holds costs a verify.
 const LOCAL_PICK = 12
 const MAX_PENDING = 200
+const MAX_WORK_PENDING = 500
 const MAX_SUBAGENT_FILES = 200
 const HISTORY_RUNS = 6
 const DEEP_SLICE_DAYS = 7
@@ -184,7 +185,7 @@ const SESSION = {
 
 const SCOUT = {
   type: 'object',
-  required: ['now', 'today', 'utcOffset', 'machine', 'runId', 'since', 'lookbackFrom', 'installedVersion', 'previousReports', 'sessions', 'skillRepos', 'model', 'effort', 'usage', 'historyLines', 'weekLines', 'backlog', 'ruleSections', 'repos', 'upstreams', 'prs', 'workOwners'],
+  required: ['now', 'today', 'utcOffset', 'machine', 'runId', 'since', 'lookbackFrom', 'installedVersion', 'previousReports', 'sessions', 'skillRepos', 'model', 'effort', 'usage', 'historyLines', 'weekLines', 'backlog', 'ruleSections', 'repos', 'upstreams', 'prs', 'workOwners', 'workSessions', 'workPending'],
   properties: {
     now: { type: 'string' },
     today: { type: 'string' },
@@ -237,6 +238,8 @@ const SCOUT = {
       },
     },
     workOwners: { type: 'array', items: { type: 'string' } },
+    workSessions: { type: 'array', items: { ...SESSION, properties: { ...SESSION.properties, from: { type: 'string' } } } },
+    workPending: { type: 'array', items: { ...SESSION, properties: { ...SESSION.properties, from: { type: 'string' } } } },
     prs: {
       type: 'array',
       items: {
@@ -415,8 +418,9 @@ const PRE_USAGE = { ...USAGE, required: [...USAGE.required, 'utcOffset', 'machin
 
 // The harness puts the prompt of the session that started the run above every agent's task as the user's request, and an agent once took a spawner's prompt about prompt files for its own job.
 const STEP = 'This task is one step of the dream run that the request relayed above started, itself or through a prompt file it names. The session that started the run carries out the rest of that request, such as reading, reporting on and moving prompt files, so do only the task below and return its result.'
+let WORK_NOTE = ''
 const dreamAgent = (prompt, opts = {}) => {
-  const run = agent(`${STEP}\n\n${prompt}`, { agentType: 'dream-worker', ...opts })
+  const run = agent(`${STEP}\n\n${prompt}${WORK_NOTE}`, { agentType: 'dream-worker', ...opts })
   if (!watching) return run
   const a = { label: opts.label || '', phase: opts.phase || 'Scout', work: opts.phase !== 'Usage' && opts.model !== 'haiku' }
   ran(a, 1)
@@ -425,8 +429,10 @@ const dreamAgent = (prompt, opts = {}) => {
 
 // hostname is missing on some Linux installs, uname is not.
 const MACHINE_SH = 'uname -n | cut -d. -f1'
-// work-hosts.txt lists the hosts whose Claude Code account may read work; the owners= line of shared-memories.conf names whose repositories are work.
-const WORK_OWNERS_SH = `f=~/.claude/dream/work-hosts.txt; if [ -f "$f" ] && ! grep -qxF "$(${MACHINE_SH})" "$f"; then sed -n 's/^owners=//p' ~/.claude/shared-memories.conf 2>/dev/null | tr ', ' '\\n\\n' | grep .; fi`
+// work.sh says what a machine whose Claude Code account may not read work leaves out of a run.
+const WORK_SH = '~/.claude/dream/work.sh'
+const WORK_DIRS_FILE = '~/.claude/dream/work-dirs.txt'
+const LAST_WORK_PENDING = `jq -c 'select(.ledger) | .workPending // []' ${HISTORY_FILE} 2>/dev/null | tail -n 1`
 // The file holds only the windows that have use in them, so a 5-hour window not yet open reads as the card shows it: empty, five hours long from now.
 const READ_LIMITS = `jq -c --arg m "$(${MACHINE_SH})" 'select(.machine == $m and now - .writtenEpoch < ${LIMITS_MINUTES * 60}) | [.windows[] | select(.resetsEpoch > now) | {label, percentUsed, resetsAt}] | select(any(.label | test("all models"))) | if any(.label | test("hour")) then . else [{label: "5-hour limit", percentUsed: 0, resetsAt: (now + 18000 | floor | todate)}] + . end' ${LIMITS_FILE} 2>/dev/null`
 const READ_USAGE = `Run date -u +%Y-%m-%dT%H:%M:%SZ and return it as now. Then load the tool mcp__ccd_session_mgmt__get_usage with ToolSearch and call it with no arguments. When its plan status is "ok", return available true and its plan windows exactly as reported: label, percentUsed and resetsAt. When ToolSearch finds no such tool, as in a terminal session, or its plan status is anything but "ok", read the limits the status line and the usage mod keep instead, with this command: ${READ_LIMITS}
@@ -604,7 +610,7 @@ const READ_MARKER = `jq -c 'select(now - .aliveEpoch < ${MARKER_MINUTES * 60})' 
 // The whole history file runs to over 100 KB, more than a cheap agent can return verbatim, and the reserve needs only each run's machine and ledger.
 const READ_LEDGERS = `jq -c 'select(.ledger) | {machine, ledger}' ${HISTORY_FILE} 2>/dev/null`
 // The carried transcripts are nearly all of that, so the scout gets each line with their count in their place, and the list itself, as objects, only when the run reads transcripts.
-const READ_HISTORY = `jq -c 'if has("pending") then .pendingCount = ((.pending // []) | length) | del(.pending) else . end' ${HISTORY_FILE} 2>/dev/null`
+const READ_HISTORY = `jq -c '(if has("pending") then .pendingCount = ((.pending // []) | length) | del(.pending) else . end) | del(.workPending)' ${HISTORY_FILE} 2>/dev/null`
 const LAST_PENDING = `jq -c 'select(.ledger) | .pending // []' ${HISTORY_FILE} 2>/dev/null | tail -n 1`
 // Group 0 is every light on the bridge.
 const LIGHTS_OFF = `if [ "$(uname)" = Darwin ]; then echo 'left the Hue lights on: runs on macOS do not turn them off'; elif [ -r ~/.config/hue-strip/env ]; then . ~/.config/hue-strip/env; curl -s -m 5 -X PUT "http://$HUE_BRIDGE/api/$HUE_KEY/groups/0/action" -d '{"on":false}' || echo "the bridge $HUE_BRIDGE did not answer"; else echo 'no Hue bridge set up on this machine'; fi`
@@ -692,7 +698,7 @@ const scout = await dreamAgent(`Set up a dream run, a review of this user's Clau
 13. ${requested.includes('prs') ? 'List the open pull requests the user authored: gh search prs --author @me --state open --limit 100 --json url,title,repository,number,isDraft,updatedAt. Keep one only when it was updated in the last 14 days or its repository is the origin or upstream remote of a checkout under ~/Projects (git -C <checkout> remote -v), since old contributions elsewhere are not the user\'s current work. Return each with repo as its repository nameWithOwner. Return an empty list when gh fails.' : 'Return an empty prs list.'}
 14. ${requested.includes('upstreams') ? `Read ${UPSTREAMS_FILE} if it exists. Each non-empty line not starting with # names an upstream, a ~ path to its checkout or owner/repo on GitHub, optionally followed by /path to a folder inside it, then after whitespace the projects derived from it as ~ paths to their checkouts, separated by commas, then optionally a note after whitespace. Return each as upstream, derived and note, the note empty when there is none, and leave out a derived path that is not a git checkout. Return an empty list when the file is missing.` : 'Return an empty upstreams list.'}
 15. ${requested.includes('local') ? 'Run ~/.claude/skills/local-dream/local-dream.sh waiting and return the number it prints as localWaiting, or 0 when the script is missing or prints no number.' : 'Return 0 as localWaiting.'}
-16. Run ${WORK_OWNERS_SH} and return each line it prints as workOwners, or an empty list when it prints nothing.
+16. Run ${WORK_SH} owners and return each line it prints as workOwners, or an empty list when it prints nothing. Run ${WORK_SH} dirs > ${WORK_DIRS_FILE} (expand ~). When workOwners is not empty, pass the path of every transcript of sessions and every object of pending to ${WORK_SH} held, as in printf '%s\\n' <paths> | tr '\\n' '\\0' | xargs -0 ${WORK_SH} held, and move each transcript or object whose path it prints into workSessions, keeping an object of pending as it came, from field included; otherwise return workSessions empty. Run ${LAST_WORK_PENDING} | jq -c '.[]' and return each object it prints, verbatim, as workPending, or an empty list when it prints nothing.
 ${GROUND}`, { label: 'scout', schema: SCOUT })
 
 if (!scout) {
@@ -705,6 +711,8 @@ const mine = r => !r.machine || !MACHINE || r.machine === MACHINE
 // On a host whose Claude Code account may not read work, the work owners' repositories stay out of the run.
 const WORK_OWNERS = (scout.workOwners || []).map(o => String(o).trim().toLowerCase()).filter(o => /^[a-z0-9._-]+$/.test(o))
 const isWork = owner => WORK_OWNERS.includes(String(owner || '').toLowerCase())
+const WORK_LEFT = ['library', 'local', 'subagents']
+if (WORK_OWNERS.length) WORK_NOTE = `\n\nThis machine's Claude Code account may not read work. Before you open a transcript or subagent transcript, run ${WORK_SH} held on it, and leave out each one it prints. Leave out the memory folder of each folder of ~/.claude/projects whose name is a line of ${WORK_DIRS_FILE}, as grep -qxF tells. In ~/.claude/prompt-log, leave out each line whose cwd is outside this machine's home folder, $HOME, and the file of each session whose transcript ${WORK_SH} held prints.`
 const WORK_SKIP = WORK_OWNERS.length ? `\nLeave out every pull request, issue, repository and project owned by ${WORK_OWNERS.join(' or ')}: this machine's Claude Code account may not read work, so never open, list the contents of or quote one of them.` : ''
 const STARTED = String(scout.now).replace(/[^0-9TZ:.-]/g, '')
 // Every usage reading and every wait rewrites the marker with the time, the run's sign of life.
@@ -738,7 +746,7 @@ const lastEntry = history.length ? history[history.length - 1] : null
 const READS_TRANSCRIPTS = requested.includes('transcripts')
 const carriedCount = !lastEntry ? 0 : Array.isArray(lastEntry.pending) ? lastEntry.pending.length : Number(lastEntry.pendingCount) || 0
 const pending = lastEntry && Array.isArray(lastEntry.pending) ? lastEntry.pending : READS_TRANSCRIPTS ? scout.pending || [] : []
-const shortCarry = READS_TRANSCRIPTS && pending.length < carriedCount ? `the scout returned ${pending.length} of the ${carriedCount} transcripts carried to this run, so ${carriedCount - pending.length} drop out` : ''
+const shortCarry = READS_TRANSCRIPTS && pending.length + (scout.workSessions || []).filter(s => s && s.from).length < carriedCount ? `the scout returned ${pending.length} of the ${carriedCount} transcripts carried to this run, so ${carriedCount - pending.length} drop out` : ''
 if (shortCarry) log(`Carried transcripts: ${shortCarry}`)
 const readBefore = lastEntry ? lastEntry.readTo || lastEntry.time || `${lastEntry.date}T00:00:00Z` : scout.since
 
@@ -779,7 +787,7 @@ const due = s => {
   const hours = WEEKEND ? Math.min(CADENCE_HOURS[s], WEEKEND_CADENCE_HOURS) : CADENCE_HOURS[s]
   return !lastRan[s] || nowMs - lastRan[s] >= hours * 3600 * 1000
 }
-const only = requested.filter(s => SOURCES.includes(s) && due(s))
+const only = requested.filter(s => SOURCES.includes(s) && due(s) && !(WORK_OWNERS.length && WORK_LEFT.includes(s)))
 const notDue = requested.filter(s => SOURCES.includes(s) && !due(s))
 
 const modeNote = {
@@ -791,7 +799,7 @@ const modeNote = {
 log(`Run ${scout.runId}: ${scout.since} to ${scout.now} (${scout.sinceReason || 'default'}), Claude Code ${scout.installedVersion}, ${scout.sessions.length} transcripts${carriedCount ? ` and ${carriedCount} carried over` : ''}. This is ${modeNote}. Due: ${only.join(', ')}${notDue.length ? `. Not due yet: ${notDue.join(', ')}` : ''}`)
 if (only.includes('skills') && !scout.skillRepos.length) log(`No skill repositories listed in ${REPOS_FILE}, skipping that source`)
 if (only.includes('upstreams') && !scout.upstreams.some(u => u.derived.length)) log(`No upstreams with derived projects listed in ${UPSTREAMS_FILE}, skipping that source`)
-if (WORK_OWNERS.length) log(`This machine's Claude Code account may not read work, so the repositories of ${WORK_OWNERS.join(', ')} stay out of the run${only.includes('library') ? ', the shared library with them' : ''}`)
+if (WORK_OWNERS.length) log(`This machine's Claude Code account may not read work, so the repositories of ${WORK_OWNERS.join(', ')}, the transcripts of sessions run on another machine or in a checkout of theirs, and the memory in the folders ${WORK_DIRS_FILE} lists stay out of the run. Those transcripts, the shared library, the local model's findings and the subagent transcripts wait for a run on a machine that may read work`)
 
 const backlogValid = Boolean(scout.backlog && scout.backlog.valid)
 const listOf = name => (backlogValid && Array.isArray(scout.backlog[name]) ? scout.backlog[name] : []).filter(i => i && i.title)
@@ -1317,6 +1325,21 @@ for (const p of pending) {
   if (same) same.from = p.from
   else windowSessions.push(p)
 }
+// A machine whose account may not read work hands its work sessions to the next run on one that may, which reads them with the rest.
+const carriedWork = (scout.workPending || []).filter(s => s && s.path)
+const heldWork = []
+if (WORK_OWNERS.length || !READS_TRANSCRIPTS) {
+  for (const w of carriedWork.concat((scout.workSessions || []).map(w => ({ ...w, from: w.from || scout.since })))) {
+    if (w && w.path && !heldWork.some(h => fileName(h) === fileName(w))) heldWork.push(w)
+  }
+} else {
+  for (const w of carriedWork) {
+    const same = windowSessions.find(s => fileName(s) === fileName(w))
+    if (same) same.from = w.from
+    else windowSessions.push(w)
+  }
+}
+if (heldWork.length > MAX_WORK_PENDING) log(`Holding ${heldWork.length} work transcripts for a machine that may read them, more than the ${MAX_WORK_PENDING} the record keeps, so the oldest drop out`)
 const batches = only.includes('transcripts') ? makeBatches(windowSessions, 4) : []
 let overflow = []
 if (!WEEKEND && batches.length > MAX_BATCHES) {
@@ -1722,7 +1745,7 @@ ${GROUND}`,
   })
 }
 
-if (only.includes('library') && !WORK_OWNERS.length) {
+if (only.includes('library')) {
   tasks.push({
     source: 'library',
     tier: 3,
@@ -1788,7 +1811,7 @@ const oldestMs = scout.oldestTranscript ? Date.parse(scout.oldestTranscript) : N
 const pastDeep = history.map(r => r.deepBack).filter(Boolean).map(t => Date.parse(t)).filter(Number.isFinite)
 const deepEnd = pastDeep.length ? Math.min(...pastDeep) : Date.parse(scout.lookbackFrom)
 const deepFrom = Math.max(Number.isFinite(oldestMs) ? oldestMs : -Infinity, deepEnd - DEEP_WEEKS * DEEP_SLICE_DAYS * 86400000)
-let DEEP = WEEKEND && only.includes('transcripts')
+let DEEP = WEEKEND && only.includes('transcripts') && !WORK_OWNERS.length
 if (DEEP && Number.isFinite(oldestMs) && deepEnd <= oldestMs) {
   log('Earlier weekend runs already went back to the oldest transcript kept, so the deeper pass has nothing left to read')
   DEEP = false
@@ -2128,6 +2151,7 @@ for (const r of reviews) {
 if (briefResult !== null || only.includes('brief')) coverage.push(`monday brief: ${!briefResult ? 'the agent returned nothing' : briefResult.skipped ? `skipped, ${briefResult.reason}` : 'written'}`)
 coverage.push(...notDue.map(s => `${s}: ${s === 'brief' ? 'runs in final runs only' : s === 'subagents' ? 'runs in eve and final runs only' : `not due yet, last run ${new Date(lastRan[s]).toISOString()}`}`))
 if (pendingOut) coverage.push(`carried over to the next run: ${pendingOut} transcripts`)
+if (heldWork.length) coverage.push(`left for a run on a machine that may read work: ${Math.min(heldWork.length, MAX_WORK_PENDING)} transcripts`)
 if (shortCarry) coverage.push(`carried transcripts: ${shortCarry}`)
 
 // Each week counts with its last reading; this week joins the averages only in a final run, when little of it is left.
@@ -2445,6 +2469,7 @@ const entry = {
   reviews: reviewed.length,
   skippedSources: skippedWork.length,
   ...(READS_TRANSCRIPTS ? { pending: nextPending.slice(0, MAX_PENDING).map(s => ({ path: s.path, project: s.project, bytes: s.bytes, mtime: s.mtime, lastActivity: s.lastActivity, from: s.from })) } : {}),
+  ...(heldWork.length ? { workPending: heldWork.slice().sort(byNewest).slice(0, MAX_WORK_PENDING).map(s => ({ path: s.path, project: s.project, bytes: s.bytes, mtime: s.mtime, lastActivity: s.lastActivity, from: s.from })) } : {}),
   start: startUsage ? startUsage.windows.map(w => ({ label: w.label, percentUsed: w.percentUsed })) : null,
   end: usage ? usage.windows.map(w => ({ label: w.label, percentUsed: w.percentUsed })) : null,
   ledger,
