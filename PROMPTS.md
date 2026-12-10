@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## iphone: send the newest video too on a double tap
+## on-demand: watch the phone folder for new names, not dates
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: did you double tap again?)
+> Done
+
+## iphone: send the newest video too on a double tap
+
+2026-12-10, commit [3f24ff6](https://github.com/zululima/setup/commit/3f24ff6d364f62a1bab5ab03c7265f4ea659cc36), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: did you AirDrop the video, or shall I add videos to the    double tap?)
 > Add video to double tap

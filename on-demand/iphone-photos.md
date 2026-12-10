@@ -19,7 +19,10 @@ Claude's reading:
   the newest file there, after `brctl download <file>` when it is not local yet, and never asks
   the user to paste it. The first picture took 4 to 10 minutes to reach the Mac, so when the folder is
   empty or its newest file is older than the picture the user means, the session keeps checking for up
-  to 10 minutes before the reply says the double tap has not synced or did not run.
+  to 10 minutes before the reply says the double tap has not synced or did not run. A saved file
+  keeps the date the item was taken, so a check or a wait for a new one compares the folder's file
+  names with those it held before, never file dates. A 704 MB video reached the Mac within a few
+  minutes of the double tap.
 - The user, 2026-12-02: "could the double tap remove the screenshots from my icloud and photos after
   youve read it". Claude's reading: in the turn a session reads a picture from that folder, it moves
   it to `~/.claude/archive/iphone-photos/shots/`, so iCloud Drive keeps none and the notes that cite
