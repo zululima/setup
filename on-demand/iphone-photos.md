@@ -1,5 +1,5 @@
 ---
-trigger: prompt :: iphone|phone|puhelin|kuva|photo|picture|image|screenshot|kuvakaappau|shortcut|pikakomen|double tap|back tap|car-volume|automation|automaatio
+trigger: prompt :: iphone|phone|puhelin|kuva|photo|picture|image|screenshot|kuvakaappau|shortcut|pikakomen|double tap|video|back tap|car-volume|automation|automaatio
 trigger: tool :: . :: iphone-shots|iCloud~is~workflow|shortcuts (run|list|sign) :: context
 ---
 
