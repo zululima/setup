@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask to archive when a session's PRs wait only on others
+## on-demand: say the phone double tap never sends a video
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> i just sent you 4k 60fps video of our library. about 2 minutes.
+> [the rest, an ask about the books in it, left out]
+
+Reply: The library video never reached this Mac, so no books are listed yet. I checked Downloads, Desktop, Movies, Spotlight, the Syncthing folders, Slack, Google Drive and Gmail. Once it is in Downloads I pull frames, read the spines, fetch covers and build the Slack list.
+
+**2.**
+> but i double tapped
+
+## Ask to archive when a session's PRs wait only on others
+
+2026-12-10, commit [8711038](https://github.com/zululima/setup/commit/87110383789daa21f3d758ff567a0ac694bfd59d), model claude-opus-5-5, effort xhigh.
 
 **9.**
 > no cmd enter prompt?

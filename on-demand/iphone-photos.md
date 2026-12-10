@@ -12,7 +12,10 @@ Claude's reading:
 
 - A double tap on the back of the iPhone XR runs the shortcut send-to-mac, which saves the newest
   photo or screenshot as a JPEG in iCloud Drive > Shortcuts > iphone-shots. On the M5 Air that is
-  `~/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents/iphone-shots/`.
+  `~/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents/iphone-shots/`. It never
+  sends a video: the user, 2026-12-10, "but i double tapped", after a video of 2 minutes had not
+  arrived, and the double tap had sent the newest still photo, from 7 Dec, again. A video the user
+  means comes by AirDrop into `~/Downloads`, and the first reply about one says so.
 - When the user points to a picture on their phone, such as "the last image i took", the session reads
   the newest file there, after `brctl download <file>` when it is not local yet, and never asks
   the user to paste it. The first picture took 4 to 10 minutes to reach the Mac, so when the folder is
@@ -20,12 +23,12 @@ Claude's reading:
   to 10 minutes before the reply says the double tap has not synced or did not run.
 - The user, 2026-12-02: "could the double tap remove the screenshots from my icloud and photos after
   youve read it". Claude's reading: in the turn a session reads a picture from that folder, it moves
-  it to `~/.claude/drafts/iphone-photos/shots/`, so iCloud Drive keeps none and the notes that cite
+  it to `~/.claude/archive/iphone-photos/shots/`, so iCloud Drive keeps none and the notes that cite
   a picture by name find it there.
 - A step on the phone names only labels seen in its own screenshots, never ones from Apple's
   guides: on 2026-11-28 a session gave "Ask Before Running" from Apple's Shortcuts guide for iOS
   18.0, and the Wi-Fi automation screen on the phone's iOS 18.7.12 (`IMG_5516.jpeg` in
-  `~/.claude/drafts/iphone-photos/shots/`) shows Run After Confirmation and Run Immediately instead,
+  `~/.claude/archive/iphone-photos/shots/`) shows Run After Confirmation and Run Immediately instead,
   with no switch for notifications. When no screenshot shows the screen yet, the step asks for one
   by double tap before naming its controls. A prompt the phone shows while a shortcut runs, such as
   one asking whether it may delete photos, counts too: until a screenshot shows its buttons, the
