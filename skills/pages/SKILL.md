@@ -9,6 +9,9 @@ description: Pages and documents read in a browser, such as an HTML page, a sche
   a published Artifact, whatever the Artifact tool's description says about pages and apps: the user
   reads it in their own browser, which remembers its address, and nothing goes to claude.ai. An
   Artifact is published only when the user asks for one by that word.
+- A page the user opens from a local server, such as a labelling or review page, gets that server
+  started detached, as `nohup <command> > <log> 2>&1 & disown`, never with Bash's
+  `run_in_background`, whose task ends when the session restarts and takes the page down with it.
 - A page meant to be taken in at a glance, such as a schedule, a roadmap, a status page or a whole
   README, fits one MacBook screen without scrolling: a table or columns in place of a long list, and
   one line per row or bar. Check it, and every other page a session makes for the user to open in a
