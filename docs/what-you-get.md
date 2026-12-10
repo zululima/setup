@@ -349,7 +349,7 @@
   ```
 - [`iphone-shortcuts`](iphone.md#shortcuts): the six shortcuts my iPhone runs for Claude, as
   unsigned files. [`send-to-mac.plist`](../iphone-shortcuts/send-to-mac.plist) sends the newest
-  photo or screenshot to the Mac on a double tap on the back of the phone, and
+  photo, screenshot or video to the Mac on a double tap on the back of the phone, and
   [`send-photos-to-mac.plist`](../iphone-shortcuts/send-photos-to-mac.plist) sends the photos I
   share to it from the Share menu. [`airpods-in.plist`](../iphone-shortcuts/airpods-in.plist) and
   [`airpods-out.plist`](../iphone-shortcuts/airpods-out.plist) note whether the AirPods are in.

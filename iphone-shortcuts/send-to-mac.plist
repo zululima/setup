@@ -6,15 +6,107 @@
 	<array>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.getlastphoto</string>
+			<string>is.workflow.actions.filter.photos</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>C35A9D14-437B-4E9C-8AB3-F63F535ABBF9</string>
-				<key>WFGetLatestPhotoCount</key>
-				<integer>1</integer>
-				<key>WFGetLatestPhotosActionIncludeScreenshots</key>
+				<string>A1F0C1D2-7E3B-4C55-9A10-3B2E5D6F7A01</string>
+				<key>WFContentItemLimitEnabled</key>
 				<true/>
+				<key>WFContentItemLimitNumber</key>
+				<real>1.0</real>
+				<key>WFContentItemSortOrder</key>
+				<string>Latest First</string>
+				<key>WFContentItemSortProperty</key>
+				<string>Creation Date</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>7C1E2A3B-4D5E-4F60-8172-93A4B5C6D7E8</string>
+				<key>WFCondition</key>
+				<integer>4</integer>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFEnumeration</key>
+				<dict>
+					<key>Value</key>
+					<string>Video</string>
+					<key>WFSerializationType</key>
+					<string>WFStringSubstitutableState</string>
+				</dict>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>Aggrandizements</key>
+							<array>
+								<dict>
+									<key>PropertyName</key>
+									<string>Media Type</string>
+									<key>Type</key>
+									<string>WFPropertyVariableAggrandizement</string>
+								</dict>
+							</array>
+							<key>OutputName</key>
+							<string>Photos</string>
+							<key>OutputUUID</key>
+							<string>A1F0C1D2-7E3B-4C55-9A10-3B2E5D6F7A01</string>
+							<key>Type</key>
+							<string>ActionOutput</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.documentpicker.save</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>B2C4D6E8-1A3C-4E5F-8091-A2B3C4D5E6F7</string>
+				<key>WFAskWhereToSave</key>
+				<false/>
+				<key>WFFileDestinationPath</key>
+				<string>iphone-shots/</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Photos</string>
+						<key>OutputUUID</key>
+						<string>A1F0C1D2-7E3B-4C55-9A10-3B2E5D6F7A01</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFSaveFileOverwrite</key>
+				<false/>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>7C1E2A3B-4D5E-4F60-8172-93A4B5C6D7E8</string>
+				<key>WFControlFlowMode</key>
+				<integer>1</integer>
 			</dict>
 		</dict>
 		<dict>
@@ -35,9 +127,9 @@
 					<key>Value</key>
 					<dict>
 						<key>OutputName</key>
-						<string>Latest Photos</string>
+						<string>Photos</string>
 						<key>OutputUUID</key>
-						<string>C35A9D14-437B-4E9C-8AB3-F63F535ABBF9</string>
+						<string>A1F0C1D2-7E3B-4C55-9A10-3B2E5D6F7A01</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -104,9 +196,9 @@
 								</dict>
 							</array>
 							<key>OutputName</key>
-							<string>Latest Photos</string>
+							<string>Photos</string>
 							<key>OutputUUID</key>
-							<string>C35A9D14-437B-4E9C-8AB3-F63F535ABBF9</string>
+							<string>A1F0C1D2-7E3B-4C55-9A10-3B2E5D6F7A01</string>
 							<key>Type</key>
 							<string>ActionOutput</string>
 						</dict>
@@ -139,9 +231,9 @@
 					<key>Value</key>
 					<dict>
 						<key>OutputName</key>
-						<string>Latest Photos</string>
+						<string>Photos</string>
 						<key>OutputUUID</key>
-						<string>C35A9D14-437B-4E9C-8AB3-F63F535ABBF9</string>
+						<string>A1F0C1D2-7E3B-4C55-9A10-3B2E5D6F7A01</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -156,7 +248,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>9DE37272-6FA8-4E76-AD28-65EAE2425EB5</string>
+				<string>FEC58761-D9E5-4D1A-9433-16A67E66C759</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 			</dict>
@@ -167,9 +259,18 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>44672FDA-E080-4B03-A694-A0EFF6A0E05D</string>
-				<key>UUID</key>
-				<string>80D8E17A-5B34-44DB-BCE4-3DFAD431FE0D</string>
+				<string>FEC58761-D9E5-4D1A-9433-16A67E66C759</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>7C1E2A3B-4D5E-4F60-8172-93A4B5C6D7E8</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>

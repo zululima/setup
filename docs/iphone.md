@@ -13,7 +13,7 @@ changes in the Mac's editor, and the phone runs the new version once iCloud brin
 
 | Shortcut | Runs when | What it does |
 | --- | --- | --- |
-| [send-to-mac](../iphone-shortcuts/send-to-mac.plist) | I double-tap the back of the phone (Back Tap) | saves the newest photo or screenshot as a JPEG in iCloud Drive > Shortcuts > iphone-shots, where Claude Code on the Mac reads it, then deletes it from Photos if it was a screenshot |
+| [send-to-mac](../iphone-shortcuts/send-to-mac.plist) | I double-tap the back of the phone (Back Tap) | saves the newest item in Photos in iCloud Drive > Shortcuts > iphone-shots, where Claude Code on the Mac reads it: a video as it is, a photo or screenshot as a JPEG, then deletes it from Photos if it was a screenshot |
 | [send-photos-to-mac](../iphone-shortcuts/send-photos-to-mac.plist) | I pick photos in Photos and share them to it from the Share menu, or run it on its own and pick them then | saves each as a JPEG in the same iphone-shots folder, with the date the photo was taken, and deletes nothing |
 | [airpods-in](../iphone-shortcuts/airpods-in.plist) | the AirPods connect | writes 1 to `state/airpods.txt` in iCloud Drive > Shortcuts, moves the sound to the AirPods and turns the volume down to 50% if it is over 60%, then moves it and turns it down again 2 seconds later |
 | [airpods-out](../iphone-shortcuts/airpods-out.plist) | the AirPods disconnect | writes 0 there |
@@ -39,8 +39,9 @@ plutil -convert binary1 -o "${TMPDIR}car-off.shortcut" \
 
 ## Why it works this way
 
-- send-to-mac sends only the newest picture, so an older photo, or several at once, goes through
-  send-photos-to-mac in the Share menu.
+- send-to-mac sends only the newest photo or video, so an older photo, or several at once, goes
+  through send-photos-to-mac in the Share menu. It finds that item with Find Photos sorted by date,
+  since Get Latest Photos skips videos.
 - Shortcuts has no action that tells which audio output or Bluetooth device is connected, only one
   that sets the output, so the AirPods automations keep that state in a file the car shortcuts read.
 - The Mac can read neither the phone's Focus state nor its automation runs, so car-volume and
