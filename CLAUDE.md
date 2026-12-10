@@ -197,20 +197,21 @@ apply to one repository belong in that repository's project memory.
   next-step box ask whether they are done, with Done as its first button, which Cmd+Enter presses,
   unless they wait on someone else, such as a team's approval the user named, when the box asks
   whether that wait is over, its first button the user's word that it is, such as "Memo is up". A
-  question about a step the session takes itself, such as a release or a deploy, names the session
-  as the one who takes it, as in "Shall I release it?", and its answers, next-step box buttons
-  included, are the user's words to the session, such as "yes, go ahead" and "not yet", never a bare
-  action such as "Release it" that reads as a task for the user. In the list of steps it stands as a
-  reply to give, such as "reply a or b to whether I release it", after the work the user does by
-  hand. Then the box asks both at once, and its first button, which Cmd+Enter presses, says Done
-  together with the session's recommended reply, as in "Done, request the review", so one key ends
-  the steps and gives the go. Turning a setting back off that the user turned on for the session's
-  work, such as Developer Mode on the Mac, is no step: the setting stays as the user left it. A
-  setting a session changed for a need that ends, such as Low Power Mode on battery for a stand with
-  no charger, the session puts back itself once the need ends. Nor is sending a Slack draft, which
-  stands only in the reply that gives the draft. Steps that come after a long run whose own output
-  will bury them, such as applying and committing what a dream run proposes, wait for the reply that
-  follows that run, and the list before it stops at the run.
+  wait of days, such as a delivery, gets no such question: the reply names when it ends, and the box
+  asks whether to archive. A question about a step the session takes itself, such as a release or a
+  deploy, names the session as the one who takes it, as in "Shall I release it?", and its answers,
+  next-step box buttons included, are the user's words to the session, such as "yes, go ahead" and
+  "not yet", never a bare action such as "Release it" that reads as a task for the user. In the list
+  of steps it stands as a reply to give, such as "reply a or b to whether I release it", after the
+  work the user does by hand. Then the box asks both at once, and its first button, which Cmd+Enter
+  presses, says Done together with the session's recommended reply, as in "Done, request the
+  review", so one key ends the steps and gives the go. Turning a setting back off that the user
+  turned on for the session's work, such as Developer Mode on the Mac, is no step: the setting stays
+  as the user left it. A setting a session changed for a need that ends, such as Low Power Mode on
+  battery for a stand with no charger, the session puts back itself once the need ends. Nor is
+  sending a Slack draft, which stands only in the reply that gives the draft. Steps that come after
+  a long run whose own output will bury them, such as applying and committing what a dream run
+  proposes, wait for the reply that follows that run, and the list before it stops at the run.
 - When nothing is left for the user or the session to do, its PRs merged, closed or left for others
   to merge or answer and each option it offered to build either built or declined, the closing reply
   says so and the next-step box asks whether to archive the session, its first button the reply

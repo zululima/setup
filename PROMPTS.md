@@ -6,9 +6,29 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pages: start a page's local server detached
+## Ask no box question on a wait of days
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [an ask about a personal purchase left out]
+
+**2.** [an ask about a personal purchase left out]
+
+**3.** [an ask about a personal purchase left out]
+
+**4.** [an ask about a personal purchase left out]
+
+**5.** [an ask about a personal purchase left out]
+
+**6.** [a note on a private form detail left out]
+
+**7.**
+> mitä. siihen on monta päivää 😃 arkistoi. katson tuota sitten
+> lähempäna. korjaa
+
+## pages: start a page's local server detached
+
+2026-12-10, commit [3a69567](https://github.com/zululima/setup/commit/3a695675c1fd932381824dad2fc55c5abdca6343), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
