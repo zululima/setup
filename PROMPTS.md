@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## mirror: run sync.sh bare, and never chain an edit with it
+## usage mod: put back a title Claude gave when a stale write undoes it
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> title on buginen tss sessiossa. [a question about a meeting invite
+> left out]
+
+Reply: Otsikko on nyt [a title naming a work topic, left out]. Vanhan otsikon palautti usage-modi. Korjaus on testattu mutta committaamatta, koska modi lataa sen vasta tämän vuoron jälkeen. [The rest of the reply left out.]
+
+## mirror: run sync.sh bare, and never chain an edit with it
+
+2026-12-10, commit [173a145](https://github.com/zululima/setup/commit/173a145a388d84f07e033a35516bac35114e94db), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: shall I install a disk imaging program, with your sudo password in a terminal tab?) Quoted under [223a683](https://github.com/zululima/setup/commit/223a683cb0fd80a7d7f304994e4084b74d46e896).
 

@@ -67,6 +67,9 @@ const titled = new Map<string, Titled>()
 let titling = Promise.resolve()
 const known = new Map<string, Known>()
 let ownRecord = ''
+// Every open session's mod renames every session, so one that read a title
+// before Claude renamed it can write the old one back after the rename.
+const claimed = new Map<string, { base: string; was: string }>()
 
 const bare = (title: string) => title.replace(MARK, '')
 
@@ -208,8 +211,10 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
 
   t.title = record.title
   t.source = record.titleSource ?? 'none'
-  const title = `${mark} ${bare(record.title)}`
-  if (t.source === 'user' || record.title.startsWith(`${mark} `)) return
+  const claim = claimed.get(t.record)
+  const base = claim?.was === bare(record.title) ? claim.base : bare(record.title)
+  const title = `${mark} ${base}`
+  if (t.source === 'user' || (record.title.startsWith(`${mark} `) && base === bare(record.title))) return
 
   const sessionId = t.record.slice(t.record.lastIndexOf('/') + 1).replace(/\.json$/, '')
   const isDone = await $.mcp
@@ -246,7 +251,9 @@ const retitle = ($: EngineInterface) =>
     if (!isBusy) isWaiting = waiting.has(await $.session.id())
     for (const t of titled.values()) {
       const mark = markOf(t, now, waiting, queued)
-      if (t.source !== 'user' && !t.title.startsWith(`${mark} `) && t.retryAt <= now) await rename($, t, mark, now)
+      const isUndone = claimed.get(t.record)?.was === bare(t.title)
+      if (t.source !== 'user' && (!t.title.startsWith(`${mark} `) || isUndone) && t.retryAt <= now)
+        await rename($, t, mark, now)
     }
   }).catch(() => undefined))
 
@@ -730,8 +737,12 @@ export const register: Register = on => {
     const now = await $.clock.now()
     const mark = t ? markOf(t, now, await waitingSessions($, now), await queuedSessions($)) : FIRE
     const title = `${mark} ${bare(e.title)}`
+    const was = t && (await $.fs.read(t.record).then(text => bare((JSON.parse(text) as SessionRecord).title ?? ''), () => bare(t.title)))
     const renamed = await next({ ...e, title })
-    if (t && renamed.deny === undefined && renamed.isError !== true) t.title = title
+    if (t && renamed.deny === undefined && renamed.isError !== true) {
+      t.title = title
+      if (was && was !== bare(e.title)) claimed.set(t.record, { base: bare(e.title), was })
+    }
 
     return renamed
   })

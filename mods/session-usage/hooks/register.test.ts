@@ -723,6 +723,50 @@ test('keeps the mark on a rename Claude makes', async ($, on) => {
   expect(asked).toEqual([`self: ${FIRE} 30m Mod titles`, `local_old: ${ICE} Older work`, 'local_other: Other'])
 })
 
+test('puts back a title Claude gave when another session writes the one it replaced', async ($, on) => {
+  const records = new Map([[record('own'), { title: `${FIRE} 30m This work`, titleSource: 'tool' }]])
+  const own = () => records.get(record('own'))!.title
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, own(), 'own', 'own')}\n`)
+    if (e.argv[1] === '--titles') return ran('')
+    return warmFor(30)
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => {
+    const found = records.get(e.path)
+    return found ? { value: JSON.stringify(found) } : { deny: 'missing' }
+  })
+  const write = (title: string) => records.set(record('own'), { title, titleSource: 'tool' })
+  on('mcp.call', ($, e) => {
+    write((e.args as { title: string }).title)
+    return { value: { content: [], isError: false } }
+  })
+  on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, ($, e) => {
+    write(e.title)
+    return { result: {} }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+
+  await $.session.start(START)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'self', title: 'New work' })
+  await $.turn.complete(TURN)
+  expect(own()).toBe(`${FIRE} 30m New work`)
+
+  write(`${FIRE} 30m This work`)
+  await clock.advance(60_000)
+  expect(own()).toBe(`${FIRE} 29m New work`)
+
+  // A later rename from elsewhere stays.
+  write(`${FIRE} 29m Other work`)
+  await clock.advance(60_000)
+  expect(own()).toBe(`${FIRE} 28m Other work`)
+})
+
 test('refuses a title longer than the sidebar shows, the emoji and minutes not counted', async ($, on) => {
   const asked: string[] = []
   let width: number | undefined = 336
