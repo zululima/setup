@@ -264,8 +264,10 @@ mirrored=(
   on-demand/no-folder.md
   on-demand/notifications.md
   on-demand/other-machine.md
+  on-demand/program-options.md
   on-demand/programs.md
   on-demand/rebase-dates.md
+  on-demand/release-docs.md
   on-demand/remote-branches.md
   on-demand/schedule.md
   on-demand/simulators.md

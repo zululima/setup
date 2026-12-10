@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: hand work sessions to a host whose account may read them
+## Add program-options.md: ask before a graphical program's --help
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [an ask about self-hosting a personal server left out]
+
+Reply: [a recommendation of an operating system and server program left out]
+
+**2.** [an ask to write that server's setup files left out]
+
+Reply: [a report on the setup files and their tests left out]
+
+**3.** [a question about an SSH key left out]
+
+Reply: [an answer on the key and the server's SSH settings left out]
+
+**4.** (answer to: shall I install a disk imaging program, with your sudo password in a terminal tab?)
+> Yes, install it
+
+## dream: hand work sessions to a host whose account may read them
+
+2026-12-10, commit [2fa7e70](https://github.com/zululima/setup/commit/2fa7e7055cda3444c50355671dc1f45d1eeed7c4), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: should desktop dream runs also leave out work session transcripts and memory, keeping them for the Mac's next run?)
 > Yes, skip those too
