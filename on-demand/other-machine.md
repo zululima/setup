@@ -70,6 +70,17 @@ trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|se
   a copy both machines changed at once, and the `UserPromptSubmit` hook
   `~/.claude/hooks/sync-conflicts.sh` names each one: merge it into the file it is named after and
   delete it.
+- No folder that Syncthing shares with the M5 Air, `~/.claude` among them, holds two names that
+  differ only in case: "tää pitäis varmaan kirjata jotenkin ettei esim .cachyos tee tuollaisia"
+  [2026-12-10], said after a Mac session trashed sync-conflict copies of five Linux kernel headers,
+  such as `xt_MARK.h` beside `xt_mark.h`, from a 331 MB tree that a desktop session had unpacked
+  into a drafts folder. The Mac's disk ignores case, so such a pair is one file there. Claude's
+  reading: on the CachyOS desktop, or any machine whose disk tells case apart, a file tree that a
+  tool unpacks, clones or builds, such as a package's files, kernel headers or a build's output,
+  goes in `~/.cache/claude-builds/<task>/` in place of the drafts folder `~/.claude/CLAUDE.md`
+  names, and the drafts folder keeps the work's own files, such as a patch, a script or a log.
+  Before any other tree goes into a synced folder, the session lists its case pairs with
+  `find <dir> | LC_ALL=C sort -f | uniq -di`, and a tree with one stays out too.
 - The Claude desktop app's own state does not sync: "why hasnt the no folders rule synced here?"
   [2026-12-05], asked on the desktop about the sidebar's grouping, which a Mac session had set to
   none on 2026-12-02. Claude's reading: the app keeps its sidebar view, Code tab settings and

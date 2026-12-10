@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check a resolution against Proton's mode list first
+## other-machine: keep case-only name pairs out of synced folders
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [pasted: two sentences of a Claude reply about trashed sync-conflict
+> copies] tää pitäis varmaan kirjata jotenkin ettei esim .cachyos tee
+> tuollaisia
+
+## Check a resolution against Proton's mode list first
+
+2026-12-10, commit [9a7df8f](https://github.com/zululima/setup/commit/9a7df8fbfe1bd2d99002570ab10a2857061dd3d0), model claude-opus-5-5, effort xhigh.
 
 **9.** (answer to: should the job or gamescope set 1152x640?)
 > Done, the job (a)
