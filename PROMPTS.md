@@ -6,9 +6,33 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: put back a title Claude gave when a stale write undoes it
+## slack-draft: keep links off code text
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [an ask about a downstream project left out]
+
+**2.** [an ask about a downstream project left out]
+
+**3.** [an ask about a downstream project left out]
+
+**4.** [an ask about a downstream project left out]
+
+**5.** [an ask about a downstream project left out]
+
+**6.** [an ask about a downstream project left out]
+
+**7.**
+> give me html
+
+Reply: The [downstream project] ask for a colleague's thread is on the clipboard as rich text, with 5 links pinned to a backend release. Nothing has been posted.
+
+**8.** (answer to: posted it, and shall the frontend wait for [a client]'s field?)
+> Done, wait for [a client]
+
+## usage mod: put back a title Claude gave when a stale write undoes it
+
+2026-12-10, commit [dbf55a6](https://github.com/zululima/setup/commit/dbf55a6cb346f590433a76576572da073b706cf5), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > title on buginen tss sessiossa. [a question about a meeting invite

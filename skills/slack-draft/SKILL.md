@@ -61,7 +61,9 @@ draft holds no `:word:` outside code unless it means that emoji: reword it, such
    inline, on the words that make the claim, never in a parenthetical after them, and pinned so
    the link still shows what the text says later. An identifier the text names, such as a table,
    a route, a class, a file or a tag, is `<code>`, and a code thing it names, a page of an app
-   included, links to the lines that define or serve it:
+   included, links to the lines that define or serve it. The link goes on plain words beside the
+   `<code>`, never around it: Slack drops a link whose text holds code from a paste, and the copy
+   script refuses one:
    - a commit cited for what it changed: `https://github.com/<owner>/<repo>/commit/<full sha>`
      on its subject line, placed in the sentence ("commented out in commit <subject>"), never
      "(commit `abc1234`)". A commit named as a version keeps its short hash as code text.

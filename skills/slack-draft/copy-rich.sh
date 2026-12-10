@@ -7,7 +7,8 @@
 #
 # Exits non-zero when a type is missing after the write. Exits 3 without copying
 # when the text outside <code> and <pre> holds a :word:, which Slack shows as an
-# emoji, unless --emoji says the draft means it.
+# emoji, unless --emoji says the draft means it. Exits 4 without copying when a
+# link's text holds <code>, since Slack drops such a link from a paste.
 set -eu
 
 emoji=no
@@ -30,6 +31,14 @@ if [ "$emoji" = no ]; then
     printf '%s\n' "$codes" >&2
     exit 3
   fi
+fi
+
+coded=$(perl -0777 -ne 'while (m{<a\b[^>]*>(.*?)</a>}gis) {
+  my $t = $1; print "$t\n" if $t =~ /<code\b/i }' "$html")
+if [ -n "$coded" ]; then
+  echo "copy-rich.sh: Slack drops these links, so put each on plain words beside the code:" >&2
+  printf '%s\n' "$coded" >&2
+  exit 4
 fi
 
 tmp=$(mktemp -d)
