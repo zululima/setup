@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## rules: let the closing line ask about a wait too
+## on-demand: run a phone step on the iPhone before handing it over
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+## rules: let the closing line ask about a wait too
+
+2026-12-10, commit [9f083ef](https://github.com/zululima/setup/commit/9f083ef448d2a307ecbbf64bb397b4158cb422e5), model claude-opus-5-5, effort xhigh.
 
 **6.** Quoted under [e88d250](https://github.com/zululima/setup/commit/e88d250a74db66c817a595e96fe9604e4c1060d1).
 
