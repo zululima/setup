@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## other-machine: keep case-only name pairs out of synced folders
+## Ask to archive when a session's PRs wait only on others
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**9.**
+> no cmd enter prompt?
+
+## other-machine: keep case-only name pairs out of synced folders
+
+2026-12-10, commit [412284d](https://github.com/zululima/setup/commit/412284d6b3c51bc6b590d868a9174e0c406489e8), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [pasted: two sentences of a Claude reply about trashed sync-conflict

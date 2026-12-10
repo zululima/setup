@@ -89,12 +89,13 @@ if [ "$kind" = "plain line" ]; then
 wrap_up call, the message's last line is the next-step box: write the closing message again in \
 full, ending with its question alone on its last line, after Prompt feedback, where the app draws \
 its buttons, and call wrap_up with it first where the session has that tool. When nothing is left \
-for the user or the session to do, its PRs merged or closed, that question asks whether to archive \
+for the user or the session to do, its PRs merged, closed or left for others to merge or answer, \
+that question asks whether to archive \
 the session, Archive as the first answer. A spawner, a session that handed its task to another or \
 started the next job's session with nothing else left, asks nothing: when every call of the \
 hand-over returned without an error, call archive_session with self now, as the turn's last call, \
-and write nothing more. When something is still left, such as an open PR, name it in a last \
-message instead. Work of the session's own that needs no answer, such as a mirrored edit not yet \
+and write nothing more. When work of the session's own is still left, such as an open PR it \
+still changes, name it in a last message instead. Work of the session's own that needs no answer, such as a mirrored edit not yet \
 committed, is no such thing: do it now. When the user's answer is left, the question asks it, the \
 session's pick first. When a step the user takes is left, the question asks whether it is done, \
 Done first." >&2
