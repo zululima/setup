@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## rules: give a wait on someone else a button that ends it
+## rules: let the closing line ask about a wait too
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.** Quoted under [e88d250](https://github.com/zululima/setup/commit/e88d250a74db66c817a595e96fe9604e4c1060d1).
+
+## rules: give a wait on someone else a button that ends it
+
+2026-12-10, commit [e88d250](https://github.com/zululima/setup/commit/e88d250a74db66c817a595e96fe9604e4c1060d1), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: are you signed in?)
 > [an answer about a sign-in left out]
