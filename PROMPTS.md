@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat: let delete-leftover-branch.sh delete taken-in branches
+## fix(chrome): try every signed-in account before calling a page closed
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**35.**
+> i dont see no request access
+
+## feat: let delete-leftover-branch.sh delete taken-in branches
+
+2026-12-10, commit [6cefb76](https://github.com/zululima/setup/commit/6cefb76c1c7942a8e6e5d4bd311086965e08f95d), model claude-opus-5-5, effort xhigh.
 
 **34.**
 > can you not remove the leftover branches with some modification to
