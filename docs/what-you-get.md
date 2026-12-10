@@ -102,9 +102,10 @@
 - [`git-prune-gone-branches.sh`](../hooks/git-prune-gone-branches.sh): deletes old branches when no
   work would be lost, and lists the ones it kept.
 - [`delete-leftover-branch.sh`](../hooks/delete-leftover-branch.sh): lets Claude delete a branch on
-  GitHub whose pull request you opened and is closed or merged, only when no work would be lost, and
-  never the default branch, a protected one or one that pull requests go into. One allow rule for it
-  in `settings.json` lets it past auto mode, and
+  GitHub whose pull request you opened and is closed or merged, or a branch with no pull request
+  whose commits are all yours and already in one of your pull requests, only when no work would be
+  lost, and never the default branch, a protected one, a deployment branch or one that pull requests
+  go into. One allow rule for it in `settings.json` lets it past auto mode, and
   [`remote-branches.md`](../on-demand/remote-branches.md) sends a plain delete there.
 - [`git-submodule-update-after-switch.sh`](../hooks/git-submodule-update-after-switch.sh): keeps
   submodules, repos inside a repo, in step after Claude switches branch.

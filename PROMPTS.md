@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask no box question on a wait of days
+## feat: let delete-leftover-branch.sh delete taken-in branches
 
 2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**34.**
+> can you not remove the leftover branches with some modification to
+> your harness?
+
+## Ask no box question on a wait of days
+
+2026-12-10, commit [81bad74](https://github.com/zululima/setup/commit/81bad7492c9764e7aeb8089e1e0f80cd27bf0f64), model claude-opus-5-5, effort xhigh.
 
 **1.** [an ask about a personal purchase left out]
 

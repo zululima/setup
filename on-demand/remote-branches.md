@@ -13,12 +13,16 @@ then "a, guarded command", picked over a plain allow rule for `git push origin -
   run bare in the checkout or with `-C <repo>` as its first argument, never with `git push --delete`
   or a push of an empty ref. An allow rule for that command in `~/.claude/settings.json` lets it
   past the auto mode check, so the deletion needs no step from the user.
-- It deletes only a branch that was the head of a closed or merged pull request the user opened,
-  as the account `gh` is signed in to, and whose every commit, or a patch-equivalent one, is on the
-  default branch or in such a pull request, whose head GitHub keeps. It keeps the default branch, a
-  protected branch, a branch with an open pull request, a teammate's branch and any branch a pull
-  request was ever made into, such as a deployment branch, and prints the reason for each.
-  `--dry-run` prints the verdicts and deletes nothing.
+- It deletes a branch that was the head of a closed or merged pull request the user opened, as the
+  account `gh` is signed in to, and whose every commit, or a patch-equivalent one, is on the
+  default branch or in such a pull request, whose head GitHub keeps. It also deletes a branch no
+  pull request came from, such as a follow-up branch another pull request took in, when every
+  commit on it that the default branch lacks has the repository's git `user.email` as its author
+  and is on the default branch or in a pull request of the user's, open ones included. It keeps the
+  default branch, a protected branch, a branch with an open pull request, a teammate's branch, any
+  branch a pull request was ever made into, and a branch with no pull request whose name reads as a
+  deployment or release branch, such as stag, or names a GitHub environment, and prints the reason
+  for each. `--dry-run` prints the verdicts and deletes nothing.
 - A branch it keeps stays: the reply names it with the reason and the user's own command to delete
   it, and makes no second try another way.
 - Each deletion goes to `claude-code-deleted-remote-branches.log` in the git directory, and the

@@ -5,8 +5,12 @@
 # when nothing would be lost, by the test git-prune-gone-branches.sh applies
 # to local branches: every commit, or a patch-equivalent one, is already on
 # the base remote's default branch or in such a pull request, whose head
-# GitHub keeps. It refuses the default branch, a protected branch, a branch
-# with an open pull request and any branch a pull request was ever made into.
+# GitHub keeps. A branch no pull request came from goes too when every commit
+# on it that the default branch lacks has the repository's git user.email as
+# its author and sits in the default branch or in a pull request of the same
+# account, open ones included. It refuses the default branch, a protected
+# branch, a branch with an open pull request and any branch a pull request was
+# ever made into.
 # Deleted names and hashes go to claude-code-deleted-remote-branches.log in
 # the git directory, with the push that brings each one back.
 #
@@ -97,6 +101,67 @@ unmatched() {
   printf '%s\n' "$(( $(printf '%s\n' "$marks" | grep -c '^+') + merges ))"
 }
 
+# The verdict for a branch no pull request came from, such as a follow-up
+# branch another pull request took in. Commits by any other author make it a
+# teammate's branch, which stays.
+judge_unpaired() {
+  local name="$1" hash="$2" mine others envs mine_prs state merged pr_hash number kind left
+  # A deployment branch such as stag can hold nothing but the user's commits
+  # from an open pull request, and no pull request needs to go into it.
+  case "$name" in
+    main|master|trunk|dev|develop|development|stag|stage|staging|test|testing|qa|uat|canary|preprod|prod|production|live|gh-pages|release|release/*|releases/*)
+      printf 'keep\tno pull request found, and its name reads as a long-lived branch\n'
+      return ;;
+  esac
+  envs="$(gh_api "repos/$head_slug/environments" --jq '.environments[].name')" || envs=""
+  if printf '%s\n' "$envs" | grep -qixF "$name"; then
+    printf 'keep\tno pull request found, and it is a GitHub environment\n'
+    return
+  fi
+  if git -C "$repo" merge-base --is-ancestor "$hash" "$default_ref" 2>/dev/null; then
+    printf 'delete\ton %s/%s, no pull request of its own\n' "$base_remote" "$default_branch"
+    return
+  fi
+  if [ "$(unmatched "$default_ref" "$hash")" = 0 ]; then
+    printf 'delete\tpatches on %s/%s, no pull request of its own\n' "$base_remote" "$default_branch"
+    return
+  fi
+  mine="$(git -C "$repo" config user.email)"
+  if [ -z "$mine" ]; then
+    printf 'keep\tno pull request found, and no git user.email to tell whose commits it holds\n'
+    return
+  fi
+  others="$(git -C "$repo" log --format='%ae%x09%an' "$default_ref..$hash" 2>/dev/null \
+    | awk -F '\t' -v me="$mine" '$1 != me { print $2 }' | sort -u | paste -sd, -)"
+  if [ -n "$others" ]; then
+    printf 'keep\tno pull request found, and it holds commits by %s\n' "$others"
+    return
+  fi
+  mine_prs="$(gh_api -X GET "repos/$base_slug/pulls" -f state=all -f sort=updated -f direction=desc -f per_page=50 \
+    --jq ".[] | select(.user.login == \"$me\") | \"\(.state)\t\(.merged_at != null)\t\(.head.sha)\t\(.number)\"")" || {
+    printf 'keep\tpull request lookup failed\n'
+    return
+  }
+  while IFS="$(printf '\t')" read -r state merged pr_hash number; do
+    [ -n "$number" ] || continue
+    kind="$state"
+    [ "$merged" = true ] && kind=merged
+    fetch_pr_head "$number" "$pr_hash" || continue
+    if git -C "$repo" merge-base --is-ancestor "$hash" "$pr_hash" 2>/dev/null; then
+      printf 'delete\tin %s pull request #%s, no pull request of its own\n' "$kind" "$number"
+      return
+    fi
+    left="$(unmatched "$pr_hash" "$hash")" || left=""
+    if [ "$left" = 0 ]; then
+      printf 'delete\tpatches in %s pull request #%s, no pull request of its own\n' "$kind" "$number"
+      return
+    fi
+  done <<PRS
+$mine_prs
+PRS
+  printf 'keep\tno pull request found, and none of yours holds all of it\n'
+}
+
 # Prints "delete<TAB>reason" or "keep<TAB>reason" for one branch on origin.
 judge() {
   local name="$1" hash="$2"
@@ -137,7 +202,7 @@ judge() {
     return
   }
   if [ -z "$prs" ]; then
-    printf 'keep\tno pull request found\n'
+    judge_unpaired "$name" "$hash"
     return
   fi
   while IFS="$(printf '\t')" read -r state merged pr_hash number author; do
