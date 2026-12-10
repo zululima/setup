@@ -29,7 +29,7 @@ User services and timers that Claude set up, and what each does:
 | Syncthing | `syncthing.service` | keeps `~/.claude` and two other folders the same as on the Mac |
 | upgrades | `arch-autoupdate.timer`, a system timer | 15 minutes after boot and every 6 hours scores the pending pacman upgrade against the news and known breakages, stages it for the next boot when it passes, and updates Flatpaks and AUR packages |
 | photo copy | `proton-photos-sync.timer` | copies new photos from Proton Drive to the hard disk every 6 hours, by month with a folder per album |
-| light strip | `hue-arrival.service` | turns a Hue light strip off when my iPhone leaves the home Wi-Fi and on when it comes back, unless a dream run is going |
+| light strip | `hue-arrival.service` | turns a Hue light strip off when my iPhone leaves the home Wi-Fi and on when it comes back |
 | undim | `undim-on-unlock.service` | undoes KWin's dimming when the screens wake or unlock |
 | Steam menu | `steam-menu-sync.service` | adds a Plasma menu entry for each Steam game and shortcut |
 | RustDesk | `rustdesk-server.service`, `rustdesk-peer-sync` | lets the Mac control this desktop, and adds each device the Mac's RustDesk saves |
