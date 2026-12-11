@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## on-demand: remove single containers before the turn ends
+
+2026-12-11, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [pasted: 7 lines of terminal output from the morning update script,
+> which stopped on a container that would not stop]
+
 ## Dream runs no longer turn off the Hue lights
 
-2026-12-10, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-10, commit [09517fb](https://github.com/zululima/setup/commit/09517fbc64b3cc7476c9bea356d28489ad9d262b), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > dreaming shouldnt turn off lights. my presence at wifi is the only one
