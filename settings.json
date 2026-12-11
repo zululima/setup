@@ -48,7 +48,8 @@
       "mcp__visualize",
       "mcp__ccd_session__read_widget_context",
       "AskUserQuestion",
-      "Artifact"
+      "Artifact",
+      "mcp__Claude_Browser"
     ],
     "allow": [
       "Bash(gh repo create:*)",
@@ -68,7 +69,13 @@
       "mcp__ccd_session_mgmt__archive_session",
       "mcp__ccd_session__start_session",
       "mcp__ccd_pr__unbind_pr",
-      "Bash(git push origin fix/company-select-loading:*)"
+      "Bash(git push origin fix/company-select-loading:*)",
+      "mcp__ccd_directory__change_directory",
+      "mcp__ccd_session_mgmt__set_session_model",
+      "mcp__ccd_session_mgmt__set_session_effort",
+      "Bash(trash:*)",
+      "Bash(~/.claude/hooks/delete-leftover-branch.sh:*)",
+      "Bash(~/.claude/hooks/delete-sync-conflict.sh:*)"
     ],
     "ask": [
       "Bash(brew install:*)",
@@ -90,12 +97,37 @@
     "figma@claude-plugins-official": false
   },
   "modelSettings": {
-    "claude-opus-5": {},
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
     "claude-fable-5-1": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": "auto"
     },
     "claude-opus-5-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
     }
   },
   "theme": "dark",
@@ -515,8 +547,8 @@
         "hooks": [
           {
             "type": "command",
-            "timeout": 10,
-            "command": "\"$HOME/.claude/hooks/no-own-chrome.sh\""
+            "command": "\"$HOME/.claude/hooks/no-own-chrome.sh\"",
+            "timeout": 10
           }
         ]
       },
@@ -832,11 +864,14 @@
   "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,
   "inputNeededNotifEnabled": true,
-  "autoCompactWindow": 400000,
   "statusLine": {
     "type": "command",
     "command": "\"$HOME/.claude/hooks/plan-limits.sh\"",
     "refreshInterval": 60
   },
-  "bashEditDiffEnabled": true
+  "bashEditDiffEnabled": true,
+  "autoCompactWindow": 400000,
+  "skillOverrides": {
+    "anthropic-skills:built-in-browser": "off"
+  }
 }

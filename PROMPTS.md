@@ -6,9 +6,25 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## no-home-search: refuse only on macOS
+## Keep sessions out of the built-in browser pane
 
 2026-12-11, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: Toggl for Thu 10 Dec is applied and synced to Track, and dream proposals p3 to p9 are applied and pushed in the setup repository. p1 and p2 wait for your answer, and today's Next list runs to the 16:00 Artemis event.
+
+**2.** (answer to: add p1, the deny rule that keeps sessions out of the built-in browser pane?)
+> a, add it
+
+Reply: p1 is in your settings.json, so the built-in browser pane is denied, but it isn't committed to the setup repository yet: the guard refused clearing this session's edit records, which the commit needs. p2 waits for your answer.
+
+**3.** (answer to: ran the records command, and add p2, which turns off Claude Code's built-in git instructions?)
+> Done, a, add p2
+
+## no-home-search: refuse only on macOS
+
+2026-12-11, commit [c4247ef](https://github.com/zululima/setup/commit/c4247ef655c5276d14ffa52c19f70baf44552cc0), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 
