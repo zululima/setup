@@ -246,6 +246,7 @@ mirrored=(
   hooks/safeguard-flag-suggest.sh
   hooks/on-demand.sh
   hooks/honeytokens.sh
+  hooks/readme-one-screen.sh
   on-demand/away-mode.md
   on-demand/code-signing.md
   on-demand/cv-review.md

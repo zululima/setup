@@ -1899,6 +1899,30 @@ esac`)
   }],
 ]
 
+suites.push(['readme-one-screen.sh', run => {
+  const repo = (name, lines, origin = '') => {
+    const dir = path.join(home, 'readmes', name)
+    write(path.join(dir, 'README.md'), ['# App', '', ...Array(lines).fill('A paragraph of plain text that a README might hold.\n')].join('\n'))
+    sh(`git init -q ${q(dir)}` + (origin ? ` && git -C ${q(dir)} remote add origin ${q(origin)}` : ''))
+    return dir
+  }
+  const wrote = dir => run({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: path.join(dir, 'README.md') }, cwd: dir })
+  const ran = (dir, command) => run({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command }, cwd: dir })
+  write(path.join(home, '.config/gh/hosts.yml'), 'github.com:\n    user: someone\n    git_protocol: https\n')
+  const long = repo('long', 40)
+  const short = repo('short', 2)
+  const mine = repo('mine', 40, 'https://github.com/someone/app.git')
+  const team = repo('team', 40, 'https://github.com/some-team/app.git')
+  return [
+    ['tells Claude when a README runs past one screen', () => refused(wrote(long)) && wrote(long).err.includes('590')],
+    ['says nothing about a README that fits', () => quiet(wrote(short))],
+    ['looks at a repository owned by the signed-in account', () => refused(wrote(mine))],
+    ['says nothing about a repository of another owner', () => quiet(wrote(team))],
+    ['tells Claude after a command that wrote a long README', () => refused(ran(long, 'cat > README.md <<EOF'))],
+    ['says nothing after a command that names no README', () => quiet(ran(long, 'ls'))],
+  ]
+}])
+
 suites.push(['on-demand.sh', run => {
   const dir = path.join(config, 'on-demand')
   const rule = (name, triggers, text) => write(path.join(dir, `${name}.md`), `---\n${triggers.map(t => `trigger: ${t}\n`).join('')}---\n\n# ${name}\n\n- ${text}\n`)

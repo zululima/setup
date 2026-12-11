@@ -205,6 +205,9 @@
   Claude's memory notes, so Claude swaps them for plain punctuation.
 - [`claude-md-memory-index.sh`](../hooks/claude-md-memory-index.sh): when Claude changes a rule in
   `CLAUDE.md`, shows it every memory note index, so it fixes the notes that still say the old thing.
+- [`readme-one-screen.sh`](../hooks/readme-one-screen.sh): when Claude writes or edits the README of
+  a repository of yours and it comes to more than one screen on GitHub, by an estimate from its text
+  and pictures, tells Claude, so it shortens the README and measures it in Chrome.
 - [`share-memories.sh`](../hooks/share-memories.sh): shares Claude's notes about a project with your
   team. It does nothing until you set it up.
 - [`sync-conflicts.sh`](../hooks/sync-conflicts.sh): if you keep `~/.claude` the same on two
