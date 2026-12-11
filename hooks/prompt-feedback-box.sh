@@ -16,6 +16,12 @@
 # say something, or that saying it would have saved a step, it sends the turn
 # back once too, since that blames a correction for Claude's own mistake. Both
 # phrase lists are a heuristic.
+#
+# A prompt counts as typed unless it opens with the prompt spawner's fixed
+# first words, or it is at most five words starting with a capital letter and
+# follows a closing message whose last line asks a question, or an API error:
+# the app draws such buttons from that question and offers Try again after the
+# error, while the user types in lowercase. That test is a heuristic too.
 
 set -u
 
@@ -71,6 +77,12 @@ jq -Rn -e --arg box "$box" --argjson last "$last" '
     and ([$lines[:$turn][] | select(.type == "assistant") | .message.content[]?
           | select(.type == "tool_use" and .name == $box)] | last
          | all(.input.actions[]? | .label, .message | strings; trimmed != $prompt))
+    and ($prompt | startswith("Run these prompt files one after another") | not)
+    and ($prompt | test("^\\p{Lu}") and ([splits("\\s+")] | length) <= 5
+         and ([$lines[:$turn][] | select(.type == "assistant")
+               | select(any(.message.content[]?; .type == "text"))] | last // {}
+              | .isApiErrorMessage == true or (.message.content | text | test("\\?\\W*$")))
+         | not)
     and ($last // ([$lines[$turn:][] | select(.type == "assistant") | .message.content[]?
                     | select(.type == "text") | .text] | last // "")
          | test("prompt feedback"; "i") | not)
