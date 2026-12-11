@@ -1,7 +1,7 @@
 ---
 trigger: tool :: ^Skill$ :: "skill":"(scheduling|gm|toggl|[a-z-]*daily|[a-z-]*-weekly|local-dream)" :: context
 trigger: tool :: (list_events|suggest_time|create_event|update_event|search_events|__toggl__) :: . :: context
-trigger: prompt :: (^|[^[:alpha:]])(gm|toggl|calendar|kalenteri|meeting|meetings|palaveri|tapaaminen|reset|resets|schedule|aikataulu|tunnit|hours)([^[:alpha:]]|$)
+trigger: prompt :: (^|[^[:alpha:]])(gm|toggl|calendar|kalenteri|kalenteriin|protoniin|meeting|meetings|palaveri|tapaaminen|reset|resets|schedule|aikataulu|tunnit|hours)([^[:alpha:]]|$)
 ---
 
 # The user's day, hours and Claude resets
@@ -21,3 +21,7 @@ trigger: prompt :: (^|[^[:alpha:]])(gm|toggl|calendar|kalenteri|meeting|meetings
   [2026-11-23], said after a session put the weekly limit reset on the work calendar. Claude's
   reading: the weekly or 5-hour reset is meant only when the user names it, and
   `~/.claude/dream/claude-resets.json` says where to read the resets.
+- A calendar event a session creates or renames gets a title of one or two short words, such as a
+  name, that a phone's week view shows unbroken, and the rest goes into its description: "it wraps
+  also in iphone" [2026-12-11], said about a one-word Finnish compound title that the phone broke
+  after four letters and the Mac's month view cut short.

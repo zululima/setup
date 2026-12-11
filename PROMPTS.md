@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: remove single containers before the turn ends
+## schedule: keep calendar event titles to short words
 
 2026-12-11, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> it wraps also in iphone [the title broken after four letters] [a
+> change of the event's length left out]
+
+## on-demand: remove single containers before the turn ends
+
+2026-12-11, commit [3c02064](https://github.com/zululima/setup/commit/3c020641c098b86b2c0ce1ba463d2e7770addda1), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [pasted: 7 lines of terminal output from the morning update script,
