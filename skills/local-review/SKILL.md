@@ -1,6 +1,6 @@
 ---
 name: local-review
-description: A local model in Ollama that reviews a branch in the background when the user asks for it, and how Claude checks its findings. Load when the user asks for a local review or says stop local review, local review off or on, and before the reply that hands over a pull request or a PR review page while a local review runs.
+description: A local model in Ollama that reviews a branch in the background when the user asks for it, and how Claude checks its findings. Load when the user asks for a local review or says stop local review, local review off or on, and before the reply that hands over a pull request or a PR review while a local review runs.
 ---
 
 # Local review
