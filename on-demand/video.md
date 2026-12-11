@@ -1,5 +1,6 @@
 ---
-trigger: tool :: ^Bash$ :: yt-dlp|ffmpeg|ffprobe :: block
+trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_.-])yt-dlp[[:space:]][^|;&]*https?://|(^|[^[:alnum:]_.-])ffmpeg([[:space:]][^|;&]*)?[[:space:]]-i[[:space:]] :: block
+trigger: tool :: ^Bash$ :: yt-dlp|ffmpeg|ffprobe :: context
 trigger: prompt :: yt-?dlp|youtube|video
 ---
 

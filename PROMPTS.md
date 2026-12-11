@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## prompt-feedback-box: let spawner prompts and app buttons through
+## on-demand: block only writes into program folders and downloads
 
 2026-12-11, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+## prompt-feedback-box: let spawner prompts and app buttons through
+
+2026-12-11, commit [b73475e](https://github.com/zululima/setup/commit/b73475e6fbbdff8d87683399a32825b48aa54092), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

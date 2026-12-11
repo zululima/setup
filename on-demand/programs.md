@@ -1,5 +1,7 @@
 ---
-trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: (~|\$HOME|/Users/[^/]+|/home/[^/]+)/(bin|Misc/bin|\.local/bin)/|Library/LaunchAgents|\.config/systemd/user|\.config/autostart|programs\.txt :: block
+trigger: tool :: ^(Write|Edit|MultiEdit)$ :: "file_path":"(/Users|/home)/[^/"]+/(bin|Misc/bin|\.local/bin|Library/LaunchAgents|\.config/systemd/user|\.config/autostart)/ :: block
+trigger: tool :: ^Bash$ :: (>|(^|[^[:alnum:]_.-])(tee|cp|mv|install|ln)[[:space:]][^|;&<>]*[[:space:]])[[:space:]]*(~|\$HOME|/Users/[^/]+|/home/[^/]+)/(bin|Misc/bin|\.local/bin|Library/LaunchAgents|\.config/systemd/user|\.config/autostart)(/[^[:space:]|;&<"]*)?[[:space:]]*([|;&<"]|\\n|$)|systemctl[[:space:]]+--user[[:space:]]+(enable|disable) :: block
+trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: (~|\$HOME|/Users/[^/]+|/home/[^/]+)/(bin|Misc/bin|\.local/bin)/|Library/LaunchAgents|\.config/systemd/user|\.config/autostart|programs\.txt :: context
 trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kdialog --passivepopup :: block
 trigger: tool :: ^PushNotification$ :: . :: context
 trigger: prompt :: myhelp|notif|ilmoitu|launchagent|systemd
