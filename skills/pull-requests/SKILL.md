@@ -71,6 +71,10 @@ GitHub.
   a direct download, and each must show it.
 - Never add `Co-Authored-By: Claude`, "Generated with Claude Code", or any Claude or Anthropic
   attribution to commits, PR bodies, or issues. The `attribution` setting also enforces this.
+- GitHub notifies the owner of any `@name` in a PR, an issue or a comment, a review the user pastes
+  included, so a bare `@name` stands only for a login the user means to notify. A role, a
+  placeholder or code, such as `@reviewer` or `@types/node`, goes in backticks or loses its `@`,
+  also when copied from project files.
 
 ## The body
 

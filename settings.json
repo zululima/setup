@@ -873,5 +873,6 @@
   "autoCompactWindow": 400000,
   "skillOverrides": {
     "anthropic-skills:built-in-browser": "off"
-  }
+  },
+  "includeGitInstructions": false
 }

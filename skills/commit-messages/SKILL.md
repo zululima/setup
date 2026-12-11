@@ -34,6 +34,9 @@ reaches a running one through the hook that the `mirror` skill describes.
   sign-off to them, and once the file holds it, `-s` adds no second one.
 - A `git commit` runs only through `&&` after its `git add`, so an add that fails, such as on a path
   a move took away, commits nothing.
+- A file that likely holds a secret, such as `.env`, `credentials.json` or
+  `.claude/settings.local.json`, stays out of every commit. When the user asks to commit one, the
+  reply warns that it may hold a secret and asks before the commit.
 - Every commit a session makes is signed when git's `commit.gpgSign` is on, since GitHub shows any
   other as unsigned. `git commit-tree`, which builds a commit without a checkout, ignores that
   setting, so it always runs with `-S`, and `git log --format='%h %G?'` over the commits a push adds

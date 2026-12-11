@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep sessions out of the built-in browser pane
+## Turn off Claude Code's built-in git instructions
 
 2026-12-11, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: ran the records command, and add p2, which turns off Claude Code's built-in git instructions?) Quoted under [0947b15](https://github.com/zululima/setup/commit/0947b157bfcf69cfea3304eed20fa4628ec2832a).
+
+## Keep sessions out of the built-in browser pane
+
+2026-12-11, commit [0947b15](https://github.com/zululima/setup/commit/0947b157bfcf69cfea3304eed20fa4628ec2832a), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 
