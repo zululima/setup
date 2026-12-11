@@ -83,6 +83,11 @@
   file, and otherwise sends Claude back to read it. A copy of the skill loaded earlier in the
   session, or kept by a compaction, can be older than the file, which decides the picks and which
   one the first button takes.
+- [`skills-lost.sh`](../hooks/skills-lost.sh): when Claude Code compacts a long session, it gives
+  back each skill the session loaded cut to its first 20,000 characters, and leaves out one loaded
+  since the compaction before if the session restarted in between. This tells Claude which sections
+  it lost and the line to read them from, or which skills to load again, so it reads them before a
+  step they cover.
 - [`stack-held-by-peer.sh`](../hooks/stack-held-by-peer.sh): stops one Claude window from stopping
   Docker containers that another window is using.
 - [`honeytokens.sh`](../hooks/honeytokens.sh): stops a session or subagent that reads a fake secret,

@@ -1899,6 +1899,34 @@ esac`)
   }],
 ]
 
+suites.push(['skills-lost.sh', run => {
+  const fake = path.join(home, 'fake-skills-ps')
+  fs.chmodSync(write(path.join(fake, 'ps'), '#!/bin/sh\ncase "$*" in *etime=*) echo "$FAKE_ETIME" ;; *) echo claude ;; esac\n'), 0o755)
+  const line = '- ' + 'word '.repeat(18) + 'end'
+  write(path.join(config, 'skills/big/SKILL.md'), ['---', 'name: big', '---', '', '# Big', '', '## First',
+    ...Array(150).fill(line), '## Second', ...Array(100).fill(line), '## Third', line].join('\n'))
+  write(path.join(config, 'skills/small/SKILL.md'), '---\nname: small\n---\n\n# Small\n')
+  const back = (...names) => ({ type: 'attachment', attachment: { type: 'invoked_skills', skills: names.map(name => ({ name })) } })
+  const loaded = (skill, minutesAgo) => ({ ...uses('Skill', { skill }), timestamp: new Date(Date.now() - minutesAgo * 60_000).toISOString() })
+  // The session's process started an hour ago, so a skill loaded two hours ago predates the restart.
+  const compact = (id, records, source = 'compact') => run(
+    { hook_event_name: 'SessionStart', source, session_id: id, cwd: home, transcript_path: jsonl(path.join(config, `projects/-skills/${id}.jsonl`), records) },
+    { env: { PATH: `${fake}:${process.env.PATH}`, FAKE_ETIME: '01:00:00' } })
+  return [
+    ['says nothing at a start', () => quiet(compact('k1', [loaded('big', 5)], 'startup'))],
+    ['says nothing when every skill came back whole', () => quiet(compact('k2', [back('small'), loaded('small', 5)]))],
+    ['names the sections past the cut and where they start', () => {
+      const said = context(compact('k3', [loaded('big', 5)]))
+      return said.includes('the end of "Second" and the section "Third"') && said.includes('from line 158')
+    }],
+    ['names a skill loaded before the restart as left out', () => {
+      const said = context(compact('k4', [back('small'), loaded('big', 120)]))
+      return said.includes('big was left out whole') && !said.includes('small')
+    }],
+    ['takes a skill the last compaction gave back as back', () => context(compact('k5', [back('big'), loaded('big', 120)])).includes('big came back cut')],
+  ]
+}])
+
 suites.push(['readme-one-screen.sh', run => {
   const repo = (name, lines, origin = '') => {
     const dir = path.join(home, 'readmes', name)
