@@ -166,22 +166,27 @@ const suites = [
     ]
   }],
 
-  ['no-home-search.sh', run => [
-    ['refuses find in the home folder', () => refused(run(bash('find ~ -name x')))],
-    ['refuses find in $HOME', () => refused(run(bash('find "$HOME" -name x')))],
-    ['refuses grep -r from the root', () => refused(run(bash('grep -r secret /')))],
-    ['refuses mdfind without -onlyin', () => refused(run(bash('mdfind kMDItemDisplayName=x')))],
-    ['refuses find . after a cd to the home folder', () => refused(run(bash('cd ~ && find . -name x', path.join(home, 'Projects'))))],
-    ['refuses find . after a cd to "$HOME"', () => refused(run(bash('cd "$HOME" && find . -name x', path.join(home, 'Projects'))))],
-    ['refuses find . run from the home folder', () => refused(run(bash('find . -name x')))],
-    ['refuses another user\'s home folder', () => refused(run(bash(`du -sh ${otherHome}`)))],
-    ['lets mdfind -onlyin through', () => quiet(run(bash('mdfind -onlyin ~/Projects x')))],
-    ['lets find in a project folder through', () => quiet(run(bash('find ~/Projects/app -name x')))],
-    ['lets find . in a project folder through', () => quiet(run(bash('find . -name x', path.join(home, 'Projects'))))],
-    ['lets find . after a cd to a quoted path through', () => quiet(run(bash(`cd "${home}/Library/Application Support/x" && find . -name x`)))],
-    ['lets grep -r . after cd "$D" through', () => quiet(run(bash('D=/tmp/x && cd "$D" || exit 1; grep -rn foo .')))],
-    ['lets a plain grep of one file through', () => quiet(run(bash('grep secret /etc/hosts')))],
-  ]],
+  ['no-home-search.sh', hookRun => {
+    const run = (input, os = 'Darwin') => hookRun(input, { env: { NO_HOME_SEARCH_OS: os } })
+    return [
+      ['refuses find in the home folder', () => refused(run(bash('find ~ -name x')))],
+      ['refuses find in $HOME', () => refused(run(bash('find "$HOME" -name x')))],
+      ['refuses grep -r from the root', () => refused(run(bash('grep -r secret /')))],
+      ['refuses mdfind without -onlyin', () => refused(run(bash('mdfind kMDItemDisplayName=x')))],
+      ['refuses find . after a cd to the home folder', () => refused(run(bash('cd ~ && find . -name x', path.join(home, 'Projects'))))],
+      ['refuses find . after a cd to "$HOME"', () => refused(run(bash('cd "$HOME" && find . -name x', path.join(home, 'Projects'))))],
+      ['refuses find . run from the home folder', () => refused(run(bash('find . -name x')))],
+      ['refuses another user\'s home folder', () => refused(run(bash(`du -sh ${otherHome}`)))],
+      ['lets mdfind -onlyin through', () => quiet(run(bash('mdfind -onlyin ~/Projects x')))],
+      ['lets find in a project folder through', () => quiet(run(bash('find ~/Projects/app -name x')))],
+      ['lets find . in a project folder through', () => quiet(run(bash('find . -name x', path.join(home, 'Projects'))))],
+      ['lets find . after a cd to a quoted path through', () => quiet(run(bash(`cd "${home}/Library/Application Support/x" && find . -name x`)))],
+      ['lets grep -r . after cd "$D" through', () => quiet(run(bash('D=/tmp/x && cd "$D" || exit 1; grep -rn foo .')))],
+      ['lets a plain grep of one file through', () => quiet(run(bash('grep secret /etc/hosts')))],
+      ['lets find in the home folder through on Linux', () => quiet(run(bash('find ~ -name x'), 'Linux'))],
+      ['lets find from the root through on Linux', () => quiet(run(bash('find / -name x'), 'Linux'))],
+    ]
+  }],
 
   ['cd-fall-through.sh', run => [
     ['refuses a part after ; when the cd can fail', () => refused(run(bash('cd /nonexistent-dir; rm -rf build')))],

@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 
-# Claude Code PreToolUse hook for Bash. Refuses a search that walks the whole
-# disk or the home folder: find, bfs, fd, rg, tree, du, grep -r or ls -R
-# rooted at /, /Users, /Volumes, a home folder or ~/*, or at . after a cd
-# there, and mdfind without -onlyin. macOS asks the user about each protected
-# folder such a walk reaches, and the command waits for the answer. A quoted
-# string other than "$HOME" counts as one word that is no root, and heredoc
-# bodies are not looked at.
+# Claude Code PreToolUse hook for Bash. On macOS, refuses a search that walks
+# the whole disk or the home folder: find, bfs, fd, rg, tree, du, grep -r or
+# ls -R rooted at /, /Users, /Volumes, a home folder or ~/*, or at . after a
+# cd there, and mdfind without -onlyin. macOS asks the user about each
+# protected folder such a walk reaches, and the command waits for the answer.
+# A quoted string other than "$HOME" counts as one word that is no root, and
+# heredoc bodies are not looked at.
 
 set -u
 
+[ "${NO_HOME_SEARCH_OS:-$(uname)}" = Darwin ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat)"
 cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0

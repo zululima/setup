@@ -24,7 +24,7 @@
   second draft PR in a repository where you already have one open, unless you asked to start a new
   issue, so a side change joins that PR.
 - [`no-home-search.sh`](../hooks/no-home-search.sh): stops searches of your whole disk, which make
-  the Mac ask you for permission folder after folder.
+  the Mac ask you for permission folder after folder. On other systems it lets them through.
 - [`no-own-chrome.sh`](../hooks/no-own-chrome.sh): stops Claude from starting a Chrome of its own,
   headless or with another profile, to turn a page into a PDF or an image, and sends it to Claude in
   Chrome in your own browser instead.
