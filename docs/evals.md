@@ -13,16 +13,16 @@ node ~/Projects/setup/test/evals.mjs
 | --- | --- | --- |
 | [Hook tests](../test/hooks/checks.mjs) | every hook, fed the input Claude Code sends it | 532 of 537 pass |
 | [Sync tests](../test/sync/checks.mjs) | what `sync.sh` pulls and copies between two computers, against a throwaway remote | 35 of 35 pass |
-| [Dream simulation](../test/dream-sim/checks.mjs) | how `/dream` spends usage and when it stops | 244 of 245 pass |
-| [Usage mod tests](../mods/session-usage/hooks/register.test.ts) | the line under the prompt box | 23 of 23 pass |
+| [Dream simulation](../test/dream-sim/checks.mjs) | how `/dream` spends usage and when it stops | 243 of 245 pass |
+| [Usage mod tests](../mods/session-usage/hooks/register.test.ts) | the line under the prompt box | 24 of 24 pass |
 
-How often Claude kept rules from [`CLAUDE.md`](../CLAUDE.md) from 2026-12-01 to 2026-12-08, in 187 of my own sessions and the commits of the 10 repositories they worked in, counted by [`test/rules/adherence.mjs`](../test/rules/adherence.mjs):
+How often Claude kept rules from [`CLAUDE.md`](../CLAUDE.md) from 2026-12-04 to 2026-12-11, in 175 of my own sessions and the commits of the 7 repositories they worked in, counted by [`test/rules/adherence.mjs`](../test/rules/adherence.mjs):
 
 | Rule | Kept |
 | --- | --- |
-| No long dashes in replies | 99% (804 of 807 replies) |
-| Plain quotes, arrows and dots in replies | 100% (807 of 807 replies) |
-| A Prompt feedback section after each typed prompt | 94% (495 of 525 replies) |
-| Commit message lines within 72 columns | 98% (237 of 240 commits) |
-| No Claude attribution in commits | 100% (240 of 240 commits) |
+| No long dashes in replies | 99% (764 of 766 replies) |
+| Plain quotes, arrows and dots in replies | 100% (766 of 766 replies) |
+| A Prompt feedback section after each typed prompt | 93% (460 of 493 replies) |
+| Commit message lines within 72 columns | 97% (107 of 110 commits) |
+| No Claude attribution in commits | 100% (110 of 110 commits) |
 <!-- evals:end -->
