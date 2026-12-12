@@ -1,0 +1,21 @@
+#!/bin/sh
+
+# Takes Claude in Chrome tabs out of their tab groups: ungroup <tab id>...,
+# the ids tabs_context_mcp lists. Chrome keeps a group saved on the bookmarks
+# bar when its last tab closes or Chrome quits, and deletes it when its last
+# tab leaves the group, so a session runs this before it closes its tabs.
+
+[ $# -gt 0 ] || { echo "usage: ungroup <tab id>..." >&2; exit 2; }
+for id; do
+  case $id in ''|*[!0-9]*) echo "ungroup: not a tab id: $id" >&2; exit 2 ;; esac
+done
+sock="$HOME/.claude/cookie-bridge/run/chrome.sock"
+msg=$(printf '{"ungroup":[%s]}' "$(echo "$*" | tr ' ' ',')")
+if command -v nc >/dev/null 2>&1; then
+  printf '%s\n' "$msg" | nc -U -w 2 "$sock"
+else
+  python3 -I -c 'import socket,sys
+s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect(sys.argv[1])
+s.sendall(sys.argv[2].encode()+b"\n"); s.close()' "$sock" "$msg"
+fi || { echo "ungroup: no Chrome-mode host; is Chrome open with the bridge loaded?" >&2; exit 1; }
+sleep 1

@@ -113,10 +113,11 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   the session needs no tab, no other open session names one, as the `archive-files` mod reads it
   from their transcripts, and no other session is running a turn, as `list_sessions` called right
   before the quit shows, since a turn that started after the last read can be driving Chrome, the
-  session quits Chrome wholly before the reply. Otherwise it closes only its own tabs with
-  `tabs_close_mcp` and leaves Chrome running. To quit, it first sends its tab
-  ids as `{"ungroup": [ids]}` to the bridge's `run/chrome.sock`, so Chrome keeps no saved group,
-  then quits with `osascript -e 'quit app "Google Chrome"'` on macOS, which leaves Chrome behind,
+  session quits Chrome wholly before the reply. Otherwise it closes its own tabs with
+  `tabs_close_mcp` but the last, which it loads as `about:blank` and leaves open out of its group
+  with `~/.claude/cookie-bridge/ungroup <tab id>`, and leaves Chrome running: Chrome saves a group
+  on the bookmarks bar when its last tab closes and deletes it when its last tab leaves it. To
+  quit, it first runs `~/.claude/cookie-bridge/ungroup` with its tab ids, then quits with `osascript -e 'quit app "Google Chrome"'` on macOS, which leaves Chrome behind,
   and on Linux with SIGTERM to Chromium's browser process, the one without `--type=`, which Chromium
   records as a session end and so shows no restore bar. `chrome-background.sh` starts it again for
   the next browser step. Archiving a session closes every Chrome tab no open session names, the

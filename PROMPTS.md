@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show hidden Chromium in front-tab; singular first-name fields
+## Ungroup Claude's last Chrome tab instead of closing it
 
 2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: where do the things you mean show?)
+> Chromiumissa
+> [pasted: a screenshot of Chromium's bookmarks bar with saved tab
+> groups]
+
+## Show hidden Chromium in front-tab; singular first-name fields
+
+2026-12-12, commit [1931ffe](https://github.com/zululima/setup/commit/1931ffec382be40540d50280f1a417a91010e0c6), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask to buy a domain left out]
