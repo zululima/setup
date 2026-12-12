@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have the user take a phone screenshot before the double tap
+## Check owners' reports before saying devices work on older OS
 
 2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> [a report that the earbuds do not show in the phone's settings left
+> out]
+
+**5.** (answer to: is the settings screenshot sent?)
+> Done
+
+**6.**
+> [the same report again left out]
+
+## Have the user take a phone screenshot before the double tap
+
+2026-12-12, commit [a0c977f](https://github.com/zululima/setup/commit/a0c977f25976724f542ae50398509ee2dd80b75d), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [a question about AirPods and the phone left out]

@@ -12,3 +12,8 @@ trigger: prompt-words :: jack|port|ports|output|outputs|input|inputs|specs|liit√
   feature at all, and an owner's manual that covers several models marks what depends on the model.
   A step that relies on the feature waits until one of those settles it, and a reply that cannot
   settle it says so and asks for a photo of that side of the device.
+- Before a reply says a feature works between two of the user's devices on an older system
+  version, such as an accessory with a phone that cannot get the latest OS, it searches the maker's
+  community forum and other owners' reports for that pairing as well as the maker's spec page. A
+  spec footnote that names an older version is the maker's claim, and a report that the feature
+  fails on that version is given beside it, the report leading when it matches the user's devices.
