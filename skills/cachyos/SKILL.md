@@ -65,7 +65,7 @@ regular git clones like arch suggests".
 arch-autoupdate does that vetting with fixed rules on its own: 15 minutes after every boot and every
 6 hours it scores the pending upgrade, stages a pass for systemd's offline-update mode at the next
 boot, updates the Flatpaks and builds AUR updates from git clones. Its entry in
-`~/.claude/machine-setups.md` and `~/Projects/arch-autoupdate/README.md` say how.
+`~/.claude/machine-setups.md` and `~/Projects/arch-autoupdate/src/docs/how-it-works.md` say how.
 
 - At a request to upgrade, or before any step that would run `pacman -Syu`, run
   `arch-autoupdate check` (a dry run without root) and report its score, verdict, holds and notes
