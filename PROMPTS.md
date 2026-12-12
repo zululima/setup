@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Point the cachyos skill at arch-autoupdate's how-it-works page
+## Show hidden Chromium in front-tab; singular first-name fields
 
 2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask to buy a domain left out]
+
+Reply: [a reply about the order left out]
+
+**2.**
+> chormium ei auennut itse. [an aside about a person left out]
+> also jos lukee etunimi se ei ole monikko eli vain [first name]
+
+## Point the cachyos skill at arch-autoupdate's how-it-works page
+
+2026-12-12, commit [d76bdd1](https://github.com/zululima/setup/commit/d76bdd15d26ec47d4ee4f2a4e45a73a3c95f288a), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I publish arch-autoupdate as a public GitHub    repository without an AUR package?) Quoted under [4c42282](https://github.com/zululima/setup/commit/4c4228297aa732012e5c52ec7034fff93b0ba0d2).
 

@@ -4,9 +4,40 @@
 # bringing Chrome in front of the app the user is in: front-tab <tab id>,
 # the id tabs_context_mcp lists. Chrome's half of the bridge does the switch
 # through the Chrome-mode host.py, so it needs Chrome to have a window.
+# On KDE Plasma that window is the anchor chrome-background.sh hid from the
+# taskbar and switcher, so KWin shows and raises it without giving it focus.
 
 case "${1:-}" in
   ''|*[!0-9]*) echo "usage: front-tab <tab id>" >&2; exit 2 ;;
 esac
-printf '{"front":%s}\n' "$1" | nc -U -w 2 "$HOME/.claude/cookie-bridge/run/chrome.sock" ||
-  { echo "front-tab: no Chrome-mode host; is Chrome open with the bridge loaded?" >&2; exit 1; }
+sock="$HOME/.claude/cookie-bridge/run/chrome.sock"
+msg=$(printf '{"front":%s}' "$1")
+if command -v nc >/dev/null 2>&1; then
+  printf '%s\n' "$msg" | nc -U -w 2 "$sock"
+else
+  python3 -I -c 'import socket,sys
+s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect(sys.argv[1])
+s.sendall(sys.argv[2].encode()+b"\n"); s.close()' "$sock" "$msg"
+fi || { echo "front-tab: no Chrome-mode host; is Chrome open with the bridge loaded?" >&2; exit 1; }
+
+if [ "$(uname -s)" = Linux ] && command -v busctl >/dev/null 2>&1; then
+  js=$(mktemp --suffix=.js) || exit 0
+  cat >"$js" <<'EOF'
+for (const w of workspace.windowList()) {
+  if (!/chrom/i.test(w.resourceClass)) continue;
+  w.minimized = false;
+  w.skipTaskbar = false;
+  w.skipPager = false;
+  w.skipSwitcher = false;
+  workspace.raiseWindow(w);
+  w.demandsAttention = true;
+}
+EOF
+  kwin() { busctl --user call org.kde.KWin "$@" 2>/dev/null; }
+  kwin /Scripting org.kde.kwin.Scripting unloadScript s claude-front-tab >/dev/null
+  id=$(kwin /Scripting org.kde.kwin.Scripting loadScript ss "$js" claude-front-tab | awk '{print $2}')
+  [ -n "$id" ] && kwin "/Scripting/Script$id" org.kde.kwin.Script run >/dev/null
+  sleep 1
+  kwin /Scripting org.kde.kwin.Scripting unloadScript s claude-front-tab >/dev/null
+  rm -f "$js"
+fi

@@ -14,7 +14,9 @@ before filling a form, never ask the user for a detail it holds.
 - A checkout or sign-up for a work purchase gets the work email and the employer's name, business
   ID and office address from that file, entered by the session without asking first. The click
   that places the order or pays still waits for the user's yes to the item and the total.
-- A field for the name on the user's ID gets the name that file gives.
+- A field for the name on the user's ID gets the name that file gives, in the form the label asks
+  for: a label in the singular, such as Etunimi or First name, gets the first given name alone,
+  and only a plural one, such as Etunimet, gets every given name.
 - A checkout or sign-up for a personal purchase gets every other field from the background files,
   and its email fields stay empty for the alias the user makes for that shop, a step that names
   the tab and the fields.

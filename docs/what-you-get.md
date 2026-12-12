@@ -375,7 +375,8 @@
   you add the extensions from [`firefox/`](../cookie-bridge/firefox/manifest.json) and
   [`chrome/`](../cookie-bridge/chrome/manifest.json) yourself.
   [`front-tab`](../cookie-bridge/front-tab) shows a tab of Claude's in Chrome's window without
-  bringing Chrome in front of what you are doing.
+  bringing Chrome in front of what you are doing. On KDE Plasma it also puts the hidden Chromium
+  window back in the taskbar and raises it, without giving it focus.
 - [`machine-sync`](../machine-sync/link-project-keys.sh): for two computers that share `~/.claude`
   through a file sync, one a Mac and one on Linux. Claude Code files each project's transcripts and
   memory under its full path, which differs between the two, so the script merges the folders of the
