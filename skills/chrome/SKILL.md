@@ -124,7 +124,9 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   the next browser step. Archiving a session closes every Chrome tab no open session names, the
   user's own too, through the app and the `archive-files` mod, which first takes those tabs out of
   their tab groups so Chrome deletes the saved groups, and deletes groups closed earlier while
-  Chrome is out of sight.
+  Chrome is out of sight. That mod works on macOS alone. On Linux the app's own close at archive
+  leaves the group saved and nothing deletes it, so `chrome-background.sh` turns off the tab groups
+  on Chromium's bookmarks bar before each start.
 - Chrome opens its next window at the size of the last one, so a session that resized a Chrome
   window, with `resize_window` or otherwise, makes it fill the screen less the menu bar and the
   Dock again before the reply, never only the size it read before its first resize: other sessions

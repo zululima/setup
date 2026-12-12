@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Load example.com in the last Chrome tab, not about:blank
+## Hide Chromium's saved tab groups on Linux
 
 2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.** (answer to: shall I fix archiving so no groups stay on the bar?)
+> Kyllä, korjaa
+
+## Load example.com in the last Chrome tab, not about:blank
+
+2026-12-12, commit [3ca4344](https://github.com/zululima/setup/commit/3ca434424959943cde8579c7982924193577203b), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > poistettu. jatkossa et tee ryhmiä?

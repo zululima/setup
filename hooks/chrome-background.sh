@@ -36,6 +36,20 @@ if [ "$(uname -s)" = Linux ]; then
     echo "Chromium already has a window for Claude in Chrome"
     exit 0
   fi
+  # Archiving a session closes its group's tabs through Claude in Chrome, and
+  # Chrome then keeps the group saved on the bookmarks bar; nothing here can
+  # delete a saved group, so the bar shows none. Chrome rewrites Preferences
+  # while it runs, so the edit waits for a start.
+  case $browser in
+    *chrome*) prefs="$HOME/.config/google-chrome/Default/Preferences" ;;
+    *) prefs="$HOME/.config/chromium/Default/Preferences" ;;
+  esac
+  if [ -f "$prefs" ] && ! pgrep -u "$(id -u)" -x 'chromium|chrome' >/dev/null &&
+    [ "$(jq '.bookmark_bar.show_tab_groups' "$prefs" 2>/dev/null)" != false ]; then
+    jq -c '.bookmark_bar.show_tab_groups = false' "$prefs" >"$prefs.claude-tmp" &&
+      cat "$prefs.claude-tmp" >"$prefs"
+    rm -f "$prefs.claude-tmp"
+  fi
   kwin /Scripting org.kde.kwin.Scripting unloadScript s claude-chrome-anchor >/dev/null
   id=$(kwin /Scripting org.kde.kwin.Scripting loadScript ss "$hooks/chrome-anchor-kwin.js" \
     claude-chrome-anchor | awk '{print $2}')
