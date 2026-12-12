@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## next-step-box: name a bundled option as a whole on its button
+## Read a program's git history before offering to publish it
 
 2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I publish arch-autoupdate as a public GitHub    repository without an AUR package?)
+> Yes, GitHub only
+
+## next-step-box: name a bundled option as a whole on its button
+
+2026-12-12, commit [2e05cde](https://github.com/zululima/setup/commit/2e05cde92bdffdd986845a9f15f724c1000cc0ce), model claude-opus-5-5, effort xhigh.
 
 **7.**
 > [an ask about network cables for a flat left out]

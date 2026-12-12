@@ -23,9 +23,10 @@ are in `~/.claude/about-me/programs.md`, a private file.
   whether the session publishes it. It comes in the next-step box of the first reply that hands
   over a working build, in the session that made it or in a later one that works on it, and names
   the public repository and each other place people get such a program from where one fits, such
-  as the AUR, Flathub or a browser's add-on store, with any personal detail in the code that would
-  go public with it. On the yes the session publishes it as The repository section of the
-  `pull-requests` skill says. A no goes into that project's memory with the user's words and date,
+  as the AUR, Flathub or a browser's add-on store, with any personal detail that would go public
+  with it, read from the code and from every commit's author, committer and message, such as an
+  email address that none of the user's public repositories carries yet. On the yes the session
+  publishes it as The repository section of the `pull-requests` skill says. A no goes into that project's memory with the user's words and date,
   and no later session asks about that program again. Work for an employer or a client, a change to
   someone else's project and the setup the `mirror` skill publishes get no such question.
 - A command is checked in a shell with a clean environment before the reply calls it done, since
