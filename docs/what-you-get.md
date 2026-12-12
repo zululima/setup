@@ -404,7 +404,9 @@
   Chrome starts with that tab as its only window, and
   [`chrome-anchor-kwin.js`](../hooks/chrome-anchor-kwin.js), a KWin script, hides the window as it
   opens. There it also turns off the tab groups on the bookmarks bar before each start, since
-  archiving a session leaves its tab group saved there and nothing on Linux can delete it.
+  archiving a session leaves its tab group saved there and nothing on Linux can delete it. Its
+  message says that Claude in Chrome connects about 3 minutes after the start, since the extension
+  signs in again only then, so Claude waits that long before it calls the extension missing.
 - [`chrome-tabs-lost.sh`](../hooks/chrome-tabs-lost.sh): Claude in Chrome forgets which tabs were a
   session's when Chrome or the computer restarts. At your next prompt in such a session, this hook
   tells Claude which pages its tabs last showed, and Claude opens again the ones its work still

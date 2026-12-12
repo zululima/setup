@@ -64,7 +64,8 @@ if [ "$(uname -s)" = Linux ]; then
     sleep 0.5
   done
   kwin /Scripting org.kde.kwin.Scripting unloadScript s claude-chrome-anchor >/dev/null
-  echo "Chromium has a hidden window for Claude in Chrome"
+  echo "Chromium has a hidden window for Claude in Chrome, which signs in again and connects" \
+    "about 3 minutes after Chromium starts"
   exit 0
 fi
 

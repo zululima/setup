@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Hide Chromium's saved tab groups on Linux
+## Wait 3 minutes for Claude in Chrome after a Linux start
 
 2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.** (answer to: shall I find out why Claude in Chrome connects only once    the Chromium window is raised?)
+> Kyllä, selvitä
+
+## Hide Chromium's saved tab groups on Linux
+
+2026-12-12, commit [3de3468](https://github.com/zululima/setup/commit/3de34681b0f142fcda8b03e4132834480d09b7da), model claude-opus-5-5, effort xhigh.
 
 **6.** (answer to: shall I fix archiving so no groups stay on the bar?)
 > Kyllä, korjaa
