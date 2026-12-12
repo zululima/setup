@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ungroup Claude's last Chrome tab instead of closing it
+## Have the user take a phone screenshot before the double tap
 
 2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a question about AirPods and the phone left out]
+
+**2.**
+> [a question about finding AirPods on the phone left out]
+
+**3.** (answer to: did you find the AirPods in Find My on the phone?)
+> Sent a screenshot
+
+## Ungroup Claude's last Chrome tab instead of closing it
+
+2026-12-12, commit [1fffee7](https://github.com/zululima/setup/commit/1fffee70e7708b19752b7f5e89b70feaed3eeb47), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: where do the things you mean show?)
 > Chromiumissa

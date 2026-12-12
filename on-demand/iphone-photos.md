@@ -32,7 +32,9 @@ Claude's reading:
   18.0, and the Wi-Fi automation screen on the phone's iOS 18.7.12 (`IMG_5516.jpeg` in
   `~/.claude/archive/iphone-photos/shots/`) shows Run After Confirmation and Run Immediately instead,
   with no switch for notifications. When no screenshot shows the screen yet, the step asks for one
-  by double tap before naming its controls. A prompt the phone shows while a shortcut runs, such as
+  before naming its controls: the user takes it with the side button and volume up, then double
+  taps the back, since the double tap sends the newest item in Photos and takes no screenshot
+  itself. A prompt the phone shows while a shortcut runs, such as
   one asking whether it may delete photos, counts too: until a screenshot shows its buttons, the
   step says in plain words what to allow, as on 2026-12-02, after a reply named "Delete Always"
   from a web guide.
