@@ -45,7 +45,8 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   which decides from the plan's limits whether Claude dreams too. When the workflow says nothing ran
   because a run on another machine is still going, the session waits for that run with a Bash
   `run_in_background` loop that reads `~/.claude/dream/running.json` once a minute, for at most 24
-  hours, and ends once the file is gone or its `aliveEpoch` is over 30 minutes old, then starts the
+  hours, and ends once the file is gone or both its `aliveEpoch` and its `waitUntil`, which a run
+  that waits for its 5-hour limit to reset writes, are over 30 minutes old, then starts the
   workflow again, bare. When it says nothing ran for another reason, the reply says in a line that
   only the local model dreams, with the workflow's reason. Otherwise it says that Claude dreams too,
   in the mode that the comment under the meta block of `~/.claude/workflows/dream.js` gives for the

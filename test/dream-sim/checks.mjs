@@ -486,7 +486,7 @@ const scenarios = [
   ]],
   ['another run going on the other machine', { ...wed, week: 30, sessions: 4, marker }, [
     ['stops before its scout, naming the machine, the run and both times', (st, r) => !st.labels.scout && /The dream run 2026-10-14 on desk is still going: it started at 2026-10-14 16:30 and gave its last sign of life at 2026-10-14 20:48/.test(r.error || '')],
-    ['counts only a marker with a sign of life in the last 30 minutes', st => (st.prompts['usage before the scout'] || '').includes("jq -c 'select(now - .aliveEpoch < 1800)' ~/.claude/dream/running.json")],
+    ['counts only a marker with a sign of life in the last 30 minutes, or one whose wait for a reset ended that recently', st => (st.prompts['usage before the scout'] || '').includes("jq -c 'select(now - .aliveEpoch < 1800 or now - (.waitUntil // 0) < 1800)' ~/.claude/dream/running.json")],
   ]],
   ['a review while another run is going', { ...wed, week: 30, sessions: 4, marker, args: 'review' }, [
     ['is not held back', (st, r) => !r.error && r.due === 0 && Object.keys(st.labels).join() === 'review'],
@@ -495,9 +495,22 @@ const scenarios = [
     ['the scout writes it once it has the run id', st => /before any later step, write the marker that tells other dream runs this one is going/.test(st.prompts.scout || '') && st.prompts.scout.includes('to ~/.claude/dream/running.json')],
     ['every usage reading rewrites it with the time', st => readings(st).length > 3 && readings(st).every(([, p]) => p.includes(`printf '{"machine":"%s","runId":"%s","started":"%s","alive":"%s","aliveEpoch":%s}\\n' 'mac' '2026-10-31' '2026-10-31T11:12:00Z' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u +%s)" > ~/.claude/dream/running.json`))],
     ['and so does each nine minutes of a wait', st => readings(st).some(([k, p]) => k.endsWith(' after the 14:00 reset') && /> ~\/\.claude\/dream\/running\.json; end=\$\(\( \$\(date -u \+%s\) \+ 540 \)\)/.test(p))],
+    ['a wait names the time it ends, since its agent gives no sign of life once the limit is full', st => readings(st).some(([k, p]) => k.endsWith(' after the 14:00 reset') && /"aliveEpoch":%s,"waitUntil":1793448060}\\n' 'mac'/.test(p))],
+    ['a reading that waits for nothing names none', st => readings(st).filter(([k]) => !/ after the /.test(k)).every(([, p]) => !p.includes('waitUntil'))],
     ['the run record removes it, when it is still this run\'s', st => (st.prompts['record run'] || '').includes(`jq -e 'select(.machine == "mac" and .started == "2026-10-31T11:12:00Z")' ~/.claude/dream/running.json >/dev/null 2>&1 && rm -f ~/.claude/dream/running.json`)],
   ]],
+  ['the id of a run', oct31, [
+    ['the scout takes it by making its scripts folder, which fails on a name another run took', st => st.prompts.scout.includes(`if [ ! -e "$d/$c.md" ] && [ ! -e "$d/$c-patch" ] && mkdir "$d/$c" 2>/dev/null; then id=$c; break; fi`) && st.prompts.scout.includes('d=~/.claude/dream; t=$(date +%F);')],
+    ['and leaves its machine in run.json there', st => st.prompts.scout.includes(`> "$d/$id/run.json"; echo "$id"`)],
+    ['the run checks that it still holds the id before its first write', st => (st.prompts['run id'] || '').includes(`if jq -e --arg m 'mac' 'select(.machine == $m)' "$d/2026-10-31/run.json" >/dev/null 2>&1; then echo '2026-10-31'; else d=~/.claude/dream; t='2026-10-31';`) && st.started.findIndex(s => s.label === 'run id') < st.started.findIndex(s => /^(backlog patch|scripts |report$)/.test(s.label))],
+    ['and writes under it', st => (st.prompts.report || '').includes('~/.claude/dream/2026-10-31.md') && recorded(st).runId === '2026-10-31'],
+  ]],
+  ['a run whose id another machine took inside the file sync\'s delay', { ...oct31, heldId: '2026-10-31-2' }, [
+    ['writes its report, patch and history line under the id it took instead', st => (st.prompts.report || '').includes('~/.claude/dream/2026-10-31-2.md') && !(st.prompts.report || '').includes('~/.claude/dream/2026-10-31.md') && Object.entries(st.prompts).some(([k, p]) => /^backlog/.test(k) && p.includes('~/.claude/dream/2026-10-31-2-patch')) && recorded(st).runId === '2026-10-31-2'],
+    ['and says so in its log', st => st.logs.some(l => l === 'Another run holds the id 2026-10-31, so this run writes its report, scripts and patch as 2026-10-31-2')],
+  ]],
   ['a run that nothing fits in', { ...wed, week: 94, sessions: 4 }, [
+    ['gives back the id it took and wrote nothing under', st => (st.prompts['clear marker'] || '').includes(`jq -e 'select(.machine == "mac")' ~/.claude/dream/2026-10-14/run.json >/dev/null 2>&1 && rm -f ~/.claude/dream/2026-10-14/run.json && rmdir ~/.claude/dream/2026-10-14; echo done`)],
     ['removes its marker before it stops', (st, r) => /^Nothing fitted/.test(r.error || '') && st.labels.clear === 1 && (st.prompts['clear marker'] || '').includes('select(.machine == "mac" and .started >= "2026-10-14T18:00:00Z")')],
   ]],
   ['a run with no weekly room above its margin', { ...wed, week: 96, sessions: 4 }, [

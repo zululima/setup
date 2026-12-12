@@ -81,6 +81,8 @@ export async function simulate(wf, sc) {
     }
     if (label === 'record reading') { st.weekLine = prompt.split('\n').find(x => x.startsWith('{')); return { ok: true } }
     if (label === 'clear marker') return { ok: true }
+    // The run checks its id before its first write: a scenario can have another run hold it by then.
+    if (label === 'run id') return { runId: sc.heldId || sc.now.slice(0, 10) }
     if (label.startsWith('usage')) return usageCard()
     if (/^(timer|clock)/.test(label)) return { now: new Date(st.now).toISOString() }
     if (label === 'backlog check') return { items: sc.checks || [] }
@@ -114,7 +116,7 @@ export async function simulate(wf, sc) {
     return { findings: [{ kind: 'hook', title: `${label} a`, problem: 'p', proposal: 'q', target: '~/x', evidence: [], impact: 'low' }, { kind: 'hook', title: `${label} b`, problem: 'p', proposal: 'q', target: '~/x', evidence: [], impact: 'low' }], coverage: 'c' }
   }
 
-  const COST = { scout: [3, 0.5], 'record reading': [0.05, 1], 'clear marker': [0.05, 1], usage: [0.05, 1], timer: [0.05, 1], clock: [0.05, 1], 'backlog check': [1, 4], 'list older': [0.3, 2], merge: [1, 6], evidence: [0.6, 8], fit: [0.6, 10], review: [2.6, 20], check: [1, 8], report: [2, 10] }
+  const COST = { scout: [3, 0.5], 'record reading': [0.05, 1], 'clear marker': [0.05, 1], 'run id': [0.05, 1], usage: [0.05, 1], timer: [0.05, 1], clock: [0.05, 1], 'backlog check': [1, 4], 'list older': [0.3, 2], merge: [1, 6], evidence: [0.6, 8], fit: [0.6, 10], review: [2.6, 20], check: [1, 8], report: [2, 10] }
   const agent = (prompt, o = {}) => new Promise(resolve => {
     const go = () => {
       running++

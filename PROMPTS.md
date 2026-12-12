@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## dream: a run holds its id, and a wait keeps the marker alive
+
+2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
 ## Turn off Claude Code's built-in git instructions
 
-2026-12-11, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-11, commit [a3d59ad](https://github.com/zululima/setup/commit/a3d59ad26d03a2b5654c3e0be5393aaa1a6f48d5), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: ran the records command, and add p2, which turns off Claude Code's built-in git instructions?) Quoted under [0947b15](https://github.com/zululima/setup/commit/0947b157bfcf69cfea3304eed20fa4628ec2832a).
 

@@ -61,7 +61,7 @@ const WEEKS_FILE = '~/.claude/dream/weekly-usage.jsonl'
 const EVALS_FILE = '~/.claude/dream/evals-checkout.txt'
 // The limit resets on the calendar: the machine whose account they are, where to read them, the calendar, each grant's event and the day of the last check.
 const RESETS_FILE = '~/.claude/dream/claude-resets.json'
-// One run goes at a time across the machines that share this folder: a run keeps its machine, id, start and last sign of life here.
+// One run goes at a time across the machines that share this folder: a run keeps its machine, id, start and last sign of life here, and while it waits for a 5-hour limit to reset, the time that wait ends, since the agent that waits gives no sign of life once that limit is full.
 const MARKER_FILE = '~/.claude/dream/running.json'
 const MARKER_MINUTES = 30
 // Where the status line script hooks/plan-limits.sh and the usage mod keep the plan's limits for sessions without the usage card, and how old it may be.
@@ -427,6 +427,10 @@ const dreamAgent = (prompt, opts = {}) => {
 
 // hostname is missing on some Linux installs, uname is not.
 const MACHINE_SH = 'uname -n | cut -d. -f1'
+// A run takes its id by making the scripts folder of that name, which mkdir refuses when another run made it first, and leaves its machine in run.json there. A name that a report or a patch folder carries is taken too.
+const claimId = day => `d=${OUT}; t=${day}; mkdir -p "$d"; n=1; id=; while [ "$n" -le 99 ]; do c=$t; [ "$n" -gt 1 ] && c=$t-$n; if [ ! -e "$d/$c.md" ] && [ ! -e "$d/$c-patch" ] && mkdir "$d/$c" 2>/dev/null; then id=$c; break; fi; n=$((n+1)); done; [ -n "$id" ] && printf '{"machine":"%s","claimed":"%s"}\\n' "$(${MACHINE_SH})" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$d/$id/run.json"; echo "$id"`
+const RUN_ID = { type: 'object', required: ['runId'], properties: { runId: { type: 'string' } } }
+const isRunId = id => /^\d{4}-\d{2}-\d{2}(-\d+)?$/.test(String(id || ''))
 // work.sh says what a machine whose Claude Code account may not read work leaves out of a run.
 const WORK_SH = '~/.claude/dream/work.sh'
 const WORK_DIRS_FILE = '~/.claude/dream/work-dirs.txt'
@@ -604,7 +608,7 @@ function eveReserve(resetFirst, runs, weekLines, isMine) {
   return { points: KEEP_WINDOWS * weeklyPerWindow(runs), why: `${KEEP_WINDOWS} 5-hour windows, since no reset day is measured yet` }
 }
 // Four stops before the scout, which reads every transcript of the window: another run is going, an unattended run cannot read the limits, this is a final run that no work could start in, or the weekly limit has no room left above the margin and the eve reserve.
-const READ_MARKER = `jq -c 'select(now - .aliveEpoch < ${MARKER_MINUTES * 60})' ${MARKER_FILE} 2>/dev/null`
+const READ_MARKER = `jq -c 'select(now - .aliveEpoch < ${MARKER_MINUTES * 60} or now - (.waitUntil // 0) < ${MARKER_MINUTES * 60})' ${MARKER_FILE} 2>/dev/null`
 // The whole history file runs to over 100 KB, more than a cheap agent can return verbatim, and the reserve needs only each run's machine and ledger.
 const READ_LEDGERS = `jq -c 'select(.ledger) | {machine, ledger}' ${HISTORY_FILE} 2>/dev/null`
 // The carried transcripts are nearly all of that, so the scout gets each line with their count in their place, and the list itself, as objects, only when the run reads transcripts.
@@ -617,7 +621,7 @@ let going = null
 try { going = pre && pre.running ? (typeof pre.running === 'string' ? JSON.parse(pre.running) : pre.running) : null } catch (e) { going = null }
 if (going && going.machine) {
   const when = iso => Number.isFinite(Date.parse(iso)) ? preShift(Date.parse(iso)).slice(0, 16).replace('T', ' ') : 'an unknown time'
-  return { error: `Nothing ran. The dream run ${going.runId || 'not yet numbered'} on ${going.machine} is still going: it started at ${when(going.started)} and gave its last sign of life at ${when(going.alive)}, in this machine's local time. One run goes at a time, so this one stopped before its scout. A run that gives no sign of life for ${MARKER_MINUTES} minutes no longer counts.` }
+  return { error: `Nothing ran. The dream run ${going.runId || 'not yet numbered'} on ${going.machine} is still going: it started at ${when(going.started)} and gave its last sign of life at ${when(going.alive)}, in this machine's local time. One run goes at a time, so this one stopped before its scout. A run that gives no sign of life for ${MARKER_MINUTES} minutes no longer counts, unless it waits for its 5-hour limit to reset, when it counts until ${MARKER_MINUTES} minutes after the wait ends${Number.isFinite(Number(going.waitUntil)) && Number(going.waitUntil) > 0 ? `, here at ${when(new Date(Number(going.waitUntil) * 1000).toISOString())}` : ''}.` }
 }
 const preCard = pre && pre.available && Array.isArray(pre.windows) ? pre.windows.find(w => /all models/i.test(w.label)) : null
 const RESETS_NOTE = pre && Number.isFinite(Date.parse(pre.now)) ? resetsCheck(preShift(Date.parse(pre.now)).slice(0, 10), pre.machine, pre.resetsRecord) : ''
@@ -671,13 +675,16 @@ if (preCard && Number.isFinite(Date.parse(pre.now)) && Number.isFinite(Date.pars
     return { error: `Nothing ran. The weekly limit is at ${preCard.percentUsed}%, and this ${mode} run leaves ${marginFor(mode)} points of it free${held.points ? ` and keeps ${held.points.toFixed(1)} back (${held.why})` : ''}, so no work could start before the weekly reset at ${preShift(resetMs).slice(0, 16).replace('T', ' ')}. The run stopped before its scout. Usage: ${shown}.` }
   }
 }
-const clearMarker = (machine, from) => dreamAgent(`A dream run has ended early, so remove its marker when the file still holds it. Run: jq -e 'select(.machine == "${machine}" and .started >= "${from}")' ${MARKER_FILE} >/dev/null 2>&1 && rm -f ${MARKER_FILE}; echo done
+const clearMarker = (machine, from, id) => dreamAgent(`A dream run has ended early, so remove its marker when the file still holds it. Run: jq -e 'select(.machine == "${machine}" and .started >= "${from}")' ${MARKER_FILE} >/dev/null 2>&1 && rm -f ${MARKER_FILE}; echo done${isRunId(id) ? `
+Then give back the id the run took, which it wrote nothing under. Run: jq -e 'select(.machine == "${machine}")' ${OUT}/${id}/run.json >/dev/null 2>&1 && rm -f ${OUT}/${id}/run.json && rmdir ${OUT}/${id}; echo done` : ''}
 Return ok true.`, { label: 'clear marker', phase: 'Report', model: 'haiku', effort: 'low', schema: OK }).catch(() => null)
 
 phase('Scout')
 const scout = await dreamAgent(`Set up a dream run, a review of this user's Claude Code use since the last run.
 1. Run date -u +%Y-%m-%dT%H:%M:%SZ for now, date +%F for today, date +%z for utcOffset and ${MACHINE_SH} for machine.
-2. List the files in ${OUT} named YYYY-MM-DD.md or YYYY-MM-DD-N.md (expand ~, the directory may not exist yet). Return their paths, newest first, as previousReports. Return as runId today's date when no report of today exists, else today's date with the next free -N, such as ${'<today>'}-2. Then, before any later step, write the marker that tells other dream runs this one is going: the one line {"machine":"<machine>","runId":"<runId>","started":"<now>","alive":"<now>","aliveEpoch":<the output of date -u +%s>}, with your values, to ${MARKER_FILE}, replacing what it holds.
+2. List the files in ${OUT} named YYYY-MM-DD.md or YYYY-MM-DD-N.md (expand ~, the directory may not exist yet). Return their paths, newest first, as previousReports. Then run this one command, which takes the run's id, today's date or that date with the next free -N, and return the one line it prints as runId, or an empty string when it prints nothing:
+${claimId('$(date +%F)')}
+Then, before any later step, write the marker that tells other dream runs this one is going: the one line {"machine":"<machine>","runId":"<runId>","started":"<now>","alive":"<now>","aliveEpoch":<the output of date -u +%s>}, with your values, to ${MARKER_FILE}, replacing what it holds.
 3. since is ${opts.since ? `"${opts.since}", given by the user` : `the readTo field of the last line of ${HISTORY_FILE} when it has one, else that line's time field, else its date at 00:00 UTC, else now minus 7 days`}, as an ISO time in UTC.${runNote ? ` The user started the run with this note, which may name a different window: "${runNote}".` : ''} Say in sinceReason how you chose it. lookbackFrom is since minus ${LOOKBACK_DAYS} days, as an ISO time.
 4. Run "$CLAUDE_CODE_EXECPATH" --version, the Claude Code build this session runs on, or claude --version when that variable is unset, and return the version number.
 5. ${requested.includes('transcripts') ? `List the main session transcripts used after since: of the files ${FIND_MAIN} -newermt <since> prints, those whose lastActivity is after since. ${FIND_ONCE} ${LIST_FILES} ${LAST_ACTIVITY} Also return as oldestTranscript the modification time, as an ISO time in UTC, of the oldest file ${FIND_MAIN} prints.` : 'Transcripts are out of scope for this run. Return an empty sessions list.'}
@@ -698,6 +705,10 @@ if (!scout) {
   if (pre && pre.machine && pre.now) await clearMarker(String(pre.machine).replace(/[^A-Za-z0-9._-]/g, ''), String(pre.now).replace(/[^0-9TZ:.-]/g, ''))
   return { error: 'The scout agent failed, nothing ran.' }
 }
+if (!isRunId(scout.runId)) {
+  if (scout.machine && scout.now) await clearMarker(String(scout.machine).replace(/[^A-Za-z0-9._-]/g, ''), String(scout.now).replace(/[^0-9TZ:.-]/g, ''))
+  return { error: `Nothing ran. The scout took no run id in ${OUT}, where a run makes the folder of its id before any other step, so this run would have written under a name it does not hold. It stopped after its scout.` }
+}
 // Two machines with a plan each can share this folder: the runs of both are on record, and a run estimates from its own machine's. A row from before the machine was recorded counts as this machine's.
 const MACHINE = String(scout.machine || '').replace(/[^A-Za-z0-9._-]/g, '')
 const mine = r => !r.machine || !MACHINE || r.machine === MACHINE
@@ -709,7 +720,8 @@ if (WORK_OWNERS.length) WORK_NOTE = `\n\nThis machine's Claude Code account may 
 const WORK_SKIP = WORK_OWNERS.length ? `\nLeave out every pull request, issue, repository and project owned by ${WORK_OWNERS.join(' or ')}: this machine's Claude Code account may not read work, so never open, list the contents of or quote one of them.` : ''
 const STARTED = String(scout.now).replace(/[^0-9TZ:.-]/g, '')
 // Every usage reading and every wait rewrites the marker with the time, the run's sign of life.
-const PULSE = `printf '{"machine":"%s","runId":"%s","started":"%s","alive":"%s","aliveEpoch":%s}\\n' '${MACHINE}' '${String(scout.runId).replace(/[^A-Za-z0-9._-]/g, '')}' '${STARTED}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u +%s)" > ${MARKER_FILE}`
+const pulse = until => `printf '{"machine":"%s","runId":"%s","started":"%s","alive":"%s","aliveEpoch":%s${until ? `,"waitUntil":${until}` : ''}}\\n' '${MACHINE}' '${String(scout.runId).replace(/[^A-Za-z0-9._-]/g, '')}' '${STARTED}' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(date -u +%s)" > ${MARKER_FILE}`
+const PULSE = pulse()
 const ALIVE = `Then run this, which tells other dream runs that this one is still going: ${PULSE}`
 const usedAt = s => Date.parse(s.lastActivity || s.mtime) || 0
 // A symlinked project folder or a forked session's copy shows one transcript under several paths, and its file name is its session or agent id.
@@ -1174,8 +1186,8 @@ async function outside(kind, run) {
   }
 }
 
-// A workflow script has no timer, so an agent that waits does so in its shell, nine minutes per Bash call.
-const sleepUntil = at => `${PULSE}; end=$(( $(date -u +%s) + 540 )); until [ "$(date -u +%s)" -ge ${at} ] || [ "$(date -u +%s)" -ge "$end" ]; do sleep 20; done; [ "$(date -u +%s)" -ge ${at} ] && echo ready || echo waiting`
+// A workflow script has no timer, so an agent that waits does so in its shell, nine minutes per Bash call. Each call's sign of life names the time the wait ends: when the limit it waits on fills, the agent's next turn fails and the harness starts it again only after the reset.
+const sleepUntil = at => `${pulse(at)}; end=$(( $(date -u +%s) + 540 )); until [ "$(date -u +%s)" -ge ${at} ] || [ "$(date -u +%s)" -ge "$end" ]; do sleep 20; done; [ "$(date -u +%s)" -ge ${at} ] && echo ready || echo waiting`
 // A reading that waits for a 5-hour reset waits until a minute past it, when the card shows the new window.
 const waitThenRead = until => {
   const at = Math.ceil(until / 1000) + 60
@@ -2100,7 +2112,7 @@ if (failed.length) log(`No result from: ${failed.join(', ')}`)
 const reviewed = reviews.filter(r => r.review && !r.review.skipped)
 const briefDone = briefResult && !briefResult.skipped
 if (!results.length && !reviewed.length && !briefDone && (tasks.length || prList.length)) {
-  await clearMarker(MACHINE, STARTED)
+  await clearMarker(MACHINE, STARTED, scout.runId)
   return { error: `Nothing fitted. This is ${modeNote}. Usage: ${usage ? showUsage(usage) : 'unknown'}.` }
 }
 if (unchecked.length) log(`${unchecked.length} proposals left unchecked: ${[...new Set(unchecked.map(p => p.why))].join('; ')}`)
@@ -2194,6 +2206,13 @@ function weeklyRecap() {
 const recap = weeklyRecap()
 
 phase('Report')
+// Two machines can take one id inside the file sync's delay, and the sync then keeps one run.json: the run whose machine it does not name takes a new id before its first write under the old one.
+const heldId = await dreamAgent(`Check that this dream run still holds its id. Run this one command and return the one line it prints as runId, or an empty string when it prints nothing:
+d=${OUT}; if jq -e --arg m '${MACHINE}' 'select(.machine == $m)' "$d/${scout.runId}/run.json" >/dev/null 2>&1; then echo '${scout.runId}'; else ${claimId(`'${String(scout.today).replace(/[^0-9-]/g, '')}'`)}; fi`, { label: 'run id', phase: 'Report', model: 'haiku', effort: 'low', schema: RUN_ID }).catch(() => null)
+if (heldId && isRunId(heldId.runId) && heldId.runId !== scout.runId) {
+  log(`Another run holds the id ${scout.runId}, so this run writes its report, scripts and patch as ${heldId.runId}`)
+  scout.runId = heldId.runId
+} else if (!heldId || !isRunId(heldId.runId)) log(`Could not check that this run still holds the id ${scout.runId}`)
 const SCRIPTS_DIR = `${OUT}/${scout.runId}`
 const habits = kept.filter(p => p.kind === 'habit')
 const newItems = kept.filter(p => p.kind !== 'habit').map(p => ({
