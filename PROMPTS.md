@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Ask to publish each new program of the user's own
+
+2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> whenever i make a new tool like for example the signal clip one you
+> should ask to publish in github etc
+
 ## dream: a run holds its id, and a wait keeps the marker alive
 
-2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-12, commit [4c940cf](https://github.com/zululima/setup/commit/4c940cf41652533f47ca0c71230f94d3ebc97c98), model claude-fable-5-2, effort high.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

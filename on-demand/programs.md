@@ -4,7 +4,9 @@ trigger: tool :: ^Bash$ :: (>|(^|[^[:alnum:]_.-])(tee|cp|mv|install|ln)[[:space:
 trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: (~|\$HOME|/Users/[^/]+|/home/[^/]+)/(bin|Misc/bin|\.local/bin)/|Library/LaunchAgents|\.config/systemd/user|\.config/autostart|programs\.txt :: context
 trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kdialog --passivepopup :: block
 trigger: tool :: ^PushNotification$ :: . :: context
+trigger: tool :: ^Bash$ :: mkdir[^|;&"]*Projects/|git([[:space:]]+-C[[:space:]]+[^[:space:]"]+)?[[:space:]]+init([[:space:]"]|$) :: context
 trigger: prompt :: myhelp|notif|ilmoitu|launchagent|systemd
+trigger: prompt :: new tool|uusi (työkalu|sovellus)|(make|build|create|write|tee|tehdä|rakenna|koodaa)[^.?!]{0,30}(tool|app|script|extension|työkalu|sovellus|skripti|ohjelma|laajennus)
 ---
 
 # Programs made for the user
@@ -16,6 +18,16 @@ are in `~/.claude/about-me/programs.md`, a private file.
   script in `~/bin` or `~/.local/bin`, a LaunchAgent, a systemd user unit or an autostart entry,
   adds its line to that list in the same turn, in the format the list's head gives, and changes or
   removes the line when it changes or removes the program.
+- A program of the user's own that a session makes, such as an app, a command, a browser extension
+  or a watch face, and that has no repository on the user's GitHub account yet, gets the question
+  whether the session publishes it. It comes in the next-step box of the first reply that hands
+  over a working build, in the session that made it or in a later one that works on it, and names
+  the public repository and each other place people get such a program from where one fits, such
+  as the AUR, Flathub or a browser's add-on store, with any personal detail in the code that would
+  go public with it. On the yes the session publishes it as The repository section of the
+  `pull-requests` skill says. A no goes into that project's memory with the user's words and date,
+  and no later session asks about that program again. Work for an employer or a client, a change to
+  someone else's project and the setup the `mirror` skill publishes get no such question.
 - A command is checked in a shell with a clean environment before the reply calls it done, since
   the Bash tool inherits a PATH from the Claude app that a new terminal may lack: on a Mac with
   `env -i HOME=$HOME USER=$USER TERM=xterm-256color /bin/zsh -lic 'whence <name>'`, and with bash
