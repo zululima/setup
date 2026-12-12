@@ -17,3 +17,7 @@ trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: . :: context
 - A step of the session's that a wait on someone else holds up and that needs the user's go, such
   as a copy that takes the Mac over, is still asked in the box ahead, as in "ready for the copy
   once the watch is in?".
+- A button that picks a lettered option is read on its own, so its label never names less than the
+  option holds. An option of several items, such as a router, a switch and cables, is named by a
+  word that covers all of them, with its total where it fits, as in "a, bundle 127.95 €", never by
+  some of its items, which reads as the option without the rest.

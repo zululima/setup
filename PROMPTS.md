@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask to publish each new program of the user's own
+## next-step-box: name a bundled option as a whole on its button
 
 2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.**
+> [an ask about network cables for a flat left out]
+
+Reply: [a comparison left out] The next-step box asked which bundle to take, with the buttons "a, M3000 + kytkin" and "b, WR1300 + kaapelit", while option a also held two 15 m cables and a 1 m cable.
+
+**8.**
+> a valinta ei sano kaapeleista mitään prompitssa. [a choice and an
+> errand left out]
+
+## Ask to publish each new program of the user's own
+
+2026-12-12, commit [8809d2d](https://github.com/zululima/setup/commit/8809d2d2c25aee4c47748f4092c336e6baf3fe4e), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > whenever i make a new tool like for example the signal clip one you
