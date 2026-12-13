@@ -9,9 +9,9 @@
 # No cookie is written to disk.
 # Chrome's half runs only while Chrome has a window, so removals made while no
 # client is connected are kept and sent to the next one after the cookies.
-# Google's cookies stay in Firefox: on the Mac, Chrome, signed in to Google
-# itself, ended a Google session copied into it, and that signed Firefox out of
-# Google too. While run/allow-google exists on a machine, which the file sync
+# Google's cookies stay in Firefox: a Google session copied into Chrome ends,
+# and Firefox is signed out of Google with it, whether Chrome itself is signed
+# in to Google or not. While run/allow-google exists on a machine, which the file sync
 # leaves out, they pass there for a test, and run/google.log gets each change
 # to Google's session cookies, by name and without values.
 # Proton's session cookies also go back from Chrome to Firefox: Proton spends

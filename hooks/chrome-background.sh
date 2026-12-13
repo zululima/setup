@@ -13,7 +13,7 @@
 # without a URL would send a reopen, and Chrome brings itself to the front for
 # that.
 #
-# On Linux with KDE Plasma, Chromium (or Chrome) gets the anchor as its only
+# On Linux with KDE Plasma, Chrome (or Chromium) gets the anchor as its only
 # window and chrome-anchor-kwin.js hides that window as KWin maps it: minimized
 # and left out of the taskbar, pager and switcher. KWin's window runner counts
 # the browser's windows, hidden ones included. --new-window would also open a
@@ -27,13 +27,14 @@ anchor="$hooks/chrome-anchor.html"
 if [ "$(uname -s)" = Linux ]; then
   browser=$(command -v google-chrome-stable chromium | head -n 1)
   [ -n "$browser" ] || { echo "Neither Chromium nor Chrome is installed"; exit 1; }
+  case $browser in *chromium*) name=Chromium ;; *) name=Chrome ;; esac
   kwin() { busctl --user call org.kde.KWin "$@" 2>/dev/null; }
   windows() {
     busctl --user --json=short call org.kde.KWin /WindowsRunner org.kde.krunner1 Match s chrom \
       2>/dev/null | jq '[.data[0][] | select(.[1] | test(" - (Chromium|Google Chrome)$"))] | length'
   }
   if [ "$(windows)" -gt 0 ] 2>/dev/null; then
-    echo "Chromium already has a window for Claude in Chrome"
+    echo "$name already has a window for Claude in Chrome"
     exit 0
   fi
   # Archiving a session closes its group's tabs through Claude in Chrome, and
@@ -56,7 +57,7 @@ if [ "$(uname -s)" = Linux ]; then
   [ -n "$id" ] && kwin "/Scripting/Script$id" org.kde.kwin.Script run
   setsid -f "$browser" "file://$anchor" >/dev/null 2>&1 </dev/null
   if [ -z "$id" ]; then
-    echo "Chromium has a window for Claude in Chrome, left in view since KWin did not answer"
+    echo "$name has a window for Claude in Chrome, left in view since KWin did not answer"
     exit 0
   fi
   for _ in $(seq 60); do
@@ -64,8 +65,8 @@ if [ "$(uname -s)" = Linux ]; then
     sleep 0.5
   done
   kwin /Scripting org.kde.kwin.Scripting unloadScript s claude-chrome-anchor >/dev/null
-  echo "Chromium has a hidden window for Claude in Chrome, which signs in again and connects" \
-    "about 3 minutes after Chromium starts"
+  echo "$name has a hidden window for Claude in Chrome, which signs in again and connects" \
+    "about 3 minutes after $name starts"
   exit 0
 fi
 

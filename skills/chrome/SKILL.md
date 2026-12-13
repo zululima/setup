@@ -23,9 +23,9 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   tab or window that Claude in Chrome's own tools open, are not a window of its own that
   `~/.claude/CLAUDE.md` asks about first. The session then calls
   `list_connected_browsers` for up to a minute until it lists a browser, and tries before that are
-  no failures. On Linux Claude in Chrome keeps its sign-in only while Chromium runs and signs in
-  again about 3 minutes after each start, raised window or not, so there a session that started
-  Chromium first runs `sleep 180` with the Bash tool's `run_in_background` and calls
+  no failures. On Linux Claude in Chrome keeps its sign-in only while the browser runs and signs
+  in again about 3 minutes after each start, raised window or not, so there a session that started
+  the browser first runs `sleep 180` with the Bash tool's `run_in_background` and calls
   `list_connected_browsers` once it ends. When the extension is still not connected, the reply
   gives its install page and the step to sign in to it from Chrome's side panel, and the browser
   step waits for that, never moving to the pane. A local file reaches a page through the extension's `file_upload`, up to 10 MB a
@@ -129,16 +129,16 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   Chrome, the session instead quits Chrome wholly before the reply: it first runs
   `~/.claude/cookie-bridge/ungroup` with its tab ids, then `osascript -e 'quit app "Google
   Chrome"'`, which leaves Chrome behind, and `chrome-background.sh` starts it again for the next
-  browser step. On Linux Chromium stays running, since Claude in Chrome signs in again only about 3
-  minutes after each start. A session that must restart it there, such as for a setting Chromium
-  reads only at start, ungroups its tabs the same way and sends SIGTERM to Chromium's browser
-  process, the one without `--type=`, which Chromium records as a session end and so shows no
-  restore bar, then runs `chrome-background.sh`. Archiving a session closes every Chrome tab no
-  open session names, the user's own too, through the app and the `archive-files` mod, which first
-  takes those tabs out of their tab groups so Chrome deletes the saved groups, and deletes groups
-  closed earlier while Chrome is out of sight. That mod works on macOS alone. On Linux the app's own
-  close at archive leaves the group saved and nothing deletes it, so `chrome-background.sh` turns
-  off the tab groups on Chromium's bookmarks bar before each start.
+  browser step. On Linux the browser, Chrome or Chromium, stays running, since Claude in Chrome
+  signs in again only about 3 minutes after each start. A session that must restart it there, such
+  as for a setting the browser reads only at start, ungroups its tabs the same way and sends SIGTERM
+  to its browser process, the one without `--type=`, which Chromium records as a session end and
+  so shows no restore bar, then runs `chrome-background.sh`. Archiving a session closes every Chrome
+  tab no open session names, the user's own too, through the app and the `archive-files` mod, which
+  first takes those tabs out of their tab groups so Chrome deletes the saved groups, and deletes
+  groups closed earlier while Chrome is out of sight. That mod works on macOS alone. On Linux the
+  app's own close at archive leaves the group saved and nothing deletes it, so
+  `chrome-background.sh` turns off the tab groups on the browser's bookmarks bar before each start.
 - Chrome opens its next window at the size of the last one, so a session that resized a Chrome
   window, with `resize_window` or otherwise, makes it fill the screen less the menu bar and the
   Dock again before the reply, never only the size it read before its first resize: other sessions

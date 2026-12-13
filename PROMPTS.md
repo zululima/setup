@@ -6,9 +6,55 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Relay iPhone pictures from iCloud to ~/Misc for the desktop
+## chrome: Google stays out of the bridge on Linux too
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.** Quoted under [549fe7d](https://github.com/zululima/setup/commit/549fe7d1dd5defdd4257ead9e7bac3972e535fa6).
+
+Reply: [the part about the photo library left out] Chrome is built from the AUR, the bridge and Claude Code are registered for it, and the Google cookie test waits for the swap.
+
+**7.** (answer to: are you ready for the sudo prompt?) Quoted under [be099d5](https://github.com/zululima/setup/commit/be099d57858d2bfa133823867b9178351700e742).
+
+Reply: Chrome is installed and Chromium is removed. Opening Chrome on its extensions page.
+
+**8.**
+> hellll no i accidentally put chrome as default brwoser undo and put
+> firefox there
+
+Reply: Putting Firefox back as your default browser first.
+
+**9.**
+> should i sign in for claude purposes?
+
+Reply: No. Claude in Chrome signs in with the Claude account, not a Google one, so Chrome stays signed out of Google.
+
+**10.** (answer to: have you clicked Stay signed out?)
+> Done
+
+Reply: Claude in Chrome is installed but not signed in yet.
+
+**11.** (answer to: have you signed in to Claude in Chrome?)
+> Done
+
+Reply: Claude in Chrome is connected. The extensions page is open.
+
+**12.** (answer to: have you turned on Developer mode?)
+> Done
+
+Reply: A "Load unpacked" button has appeared under the Extensions title.
+
+**13.** (answer to: have you loaded the bridge folder in Chrome?)
+> Done
+
+Reply: Google's cookies are flowing to Chrome since 21:18:11. Checking whether Chrome is now signed in with Firefox's session.
+
+**14.**
+> oof 😃 i got signed out of google photos on firefox
+
+## Relay iPhone pictures from iCloud to ~/Misc for the desktop
+
+2026-12-13, commit [896699b](https://github.com/zululima/setup/commit/896699b7d9bcb3702327bfcc9da10053f9d918bf), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > shot-relay
