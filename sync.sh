@@ -353,6 +353,7 @@ mirrored=(
   skills/game-artwork/SKILL.md
   skills/cachyos/SKILL.md
   skills/cachyos/poweroff-after.sh
+  skills/cachyos/dream-when.sh
   skills/emoji-and-stickers/SKILL.md
   skills/pages/SKILL.md
   skills/portfolio-work/SKILL.md

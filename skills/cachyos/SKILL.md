@@ -49,8 +49,14 @@ answers the greeting:
 - Names each word in `mac/` in one line as waiting for the user to type on the Mac, apart from one
   that is work for the user's employer, as `~/.claude/on-demand/other-machine.md` keeps work
   topics off this desktop.
+- Says when to type dream here for the week to end at about 99% used at the weekly reset, with the
+  figures `~/.claude/skills/cachyos/dream-when.sh` prints for this machine's account, and that the
+  desktop stays on from that time until the run ends, since it is shut down every evening. The
+  user, 2026-12-13: "hi should tell also when to start dreaming so that we ll make it to friday
+  restt". Claude's reading: the time comes from this week's own pace, which fills the week, and
+  the heaviest pace of the last four weeks follows it as the later bound.
 
-With nothing waiting, the reply says so in one line and answers the greeting.
+With nothing waiting, the reply says so in one line, gives the dream line and answers the greeting.
 
 ## Upgrades on the Arch (CachyOS) machine
 

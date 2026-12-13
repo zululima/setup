@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Save a shared video's original from Photos in send-photos-to-mac
+## cachyos: say at a greeting when to type dream
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> hi should tell also when to start dreaming so that we ll make it to
+> friday restt
+
+## Save a shared video's original from Photos in send-photos-to-mac
+
+2026-12-13, commit [3e7da79](https://github.com/zululima/setup/commit/3e7da79227418f6ee7f1adfce5c1a61a499ca1e1), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: should send-photos-to-mac send the original 60 fps file instead of iOS's converted copy?)
 > Yes, fix it
