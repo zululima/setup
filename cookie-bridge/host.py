@@ -9,8 +9,11 @@
 # No cookie is written to disk.
 # Chrome's half runs only while Chrome has a window, so removals made while no
 # client is connected are kept and sent to the next one after the cookies.
-# Google's cookies stay in Firefox: Chrome, signed in to Google itself, ends a
-# Google session copied into it, and that signs Firefox out of Google too.
+# Google's cookies stay in Firefox: on the Mac, Chrome, signed in to Google
+# itself, ended a Google session copied into it, and that signed Firefox out of
+# Google too. While run/allow-google exists on a machine, which the file sync
+# leaves out, they pass there for a test, and run/google.log gets each change
+# to Google's session cookies, by name and without values.
 # Proton's session cookies also go back from Chrome to Firefox: Proton spends
 # a refresh token on use, so a refresh in Chrome has to reach Firefox before
 # Firefox refreshes with the old one. After the full set a client gets
@@ -43,6 +46,13 @@ CONTROL = os.path.join(os.path.dirname(SOCKET), "chrome.sock")
 LIMIT = 512 * 1024
 GOOGLE = re.compile(r"(^|\.)(google\.[a-z.]+|youtube\.com)$")
 PROTON = re.compile(r"(^|\.)proton\.me$")
+ALLOW_GOOGLE = os.path.join(os.path.dirname(SOCKET), "allow-google")
+GOOGLE_LOG = os.path.join(os.path.dirname(SOCKET), "google.log")
+GOOGLE_SESSION = re.compile(r"^(__Secure-[13])?(L?SID|HSID|SSID|A?PSID|SAPISID|APISID|PSIDTS|SIDCC|PSIDCC)$")
+
+
+def kept_out(host):
+    return GOOGLE.search(host) and not os.path.exists(ALLOW_GOOGLE)
 
 
 def storage_host(message):
@@ -62,10 +72,20 @@ def log(source, message):
     if "storage" in message and PROTON.search(storage_host(message)):
         storage = message["storage"]
         lines.append(f"{source} storage {storage['origin']} {sorted(storage['items'])}")
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%S")
     if lines:
-        stamp = time.strftime("%Y-%m-%dT%H:%M:%S")
         with open(LOG, "a") as file:
             file.writelines(f"{stamp} {line}\n" for line in lines)
+    if os.path.exists(ALLOW_GOOGLE):
+        google = [
+            f"{source} {kind} {c['domain']} {c['name']} expires {c.get('expirationDate')}"
+            for kind in ("set", "remove")
+            for c in message.get(kind, [])
+            if GOOGLE.search(c["domain"]) and GOOGLE_SESSION.search(c["name"])
+        ]
+        if google:
+            with open(GOOGLE_LOG, "a") as file:
+                file.writelines(f"{stamp} {line}\n" for line in google)
 
 
 def read_message(stream):
@@ -153,13 +173,13 @@ def serve_firefox():
         with lock:
             if "storage" in message:
                 size = len(json.dumps(message, separators=(",", ":")))
-                if GOOGLE.search(storage_host(message)) or size > LIMIT:
+                if kept_out(storage_host(message)) or size > LIMIT:
                     continue
                 storage[message["storage"]["origin"]] = message["storage"]["items"]
                 parts = [message]
             else:
                 message = {
-                    kind: [c for c in message.get(kind, []) if not GOOGLE.search(c["domain"])]
+                    kind: [c for c in message.get(kind, []) if not kept_out(c["domain"])]
                     for kind in ("set", "remove")
                 }
                 for cookie in message["set"]:

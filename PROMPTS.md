@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## iphone-photos: wait up to 45 minutes for a picture
+## cookie-bridge: Chrome on Linux, a per-machine switch for Google
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** Quoted under [549fe7d](https://github.com/zululima/setup/commit/549fe7d1dd5defdd4257ead9e7bac3972e535fa6).
+
+**6.** Quoted under [549fe7d](https://github.com/zululima/setup/commit/549fe7d1dd5defdd4257ead9e7bac3972e535fa6).
+
+## iphone-photos: wait up to 45 minutes for a picture
+
+2026-12-13, commit [6bb5e01](https://github.com/zululima/setup/commit/6bb5e01b2d317e59e0012a826f2cf7ab88c5b0dd), model claude-opus-5-5, effort xhigh.
 
 **16.**
 > lol oisin voinut vannoa että lahetin ne silla send to mac shortcutilla

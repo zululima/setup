@@ -25,7 +25,7 @@ hooks="$(cd "$(dirname "$0")" && pwd)"
 anchor="$hooks/chrome-anchor.html"
 
 if [ "$(uname -s)" = Linux ]; then
-  browser=$(command -v chromium google-chrome-stable | head -n 1)
+  browser=$(command -v google-chrome-stable chromium | head -n 1)
   [ -n "$browser" ] || { echo "Neither Chromium nor Chrome is installed"; exit 1; }
   kwin() { busctl --user call org.kde.KWin "$@" 2>/dev/null; }
   windows() {
