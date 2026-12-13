@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: name resolution and fps when asking for a video
+## on-demand: say only that a 4K 60 fps file is slower to send
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.** Quoted under [6639a38](https://github.com/zululima/setup/commit/6639a38da7b61b210e1df27878942eb39f178b55).
+
+## on-demand: name resolution and fps when asking for a video
+
+2026-12-13, commit [6639a38](https://github.com/zululima/setup/commit/6639a38da7b61b210e1df27878942eb39f178b55), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > shared but it took a long time to do the shortcut way. next time tell
