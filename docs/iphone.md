@@ -13,7 +13,7 @@ changes in the Mac's editor, and the phone runs the new version once iCloud brin
 
 | Shortcut | Runs when | What it does |
 | --- | --- | --- |
-| [send-to-mac](../iphone-shortcuts/send-to-mac.plist) | I double-tap the back of the phone (Back Tap) | saves the newest item in Photos in iCloud Drive > Shortcuts > iphone-shots, where Claude Code on the Mac reads it: a video as it is, a photo or screenshot as a JPEG, then deletes it from Photos if it was a screenshot |
+| [send-to-mac](../iphone-shortcuts/send-to-mac.plist) | I double-tap the back of the phone (Back Tap) | saves the newest item in Photos in iCloud Drive > Shortcuts > iphone-shots, a video as it is, a photo or screenshot as a JPEG, then deletes it from Photos if it was a screenshot; [shot-relay](what-you-get.md) on the Mac moves it into `~/Misc/iphone-shots`, where Claude Code on the Mac and on my Linux desktop reads it |
 | [send-photos-to-mac](../iphone-shortcuts/send-photos-to-mac.plist) | I pick photos in Photos and share them to it from the Share menu, or run it on its own and pick them then | saves each as a JPEG in the same iphone-shots folder, with the date the photo was taken, and deletes nothing |
 | [airpods-in](../iphone-shortcuts/airpods-in.plist) | the AirPods connect | writes 1 to `state/airpods.txt` in iCloud Drive > Shortcuts, moves the sound to the AirPods and turns the volume down to 50% if it is over 60%, then moves it and turns it down again 2 seconds later |
 | [airpods-out](../iphone-shortcuts/airpods-out.plist) | the AirPods disconnect | writes 0 there |

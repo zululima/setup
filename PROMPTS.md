@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: give the prompt that starts a Mac prompt file now
+## Relay iPhone pictures from iCloud to ~/Misc for the desktop
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> shot-relay
+
+Reply: shot-relay is built and signed but not running yet: macOS quietly blocked the first version from reading iCloud Drive, so I moved it into a signed launcher that macOS will ask about once. Parts 2 to 5 have not started.
+
+**2.** (answer to: ready for macOS's question about letting shot-relay read iCloud Drive?)
+> Yes, ready
+
+## on-demand: give the prompt that starts a Mac prompt file now
+
+2026-12-13, commit [2de7cfc](https://github.com/zululima/setup/commit/2de7cfce3f1e7327a6a92556e974bf0aa43e9a14), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > also if there something like that you can just tell me the prompt for

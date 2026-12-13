@@ -356,6 +356,18 @@
   ```zsh
   ~/.claude/display-maximise/install.sh
   ```
+- [`shot-relay`](../shot-relay/shot-relay.sh): for a Mac that gets pictures from an iPhone through
+  the `iphone-shortcuts` below and shares `~/Misc` with another computer through Syncthing. A
+  background job moves each file the shortcuts save in iCloud Drive > Shortcuts > iphone-shots into
+  `~/Misc/iphone-shots`, once iCloud has downloaded it, so the other computer gets it too and iCloud
+  Drive keeps none. It logs each move to `~/Library/Logs/shot-relay.log`. macOS asks once whether it
+  may read iCloud Drive, and never asks for a job that runs a shell script directly, so
+  [`shot-relay.swift`](../shot-relay/shot-relay.swift) is a small program that starts the script.
+  [`install.sh`](../shot-relay/install.sh) builds it, signs it and starts it, with an optional
+  `signing-identity` file beside it as for `dock-gap`:
+  ```zsh
+  ~/.claude/shot-relay/install.sh
+  ```
 - [`iphone-shortcuts`](iphone.md#shortcuts): the six shortcuts my iPhone runs for Claude, as
   unsigned files. [`send-to-mac.plist`](../iphone-shortcuts/send-to-mac.plist) sends the newest
   photo, screenshot or video to the Mac on a double tap on the back of the phone, and

@@ -318,6 +318,9 @@ mirrored=(
   display-maximise/install.sh
   display-maximise/display-maximise.swift
   dock-gap/dock-gap-fix.swift
+  shot-relay/install.sh
+  shot-relay/shot-relay.swift
+  shot-relay/shot-relay.sh
   iphone-shortcuts/send-to-mac.plist
   iphone-shortcuts/send-photos-to-mac.plist
   iphone-shortcuts/airpods-in.plist

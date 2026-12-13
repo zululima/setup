@@ -13,12 +13,20 @@ Claude's reading:
 - A double tap on the back of the iPhone XR runs the shortcut send-to-mac, which saves the newest
   item in Photos into iCloud Drive > Shortcuts > iphone-shots: a video as it is, such as
   `IMG_1234.MOV`, and a photo or screenshot as a JPEG. On the M5 Air that is
-  `~/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents/iphone-shots/`. When the user
-  says they sent a video, the session looks there and in `~/Downloads`, where AirDrop puts one.
+  `~/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents/iphone-shots/`, and the
+  LaunchAgent `local.claude.shot-relay` there, built from `~/.claude/shot-relay/`, moves each file
+  from it into `~/Misc/iphone-shots/`, which the Syncthing folder misc carries to the CachyOS
+  desktop: the user picked "a, Mac välittää" on 2026-12-13 so the desktop gets them too. Sessions
+  on both machines read pictures from `~/Misc/iphone-shots/`, never from the iCloud folder, which
+  shot-relay empties. When the user says they sent a video, the session looks there and in
+  `~/Downloads`, where AirDrop puts one.
 - When the user points to a picture on their phone, such as "the last image i took", the session reads
-  the newest file there, after `brctl download <file>` when it is not local yet, and never asks
-  the user to paste it. Pictures have taken from 4 to 38 minutes to reach the Mac, so when the folder
-  is empty or its newest file is older than the picture the user means, the session keeps checking in
+  the newest file in `~/Misc/iphone-shots/` and never asks the user to paste it. shot-relay moves a
+  file only once iCloud has downloaded it and its size has held for 10 seconds, and logs each move,
+  or why a file stayed in iCloud, to `~/Library/Logs/shot-relay.log` on the Mac. Pictures have
+  taken from 4 to 38 minutes to reach the Mac, and reach the desktop only while the Mac is on and
+  online, so when the folder is empty or its newest file is older than the picture the user means,
+  the session keeps checking in
   the background for up to 45 minutes and answers the rest of the prompt meanwhile. No reply before
   then says the shortcut has not synced or did not run, or asks the user to send the picture again
   another way, such as by AirDrop. A saved file
@@ -26,9 +34,9 @@ Claude's reading:
   names with those it held before, never file dates. A 704 MB video reached the Mac within a few
   minutes of the double tap.
 - The user, 2026-12-02: "could the double tap remove the screenshots from my icloud and photos after
-  youve read it". Claude's reading: in the turn a session reads a picture from that folder, it moves
-  it to `~/.claude/archive/iphone-photos/shots/`, so iCloud Drive keeps none and the notes that cite
-  a picture by name find it there.
+  youve read it". Claude's reading: in the turn a session reads a picture from
+  `~/Misc/iphone-shots/`, it moves it to `~/.claude/archive/iphone-photos/shots/`, so the notes that
+  cite a picture by name find it there; shot-relay has already taken it out of iCloud Drive.
 - A step on the phone names only labels seen in its own screenshots, never ones from Apple's
   guides: on 2026-11-28 a session gave "Ask Before Running" from Apple's Shortcuts guide for iOS
   18.0, and the Wi-Fi automation screen on the phone's iOS 18.7.12 (`IMG_5516.jpeg` in
