@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## rules: test a guess before the reply, bridge sites per machine
+## iphone-photos: wait up to 45 minutes for a picture
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**16.**
+> lol oisin voinut vannoa että lahetin ne silla send to mac shortcutilla
+
+Reply: Ensimmäinen odotus päättyi klo 20.05, eikä suihkun kuvia vielä ole Macilla. Toinen odotus jatkuu klo 20.13 asti, ja luen kuvat heti, kun ne tulevat.
+
+**18.**
+> [a measurement left out] send photos to mac tehty
+
+Reply: [a home storage answer left out] Suihkun kuvia ei klo 20.17 ollut vielä Macilla, ja odotan niitä taustalla klo 20.27 asti.
+
+**20.** (answer to: lähetitkö suihkun kuvat AirDropilla?)
+> Valmis
+
+Reply: AirDrop ei tuonut kuvia: Macin lokissa ei näy yhtään saapuvaa siirtoa, ja Lataukset-kansio on ennallaan.
+
+## rules: test a guess before the reply, bridge sites per machine
+
+2026-12-13, commit [549fe7d](https://github.com/zululima/setup/commit/549fe7d1dd5defdd4257ead9e7bac3972e535fa6), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > why doesnt cookie bridge copy google cookies?

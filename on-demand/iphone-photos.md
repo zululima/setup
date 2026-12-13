@@ -17,9 +17,11 @@ Claude's reading:
   says they sent a video, the session looks there and in `~/Downloads`, where AirDrop puts one.
 - When the user points to a picture on their phone, such as "the last image i took", the session reads
   the newest file there, after `brctl download <file>` when it is not local yet, and never asks
-  the user to paste it. The first picture took 4 to 10 minutes to reach the Mac, so when the folder is
-  empty or its newest file is older than the picture the user means, the session keeps checking for up
-  to 10 minutes before the reply says the double tap has not synced or did not run. A saved file
+  the user to paste it. Pictures have taken from 4 to 38 minutes to reach the Mac, so when the folder
+  is empty or its newest file is older than the picture the user means, the session keeps checking in
+  the background for up to 45 minutes and answers the rest of the prompt meanwhile. No reply before
+  then says the shortcut has not synced or did not run, or asks the user to send the picture again
+  another way, such as by AirDrop. A saved file
   keeps the date the item was taken, so a check or a wait for a new one compares the folder's file
   names with those it held before, never file dates. A 704 MB video reached the Mac within a few
   minutes of the double tap.
