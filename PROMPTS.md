@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## chrome: Google stays out of the bridge on Linux too
+## shopping: price offers as delivered and read one-figure sizes
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**23.** (answer to: minkä suihkuverhon otat?)
+> a, Duschy 40,40 €
+
+## chrome: Google stays out of the bridge on Linux too
+
+2026-12-13, commit [e7a2ab8](https://github.com/zululima/setup/commit/e7a2ab8301656baad43d6286ac15e2bc8fa08431), model claude-opus-5-5, effort xhigh.
 
 **6.** Quoted under [549fe7d](https://github.com/zululima/setup/commit/549fe7d1dd5defdd4257ead9e7bac3972e535fa6).
 

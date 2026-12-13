@@ -40,6 +40,12 @@ description: Finding, comparing and buying products and parts in Finland: review
   a subagent or a price comparison site gives for a shop is read on the shop's own page, in Claude
   in Chrome when curl is blocked, before a reply repeats it, and one the shop's page could not
   confirm is called not confirmed beside it.
+- A comparison and the buttons that pick from it price every offer as the user would get it: with
+  the cheapest delivery the shop's own page offers to the user's area, or a free pickup at a store
+  near them that the page shows holding the product, and the reply names which one each price
+  includes. A size given as one figure, such as 240 cm, is read as width or length from the product
+  page or the maker's own range before a reply rests on it, and one no page settles is called not
+  confirmed.
 - A variant offered in place of the product picked, such as a special edition, another colour, a
   bundle or a used item, is compared with the pick line by line on both product pages: the maker's
   part code, the box contents and each spec the pick rested on, such as the receiver, the polling
