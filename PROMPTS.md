@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cachyos: wrap the kept-packages line at 100 columns
+## on-demand: give the prompt that starts a Mac prompt file now
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> also if there something like that you can just tell me the prompt for
+> mac to get this going without hi or gm
+
+## cachyos: wrap the kept-packages line at 100 columns
+
+2026-12-13, commit [cea7da0](https://github.com/zululima/setup/commit/cea7da0ed55b6837bb3cf1304ca7234633d3b3ee), model claude-opus-5-5, effort xhigh.
 
 **7.** (answer to: are you ready for the sudo prompt?) Quoted under [be099d5](https://github.com/zululima/setup/commit/be099d57858d2bfa133823867b9178351700e742).
 

@@ -42,20 +42,23 @@ trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|se
 - Prompts for Claude Code on the M5 Air go the other way through the same folder, as
   `~/Misc/claude-prompts/mac/<word>.md` written on the CachyOS desktop, never as a prompt to paste:
   "what. why not something more simple via syncthing like fix" [2026-11-13], said after a reply gave
-  a five-part prompt to paste on the Mac. On the M5 Air, a prompt that is one word alone, with a
-  file of that name in `~/Misc/claude-prompts/mac/`, is the user's prompt: move the file to
+  a five-part prompt to paste on the Mac. On the M5 Air, a prompt that names a file in
+  `~/Misc/claude-prompts/mac/`, or is that file's word alone, is the user's prompt: move the file to
   `mac/started/`, run its text as if the user typed it, then move it to `mac/done/` with a
-  `<word>-report.md` beside it. Claude's
-  reading: the reply names only the word to type, and `mac/` keeps the file out of the desktop's
-  own one-word lookup and its spawner. Typing the word is no step for the user to keep in mind: "nope.
+  `<word>-report.md` beside it. `mac/` keeps the file out of the desktop's own one-word lookup and
+  its spawner. Starting the file is no step for the user to keep in mind: "nope.
   gm should notify of those for me not me remember" [2026-12-06], said after a desktop reply that
   moved two sessions to the Mac listed typing their words, and the steps one of them carried, as
   steps. Then "Yes, gm starts them" [2026-12-07], the answer to "Should gm start each waiting Mac
   prompt as its own session?", asked after "wait why isnt the [a session's name] session here from
   cachyos like i asked". So gm on the M5 Air starts a session for each file in `mac/`, as the gm
   skill's Prompt files line says, and the reply that writes one names its word and what it does in
-  a line and says the next gm on the Mac starts it. Neither it nor a later reply lists the word, or
-  the steps the file carries, among the user's steps or asks in its next-step box whether it ran. Work a reply recommends doing on the other
+  a line, says the next gm on the Mac starts it, and gives the prompt that starts it there at once,
+  `run ~/Misc/claude-prompts/mac/<word>.md`, in a `text` block of its own, since that path loads
+  this rule on the Mac where a bare word loads nothing: "also if there something like that you can
+  just tell me the prompt for mac to get this going without hi or gm" [2026-12-13]. Neither it nor
+  a later reply lists the word, that prompt or the steps the file carries among the user's steps or
+  asks in its next-step box whether it ran. Work a reply recommends doing on the other
   machine is offered the same way: "well i cant tell you to start the build now can i now that im
   on linux or did you mean like "garmin" on mac claude code" [2026-11-29], said after a desktop
   reply recommended building a watch face on the M5 Air and ended with "tell me to start the
