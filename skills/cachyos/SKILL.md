@@ -132,7 +132,7 @@ removals picked go into the script of The run below.
   python-yaml and python-typing_extensions stay. Such a package is kept or marked with
   `pacman -D --asexplicit` in the same step.
 - What a setup in `~/.claude/machine-setups.md` or `~/.claude/CLAUDE.md` relies on stays, such as
-  chromium for Claude in Chrome and libreoffice-still for PDF conversion, as does the base system:
+  google-chrome (AUR) for Claude in Chrome and libreoffice-still for PDF conversion, as does the base system:
   kernels, firmware, drivers, CachyOS settings and Plasma.
 - A package whose icon or `.desktop` file the desktop's own settings name is in use, whatever its
   launch count: grep `~/.config` for the name of each icon it owns under `/usr/share/icons` and

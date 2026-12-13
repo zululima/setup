@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cookie-bridge: Chrome on Linux, a per-machine switch for Google
+## cachyos: Chrome is the browser Claude in Chrome needs here
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.** Quoted under [549fe7d](https://github.com/zululima/setup/commit/549fe7d1dd5defdd4257ead9e7bac3972e535fa6).
+
+Reply: Google Photos has 263 items: the 260 shared photos you kept, plus 3 your phone uploaded after 5 Dec.
+
+**7.** (answer to: are you ready for the sudo prompt?)
+> Yes, ready
+
+## cookie-bridge: Chrome on Linux, a per-machine switch for Google
+
+2026-12-13, commit [244ad83](https://github.com/zululima/setup/commit/244ad831f67dda844679d9c6edc1e1353e6f1f0c), model claude-opus-5-5, effort xhigh.
 
 **5.** Quoted under [549fe7d](https://github.com/zululima/setup/commit/549fe7d1dd5defdd4257ead9e7bac3972e535fa6).
 
