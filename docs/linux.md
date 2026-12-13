@@ -39,7 +39,9 @@ At login, autostart entries open the Claude app full screen on the right display
 left, Steam's library and friends list once Steam has signed in, a tray icon while Steam processes
 shaders
 ([https://github.com/zululima/steam-shader-tray](https://github.com/zululima/steam-shader-tray)),
-Solaar, which gives the mouse its polling rate and DPI back, Easy Effects and GPU Screen Recorder. A
+Solaar, which gives the mouse its polling rate and DPI back, Easy Effects, GPU Screen Recorder and a
+hidden Chromium through [`chrome-background.sh`](../hooks/chrome-background.sh), since Claude in
+Chrome signs in only about 3 minutes after Chromium starts and sessions then leave it running. A
 KWin script puts Steam's main window in the centre tile, and a PipeWire loopback turns the USB sound
 card's left-channel mic into a mono source for the recorder.
 

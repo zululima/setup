@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Leave Chromium running on Linux when a session is done
+## Describe the hidden Chromium start at login on Linux
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**11.** (answer to: should I make Chromium start hidden automatically when     you log in?)
+> Yes, start at login
+
+## Leave Chromium running on Linux when a session is done
+
+2026-12-13, commit [e9df1b9](https://github.com/zululima/setup/commit/e9df1b97030aa7c5f6a865eaa7b8bd3a8a9b17a1), model claude-opus-5-5, effort xhigh.
 
 **10.** (answer to: should Chromium stay running in the background on this     machine instead of being quit after each session?)
 > Yes, keep it running
