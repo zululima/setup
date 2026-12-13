@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say that the Share menu hands send-photos-to-mac a converted video
+## on-demand: name resolution and fps when asking for a video
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> shared but it took a long time to do the shortcut way. next time tell
+> what resoution and fps
+
+## Say that the Share menu hands send-photos-to-mac a converted video
+
+2026-12-13, commit [4abbbed](https://github.com/zululima/setup/commit/4abbbeda524ddc3e0872daafde0cfcc8ac1c3907), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: done sharing a 4K 60 fps video with send-photos-to-mac on the phone?)
 > Done

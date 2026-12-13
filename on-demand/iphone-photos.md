@@ -20,6 +20,12 @@ Claude's reading:
   on both machines read pictures from `~/Misc/iphone-shots/`, never from the iCloud folder, which
   shot-relay empties. When the user says they sent a video, the session looks there and in
   `~/Downloads`, where AirDrop puts one.
+- A reply that asks the user to film a video names the resolution and frame rate to film at, the
+  lowest that shows what the session needs, such as 1080p at 30 fps for a look around a room: 4K at
+  60 fps carries eight times the pixels per second and takes that much longer to send. The user,
+  2026-12-13: "shared but it took a long time to do the shortcut way. next time tell what resoution
+  and fps". Claude's reading: the reply names them in plain words and names where the phone sets
+  them only as a screenshot of that screen shows it, as the bullet on steps on the phone says.
 - When the user points to a picture on their phone, such as "the last image i took", the session reads
   the newest file in `~/Misc/iphone-shots/` and never asks the user to paste it. shot-relay moves a
   file only once iCloud has downloaded it and its size has held for 10 seconds, and logs each move,
