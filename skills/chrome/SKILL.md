@@ -113,23 +113,26 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   Chrome extension that fills logins there. A sign-in in Chrome is the user's to type or paste each
   time a site asks, from the password manager they keep outside Chrome.
 - A Chrome tab stays open while a step still needs it, such as a sign-in left to the user. Once
-  the session needs no tab, no other open session names one, as the `archive-files` mod reads it
-  from their transcripts, and no other session is running a turn, as `list_sessions` called right
-  before the quit shows, since a turn that started after the last read can be driving Chrome, the
-  session quits Chrome wholly before the reply. Otherwise it closes its own tabs with
-  `tabs_close_mcp` but the last, which it loads as `https://example.com/`, since `navigate` refuses
-  `about:blank`, and leaves open out of its group
-  with `~/.claude/cookie-bridge/ungroup <tab id>`, and leaves Chrome running: Chrome saves a group
-  on the bookmarks bar when its last tab closes and deletes it when its last tab leaves it. To
-  quit, it first runs `~/.claude/cookie-bridge/ungroup` with its tab ids, then quits with `osascript -e 'quit app "Google Chrome"'` on macOS, which leaves Chrome behind,
-  and on Linux with SIGTERM to Chromium's browser process, the one without `--type=`, which Chromium
-  records as a session end and so shows no restore bar. `chrome-background.sh` starts it again for
-  the next browser step. Archiving a session closes every Chrome tab no open session names, the
-  user's own too, through the app and the `archive-files` mod, which first takes those tabs out of
-  their tab groups so Chrome deletes the saved groups, and deletes groups closed earlier while
-  Chrome is out of sight. That mod works on macOS alone. On Linux the app's own close at archive
-  leaves the group saved and nothing deletes it, so `chrome-background.sh` turns off the tab groups
-  on Chromium's bookmarks bar before each start.
+  the session needs no tab, it closes its own tabs with `tabs_close_mcp` but the last, which it
+  loads as `https://example.com/`, since `navigate` refuses `about:blank`, and leaves open out of
+  its group with `~/.claude/cookie-bridge/ungroup <tab id>`, and leaves Chrome running: Chrome
+  saves a group on the bookmarks bar when its last tab closes and deletes it when its last tab
+  leaves it. On macOS, when no other open session names a tab either, as the `archive-files` mod
+  reads it from their transcripts, and no other session is running a turn, as `list_sessions`
+  called right before the quit shows, since a turn that started after the last read can be driving
+  Chrome, the session instead quits Chrome wholly before the reply: it first runs
+  `~/.claude/cookie-bridge/ungroup` with its tab ids, then `osascript -e 'quit app "Google
+  Chrome"'`, which leaves Chrome behind, and `chrome-background.sh` starts it again for the next
+  browser step. On Linux Chromium stays running, since Claude in Chrome signs in again only about 3
+  minutes after each start. A session that must restart it there, such as for a setting Chromium
+  reads only at start, ungroups its tabs the same way and sends SIGTERM to Chromium's browser
+  process, the one without `--type=`, which Chromium records as a session end and so shows no
+  restore bar, then runs `chrome-background.sh`. Archiving a session closes every Chrome tab no
+  open session names, the user's own too, through the app and the `archive-files` mod, which first
+  takes those tabs out of their tab groups so Chrome deletes the saved groups, and deletes groups
+  closed earlier while Chrome is out of sight. That mod works on macOS alone. On Linux the app's own
+  close at archive leaves the group saved and nothing deletes it, so `chrome-background.sh` turns
+  off the tab groups on Chromium's bookmarks bar before each start.
 - Chrome opens its next window at the size of the last one, so a session that resized a Chrome
   window, with `resize_window` or otherwise, makes it fill the screen less the menu bar and the
   Dock again before the reply, never only the size it read before its first resize: other sessions

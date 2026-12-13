@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Leave Chromium running on Linux when a session is done
+
+2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**10.** (answer to: should Chromium stay running in the background on this     machine instead of being quit after each session?)
+> Yes, keep it running
+
 ## Wait 3 minutes for Claude in Chrome after a Linux start
 
-2026-12-12, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-12, commit [ff383e5](https://github.com/zululima/setup/commit/ff383e59c9e312cda5aa2388333f77485b6347c2), model claude-opus-5-5, effort xhigh.
 
 **7.** (answer to: shall I find out why Claude in Chrome connects only once    the Chromium window is raised?)
 > Kyllä, selvitä
