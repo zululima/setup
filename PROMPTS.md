@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Describe the hidden Chromium start at login on Linux
+## programs: never offer the AUR as a place to publish
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I publish it on GitHub?)
+> dont recommend aur anymore. [an answer about another repository left
+> out]
+
+## Describe the hidden Chromium start at login on Linux
+
+2026-12-13, commit [87faea1](https://github.com/zululima/setup/commit/87faea16e809005afbefb31e7fba32b773e78ed2), model claude-opus-5-5, effort xhigh.
 
 **11.** (answer to: should I make Chromium start hidden automatically when     you log in?)
 > Yes, start at login
