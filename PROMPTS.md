@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## shopping: price offers as delivered and read one-figure sizes
+## Let send-photos-to-mac send videos from the Share menu
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: ready for the Shortcuts window and about 3 minutes of my clicks on the Mac?)
+> Yes, go ahead
+
+## shopping: price offers as delivered and read one-figure sizes
+
+2026-12-13, commit [fd092a6](https://github.com/zululima/setup/commit/fd092a6f659b0b8e0ecf6321b24b8f50badd3af4), model claude-opus-5-5, effort xhigh.
 
 **23.** (answer to: minkä suihkuverhon otat?)
 > a, Duschy 40,40 €
