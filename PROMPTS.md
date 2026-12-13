@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: say only that a 4K 60 fps file is slower to send
+## Save a shared video's original from Photos in send-photos-to-mac
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: should send-photos-to-mac send the original 60 fps file instead of iOS's converted copy?)
+> Yes, fix it
+
+Reply: The new send-photos-to-mac is written and signed: for a video it looks up the original in Photos by name and saves that, falling back to the shared copy. It isn't in your Shortcuts library yet, so the phone still runs the version that sends iOS's converted copy.
+
+**6.** (answer to: ready for the Shortcuts window and about 5 minutes of my clicks on the Mac?)
+> Yes, go ahead
+
+## on-demand: say only that a 4K 60 fps file is slower to send
+
+2026-12-13, commit [561e0d8](https://github.com/zululima/setup/commit/561e0d88e89d0ed0bed820052a7d9f2dcf76bd1e), model claude-opus-5-5, effort xhigh.
 
 **6.** Quoted under [6639a38](https://github.com/zululima/setup/commit/6639a38da7b61b210e1df27878942eb39f178b55).
 

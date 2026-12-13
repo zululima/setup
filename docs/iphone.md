@@ -14,7 +14,7 @@ changes in the Mac's editor, and the phone runs the new version once iCloud brin
 | Shortcut | Runs when | What it does |
 | --- | --- | --- |
 | [send-to-mac](../iphone-shortcuts/send-to-mac.plist) | I double-tap the back of the phone (Back Tap) | saves the newest item in Photos in iCloud Drive > Shortcuts > iphone-shots, a video as it is, a photo or screenshot as a JPEG, then deletes it from Photos if it was a screenshot; [shot-relay](what-you-get.md) on the Mac moves it into `~/Misc/iphone-shots`, where Claude Code on the Mac and on my Linux desktop reads it |
-| [send-photos-to-mac](../iphone-shortcuts/send-photos-to-mac.plist) | I pick photos or videos in Photos and share them to it from the Share menu, or run it on its own and pick them then | saves each video as the Share menu hands it over and each photo as a JPEG in the same iphone-shots folder, with the date it was taken, and deletes nothing; iOS hands a video over converted, so a 4K 60 fps HEVC video arrived as 4K H.264 at about 30 fps, where the double tap sends the original |
+| [send-photos-to-mac](../iphone-shortcuts/send-photos-to-mac.plist) | I pick photos or videos in Photos and share them to it from the Share menu, or run it on its own and pick them then | saves each video's original from Photos and each photo as a JPEG in the same iphone-shots folder, with the date it was taken, and deletes nothing |
 | [airpods-in](../iphone-shortcuts/airpods-in.plist) | the AirPods connect | writes 1 to `state/airpods.txt` in iCloud Drive > Shortcuts, moves the sound to the AirPods and turns the volume down to 50% if it is over 60%, then moves it and turns it down again 2 seconds later |
 | [airpods-out](../iphone-shortcuts/airpods-out.plist) | the AirPods disconnect | writes 0 there |
 | [car-volume](../iphone-shortcuts/car-volume.plist) | the phone connects to the car's Bluetooth FM transmitter | turns Do Not Disturb on, then reads `state/airpods.txt`: with the AirPods in, it moves the sound to them and turns it down to 50% if it is over 60%; otherwise it moves the sound to the car and sets the volume to 100%, unless the file says by then that the AirPods are in |
@@ -44,7 +44,10 @@ plutil -convert binary1 -o "${TMPDIR}car-off.shortcut" \
   date, since Get Latest Photos skips videos.
 - send-photos-to-mac receives Media as well as Images and Photo media, since the Share menu offers
   it for a video only then. It tells a video by its Media Type, or by its having a duration when the
-  Share menu hands the video over as a file, and saves it without converting it.
+  Share menu hands the video over as a file. iOS hands a video over converted, so a 4K 60 fps HEVC
+  video arrived as 4K H.264 at about 30 fps, but the copy keeps the original's name, so the shortcut
+  finds the original in Photos by that name and saves it, and saves the copy only when no name
+  matches.
 - Shortcuts has no action that tells which audio output or Bluetooth device is connected, only one
   that sets the output, so the AirPods automations keep that state in a file the car shortcuts read.
 - The Mac can read neither the phone's Focus state nor its automation runs, so car-volume and
