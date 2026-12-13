@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## iphone-photos: take phone labels for the phone's iOS version
+## chrome skill: the cookie bridge never carries Google or YouTube
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about downloading an age-restricted video left out]
+
+**2.**
+> [a permission approval the app relayed, left out]
+
+**3.** (answer to: did the download tool make the video?)
+> Done
+
+Reply: The video was in the downloads folder at 360p, and the session could not tell which tool made it; Chrome showed YouTube's age check, and the session handed the user a Google sign-in there.
+
+**4.**
+> what. how come cookie bridge dont work
+
+## iphone-photos: take phone labels for the phone's iOS version
+
+2026-12-13, commit [ac291b7](https://github.com/zululima/setup/commit/ac291b71dffb8deb444ca1a96ddfb240c0ec4e02), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about moving photos from an iPhone to a Windows PC left out]
