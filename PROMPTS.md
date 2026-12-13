@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cachyos: Chrome is the browser Claude in Chrome needs here
+## cachyos: wrap the kept-packages line at 100 columns
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.** (answer to: are you ready for the sudo prompt?) Quoted under [be099d5](https://github.com/zululima/setup/commit/be099d57858d2bfa133823867b9178351700e742).
+
+## cachyos: Chrome is the browser Claude in Chrome needs here
+
+2026-12-13, commit [be099d5](https://github.com/zululima/setup/commit/be099d57858d2bfa133823867b9178351700e742), model claude-opus-5-5, effort xhigh.
 
 **6.** Quoted under [549fe7d](https://github.com/zululima/setup/commit/549fe7d1dd5defdd4257ead9e7bac3972e535fa6).
 
