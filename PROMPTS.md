@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## chrome skill: the cookie bridge never carries Google or YouTube
+## rules: test a guess before the reply, bridge sites per machine
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> why doesnt cookie bridge copy google cookies?
+
+Reply: The bridge leaves Google out because copying Google's cookies kept signing Firefox out of Google.
+
+**6.**
+> ??? okay lets not leave anything to guesses. we test that theory if
+> it comes to that per site. logged in now on chromium. swap to chrome
+> because anthropic seems to favor that anyway. also test the cookie
+> theory on google now. if it does we dont clone cookies
+
+## chrome skill: the cookie bridge never carries Google or YouTube
+
+2026-12-13, commit [7815713](https://github.com/zululima/setup/commit/7815713e4313a5f85daa202ad05b419a76408753), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about downloading an age-restricted video left out]

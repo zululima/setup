@@ -44,7 +44,10 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   page in Chrome, or the reply names it as not read. The bridge never carries Google's or YouTube's
   cookies or local storage, since a Google session copied into Chrome ends there and signs Firefox
   out of Google too, as the header of `~/.claude/cookie-bridge/host.py` says, so a step that hands
-  the user a sign-in on such a site says so beside it. A sign-in page in a Chrome tab for another
+  the user a sign-in on such a site says so beside it. A site stays out of the bridge on a given
+  machine only once a test with that machine's browser showed the harm: when a task first needs a
+  site that the bridge leaves out on a reason no test there showed, the session runs that test,
+  copying the site's cookies and watching both browsers' sign-ins, and the result decides. A sign-in page in a Chrome tab for another
   site the user is signed in to in Firefox means the copy fell short, so before that sign-in
   goes to the user the session checks that Firefox runs and has loaded a page of the site since it
   started, since the bridge's script runs only in a loaded page and a tab Firefox restored but
