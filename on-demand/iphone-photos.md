@@ -38,6 +38,12 @@ Claude's reading:
   one asking whether it may delete photos, counts too: until a screenshot shows its buttons, the
   step says in plain words what to allow, as on 2026-12-02, after a reply named "Delete Always"
   from a web guide.
+- A step for an iPhone that no screenshot shows, such as a family member's, takes its labels from
+  Apple's own pages in the language the step is written in, from the part for the iOS version the
+  phone runs, which the phone's entry in `~/.claude/about-me/profile.md` gives. Apple's pages follow
+  the newest iOS and give an older version's path only in a sentence of their own, as the iCloud
+  Photos page does for iOS 26. A label that no Apple page in that language gives is named as not
+  checked, with the English label beside it.
 - A shortcut a session builds for the phone is only a file in iCloud Drive > Shortcuts until it is
   added to the Shortcuts library, and the phone runs only the copy in its library. The user,
   2026-12-01: "what. i thought you created the car-volume?", said after a reply asked which

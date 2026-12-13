@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## programs: never offer the AUR as a place to publish
+## iphone-photos: take phone labels for the phone's iOS version
 
 2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about moving photos from an iPhone to a Windows PC left out]
+
+Reply: [a reply on a USB cable import with the originals kept, left out]
+
+**2.**
+> [an ask for two of the steps in Finnish left out]
+
+## programs: never offer the AUR as a place to publish
+
+2026-12-13, commit [dc44542](https://github.com/zululima/setup/commit/dc44542e00e52d5c21248bd3602744e962eae9fb), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I publish it on GitHub?)
 > dont recommend aur anymore. [an answer about another repository left
