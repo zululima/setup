@@ -3,7 +3,7 @@
 // screen's edge. Restarts of the Dock and WindowManager clear it only some of the time, often after
 // several; a change of the Dock's size, set and put back, cleared it within a second after three
 // rounds of restarts had not. Every 5 s this reads the Dock's rectangle from the window server, and
-// when auto-hide is on and the rectangle has kept a size for four readings in a row, it nudges the
+// when auto-hide is on and the rectangle has kept a size for two readings in a row, it nudges the
 // Dock's size and puts it back. If the space is still held it restarts the Dock, waits, and restarts
 // WindowManager if it is still held then, logging each step; launchd starts both again. After three
 // rounds of restarts that leave it stuck it only nudges until the space clears. The LaunchAgent that
@@ -61,7 +61,7 @@ let dockSettleSeconds: UInt32 = 2
 let interval: UInt32 = 5
 let dockSettleSeconds: UInt32 = 45
 #endif
-let readingsBeforeRestart = 4
+let readingsBeforeRestart = 2
 let restartsBeforeGivingUp = 3
 let connection = mainConnection()
 
