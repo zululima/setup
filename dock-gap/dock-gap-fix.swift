@@ -4,10 +4,10 @@
 // several; a change of the Dock's size, set and put back, cleared it within a second after three
 // rounds of restarts had not. Every 5 s this reads the Dock's rectangle from the window server, and
 // when auto-hide is on and the rectangle has kept a size for two readings in a row, it nudges the
-// Dock's size and puts it back. If the space is still held it restarts the Dock, waits, and restarts
-// WindowManager if it is still held then, logging each step; launchd starts both again. After three
-// rounds of restarts that leave it stuck it only nudges until the space clears. The LaunchAgent that
-// install.sh writes runs it at login and keeps it running.
+// Dock's size, puts it back and sets auto-hide on again. If the space is still held it restarts the
+// Dock, waits, and restarts WindowManager if it is still held then, logging each step; launchd
+// starts both again. After three rounds of restarts that leave it stuck it only nudges until the
+// space clears. The LaunchAgent that install.sh writes runs it at login and keeps it running.
 //
 // Once the space clears, maximized windows can stay short, Claude's every time and Slack's on
 // 2026-12-02, so it grows each window whose bottom edge sits where the reserved space began. That
@@ -15,7 +15,7 @@
 // while it runs did not reach it; install.sh says how a rebuild keeps it.
 //
 // Both reads are private functions. When one is missing after a macOS update it logs that and exits
-// 0, which stops the agent until install.sh runs again. The nudge's two are private too, and
+// 0, which stops the agent until install.sh runs again. The nudge's three are private too, and
 // without them it goes straight to the restarts.
 
 import AppKit
@@ -41,6 +41,7 @@ typealias DockRect = @convention(c) (Int32, UnsafeMutablePointer<CGRect>, Unsafe
 typealias AutoHideEnabled = @convention(c) () -> Bool
 typealias TileSize = @convention(c) () -> Float
 typealias SetTileSize = @convention(c) (Float) -> Void
+typealias SetAutoHide = @convention(c) (Bool) -> Void
 
 let skyLight = "/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight"
 let appServices = "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
@@ -53,6 +54,7 @@ else {
 }
 let tileSize = symbol(appServices, "CoreDockGetTileSize", as: TileSize.self)
 let setTileSize = symbol(appServices, "CoreDockSetTileSize", as: SetTileSize.self)
+let setAutoHide = symbol(appServices, "CoreDockSetAutoHideEnabled", as: SetAutoHide.self)
 
 #if FORCE_STUCK
 let interval: UInt32 = 1
@@ -91,11 +93,13 @@ func reservedDockSpace() -> CGRect? {
 }
 
 func nudgeDockSize() -> Bool {
-  guard let tileSize, let setTileSize else { return false }
+  guard let tileSize, let setTileSize, let setAutoHide else { return false }
   let size = tileSize()
   setTileSize(size > 0.5 ? size - 0.02 : size + 0.02)
   usleep(800_000)
   setTileSize(size)
+  // A size change shows the Dock and pauses auto-hide until auto-hide is set again.
+  setAutoHide(true)
   sleep(2)
   return reservedDockSpace() == nil
 }

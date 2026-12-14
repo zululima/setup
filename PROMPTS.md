@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dock-gap: nudge after 10 s of a held Dock space instead of 20 s
+## dock-gap: set auto-hide on again after the size nudge
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> pls take screensho before suggestign handoff
+
+## dock-gap: nudge after 10 s of a held Dock space instead of 20 s
+
+2026-12-14, commit [313c0f2](https://github.com/zululima/setup/commit/313c0f20d0482028fd83d446a131389ec5d05d56), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I cut the job's wait before the nudge from 20 s to    10 s?)
 > Yes, cut to 10 s
