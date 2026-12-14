@@ -67,7 +67,12 @@
   notes." [2026-12-07], said after a reply weighed tests against the user's review time. Claude's
   reading: a cost a reply weighs, such as for tests, CI or a refactor, counts Claude's usage and the
   results the user checks, never time spent reading code, and checks a session runs itself, such as
-  tests, stand where a review by the user would.
+  tests, stand where a review by the user would. Claude's own correction, 2026-12-14: a reply
+  called four Python files of a repository its "build scripts", while its build was a shell script
+  and the four drew README pictures and patched game files once at install; the user asked "build
+  in python? why? shouldnt it be shell script if its build?". Since the user sees code only
+  through a reply's words, a reply names each file by what its header or the project's docs say it
+  does, never by a category it guessed.
 - Rust over Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after
   a session wrote a game mod's helpers for a Linux console in Python. Claude's reading: a program
   a session writes for the user to keep, such as a service, a command-line tool or a helper on a
