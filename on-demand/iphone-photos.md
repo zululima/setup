@@ -1,5 +1,5 @@
 ---
-trigger: prompt :: iphone|phone|puhelin|kuva|photo|picture|image|screenshot|kuvakaappau|shortcut|pikakomen|double tap|video|back tap|car-volume|automation|automaatio
+trigger: prompt :: iphone|phone|puhelin|kuva|photo|picture|image|screenshot|kuvakaappau|shortcut|pikakomen|double tap|video|back tap|car-volume|automation|automaatio|noise|sound|audio|record|melu|ääni|nauhoi
 trigger: tool :: . :: iphone-shots|iCloud~is~workflow|shortcuts (run|list|sign) :: context
 ---
 
@@ -27,6 +27,15 @@ Claude's reading:
   resoution and fps". Claude's reading: the reply names them in plain words and names where the
   phone sets them only as a screenshot of that screen shows it, as the bullet on steps on the phone
   says.
+- A recording the session needs only for its sound, such as a noise to judge, is asked for as an
+  audio recording, never as a video. The user, 2026-12-14: "also if you only need audio why not
+  tell me to record audio", said after a reply had them film a 2-minute fan sweep at 720p, which
+  their own prompt had offered as a video. Claude's reading: the step has them record in Voice
+  Memos and save the recording from its share button into the iphone-shots folder of iCloud
+  Drive's Shortcuts folder, from which shot-relay moves any file, so it reaches
+  `~/Misc/iphone-shots/` like a picture. Until a screenshot shows that share sheet, the step says
+  this in plain words and names none of its buttons. A video is asked for only when the session
+  needs the picture too, even when the user's prompt says video.
 - When the user points to a picture on their phone, such as "the last image i took", the session reads
   the newest file in `~/Misc/iphone-shots/` and never asks the user to paste it. shot-relay moves a
   file only once iCloud has downloaded it and its size has held for 10 seconds, and logs each move,
