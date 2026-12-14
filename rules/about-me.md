@@ -63,6 +63,11 @@
   reading: a cost a reply weighs, such as for tests, CI or a refactor, counts Claude's usage and the
   results the user checks, never time spent reading code, and checks a session runs itself, such as
   tests, stand where a review by the user would.
+- Rust over Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after
+  a session wrote a game mod's helpers for a Linux console in Python. Claude's reading: a program
+  a session writes for the user to keep, such as a service, a command-line tool or a helper on a
+  device, is written in Rust or a language like it rather than Python; one-liners and commands a
+  session runs once are no such program.
 - No dictation: "i will not to do dictation its slow and i cant do that i work with other people
   around me" [2026-11-23], said after a reply ranked push-to-talk dictation among the ideas worth
   building. Claude's reading: no reply suggests dictation, voice input or a tool built on them.

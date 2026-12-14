@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refresh the evals after the 14 Dec dream review
+## Prefer Rust over Python for programs the user keeps
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**22.**
+> [a note on a game test left out] also are we using python? i prefer
+> we use rust etc. [an ask about renaming a repository left out]
+
+## Refresh the evals after the 14 Dec dream review
+
+2026-12-14, commit [ba7786c](https://github.com/zululima/setup/commit/ba7786c91df468fc03649484498ac99cf9ac1a82), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 
