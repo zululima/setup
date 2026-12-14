@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cookie-bridge: ungroup before close, note the worker cache
+## dock-gap: nudge the Dock's size before restarting it
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> again this bug. is this fixable or not?
+
+## cookie-bridge: ungroup before close, note the worker cache
+
+2026-12-14, commit [111973e](https://github.com/zululima/setup/commit/111973e3bba90b6dffef9fca942c4d7d856648cf), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I restart Chrome to clear the ten tabs and load    the fix?)
 > Yes, restart it

@@ -1,12 +1,13 @@
 // Works around a macOS 27.2.1 bug: with the Dock set to hide automatically, WindowManager can keep
 // the Dock's space reserved after the Dock has hidden, so maximized windows stop that far above the
-// screen's edge. No single restart of the Dock or WindowManager has cleared it; three times it
-// cleared on the third to fifth restart, once both had restarted. launchd starts both again. Every
-// 5 s this reads the Dock's rectangle from the window server, and when auto-hide is on and the
-// rectangle has kept a size for four readings in a row, it restarts the Dock, waits, and restarts
-// WindowManager if the space is still held, logging each step. After three tries that leave it
-// stuck it stops trying until the space clears. The LaunchAgent that install.sh writes runs it at
-// login and keeps it running.
+// screen's edge. Restarts of the Dock and WindowManager clear it only some of the time, often after
+// several; a change of the Dock's size, set and put back, cleared it within a second after three
+// rounds of restarts had not. Every 5 s this reads the Dock's rectangle from the window server, and
+// when auto-hide is on and the rectangle has kept a size for four readings in a row, it nudges the
+// Dock's size and puts it back. If the space is still held it restarts the Dock, waits, and restarts
+// WindowManager if it is still held then, logging each step; launchd starts both again. After three
+// rounds of restarts that leave it stuck it only nudges until the space clears. The LaunchAgent that
+// install.sh writes runs it at login and keeps it running.
 //
 // Once the space clears, maximized windows can stay short, Claude's every time and Slack's on
 // 2026-12-02, so it grows each window whose bottom edge sits where the reserved space began. That
@@ -14,7 +15,8 @@
 // while it runs did not reach it; install.sh says how a rebuild keeps it.
 //
 // Both reads are private functions. When one is missing after a macOS update it logs that and exits
-// 0, which stops the agent until install.sh runs again.
+// 0, which stops the agent until install.sh runs again. The nudge's two are private too, and
+// without them it goes straight to the restarts.
 
 import AppKit
 import ApplicationServices
@@ -37,6 +39,8 @@ func symbol<T>(_ library: String, _ name: String, as type: T.Type) -> T? {
 typealias MainConnection = @convention(c) () -> Int32
 typealias DockRect = @convention(c) (Int32, UnsafeMutablePointer<CGRect>, UnsafeMutablePointer<Int32>) -> Int32
 typealias AutoHideEnabled = @convention(c) () -> Bool
+typealias TileSize = @convention(c) () -> Float
+typealias SetTileSize = @convention(c) (Float) -> Void
 
 let skyLight = "/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight"
 let appServices = "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
@@ -47,6 +51,8 @@ else {
   log("a private function is missing after a macOS update, stopping")
   exit(0)
 }
+let tileSize = symbol(appServices, "CoreDockGetTileSize", as: TileSize.self)
+let setTileSize = symbol(appServices, "CoreDockSetTileSize", as: SetTileSize.self)
 
 #if FORCE_STUCK
 let interval: UInt32 = 1
@@ -82,6 +88,16 @@ func reservedDockSpace() -> CGRect? {
   let (error, rect) = readDockRect()
   guard error == 0, rect.width > 1, rect.height > 1 else { return nil }
   return rect
+}
+
+func nudgeDockSize() -> Bool {
+  guard let tileSize, let setTileSize else { return false }
+  let size = tileSize()
+  setTileSize(size > 0.5 ? size - 0.02 : size + 0.02)
+  usleep(800_000)
+  setTileSize(size)
+  sleep(2)
+  return reservedDockSpace() == nil
 }
 
 func frame(of window: AXUIElement) -> CGRect? {
@@ -172,10 +188,14 @@ while true {
   stuckReadings += 1
   guard stuckReadings >= readingsBeforeRestart else { continue }
   stuckReadings = 0
+  let size = "\(Int(reserved.width))x\(Int(reserved.height))"
+  if nudgeDockSize() {
+    log("hidden Dock reserved \(size) points, a nudge of its size cleared it")
+    continue
+  }
   guard restartsLeftStuck < restartsBeforeGivingUp else { continue }
   restartsLeftStuck += 1
-  let size = "\(Int(reserved.width))x\(Int(reserved.height))"
-  log("hidden Dock still reserves \(size) points, restarting the Dock")
+  log("hidden Dock still reserves \(size) points after a nudge of its size, restarting the Dock")
   restart("Dock")
   sleep(dockSettleSeconds)
   if autoHideEnabled(), let still = reservedDockSpace() {
@@ -183,6 +203,6 @@ while true {
     restart("WindowManager")
   }
   if restartsLeftStuck == restartsBeforeGivingUp {
-    log("\(restartsBeforeGivingUp) tries in a row, waiting until the space clears by itself")
+    log("\(restartsBeforeGivingUp) rounds of restarts in a row, only nudging until the space clears")
   }
 }

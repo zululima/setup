@@ -334,13 +334,13 @@
   ```
 - [`dock-gap`](../dock-gap/dock-gap-fix.swift): for a Mac whose Dock hides automatically. On macOS
   27.2.1 the hidden Dock's space can stay held, so maximized windows stop above the bottom of the
-  screen. A background job notices that, restarts the Dock and WindowManager until the space clears,
-  then grows back each maximized window that stayed short, which some apps' windows do while others
-  grow back by themselves. It logs each step to `~/Library/Logs/dock-gap-fix.log`. Growing the
-  windows needs the Accessibility permission, called Device Control and Data Access in System
-  Settings on macOS 27, which macOS asks for when the job starts.
-  [`install.sh`](../dock-gap/install.sh) builds it, signs it and starts it at login, and again after
-  a change:
+  screen. A background job notices that, nudges the Dock's size and puts it back, which can free the
+  space at once, restarts the Dock and WindowManager when it does not, then grows back each
+  maximized window that stayed short, which some apps' windows do while others grow back by
+  themselves. It logs each step to `~/Library/Logs/dock-gap-fix.log`. Growing the windows needs the
+  Accessibility permission, called Device Control and Data Access in System Settings on macOS 27,
+  which macOS asks for when the job starts. [`install.sh`](../dock-gap/install.sh) builds it, signs
+  it and starts it at login, and again after a change:
   ```zsh
   ~/.claude/dock-gap/install.sh
   ```
