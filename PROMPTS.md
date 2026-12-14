@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dock-gap: set auto-hide on again after the size nudge
+## CLAUDE.md: take a screenshot before asking to archive a session
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** Quoted under [e19425b](https://github.com/zululima/setup/commit/e19425bcfe331d8fdb1400661b139d1668fa2839).
+
+## dock-gap: set auto-hide on again after the size nudge
+
+2026-12-14, commit [e19425b](https://github.com/zululima/setup/commit/e19425bcfe331d8fdb1400661b139d1668fa2839), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > pls take screensho before suggestign handoff

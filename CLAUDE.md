@@ -214,10 +214,10 @@ apply to one repository belong in that repository's project memory.
   proposes, wait for the reply that follows that run, and the list before it stops at the run.
 - When nothing is left for the user or the session to do, its PRs merged, closed or left for others
   to merge or answer and each option it offered to build either built or declined, the closing reply
-  says so and the next-step box asks whether to archive the session, its first button the reply
-  Archive, never the app's archive action, which Cmd+Enter does not press. A job the user takes up
-  once a session offers it, such as finishing recorded meetings, leaves nothing: it is no step in
-  the list either.
+  says so and the next-step box asks whether to archive the session. Before asking it takes a
+  screenshot and fixes or names what its work left wrong on screen. A job the user takes up once a
+  session offers it, such as finishing recorded meetings, leaves nothing: it is no step in the list
+  either.
 - Steps the user carries out are written in the order they are done, in one numbered list from the
   first to the last. How to do one of them, such as how to start a screen recording, goes into that
   step, never into a section of its own placed before steps that have to come first. A value the
