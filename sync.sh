@@ -285,6 +285,7 @@ mirrored=(
   cookie-bridge/install-host.sh
   cookie-bridge/front-tab
   cookie-bridge/ungroup
+  cookie-bridge/close-tabs
   cookie-bridge/chrome/manifest.json
   cookie-bridge/chrome/background.js
   cookie-bridge/chrome/storage.js

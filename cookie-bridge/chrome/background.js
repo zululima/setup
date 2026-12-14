@@ -11,6 +11,8 @@
 // whose last tab is closed stays saved and one whose last tab leaves is deleted,
 // and opens a New Tab page, the one page that shows the bookmarks bar's saved
 // groups, since a tab opened through AppleScript brings Chrome to the front.
+// ../close-tabs closes a session's tabs the same way, and loads about:blank in
+// a window's last tab rather than closing it, so Chrome keeps running.
 
 const HOST = "cookie_bridge";
 const PROTON = /(^|\.)proton\.me$/;
@@ -72,9 +74,23 @@ async function sendProtonSessions() {
   if (cookies.length) port?.postMessage({ set: cookies.map(pick) });
 }
 
+async function close(ids) {
+  const tabs = (await Promise.all(ids.map((id) => chrome.tabs.get(id).catch(() => null)))).filter(Boolean);
+  await Promise.all(tabs.map((tab) => chrome.tabs.ungroup(tab.id).catch(() => null)));
+  const kept = [];
+  for (const windowId of new Set(tabs.map((tab) => tab.windowId))) {
+    const open = await chrome.tabs.query({ windowId }).catch(() => []);
+    if (open.length && open.every((tab) => ids.includes(tab.id))) kept.push(open[0].id);
+  }
+  await Promise.all(kept.map((id) => chrome.tabs.update(id, { url: "about:blank" }).catch(() => null)));
+  const closing = tabs.map((tab) => tab.id).filter((id) => !kept.includes(id));
+  if (closing.length) await chrome.tabs.remove(closing).catch(() => null);
+}
+
 async function apply(message) {
   if (message.front) return chrome.tabs.update(message.front, { active: true }).catch(() => null);
   if (message.ungroup) return Promise.all(message.ungroup.map((id) => chrome.tabs.ungroup(id).catch(() => null)));
+  if (message.close) return close(message.close);
   if (message.newtab) return chrome.tabs.create({ windowId: message.newtab, active: true }).catch(() => null);
   if (message.synced) return sendProtonSessions();
   if (message.storage) return keep(message.storage);

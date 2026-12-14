@@ -119,17 +119,16 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   Chrome extension that fills logins there. A sign-in in Chrome is the user's to type or paste each
   time a site asks, from the password manager they keep outside Chrome.
 - A Chrome tab stays open while a step still needs it, such as a sign-in left to the user. Once
-  the session needs no tab, it closes its own tabs with `tabs_close_mcp` but the last, which it
-  loads as `https://example.com/`, since `navigate` refuses `about:blank`, and leaves open out of
-  its group with `~/.claude/cookie-bridge/ungroup <tab id>`, and leaves Chrome running: Chrome
-  saves a group on the bookmarks bar when its last tab closes and deletes it when its last tab
-  leaves it. On macOS, when no other open session names a tab either, as the `archive-files` mod
-  reads it from their transcripts, and no other session is running a turn, as `list_sessions`
-  called right before the quit shows, since a turn that started after the last read can be driving
-  Chrome, the session instead quits Chrome wholly before the reply: it first runs
-  `~/.claude/cookie-bridge/ungroup` with its tab ids, then `osascript -e 'quit app "Google
-  Chrome"'`, which leaves Chrome behind, and `chrome-background.sh` starts it again for the next
-  browser step. On Linux the browser, Chrome or Chromium, stays running, since Claude in Chrome
+  the session needs no tab, it closes every tab of its own with
+  `~/.claude/cookie-bridge/close-tabs <tab id>...`, which takes each out of its group before it
+  closes it, since Chrome saves a group on the bookmarks bar when its last tab closes and deletes
+  it when its last tab leaves it, and loads `about:blank` in a tab that is its window's last one
+  rather than closing it, so Chrome keeps running. On macOS, when no other open session names a tab
+  either, as the `archive-files` mod reads it from their transcripts, and no other session is
+  running a turn, as `list_sessions` called right before the quit shows, since a turn that started
+  after the last read can be driving Chrome, the session then also quits Chrome wholly before the
+  reply with `osascript -e 'quit app "Google Chrome"'`, which leaves Chrome behind, and
+  `chrome-background.sh` starts it again for the next browser step. On Linux the browser, Chrome or Chromium, stays running, since Claude in Chrome
   signs in again only about 3 minutes after each start. A session that must restart it there, such
   as for a setting the browser reads only at start, ungroups its tabs the same way and sends SIGTERM
   to its browser process, the one without `--type=`, which Chromium records as a session end and

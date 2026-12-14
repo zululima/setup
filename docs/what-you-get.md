@@ -391,6 +391,8 @@
   window back in the taskbar and raises it, without giving it focus.
   [`ungroup`](../cookie-bridge/ungroup) takes Claude's tabs out of their tab group before they
   close, so Chrome deletes the group rather than saving it on the bookmarks bar.
+  [`close-tabs`](../cookie-bridge/close-tabs) closes Claude's tabs when a session is done with
+  them, ungrouping each first, and keeps only a window's last tab, at a blank page.
 - [`machine-sync`](../machine-sync/link-project-keys.sh): for two computers that share `~/.claude`
   through a file sync, one a Mac and one on Linux. Claude Code files each project's transcripts and
   memory under its full path, which differs between the two, so the script merges the folders of the

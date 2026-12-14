@@ -214,8 +214,8 @@ def serve_chrome():
             write_message(sys.stdout.buffer, message)
 
     def control():
-        # One {"front": <tab id>}, {"ungroup": [tab ids]} or {"newtab": <window
-        # id>} per connection.
+        # One {"front": <tab id>}, {"ungroup": [tab ids]}, {"close": [tab ids]}
+        # or {"newtab": <window id>} per connection.
         try:
             os.unlink(CONTROL)
         except FileNotFoundError:
@@ -231,11 +231,13 @@ def serve_chrome():
                 try:
                     message = json.loads(client.makefile("rb").readline())
                     tab, tabs = message.get("front"), message.get("ungroup")
-                    window = message.get("newtab")
+                    closing, window = message.get("close"), message.get("newtab")
                     if isinstance(tab, int):
                         to_chrome({"front": tab})
                     elif isinstance(tabs, list) and tabs and all(isinstance(t, int) for t in tabs):
                         to_chrome({"ungroup": tabs})
+                    elif isinstance(closing, list) and closing and all(isinstance(t, int) for t in closing):
+                        to_chrome({"close": closing})
                     elif isinstance(window, int):
                         to_chrome({"newtab": window})
                 except (OSError, ValueError, AttributeError, TypeError):
