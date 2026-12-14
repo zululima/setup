@@ -18,10 +18,11 @@
 # phrase lists are a heuristic.
 #
 # A prompt counts as typed unless it opens with the prompt spawner's fixed
-# first words, or it is at most five words starting with a capital letter and
-# follows a closing message whose last line asks a question, or an API error:
-# the app draws such buttons from that question and offers Try again after the
-# error, while the user types in lowercase. That test is a heuristic too.
+# first words, or it is at most five words and follows a closing message whose
+# last line asks a question, or an API error: the app draws such buttons from
+# that question, in lowercase too, and offers Try again after the error. On
+# such a prompt it also tells Claude that the words are likely a button. That
+# test is a heuristic too.
 
 set -u
 
@@ -34,15 +35,27 @@ event="$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)"
 
 if [ "$event" = UserPromptSubmit ]; then
   prompt="$(printf '%s' "$input" | jq -r '.prompt // empty' 2>/dev/null)"
-  grep -F "\"$box\"" "$transcript" 2>/dev/null | jq -Rn -e --arg box "$box" --arg prompt "$prompt" '
+  if grep -F "\"$box\"" "$transcript" 2>/dev/null | jq -Rn -e --arg box "$box" --arg prompt "$prompt" '
     def trimmed: gsub("^\\s+|\\s+$"; "");
     def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | trimmed;
     [inputs | fromjson? // empty | select(.type == "assistant") | .message.content[]?
       | select(.type == "tool_use" and .name == $box)] | last
     | any(.input.actions[]? | .label, .message | strings; trimmed == ($prompt | bare))
-  ' >/dev/null 2>&1 || exit 0
+  ' >/dev/null 2>&1; then
+    jq -n '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext:
+      "This prompt repeats a reply button of your last next-step box, words you wrote, so leave the Prompt feedback section out."}}'
+    exit 0
+  fi
+  jq -Rn -e --arg prompt "$prompt" '
+    def text: if type == "string" then . else [.[]? | select(.type == "text") | .text] | join("\n") end;
+    def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | gsub("^\\s+|\\s+$"; "");
+    ($prompt | bare | [splits("\\s+")] | length) <= 5
+    and ([inputs | fromjson? // empty | select(.type == "assistant")
+          | select(any(.message.content[]?; .type == "text"))] | last // {}
+         | .isApiErrorMessage == true or (.message.content | text | test("\\?\\W*$")))
+  ' "$transcript" >/dev/null 2>&1 || exit 0
   jq -n '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext:
-    "This prompt repeats a reply button of your last next-step box, words you wrote, so leave the Prompt feedback section out."}}'
+    "This prompt is at most five words after a reply that ended with a question, so it is likely a reply button the app drew from that question, words you wrote, whatever their case. If it answers that question, leave the Prompt feedback section out; a correction or a new ask still gets it."}}'
   exit 0
 fi
 
@@ -78,7 +91,7 @@ jq -Rn -e --arg box "$box" --argjson last "$last" '
           | select(.type == "tool_use" and .name == $box)] | last
          | all(.input.actions[]? | .label, .message | strings; trimmed != $prompt))
     and ($prompt | startswith("Run these prompt files one after another") | not)
-    and ($prompt | test("^\\p{Lu}") and ([splits("\\s+")] | length) <= 5
+    and ($prompt | ([splits("\\s+")] | length) <= 5
          and ([$lines[:$turn][] | select(.type == "assistant")
                | select(any(.message.content[]?; .type == "text"))] | last // {}
               | .isApiErrorMessage == true or (.message.content | text | test("\\?\\W*$")))

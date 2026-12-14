@@ -798,6 +798,22 @@ const suites = [
         jsonl(t, [human('fix the bug'), says('Fixed it.'), box([{ label: 'Commit', message: 'commit it' }])])
         return /repeats a reply button/.test(context(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: '<\system-reminder>\nThe folder changed.\n<\/system-reminder>\n\n\nCommit\n' })))
       }],
+      ['lets a lowercase button drawn from a closing question through', () => {
+        jsonl(t, [human('fix the bug'), says('Fixed it.\n\nDone with the test?'), human('done'), says('Waiting.')])
+        return quiet(run(stop('Waiting.')))
+      }],
+      ['still sends back a longer prompt after a closing question', () => {
+        jsonl(t, [human('fix the bug'), says('Fixed it.\n\nDone with the test?'), human('lol you asked me done and nothing more'), says('Right.')])
+        return refused(run(stop('Right.')))
+      }],
+      ['tells Claude a short answer to a closing question is likely a button', () => {
+        jsonl(t, [human('fix the bug'), says('Fixed it.\n\nDone with the test?')])
+        return /likely a reply button/.test(context(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: 'done' })))
+      }],
+      ['says nothing about a longer prompt after a closing question', () => {
+        jsonl(t, [human('fix the bug'), says('Fixed it.\n\nDone with the test?')])
+        return quiet(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: 'lol you asked me done and nothing more' }))
+      }],
     ]
   }],
 

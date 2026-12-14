@@ -6,9 +6,33 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Leave Prompt feedback out for lowercase reply buttons
+
+2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about a small home server's fan left out]
+
+**2.** (answer to: which fan setup should I build?)
+> [left out]
+
+**3.** (answer to: ready for the sudo prompt?)
+> [left out]
+
+**4.** (answer to: done with the listen test?)
+> done
+
+Reply: [a report on the fan test left out]
+
+**5.**
+> lol you literally asked me done ctrl enter and nothing more :D
+
+**6.**
+> [a note on the fan test left out]
+
 ## cachyos: say at a greeting when to type dream
 
-2026-12-13, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-13, commit [e9568cf](https://github.com/zululima/setup/commit/e9568cf7aeb70a82d2ff35fe8c21d2b05739a57b), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > hi should tell also when to start dreaming so that we ll make it to
