@@ -26,3 +26,14 @@ trigger: prompt :: steam|dualsense|controller|ohjain|rumble|vibrat|haptic|(^|[^[
   1152x640, comes only from a gamescope screen of that size, whose display then reports it as its
   largest mode. Before a session offers a route to a size, it checks the route against this list,
   and a route it could not check is offered as untried.
+
+# A game Steam keeps running after it quits
+
+- Steam on Linux counts a library entry as running until every process under its `reaper` has
+  ended, Linux ones too, such as the `catatonit -P` that podman leaves behind when Konsole checks
+  for distrobox containers. A wrapper that cleans up after a game waits for the game's own process
+  to exit, then logs every other process under the reaper and ends them all, never only the
+  Windows ones.
+- Before a job for a symptom on one of the user's machines, such as a game that needs B to close,
+  grep `~/.claude/machine-setups.md` and `~/.claude/about-me/profile.md` for that symptom and
+  build on a cause recorded there.
