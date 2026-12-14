@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name a project's files by what they do, not a guessed category
+## Widen the Rust rule to no Python for kept programs
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**26.**
+> oof literally anything but python its heavy, dynamicly typed and
+> interpreted
+
+## Name a project's files by what they do, not a guessed category
+
+2026-12-14, commit [9330f09](https://github.com/zululima/setup/commit/9330f09d03d143d98db42c9f3167c683e3dcc7bb), model claude-opus-5-5, effort xhigh.
 
 **25.**
 > build in python? why? shouldnt it be shell script if its build?

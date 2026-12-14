@@ -73,10 +73,13 @@
   in python? why? shouldnt it be shell script if its build?". Since the user sees code only
   through a reply's words, a reply names each file by what its header or the project's docs say it
   does, never by a category it guessed.
-- Rust over Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after
-  a session wrote a game mod's helpers for a Linux console in Python. Claude's reading: a program
-  a session writes for the user to keep, such as a service, a command-line tool or a helper on a
-  device, is written in Rust or a language like it rather than Python; one-liners and commands a
+- No Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after a
+  session wrote a game mod's helpers for a Linux console in Python, then "oof literally anything
+  but python its heavy, dynamicly typed and interpreted" [2026-12-14], which picked moving all of
+  that mod's Python, its picture and install tools too. Claude's reading: a program a session
+  writes for the user to keep, such as a service, a command-line tool, a helper on a device or a
+  script a project's docs tell people to run, is written in Rust or another compiled, statically
+  typed language, and a step that only runs other tools may be shell; one-liners and commands a
   session runs once are no such program.
 - No dictation: "i will not to do dictation its slow and i cant do that i work with other people
   around me" [2026-11-23], said after a reply ranked push-to-talk dictation among the ideas worth
