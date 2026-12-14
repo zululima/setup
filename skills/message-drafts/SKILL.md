@@ -22,7 +22,13 @@ another session, such as a line width.
 - An email drafted for the user, in chat or in Gmail, ends with their Gmail signature, copied from
   their newest sent email that starts a thread and read with `get_thread`, since a reply may end
   with a shorter sign-off. No closing phrase or name of the session's own stands above it, and
-  the signature is copied as it is, its company form included. `create_draft` with
+  the signature is copied as it is, its company form included.
+- An email the user sends from Gmail is plain text, as their sent emails are. `create_draft` stores
+  an HTML part even from `body` alone and turns a bare address, such as a domain, into a Google
+  redirect address in the text, so the session gives `htmlBody` with each link as an `a` element
+  whose text is the address, opens the draft in Claude in Chrome and turns on Plain text mode in
+  the compose window's More options menu, which saves the draft as plain text with each link's
+  text. `get_draft` with `FULL_CONTENT` then shows no `htmlBody`. `create_draft` with
   `includeSignature` can append nothing, so the session copies the signature into the body itself
   and reads the draft back with `get_draft`. A draft the user has edited in Gmail is the base for
   every later change: the session reads it with `get_draft` first and keeps their edits.

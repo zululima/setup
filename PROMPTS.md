@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## message-drafts: copy the signature from a new email
+## message-drafts: save Gmail drafts as plain text
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> yeah or just open it in chrome so ill send it
+
+Reply: The email is saved as a Gmail draft with your full signature and is open for sending in your Chrome window. Nothing has been sent yet.
+
+**4.**
+> done. gmails should be plain text though
+
+## message-drafts: copy the signature from a new email
+
+2026-12-14, commit [b93d099](https://github.com/zululima/setup/commit/b93d09996a4184a81d9d29e5393387785e2bdcb7), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask to draft an email to a contact left out]
