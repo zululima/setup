@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Prefer Rust over Python for programs the user keeps
+## Run tools on the user's file before ranking them for it
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**23.**
+> hmmm what would be good for gif making
+
+Reply: The trigger GIF is SVG frames turned into images by rsvg-convert, then given one shared 256-colour palette in Python. The Rust match is resvg plus the gif crate, which needs nothing extra installed. Nothing is renamed or rewritten yet.
+
+**24.**
+> yeah but in any lang and tech whats the best gif making tool
+
+## Prefer Rust over Python for programs the user keeps
+
+2026-12-14, commit [b8bf168](https://github.com/zululima/setup/commit/b8bf168c268a42439f5d22a8f8b9f4164f588ce8), model claude-opus-5-5, effort xhigh.
 
 **22.**
 > [a note on a game test left out] also are we using python? i prefer
