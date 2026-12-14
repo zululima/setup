@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Widen the Rust rule to no Python for kept programs
+## message-drafts: copy the signature from a new email
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask to draft an email to a contact left out]
+
+Reply: [the draft, left out]
+
+**2.**
+> good email but the signature is wrong again
+
+## Widen the Rust rule to no Python for kept programs
+
+2026-12-14, commit [f99ef59](https://github.com/zululima/setup/commit/f99ef5947e2c90a785d5eeeceb3842c4c7539161), model claude-opus-5-5, effort xhigh.
 
 **26.**
 > oof literally anything but python its heavy, dynamicly typed and

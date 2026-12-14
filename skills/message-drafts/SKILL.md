@@ -19,8 +19,10 @@ another session, such as a line width.
   belongs to instead of columns padded with spaces, which a proportional font cannot line up.
 - Emails drafted for the user are short, with no bullet lists and no parallel series, such as
   three clauses or sentences of the same shape, since those read as AI-written.
-- An email drafted for the user ends with their Gmail signature, as their newest sent email shows
-  it, with no closing phrase or name of the session's own above it. `create_draft` with
+- An email drafted for the user, in chat or in Gmail, ends with their Gmail signature, copied from
+  their newest sent email that starts a thread and read with `get_thread`, since a reply may end
+  with a shorter sign-off. No closing phrase or name of the session's own stands above it, and
+  the signature is copied as it is, its company form included. `create_draft` with
   `includeSignature` can append nothing, so the session copies the signature into the body itself
   and reads the draft back with `get_draft`. A draft the user has edited in Gmail is the base for
   every later change: the session reads it with `get_draft` first and keeps their edits.
