@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## chrome: close a session's last tab instead of parking it
+## cookie-bridge: ungroup before close, note the worker cache
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I restart Chrome to clear the ten tabs and load    the fix?)
+> Yes, restart it
+
+## chrome: close a session's last tab instead of parking it
+
+2026-12-14, commit [a4ff83e](https://github.com/zululima/setup/commit/a4ff83e9701c9c11f67fb22f09cc23c7fe25ce15), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > the hell is this

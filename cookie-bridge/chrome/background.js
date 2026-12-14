@@ -13,6 +13,9 @@
 // groups, since a tab opened through AppleScript brings Chrome to the front.
 // ../close-tabs closes a session's tabs the same way, and loads about:blank in
 // a window's last tab rather than closing it, so Chrome keeps running.
+// Chrome keeps running its cached copy of this worker, through restarts and a
+// new version in the manifest alike, until the Reload button of this extension
+// on chrome://extensions is pressed.
 
 const HOST = "cookie_bridge";
 const PROTON = /(^|\.)proton\.me$/;

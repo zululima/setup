@@ -5,19 +5,25 @@
 # of its group before it closes it, since Chrome keeps a group saved on the
 # bookmarks bar when its last tab closes and deletes it when its last tab leaves
 # the group. A tab that is its window's last one stays, at about:blank, so
-# Chrome keeps running.
+# Chrome keeps running. The ungroup goes first on its own, so a Chrome still
+# running a worker from before close existed deletes the group all the same.
 
 [ $# -gt 0 ] || { echo "usage: close-tabs <tab id>..." >&2; exit 2; }
 for id; do
   case $id in ''|*[!0-9]*) echo "close-tabs: not a tab id: $id" >&2; exit 2 ;; esac
 done
 sock="$HOME/.claude/cookie-bridge/run/chrome.sock"
-msg=$(printf '{"close":[%s]}' "$(echo "$*" | tr ' ' ',')")
-if command -v nc >/dev/null 2>&1; then
-  printf '%s\n' "$msg" | nc -U -w 2 "$sock"
-else
-  python3 -I -c 'import socket,sys
+ids=$(echo "$*" | tr ' ' ',')
+send() {
+  if command -v nc >/dev/null 2>&1; then
+    printf '%s\n' "$1" | nc -U -w 2 "$sock"
+  else
+    python3 -I -c 'import socket,sys
 s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect(sys.argv[1])
-s.sendall(sys.argv[2].encode()+b"\n"); s.close()' "$sock" "$msg"
-fi || { echo "close-tabs: no Chrome-mode host; is Chrome open with the bridge loaded?" >&2; exit 1; }
+s.sendall(sys.argv[2].encode()+b"\n"); s.close()' "$sock" "$1"
+  fi || { echo "close-tabs: no Chrome-mode host; is Chrome open with the bridge loaded?" >&2; exit 1; }
+}
+send "{\"ungroup\":[$ids]}"
+sleep 1
+send "{\"close\":[$ids]}"
 sleep 1
