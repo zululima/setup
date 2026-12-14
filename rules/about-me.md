@@ -52,7 +52,15 @@
   alone; run on that GIF's frames it made 399 KB against the current 507 KB with no speckle seen.
   A reply that ranks or rules out tools for a file of the user's, such as encoders for an image,
   runs them on that file first, in a container when the tool is not installed, or calls the
-  ranking untested.
+  ranking untested. "what. ei siis sängyn jatkojohto tulee just tuosta huoneen poikki tuosta
+  kylpyhuoneen seinästä ja on tiellä" [2026-12-14], said after a reply, given once the user said
+  none of their extension strips was plugged into another, told them the bed's strip could stay,
+  while the user had asked for one strip from the window straight to the bed and a reply before
+  the session's compaction had said to unplug the old one. Claude's reading: an answer to one
+  question settles only that question, and the goal the user set still stands; before a reply
+  changes what an earlier reply of the session advised, the session reads that reply and the
+  prompts behind it, in the transcript when a compaction has cut them, and a change names the new
+  fact behind it.
 - The usual or de facto way to do something is what people do: "but isnt this also something
   people use" [2026-12-01], said with a screenshot of a colleague's LinkedIn post made from
   LinkedIn's own prompt to share a new certification, after a reply on the de facto way to share a

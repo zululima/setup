@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask for audio, not video, when only the sound matters
+## Keep the user's goal when one answer narrows a question
 
 2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**17.**
+> 4 jatkojohtoa ei ketjuja
+
+Reply: Ketjuja ei ole, joten muita jatkojohtoja ei tarvitse vaihtaa. Tukesin ohje koskee vain jatkojohtojen kytkemistä toisiinsa peräkkäin [1]. Ostettavaksi jää pelkästään sängyn uusi jatkojohto.
+
+**18.**
+> what. ei siis sängyn jatkojohto tulee just tuosta huoneen poikki
+> tuosta kylpyhuoneen seinästä ja on tiellä
+
+## Ask for audio, not video, when only the sound matters
+
+2026-12-14, commit [8e1b059](https://github.com/zululima/setup/commit/8e1b0599c4c26ad0293a0a61168185cb435fbbde), model claude-opus-5-5, effort xhigh.
 
 **7.** (answer to: shall I find a replacement fan?)
 > [left out]
