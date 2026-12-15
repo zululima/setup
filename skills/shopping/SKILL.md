@@ -43,9 +43,12 @@ description: Finding, comparing and buying products and parts in Finland: review
 - A comparison and the buttons that pick from it price every offer as the user would get it: with
   the cheapest delivery the shop's own page offers to the user's area, or a free pickup at a store
   near them that the page shows holding the product, and the reply names which one each price
-  includes. A size given as one figure, such as 240 cm, is read as width or length from the product
-  page or the maker's own range before a reply rests on it, and one no page settles is called not
-  confirmed.
+  includes. Each price also holds every fee the shop adds on the way to payment, such as Back
+  Market's laadunvarmistusmaksu, read from the shop's cart summary with the item in it, and the
+  offer the reply leads with is put in a cart and read there before the reply. A price from a shop
+  whose cart the session did not read is called not checked for fees. A size given as one figure,
+  such as 240 cm, is read as width or length from the product page or the maker's own range before
+  a reply rests on it, and one no page settles is called not confirmed.
 - A variant offered in place of the product picked, such as a special edition, another colour, a
   bundle or a used item, is compared with the pick line by line on both product pages: the maker's
   part code, the box contents and each spec the pick rested on, such as the receiver, the polling

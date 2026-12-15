@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## shopping: the session fills the cart, the user signs in and pays
+## shopping: price each offer with the fees its cart adds
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**31.**
+> oof valitse puhelin ja kello mulle ja kerro paljonko menetän jos
+> ostan verkkokaupasta. [a question about Proton Pass in Chrome left
+> out]
+
+Reply: Picked a refurbished phone at Back Market and an outlet watch at Verkkokauppa.com, and priced what buying both at Verkkokauppa.com would cost more, from the phone's product page price.
+
+**32.** (answer to: put the picked watch and phone in the two carts?)
+> Valmis, lisää a
+
+## shopping: the session fills the cart, the user signs in and pays
+
+2026-12-15, commit [644beb4](https://github.com/zululima/setup/commit/644beb49bf484f5caee35c6c513a5a09625b9a99), model claude-opus-5-5, effort xhigh.
 
 **30.**
 > chromen verkkokaupan ostoskoria ei ole
