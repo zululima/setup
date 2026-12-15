@@ -1,6 +1,7 @@
 ---
 trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_-])jq[[:space:]] :: context
 trigger: tool :: ^mcp__claude-in-chrome__javascript_tool$ :: [Tt]rash|[Dd]elete|[Rr]emove :: context
+trigger: tool :: ^(Edit|Write)$ :: "file_path":"[^"]*\.json" :: context
 ---
 
 # Checks that find nothing
@@ -17,3 +18,8 @@ trigger: tool :: ^mcp__claude-in-chrome__javascript_tool$ :: [Tt]rash|[Dd]elete|
 - A step that removes or changes many items, such as a bulk delete or move, is bracketed by counts
   it should leave as they are, such as each album's or folder's size, taken before and after it. A
   count that moved is put right before the reply, which names it.
+- A key that an edit adds to a JSON file or renames there is first looked for in the whole file,
+  since jq, like JavaScript's `JSON.parse`, keeps only the last of two same keys, with no error, so
+  a check through jq shows the other one alone. After the edit, `grep -c` on the key in the raw text
+  gives 1, and `jq -c --stream 'select(length == 2) | .[0]' <file> | sort | uniq -d` prints no
+  path, which it would for a key held twice.
