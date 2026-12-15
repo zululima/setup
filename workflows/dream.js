@@ -218,6 +218,7 @@ const SCOUT = {
     },
     installedVersion: { type: 'string' },
     oldestTranscript: { type: 'string' },
+    macCopiesAt: { type: 'string', description: 'When gm on the Mac last copied its battery logs and claude doctor, an ISO time, or empty' },
     localWaiting: { type: 'number', description: 'Findings of the local model that no dream run has had' },
     previousReports: { type: 'array', items: { type: 'string' } },
     ruleSections: { type: 'array', items: { type: 'string' } },
@@ -442,6 +443,8 @@ const WORK_SH = '~/.claude/dream/work.sh'
 const WORK_DIRS_FILE = '~/.claude/dream/work-dirs.txt'
 // projects.sh lists each machine's checkouts, and finds the checkout, or a copy of its origin, that a path from another machine stands for.
 const PROJECTS_SH = '~/.claude/dream/projects.sh'
+// gm on the Mac runs mac-copies.sh, which copies the battery logs and claude doctor here for runs on the other machines.
+const MAC_COPIES = '~/.claude/dream/mac'
 const LAST_WORK_PENDING = `jq -c 'select(.ledger) | .workPending // []' ${HISTORY_FILE} 2>/dev/null | tail -n 1`
 // The file holds only the windows that have use in them, so a 5-hour window not yet open reads as the card shows it: empty, five hours long from now.
 const READ_LIMITS = `jq -c --arg m "$(${MACHINE_SH})" 'select(.machine == $m and now - .writtenEpoch < ${LIMITS_MINUTES * 60}) | [.windows[] | select(.resetsEpoch > now) | {label, percentUsed, resetsAt}] | select(any(.label | test("all models"))) | if any(.label | test("hour")) then . else [{label: "5-hour limit", percentUsed: 0, resetsAt: (now + 18000 | floor | todate)}] + . end' ${LIMITS_FILE} 2>/dev/null`
@@ -750,7 +753,8 @@ ${BACKLOG_TO_FILE}
 16. Run ${WORK_SH} owners and return each line it prints as workOwners, or an empty list when it prints nothing. Run ${WORK_SH} dirs > ${WORK_DIRS_FILE} (expand ~). When workOwners is not empty, run this, which moves each transcript of the sessions and pending files that ${WORK_SH} held prints into ${LISTS_DIR}/work-sessions.jsonl, an object of pending as it came, from field included:
 ${WORK_TO_FILE}
 Run ${LAST_WORK_PENDING} | jq -c '.[]' > ${LISTS_DIR}/work-pending.jsonl.
-17. Last, run ${LIST_SIZES} and return each line it prints in lists, as name, lines and bytes, the last two as numbers.
+17. Run jq -r '.at // empty' ${MAC_COPIES}/exported.json 2>/dev/null and return what it prints as macCopiesAt, or an empty string when it prints nothing.
+18. Last, run ${LIST_SIZES} and return each line it prints in lists, as name, lines and bytes, the last two as numbers.
 ${GROUND}`, { label: 'scout', schema: SCOUT })
 
 if (!scout) {
@@ -784,7 +788,7 @@ const mine = r => !r.machine || !MACHINE || r.machine === MACHINE
 const WORK_OWNERS = (scout.workOwners || []).map(o => String(o).trim().toLowerCase()).filter(o => /^[a-z0-9._-]+$/.test(o))
 const isWork = owner => WORK_OWNERS.includes(String(owner || '').toLowerCase())
 const WORK_LEFT = ['library', 'local', 'subagents']
-// The battery source reads macOS PowerLog, so a run on another system leaves it due for the Mac's next run.
+// The battery source reads macOS PowerLog, so a run on another system reads the copies gm made on the Mac, or leaves it due for the Mac's next run.
 const ON_MAC = !scout.os || String(scout.os).trim() === 'Darwin'
 if (WORK_OWNERS.length) WORK_NOTE = `\n\nThis machine's Claude Code account may not read work. Before you open a transcript or subagent transcript, run ${WORK_SH} held on it, and leave out each one it prints. Leave out the memory folder of each folder of ~/.claude/projects whose name is a line of ${WORK_DIRS_FILE}, as grep -qxF tells. In ~/.claude/prompt-log, leave out each line whose cwd is outside this machine's home folder, $HOME, and the file of each session whose transcript ${WORK_SH} held prints.`
 const WORK_SKIP = WORK_OWNERS.length ? `\nLeave out every pull request, issue, repository and project owned by ${WORK_OWNERS.join(' or ')}: this machine's Claude Code account may not read work, so never open, list the contents of or quote one of them.` : ''
@@ -816,6 +820,11 @@ for (const r of history) {
   for (const s of r.sources || []) if (!lastRan[s] || at > lastRan[s]) lastRan[s] = at
   for (const l of r.pieces || []) if (!lastRead[l] || at > lastRead[l]) lastRead[l] = at
 }
+// A battery reading from the copies ends when gm made them, so the next reading starts there and the hours between stay covered.
+const batteryTo = history.filter(r => (r.sources || []).includes('battery')).map(r => Date.parse(r.batteryTo || r.time || `${r.date}T00:00:00Z`)).filter(Number.isFinite).reduce((a, b) => Math.max(a, b), 0)
+const macCopiesMs = ON_MAC ? NaN : Date.parse(scout.macCopiesAt || '')
+const BATTERY_FROM_COPIES = Number.isFinite(macCopiesMs) && macCopiesMs > batteryTo
+const batteryUntil = ON_MAC ? scout.now : BATTERY_FROM_COPIES ? findTime(macCopiesMs) : ''
 const lastEntry = history.length ? history[history.length - 1] : null
 // A run without the transcripts source lists no transcripts, so it hands on the window start and the carried transcripts as it got them.
 const READS_TRANSCRIPTS = requested.includes('transcripts')
@@ -862,7 +871,7 @@ const due = s => {
   const hours = WEEKEND ? Math.min(CADENCE_HOURS[s], WEEKEND_CADENCE_HOURS) : CADENCE_HOURS[s]
   return !lastRan[s] || nowMs - lastRan[s] >= hours * 3600 * 1000
 }
-const only = requested.filter(s => SOURCES.includes(s) && due(s) && !(WORK_OWNERS.length && WORK_LEFT.includes(s)) && !(s === 'battery' && !ON_MAC))
+const only = requested.filter(s => SOURCES.includes(s) && due(s) && !(WORK_OWNERS.length && WORK_LEFT.includes(s)) && !(s === 'battery' && !ON_MAC && !BATTERY_FROM_COPIES))
 const notDue = requested.filter(s => SOURCES.includes(s) && !due(s))
 
 const modeNote = {
@@ -1571,19 +1580,21 @@ const MAX_LOCAL_BATCHES = 120
 const localBatches = WEEKEND && only.includes('local') ? Math.min(MAX_LOCAL_BATCHES, Math.ceil(Math.max(0, (Number(scout.localWaiting) || 0) - LOCAL_PICK) / LOCAL_PICK)) : 0
 
 if (only.includes('battery')) {
-  const batterySince = lastRan.battery ? findTime(lastRan.battery) : scout.lookbackFrom
+  const batterySince = batteryTo ? findTime(batteryTo) : scout.lookbackFrom
+  const dayBefore = new Date(Date.parse(batterySince) - 86400000).toISOString().slice(0, 10)
+  const sampler = ON_MAC ? '~/Library/Logs/claude-energy/sampler.log' : `${MAC_COPIES}/energy/sampler-tail.log`
   tasks.push({
     source: 'battery',
     tier: 1,
     label: 'battery',
-    prompt: `Find what drains the user's Mac battery while it runs unplugged, and how to cut it. Cover ${batterySince} to ${scout.now}. This run happens on the charger, so read what macOS logged during the day, not what runs now.
-1. Per-app energy comes from macOS PowerLog, which needs no sudo. Copy /private/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL with its -wal and -shm files into your scratch folder, and gunzip -c into a file of its own there each archive in its Archives folder, named powerlog_<date>_<id>.PLSQL.gz, dated on or after ${batterySince.slice(0, 10)}. Query only the copies with sqlite3, never the originals. Timestamps are Unix seconds in UTC.
+    prompt: `Find what drains the user's Mac battery while it runs unplugged, and how to cut it. Cover ${batterySince} to ${batteryUntil}. ${ON_MAC ? 'This run happens on the charger, so read what macOS logged during the day, not what runs now.' : `This run is on another machine, not the Mac: gm on the Mac copied what macOS logged into ${MAC_COPIES} at ${batteryUntil}, and ${MAC_COPIES}/exported.json names any step of that copy that failed in its errors field. Read those copies only; nothing this machine logs is the Mac's.`}
+1. ${ON_MAC ? `Per-app energy comes from macOS PowerLog, which needs no sudo. Copy /private/var/db/powerlog/Library/BatteryLife/CurrentPowerlog.PLSQL with its -wal and -shm files into your scratch folder, and gunzip -c into a file of its own there each archive in its Archives folder, named powerlog_<date>_<id>.PLSQL.gz, dated on or after ${batterySince.slice(0, 10)}. Query only the copies with sqlite3, never the originals.` : `Per-app energy comes from macOS PowerLog, whose rows gm copied into ${MAC_COPIES}/powerlog/<date>.sqlite.gz, one file per local day holding the two tables below. gunzip -c into a file of its own in your scratch folder each one dated on or after ${dayBefore}, and query those with sqlite3.`} Timestamps are Unix seconds in UTC.
 2. In the table PLBatteryAgent_EventBackward_Battery, Level is the charge in percent, ExternalConnected is 0 while unplugged, Voltage is in mV and InstantAmperage in mA, negative while discharging. Find each stretch on battery, the percentage points it lost per hour and its average draw in watts. A Mac without a battery has no such rows: return no findings and say so in coverage.
 3. In the table PLCoalitionAgent_EventInterval_CoalitionInterval, each row is one app's use from timestamp to timestampEnd: BundleId, or LaunchdName when that is empty, energy, gpu_energy_nj and cpu_time. Take the rows inside a stretch on battery and rank the apps by their share of the energy of all apps, per day and over the whole span. Compare shares, since the unit of energy is not documented.
-4. Read the lines of pmset -g log dated in the span, filtered with grep, since it runs to megabytes: the Summary lines, which say Using Batt or Using AC with the charge, sleep and wake, and each assertion that kept the Mac awake, such as PreventUserIdleSystemSleep or NoIdleSleepAssertion, with the process that held it and for how long. Run pmset -g and pmset -g assertions for the settings in force and what holds the Mac awake now. Read the Battery and sleep section of ~/Projects/setup/docs/how-i-work.md when it exists: a proposal that undoes a sleep setting it gives says what that would cost the runs the setting keeps alive.
-5. PowerLog bills every Claude Code session and every command it runs to the Claude app. The energy sampler that ~/.claude/energy/install.sh starts splits them: run python3 -I ~/.claude/energy/report.py --since <date> --until <date> for each day of the span. It ranks the sessions and the prompts by joules, with the share the screen and the rest of the Mac took. Read the transcripts of the sessions and prompts that lead, the files ${FIND_MAIN} -newermt ${batterySince} prints, for what they ran, such as a dream run or a test suite started unplugged, or a simulator or a container stack left running. ${FIND_ONCE}
+4. Read the lines of ${ON_MAC ? 'pmset -g log dated in the span, filtered with grep, since it runs to megabytes' : `pmset -g log dated in the span, which gm copied into ${MAC_COPIES}/pmset-log/<date>.txt.gz, one file per local day, with gunzip -c and grep`}: the Summary lines, which say Using Batt or Using AC with the charge, sleep and wake, and each assertion that kept the Mac awake, such as PreventUserIdleSystemSleep or NoIdleSleepAssertion, with the process that held it and for how long. ${ON_MAC ? 'Run pmset -g and pmset -g assertions for the settings in force and what holds the Mac awake now.' : `${MAC_COPIES}/pmset-now.txt holds pmset -g, pmset -g batt and pmset -g assertions as the copy found them: the settings in force and what held the Mac awake then.`} Read the Battery and sleep section of ~/Projects/setup/docs/how-i-work.md when it exists: a proposal that undoes a sleep setting it gives says what that would cost the runs the setting keeps alive.
+5. PowerLog bills every Claude Code session and every command it runs to the Claude app. The energy sampler that ~/.claude/energy/install.sh starts splits them: ${ON_MAC ? 'run python3 -I ~/.claude/energy/report.py --since <date> --until <date>' : `gunzip -c each ${MAC_COPIES}/energy/<date>.jsonl.gz of the span into <scratch folder>/energy/<date>.jsonl, then run python3 -I ~/.claude/energy/report.py --logs <scratch folder>/energy --since <date> --until <date>`} for each day of the span. It ranks the sessions and the prompts by joules, with the share the screen and the rest of the Mac took. Read the transcripts of the sessions and prompts that lead, the files ${FIND_MAIN} -newermt ${batterySince} prints, for what they ran, such as a dream run or a test suite started unplugged, or a simulator or a container stack left running. ${FIND_ONCE}
 A finding names the app, session or prompt, its share, the stretches and the drain that came with them, and a change that keeps the user's work as it is: a setting, a habit such as plugging in before a long run, or a hook, rule or workflow that left something running. A change to a system setting, such as pmset or Low Power Mode, is kind "habit" with target "habit" and gives the command for the user to run: no session runs sudo.
-Two cases are findings whatever else you find, of kind "workflow" with target ~/.claude/workflows/dream.js and impact high, since the user wants to hear of them in the dream report. One: PowerLog could not be read, such as a missing folder, a refused copy, or a table or column a macOS update renamed, with the error as evidence; go on with pmset -g log alone and say so in coverage. Two: report.py found no samples for a stretch PowerLog shows on battery, so the sampler was not running; give the stretch, the last lines of ~/Library/Logs/claude-energy/sampler.log, and ~/.claude/energy/install.sh as the command for the user to run.
+Two cases are findings whatever else you find, of kind "workflow" with target ~/.claude/workflows/dream.js and impact high, since the user wants to hear of them in the dream report. One: PowerLog could not be read, such as ${ON_MAC ? 'a missing folder, a refused copy' : 'no powerlog file for a day of the span, an error about PowerLog in exported.json'}, or a table or column a macOS update renamed, with the error as evidence; go on with pmset -g log alone and say so in coverage. Two: report.py found no samples for a stretch PowerLog shows on battery, so the sampler was not running; give the stretch, the last lines of ${sampler}, and ~/.claude/energy/install.sh as the command for the user to run on the Mac.
 ${BACKLOG_NOTE}
 ${OUTPUT}
 ${GROUND}`,
@@ -1678,7 +1689,8 @@ Use the Claude Code build this session runs on: the path in $CLAUDE_CODE_EXECPAT
 1. Run CC doctor with stdin from /dev/null under a time limit, such as perl -e 'alarm 120; exec @ARGV' "$CLAUDE_CODE_EXECPATH" doctor < /dev/null. It is read-only.
 2. Compare the version CC reports, ${scout.installedVersion}, with the versions the user's sessions ran, from the version field of the transcripts ${FIND_MAIN} -newermt ${scout.lookbackFrom} prints, and with the latest from npm view @anthropic-ai/claude-code version. When CC is the desktop app's build, the app updates it, sets DISABLE_AUTOUPDATER for it and signs its sessions in. Doctor's lines on auto-updates, the last update attempt, a missing claude command on PATH, the claude.ai sign-in and Remote Control then describe a terminal install the user may not have, and are no finding. Say what the user misses only when the sessions themselves ran an old version.
 3. Audit the instruction files in this session: invoke the claude-api skill with the Skill tool and the args prompt-audit ~/.claude/CLAUDE.md ~/.claude/skills/ ~/.claude/workflows/ for the model set in ~/.claude/settings.json, and follow its procedure. Turn its report into findings and leave its proposed diff unapplied. Leave stale paths and contradictions to the config source.
-4. Run CC -p --no-session-persistence "/skill-doctor" with stdin from /dev/null under a time limit of about 5 minutes. It runs locally and needs no sign-in. Report skills that cost context without being used.
+4. Run CC -p --no-session-persistence "/skill-doctor" with stdin from /dev/null under a time limit of about 5 minutes. It runs locally and needs no sign-in. Report skills that cost context without being used.${ON_MAC ? '' : `
+5. This machine is not the Mac, whose install steps 1 and 2 cannot reach. Read ${MAC_COPIES}/doctor.txt when it exists: the Mac's claude --version and claude doctor as gm saved them, at the time ${MAC_COPIES}/exported.json gives. Treat it as steps 1 and 2 treat this machine's, with the versions the Mac's sessions ran, from transcripts whose cwd starts with /Users/, and name the Mac in each finding it gives. A copy over 3 days old is named in coverage with its age.`}
 Report a check that failed or hung as a finding only when the failure itself matters.
 ${WINDOW}
 ${OUTPUT}
@@ -2236,7 +2248,7 @@ for (const r of reviews) {
 }
 if (briefResult !== null || only.includes('brief')) coverage.push(`monday brief: ${!briefResult ? 'the agent returned nothing' : briefResult.skipped ? `skipped, ${briefResult.reason}` : 'written'}`)
 coverage.push(...notDue.map(s => `${s}: ${s === 'brief' ? 'runs in final runs only' : s === 'subagents' ? 'runs in eve and final runs only' : `not due yet, last run ${new Date(lastRan[s]).toISOString()}`}`))
-if (!ON_MAC && requested.includes('battery') && due('battery')) coverage.push('battery: reads macOS PowerLog, so it waits for a run on the Mac')
+if (!ON_MAC && requested.includes('battery') && due('battery') && !BATTERY_FROM_COPIES) coverage.push(`battery: reads macOS PowerLog, and ${MAC_COPIES} holds no copy newer than the last battery reading, so it waits for the next gm or dream run on the Mac`)
 if (pendingOut) coverage.push(`carried over to the next run: ${pendingOut} transcripts`)
 if (heldWork.length) coverage.push(`left for a run on a machine that may read work: ${Math.min(heldWork.length, MAX_WORK_PENDING)} transcripts`)
 if (shortCarry) coverage.push(`carried transcripts: ${shortCarry}`)
@@ -2545,6 +2557,7 @@ const entry = {
   date: scout.today,
   time: scout.now,
   readTo: READS_TRANSCRIPTS ? scout.now : readBefore,
+  ...(ranSources.includes('battery') && batteryUntil ? { batteryTo: batteryUntil } : {}),
   runId: scout.runId,
   machine: MACHINE,
   mode: MODE,

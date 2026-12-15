@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: audit projects checked out only on the other machine
+## dream: read the Mac's battery and doctor copies on other machines
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**15.**
+> [pasted: a line of Claude's earlier reply]
+>
+> why? cant we sync those?
+
+Reply: Battery can be synced, the limit-resets check doesn't need syncing, and doctor mostly runs here already.
+
+**16.**
+> yes. [a question about the app's next-step box left out]
+
+## dream: audit projects checked out only on the other machine
+
+2026-12-15, commit [4202e8e](https://github.com/zululima/setup/commit/4202e8e04dc743b81bc774e79607cd057683cdba), model claude-opus-5-5, effort xhigh.
 
 **11.** (answer to: ready for the sudo prompt?)
 > Done, ready for sudo

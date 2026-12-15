@@ -380,6 +380,7 @@ mirrored=(
   dream/evals-checkout.txt
   dream/work.sh
   dream/projects.sh
+  dream/mac-copies.sh
   agents/dream-worker.md
 )
 
