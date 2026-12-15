@@ -60,6 +60,10 @@ description: Finding, comparing and buying products and parts in Finland: review
   A point that `~/.claude/family-and-car.md` names for that address comes first. Otherwise the
   session compares the walking distance of every point offered before it picks, names the point
   picked and its distance in the reply, and adds it to that file for the next order.
+- An order the user is to place at a shop that Claude in Chrome reaches is filled by the session:
+  it puts each item in the cart there and picks the pickup point as the bullet above says, and the
+  user's step is only what the session may not do, such as the sign-in and the payment, never a
+  list of product links to order from. The reply names the tab and the cart's total.
 
 ## Verkkokauppa.com
 

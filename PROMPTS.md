@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## settings: put the Fable 5.2 effort in its one modelSettings entry
+## shopping: the session fills the cart, the user signs in and pays
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**30.**
+> chromen verkkokaupan ostoskoria ei ole
+
+## settings: put the Fable 5.2 effort in its one modelSettings entry
+
+2026-12-15, commit [b4f52c8](https://github.com/zululima/setup/commit/b4f52c8fe7901c773394a9fede0cb4c3ca8082c9), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: point the Fable effort line at Fable 5.2, at high?) Quoted under [bee1dbd](https://github.com/zululima/setup/commit/bee1dbd5fc9697d759b1d49704d714797d3278dc).
 
