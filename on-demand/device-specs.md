@@ -17,3 +17,8 @@ trigger: prompt-words :: jack|port|ports|output|outputs|input|inputs|specs|liit√
   community forum and other owners' reports for that pairing as well as the maker's spec page. A
   spec footnote that names an older version is the maker's claim, and a report that the feature
   fails on that version is given beside it, the report leading when it matches the user's devices.
+- Before a reply says a maker's feature works only with that maker's own devices, such as a TV
+  remote's volume over an optical link, it searches GitHub and hobbyist sites such as Hackaday for a
+  reverse-engineered implementation of that feature, and names one it finds with its project, the
+  release that has it and the hardware it runs on. A lock-in the maker's docs state is the maker's
+  claim, not a limit of what others built.

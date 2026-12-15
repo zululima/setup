@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## device-specs: search for reverse-engineered support
+
+2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [an ask about powering a converter from a TV left out]
+
+**2.** [an ask for a picture of a TV's ports left out]
+
+**3.** [an ask whether a TV remote can set the volume over optical left    out]
+
+**4.** [an ask about buying a remote volume control left out]
+
+**5.** [a remark on the maker's lock-in left out]
+
+**6.** (answer to: shall I find a converter with its own remote volume?)    [the answer left out]
+
+**7.** [an ask whether anyone has patched the TV's firmware so its remote    sets the volume of non-LG devices over optical left out]
+
 ## Keep the user's goal when one answer narrows a question
 
-2026-12-14, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-14, commit [ce7c5cf](https://github.com/zululima/setup/commit/ce7c5cf23b2b09b07679ca25f67a150c6b9e4185), model claude-opus-5-5, effort xhigh.
 
 **17.**
 > 4 jatkojohtoa ei ketjuja
