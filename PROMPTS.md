@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: read the Mac's battery and doctor copies on other machines
+## games: test a game's log or overlay before calling it set up
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.**
+> [an ask about a game's settings and input tools left out] also
+> shouldnt you log something when playing happens?
+
+Reply: [a reply about the game's settings left out]
+
+**9.** (answer to: install ydotool and MangoHud?)
+> Yes, install both
+
+Reply: ydotool and MangoHud are both installed, and every time you start Dead Space from Steam it now writes a log. Vibration is switched on in the game's settings, but I haven't tested whether it works.
+
+**10.**
+> [questions about a game's vibration, frame rate, dead zone and
+> sensitivity left out]
+
+## dream: read the Mac's battery and doctor copies on other machines
+
+2026-12-15, commit [cd62cbd](https://github.com/zululima/setup/commit/cd62cbdd1b126f409affb2a0352f95a1881f2f20), model claude-opus-5-5, effort xhigh.
 
 **15.**
 > [pasted: a line of Claude's earlier reply]

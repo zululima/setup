@@ -37,3 +37,12 @@ trigger: prompt :: steam|dualsense|controller|ohjain|rumble|vibrat|haptic|(^|[^[
 - Before a job for a symptom on one of the user's machines, such as a game that needs B to close,
   grep `~/.claude/machine-setups.md` and `~/.claude/about-me/profile.md` for that symptom and
   build on a cause recorded there.
+
+# A log or overlay set up for a game
+
+- A log, recorder or overlay a session sets up for a game, such as a MangoHud log of each play,
+  shows its first record or frame in a test before a reply calls it set up. A Vulkan layer is
+  tested off screen at once, with the same config file, on `vkcube --wsi wayland` inside
+  `dbus-run-session` with a headless `kwin_wayland --virtual --socket=<name>`, whose screen
+  Spectacle captures when run with that `WAYLAND_DISPLAY`. A test that needs the game itself is
+  asked about first.
