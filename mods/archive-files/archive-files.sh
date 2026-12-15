@@ -40,7 +40,8 @@
 # window's active one stays open, so the extension keeps the window it connects
 # through. Before the close, the Chrome half of ~/.claude/cookie-bridge takes
 # those tabs out of their tab groups, so Chrome deletes each saved group instead
-# of keeping it on the bookmarks bar. No step shows or hides Chrome, sends it a
+# of keeping it on the bookmarks bar, and after it loads a blank page in the tab
+# that stays. No step shows or hides Chrome, sends it a
 # key or opens a tab through AppleScript, which brings Chrome to the front.
 #
 # Then it deletes the saved groups closed before that, by a window closing,
@@ -284,6 +285,29 @@ ungroup() {
   printf '{"ungroup":[%s]}\n' "$ids" | nc -U -w 2 "$sock" >/dev/null 2>&1 && sleep 1
 }
 
+# Loads about:blank in the tab whose id $1 gives, once it is its window's last,
+# through the bridge's close, which keeps such a tab at a blank page, and
+# succeeds only when Chrome then shows that tab blank.
+blank() {
+  local sock="$HOME/.claude/cookie-bridge/run/chrome.sock"
+  [ -S "$sock" ] && [ -n "$1" ] || return 1
+  printf '{"close":[%s]}\n' "$1" | nc -U -w 2 "$sock" >/dev/null 2>&1 || return 1
+  sleep 1
+  [ "$(osascript - "$1" 2>/dev/null <<'EOF'
+on run argv
+  set n to (item 1 of argv) as integer
+  tell application "Google Chrome"
+    repeat with w in windows
+      set found to (tabs of w whose id is n)
+      if found is not {} then return URL of item 1 of found
+    end repeat
+  end tell
+  return ""
+end run
+EOF
+)" = about:blank ]
+}
+
 # Closes every Chrome tab no session still open names. $1 lists the local ids
 # of the sessions archived, a line each.
 close_tabs() {
@@ -356,8 +380,20 @@ EOF
     case $act$dry in
       close) say "closed a Chrome tab on $host" ;;
       close1) say "would close a Chrome tab on $host" ;;
-      keep) say "left the last Chrome tab, on $host, open out of its group" ;;
-      keep1) say "would leave the last Chrome tab, on $host, open out of its group" ;;
+      keep)
+        if [ "$url" = about:blank ]; then
+          say "left the last Chrome tab, already blank, open out of its group"
+        elif blank "$(awk '$1 == "keep" { print $2 }' "$work/plan")"; then
+          say "left the last Chrome tab open out of its group, blank now, it was on $host"
+        else
+          say "left the last Chrome tab, on $host, open out of its group, and could not blank it"
+        fi ;;
+      keep1)
+        if [ "$url" = about:blank ]; then
+          say "would leave the last Chrome tab, already blank, open out of its group"
+        else
+          say "would leave the last Chrome tab open out of its group, blanking it, it is on $host"
+        fi ;;
     esac
   done
 }

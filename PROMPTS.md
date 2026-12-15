@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix: judge only a branch's own commits in delete-leftover-branch.sh
+## archive-files: blank the last Chrome tab it keeps open
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> i think chrome still has tab open about tv audio stuff
+
+Reply: The Tom's Guide forum tab from the TV audio session is closed. It was Chrome's only tab, so it now shows a blank page, and Chrome stays open because two other sessions are working. The archive-files mod has not been changed.
+
+**2.** (answer to: shall I make the archive-files mod blank the last tab it keeps?)
+> Yes, fix the mod
+
+## fix: judge only a branch's own commits in delete-leftover-branch.sh
+
+2026-12-15, commit [4a18d8c](https://github.com/zululima/setup/commit/4a18d8cde556bcb19dcff2151dedb96c45b7f201), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > you cant do step 1 by yourself?
