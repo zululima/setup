@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cookie-bridge: name the Mac's copy of the Chrome half in its header
+## Hand over only the user's part of a web flow
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+**2.** Quoted under [7102d15](https://github.com/zululima/setup/commit/7102d15a5941c6938129c0f6d75e0b971a2730f5).
+
+**3.**
+> shouldnt you do this on chrome
+
+## cookie-bridge: name the Mac's copy of the Chrome half in its header
+
+2026-12-15, commit [380f8df](https://github.com/zululima/setup/commit/380f8df4f99f7fc0bdf3f54011bc6607795e19ca), model claude-opus-5-5, effort xhigh.
 
 **1.** [a task another Claude session wrote, left out] Quoted under [812f476](https://github.com/zululima/setup/commit/812f476244a367b44587dfe76d47635f613df9b5).
 

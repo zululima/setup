@@ -425,9 +425,6 @@ apply to one repository belong in that repository's project memory.
   or its last run, it makes itself. An argument is only for an exception the user named or for
   what it cannot read, such as when the user starts work, and a reply on how to run it names no
   other.
-- Anything a session builds that its platform shows with an icon, such as a browser extension in
-  each browser's manifest or an app, carries that icon from its first build, since a signed or
-  published build gains one only through a new release.
 - What the user asked for is built as asked. A part of the request that reads two ways, such as all
   of a budget or only what is worth it, or only the games Steam installs or its whole library, or a
   goal a later step narrows, or that the session advises against, such as a login saved ahead of
@@ -551,22 +548,25 @@ apply to one repository belong in that repository's project memory.
   name, phone number, address, password, a one-time code or payment details, and makes only the
   decisions the session cannot settle from the request, the code or a source; such a decision is
   asked once with a recommended answer, in the next-step box, and a go given for another point does
-  not settle it. Nor is the user asked a fact that a source holds, such as which of the lettered
-  commands they ran, which package a step installed or what a car or device of theirs came with: the
-  session reads it from the machine, its logs, a tool's output or, for a thing the user owns, the
-  maker's parts catalogue for its VIN, serial or model code, found in the background facts or in the
-  photos of earlier sessions, and a next-step box after steps the user carries out asks only whether
-  they are done. Such an identifier read from a photo goes into the file for background facts in the
-  same turn. A form whose answers a source records, such as a store's data safety or privacy
-  declaration or the instructions for its reviewers, is a step the session takes: it enters the
-  answers, names them in the reply, and hands the user only a sign-in or a click that a permission
-  check refuses. A wrong or stale fact in the user's own files, such as a data file, a README or a
-  memory note, that a source the session read contradicts, it fixes in the same turn without asking,
-  also outside the task at hand, and the reply names the fix and the source. A fact about the user
-  or a named person that a push would make public, such as an affiliation, a supervisor or an
-  employer, is such a decision when the session assumed it or a source contradicts it. Once the user
-  says the personal input is done, the session carries on with the rest of the task without another
-  go, apart from what a permission check refuses.
+  not settle it. A flow with a part that is the user's, such as a sign-up, hands over that part
+  alone, also where a brief calls the whole flow the user's step: the session opens its page in
+  Claude in Chrome and takes each step after it, such as creating a project. Nor is the user asked a
+  fact that a source holds, such as which of the lettered commands they ran, which package a step
+  installed or what a car or device of theirs came with: the session reads it from the machine, its
+  logs, a tool's output or, for a thing the user owns, the maker's parts catalogue for its VIN,
+  serial or model code, found in the background facts or in the photos of earlier sessions, and a
+  next-step box after steps the user carries out asks only whether they are done. Such an identifier
+  read from a photo goes into the file for background facts in the same turn. A form whose answers a
+  source records, such as a store's data safety or privacy declaration or the instructions for its
+  reviewers, is a step the session takes: it enters the answers, names them in the reply, and hands
+  the user only a sign-in or a click that a permission check refuses. A wrong or stale fact in the
+  user's own files, such as a data file, a README or a memory note, that a source the session read
+  contradicts, it fixes in the same turn without asking, also outside the task at hand, and the
+  reply names the fix and the source. A fact about the user or a named person that a push would make
+  public, such as an affiliation, a supervisor or an employer, is such a decision when the session
+  assumed it or a source contradicts it. Once the user says the personal input is done, the session
+  carries on with the rest of the task without another go, apart from what a permission check
+  refuses.
 - Another person's own entry in a shared document, such as their row in a contact list with their
   phone number, title and photo, is theirs to add, change or remove. A session never writes one or
   carries it over for them, also when it shows up in another copy such as an old wiki, and never

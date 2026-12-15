@@ -18,6 +18,9 @@ are in `~/.claude/about-me/programs.md`, a private file.
   script in `~/bin` or `~/.local/bin`, a LaunchAgent, a systemd user unit or an autostart entry,
   adds its line to that list in the same turn, in the format the list's head gives, and changes or
   removes the line when it changes or removes the program.
+- Anything a session builds that its platform shows with an icon, such as a browser extension in
+  each browser's manifest or an app, carries that icon from its first build, since a signed or
+  published build gains one only through a new release.
 - A program of the user's own that a session makes, such as an app, a command, a browser extension
   or a watch face, and that has no repository on the user's GitHub account yet, gets the question
   whether the session publishes it. It comes in the next-step box of the first reply that hands
