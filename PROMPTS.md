@@ -6,9 +6,33 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## device-specs: search for reverse-engineered support
+## cookie-bridge: name the Mac's copy of the Chrome half in its header
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [a task another Claude session wrote, left out] Quoted under [812f476](https://github.com/zululima/setup/commit/812f476244a367b44587dfe76d47635f613df9b5).
+
+**2.** (answer to: have you reloaded Cookie bridge on chrome://extensions?)
+> Done
+
+Reply: After your reload, close-tabs still left the test tab open. Chrome's Extensions page shows Cookie bridge 1.4, but the folder in ~/.claude holds 1.5, so the new worker isn't running. The report in done is updated. The test runs again once you've reloaded it and opened its Details page.
+
+**3.** (answer to: have you reloaded Cookie bridge and opened its Details    page?)
+> Done
+
+Reply: Your second reload ran at 08:09:54, but Chrome still shows Cookie bridge 1.4 while the folder in ~/.claude holds 1.5. So Chrome likely loads it from another folder, which the bottom of its Details page names. The report in done is updated, and nothing is fixed yet.
+
+**4.** (answer to: have you scrolled Cookie bridge's Details page to the    bottom?)
+> Done
+
+Reply: Chrome loads Cookie bridge from a copy in ~/Applications/cookie-bridge-chrome, which was still 1.4. I copied the 1.5 files there, so one more reload should load the new worker. close-tabs gets tested once you say done.
+
+**5.** (answer to: have you reloaded Cookie bridge once more?)
+> Done
+
+## device-specs: search for reverse-engineered support
+
+2026-12-15, commit [8a3883f](https://github.com/zululima/setup/commit/8a3883fcf42353ccbb6d0f23a17024f5e939e306), model claude-opus-5-5, effort xhigh.
 
 **1.** [an ask about powering a converter from a TV left out]
 

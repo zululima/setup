@@ -15,7 +15,9 @@
 // a window's last tab rather than closing it, so Chrome keeps running.
 // Chrome keeps running its cached copy of this worker, through restarts and a
 // new version in the manifest alike, until the Reload button of this extension
-// on chrome://extensions is pressed.
+// on chrome://extensions is pressed. On macOS Chrome loads this folder's copy
+// in ~/Applications/cookie-bridge-chrome, since its folder picker cannot open
+// ~/.claude, so an edit here is copied there before that reload.
 
 const HOST = "cookie_bridge";
 const PROTON = /(^|\.)proton\.me$/;
