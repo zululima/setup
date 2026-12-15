@@ -6,9 +6,32 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## shopping: price each offer with the fees its cart adds
+## dream: audit projects checked out only on the other machine
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**11.** (answer to: ready for the sudo prompt?)
+> Done, ready for sudo
+
+Reply: All four Claude Code switches are now off on this desktop. Together with the training setting and the rest of the privacy page you turned off, that covers everything you asked for.
+
+**12.**
+> so the next time i dream i literally have everything mac would have
+> to work with minus local models?
+
+Reply: Not quite. Beyond the local model, two weekly checks still can't see the Mac's projects, and a few Mac-only checks don't run here.
+
+**13.**
+> cant a gm just put those all to sync on mac?
+
+Reply: Yes, gm can do it, and it fits better than the session-start hook I proposed. gm's commits step already goes through every git folder under `~/Projects` on the Mac every working morning. The same pass can save each folder's path and GitHub address to a file that syncs to the desktop. A desktop...
+
+**14.** (answer to: build a or b?)
+> Yes, build a
+
+## shopping: price each offer with the fees its cart adds
+
+2026-12-15, commit [b70eb32](https://github.com/zululima/setup/commit/b70eb324dac77e4a974db86123d3290432957f89), model claude-opus-5-5, effort xhigh.
 
 **31.**
 > oof valitse puhelin ja kello mulle ja kerro paljonko menetän jos

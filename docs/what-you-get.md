@@ -526,7 +526,10 @@
   English one. Started with `unattended: true`, as a timer on a computer nobody sits at would, it
   stops before it reads anything when it cannot see your limits. When two computers share
   `~/.claude`, only one run goes at a time, and each run estimates from the earlier runs of its own
-  computer, since their plans may differ. When one of them signs in to an account that may not read
+  computer, since their plans may differ. [`dream/projects.sh`](../dream/projects.sh) lists each
+  computer's checkouts under `~/Projects` and `~/src` in `~/.claude/dream/projects/`, and a run
+  audits a project that only the other computer has checked out from a partial clone of its origin
+  under `~/.cache/claude-builds/dream/`. When one of them signs in to an account that may not read
   work, list the others' host names in `~/.claude/dream/work-hosts.txt`: there
   [`dream/work.sh`](../dream/work.sh) keeps out the repositories of the owners on the `owners=` line
   of `~/.claude/shared-memories.conf`, their memory and the sessions run on another computer or in

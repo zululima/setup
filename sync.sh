@@ -379,6 +379,7 @@ mirrored=(
   dream/skill-repos.txt
   dream/evals-checkout.txt
   dream/work.sh
+  dream/projects.sh
   agents/dream-worker.md
 )
 
