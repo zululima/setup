@@ -92,12 +92,13 @@ fetch_pr_head() {
   git -C "$repo" cat-file -e "$2^{commit}" 2>/dev/null
 }
 
-# How many commits on $2 have no patch-equivalent commit on $1. Merges count as
-# unmatched, since git cherry skips them and their resolutions.
+# How many commits on $2 that the default branch lacks have no patch-equivalent
+# commit on $1. Merges count as unmatched, since git cherry skips them and their
+# resolutions.
 unmatched() {
   local marks merges
-  marks="$(git -C "$repo" cherry "$1" "$2" 2>/dev/null)" || return 1
-  merges="$(git -C "$repo" rev-list --count --merges "$1..$2" 2>/dev/null)" || return 1
+  marks="$(git -C "$repo" cherry "$1" "$2" "$default_ref" 2>/dev/null)" || return 1
+  merges="$(git -C "$repo" rev-list --count --merges "$1..$2" "^$default_ref" 2>/dev/null)" || return 1
   printf '%s\n' "$(( $(printf '%s\n' "$marks" | grep -c '^+') + merges ))"
 }
 
