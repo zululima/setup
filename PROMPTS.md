@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read a step's trace before the box asks about it
+## Open each background run's name with its estimate
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** to 5.
+> [asks about a downstream project left out]
+
+**6.**
+> [a screenshot of the tasks pane] these should probably say an
+> estimate on how long it takes
+
+## Read a step's trace before the box asks about it
+
+2026-12-15, commit [b1a8d5d](https://github.com/zululima/setup/commit/b1a8d5d78f6f6e2a1e29924bae45127420a04612), model claude-opus-5-5, effort xhigh.
 
 **10.**
 > checking what th estick nowhodls... then extied

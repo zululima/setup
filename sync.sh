@@ -249,6 +249,7 @@ mirrored=(
   hooks/honeytokens.sh
   hooks/readme-one-screen.sh
   on-demand/away-mode.md
+  on-demand/background-runs.md
   on-demand/code-signing.md
   on-demand/cv-review.md
   on-demand/data-checks.md
