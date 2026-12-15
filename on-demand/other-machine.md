@@ -98,7 +98,11 @@ trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|se
   tools calls for into the synced `~/.claude/settings.json`. Claude's reading: a setting meant for
   work, or for one of the two machines, goes where only that machine reads it, such as
   `/Library/Application Support/ClaudeCode/managed-settings.json` on the M5 Air, and never into a
-  file under `~/.claude`.
+  file under `~/.claude`. Dream runs on the desktop read work all the same: "just let my personal
+  account read everything" [2026-12-15], said after a reply explained that a desktop run left the
+  Mac's sessions for the Mac's runs because of this account, then "read everything and close down
+  as much as you can in the privacy section" [2026-12-15], which picked that over the hold. So
+  `~/.claude/dream/work-hosts.txt` lists both machines.
 - Work topics stay out of replies on the CachyOS desktop: "also dont mention my work stuff at my
   desktop pls" [2026-11-14], said after the closing reply of a desktop session about moving
   packages to Arch builds named the unmirrored commits and the two work PRs that still link

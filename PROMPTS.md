@@ -6,9 +6,35 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## settings: compact sessions at a 250k-token window
+## dream: read work on the desktop, battery source on macOS only
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.**
+> so dream on desktop when mac is on same wifi does the same work that
+> mac draem would? minus fable and local models
+
+Reply: No. A dream run on the desktop does a smaller share of the work than a Mac run, and being on the same Wi-Fi doesn't change that. The differences come from `~/.claude/workflows/dream.js` and `~/.claude/dream/work.sh`:
+
+**8.**
+> why not just sync these to desktop?
+>
+> [pasted: my earlier list of what a desktop dream run leaves out]
+
+Reply: Those things are already synced to the desktop. A desktop run holds them back because of which account would read them, not because they're missing.
+
+**9.**
+> just let my personal account read everything
+
+Reply: I'd advise against this, so I'm asking before changing anything. It undoes the hold you approved on 9 and 10 December, and it would send work through your personal account:
+
+**10.**
+> read everything and close down as much as you can in the privacy
+> section
+
+## settings: compact sessions at a 250k-token window
+
+2026-12-15, commit [87d466d](https://github.com/zululima/setup/commit/87d466d1764be00d2dc9748561be9ca3f4f650a2), model claude-opus-5-5, effort xhigh.
 
 **6.** (answer to: shall I set CLAUDE_CODE_AUTO_COMPACT_WINDOW to 250k in    the shared settings?)
 > Yes, set 250k

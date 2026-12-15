@@ -193,12 +193,13 @@ const BACKLOG_LISTS = {
 }
 const SCOUT = {
   type: 'object',
-  required: ['now', 'today', 'utcOffset', 'machine', 'runId', 'since', 'lookbackFrom', 'installedVersion', 'previousReports', 'skillRepos', 'model', 'effort', 'usage', 'backlogValid', 'ruleSections', 'repos', 'upstreams', 'prs', 'workOwners', 'lists'],
+  required: ['now', 'today', 'utcOffset', 'machine', 'os', 'runId', 'since', 'lookbackFrom', 'installedVersion', 'previousReports', 'skillRepos', 'model', 'effort', 'usage', 'backlogValid', 'ruleSections', 'repos', 'upstreams', 'prs', 'workOwners', 'lists'],
   properties: {
     now: { type: 'string' },
     today: { type: 'string' },
     utcOffset: { type: 'string', description: 'The output of date +%z, such as +0300' },
     machine: { type: 'string', description: 'The short host name' },
+    os: { type: 'string', description: 'The output of uname -s, such as Darwin or Linux' },
     runId: { type: 'string' },
     since: { type: 'string' },
     sinceReason: { type: 'string' },
@@ -718,7 +719,7 @@ Return ok true.`, { label: 'clear marker', phase: 'Report', model: 'haiku', effo
 
 phase('Scout')
 const scout = await dreamAgent(`Set up a dream run, a review of this user's Claude Code use since the last run. The long lists of the steps below go to files in ${LISTS_DIR} through the commands given, which the run reads back itself: never print one of those files whole, and never type a list into a command or your answer.
-1. Run date -u +%Y-%m-%dT%H:%M:%SZ for now, date +%F for today, date +%z for utcOffset and ${MACHINE_SH} for machine.
+1. Run date -u +%Y-%m-%dT%H:%M:%SZ for now, date +%F for today, date +%z for utcOffset, ${MACHINE_SH} for machine and uname -s for os.
 2. List the files in ${OUT} named YYYY-MM-DD.md or YYYY-MM-DD-N.md (expand ~, the directory may not exist yet). Return their paths, newest first, as previousReports. Then run this one command, which takes the run's id, today's date or that date with the next free -N, and return the one line it prints as runId, or an empty string when it prints nothing:
 ${claimId('$(date +%F)')}
 Then, before any later step, write the marker that tells other dream runs this one is going: the one line {"machine":"<machine>","runId":"<runId>","started":"<now>","alive":"<now>","aliveEpoch":<the output of date -u +%s>}, with your values, to ${MARKER_FILE}, replacing what it holds. Then run ${CLEAR_LISTS}, which empties the list files.
@@ -775,6 +776,8 @@ const mine = r => !r.machine || !MACHINE || r.machine === MACHINE
 const WORK_OWNERS = (scout.workOwners || []).map(o => String(o).trim().toLowerCase()).filter(o => /^[a-z0-9._-]+$/.test(o))
 const isWork = owner => WORK_OWNERS.includes(String(owner || '').toLowerCase())
 const WORK_LEFT = ['library', 'local', 'subagents']
+// The battery source reads macOS PowerLog, so a run on another system leaves it due for the Mac's next run.
+const ON_MAC = !scout.os || String(scout.os).trim() === 'Darwin'
 if (WORK_OWNERS.length) WORK_NOTE = `\n\nThis machine's Claude Code account may not read work. Before you open a transcript or subagent transcript, run ${WORK_SH} held on it, and leave out each one it prints. Leave out the memory folder of each folder of ~/.claude/projects whose name is a line of ${WORK_DIRS_FILE}, as grep -qxF tells. In ~/.claude/prompt-log, leave out each line whose cwd is outside this machine's home folder, $HOME, and the file of each session whose transcript ${WORK_SH} held prints.`
 const WORK_SKIP = WORK_OWNERS.length ? `\nLeave out every pull request, issue, repository and project owned by ${WORK_OWNERS.join(' or ')}: this machine's Claude Code account may not read work, so never open, list the contents of or quote one of them.` : ''
 const STARTED = String(scout.now).replace(/[^0-9TZ:.-]/g, '')
@@ -851,7 +854,7 @@ const due = s => {
   const hours = WEEKEND ? Math.min(CADENCE_HOURS[s], WEEKEND_CADENCE_HOURS) : CADENCE_HOURS[s]
   return !lastRan[s] || nowMs - lastRan[s] >= hours * 3600 * 1000
 }
-const only = requested.filter(s => SOURCES.includes(s) && due(s) && !(WORK_OWNERS.length && WORK_LEFT.includes(s)))
+const only = requested.filter(s => SOURCES.includes(s) && due(s) && !(WORK_OWNERS.length && WORK_LEFT.includes(s)) && !(s === 'battery' && !ON_MAC))
 const notDue = requested.filter(s => SOURCES.includes(s) && !due(s))
 
 const modeNote = {
@@ -2225,6 +2228,7 @@ for (const r of reviews) {
 }
 if (briefResult !== null || only.includes('brief')) coverage.push(`monday brief: ${!briefResult ? 'the agent returned nothing' : briefResult.skipped ? `skipped, ${briefResult.reason}` : 'written'}`)
 coverage.push(...notDue.map(s => `${s}: ${s === 'brief' ? 'runs in final runs only' : s === 'subagents' ? 'runs in eve and final runs only' : `not due yet, last run ${new Date(lastRan[s]).toISOString()}`}`))
+if (!ON_MAC && requested.includes('battery') && due('battery')) coverage.push('battery: reads macOS PowerLog, so it waits for a run on the Mac')
 if (pendingOut) coverage.push(`carried over to the next run: ${pendingOut} transcripts`)
 if (heldWork.length) coverage.push(`left for a run on a machine that may read work: ${Math.min(heldWork.length, MAX_WORK_PENDING)} transcripts`)
 if (shortCarry) coverage.push(`carried transcripts: ${shortCarry}`)
