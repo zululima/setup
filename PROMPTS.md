@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-files: blank the last Chrome tab it keeps open
+## Read a step's trace before the box asks about it
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**10.**
+> checking what th estick nowhodls... then extied
+
+Reply: The stick holds the installer: all of the image was written, and two of its files pass their md5 checks. It's ejected. One large file on it wasn't compared byte for byte.
+
+**13.**
+> shouldnt you check that instead always
+
+## archive-files: blank the last Chrome tab it keeps open
+
+2026-12-15, commit [4191384](https://github.com/zululima/setup/commit/41913845b0e7dce79dfebb308b40a4b7b32f3072), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > i think chrome still has tab open about tv audio stuff

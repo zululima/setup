@@ -16,3 +16,7 @@ trigger: tool :: ^mcp__terminal__(open_terminal_tab|run_in_terminal|list_termina
   in one line as left open with nothing running, and are no step, since closing them serves no
   need. The empty panel
   `close_pane` leaves goes with View > Hide Side Panel, clicked through System Events.
+- A script the user runs with sudo in a tab runs each of its pipelines once first without sudo on a
+  file of the same shape, since the user cannot rerun a sudo step cheaply. Under `set -o pipefail`
+  a pipeline that `head` cuts short ends the script with code 141, as the writer before it gets
+  SIGPIPE: such a line turns pipefail off in its own subshell.
