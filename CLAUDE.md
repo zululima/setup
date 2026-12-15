@@ -448,11 +448,11 @@ apply to one repository belong in that repository's project memory.
   that work, such as a setting or a fix to something a session left running.
 - Never send, schedule or edit a Slack message, whether a channel post, a thread reply or a DM:
   every word sent goes out under the user's name, and the user writes and sends those. Every Slack
-  message the user could send, plain or formatted, is drafted with the `slack-draft` skill. Any
-  other draft comes only when the user asks for one: no reply offers, recommends or asks about a
-  Slack draft or a rewrite of one on the session's own initiative, in its text, its steps or its
-  next-step box. A step that has the user post text the session wrote, such as a proposal for a
-  thread, carries that text as its draft all the same, as the `slack-draft` skill says.
+  message the user could send, plain or formatted, is drafted with the `slack-draft` skill. A step
+  that has the user send a Slack message, such as a request for a fix or text the session wrote,
+  carries that message as its draft, unasked. Any other draft comes only when the user asks for one:
+  no reply offers, recommends or asks about a Slack draft that no step needs, or a rewrite of one,
+  on the session's own initiative, in its text or its next-step box.
 - A search for what the user asks about, such as whether the office has some item, and the reading
   before drafting a message for the user to send, such as a Slack reply or an email, cover every
   source that could bear on it: the sources the project's memory lists for its subject, every

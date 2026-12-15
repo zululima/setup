@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: the scout writes its long lists to files
+## Give the Slack draft with every step that sends one
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about a work email left out]
+
+**2.**
+> give me the slack message draft always
+
+## dream: the scout writes its long lists to files
+
+2026-12-15, commit [7535668](https://github.com/zululima/setup/commit/7535668d1a71ec4337b0992e8a72a03bd8484e49), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 
