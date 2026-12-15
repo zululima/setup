@@ -257,8 +257,8 @@ const SCOUT = {
 
 const OLDER = {
   type: 'object',
-  required: ['older', 'subagents'],
-  properties: { older: { type: 'array', items: SESSION }, subagents: { type: 'array', items: { ...SESSION, properties: { ...SESSION.properties, agents: { type: 'number', description: 'For a workflow run folder, how many of its agent transcripts the window holds' } } } } },
+  required: ['lists'],
+  properties: { lists: SCOUT.properties.lists },
 }
 
 const BACKLOG_CHECK = {
@@ -440,15 +440,12 @@ const READ_USAGE = `Run date -u +%Y-%m-%dT%H:%M:%SZ and return it as now. Then l
 When it prints a line, return available true and the windows of that line exactly as printed. Return available false with no windows when it prints nothing.`
 const USAGE_CARD = `the usage card with mcp__ccd_session_mgmt__get_usage, or in a session without that tool, such as a terminal session, the limits in ${LIMITS_FILE}`
 
-const LIST_FILES = 'Return each with its absolute path, its project directory name, its size in bytes and its modification time as an ISO time in UTC.'
 // Some project folders are symlinks to others, so a glob, ls or find -L lists their transcripts twice, and each read is paid for.
 const FIND_MAIN = `find ~/.claude/projects/ -mindepth 2 -maxdepth 2 -type f -name '*.jsonl'`
 const FIND_ONCE = 'Run find as given, without -L, and never list these files with a glob such as ~/.claude/projects/*/*.jsonl or with ls: some project folders there are symlinks to others, so a glob lists their files a second time.'
 // The backlog file outgrew what an agent can repeat verbatim, so a run passes an index around and agents read whole items from the file by key.
 const BACKLOG_INDEX = `jq -c '{valid: true, open: [.open[]? | {key, title, kind, impact, target, firstSeen, lastSeen, scriptFile: (.scriptFile // ""), askAgainAfter: (.askAgainAfter // "")} + (if .waitsOn then {waitsOn, unmerged} else {} end)], closed: ([.closed[]? | {title, closedOn, reason: ((.reason // "") | .[0:160])}] | .[-150:]), unchecked: [.unchecked[]? | {key, title, kind, impact, target, firstSeen}]}' ${BACKLOG_FILE}`
 const readItem = (list, key) => `jq '.${list}[] | select(.key == "${key}")' ${BACKLOG_FILE}`
-// The desktop app appends untimestamped records to old sessions, so a file's modification time says little about when it was last used.
-const LAST_ACTIVITY = `For a main session transcript also return as lastActivity the timestamp of its last user or assistant record: jq -r 'select(.type == "user" or .type == "assistant") | .timestamp // empty' FILE | tail -n 1. Use find -newermt only to narrow the files down, and decide by lastActivity.`
 
 // The workflow cannot see its own token counts, so the calling session sums its agents' transcripts after the run.
 const USAGE_SH = '~/.claude/mods/session-usage/usage.sh'
@@ -613,18 +610,24 @@ const READ_LEDGERS = `jq -c 'select(.ledger) | {machine, ledger}' ${HISTORY_FILE
 // The carried transcripts are nearly all of that, so the scout gets each line with their count in their place, and the list itself, as objects, only when the run reads transcripts.
 const READ_HISTORY = `jq -c '(if has("pending") then .pendingCount = ((.pending // []) | length) | del(.pending) else . end) | del(.workPending)' ${HISTORY_FILE} 2>/dev/null`
 const LAST_PENDING = `jq -c 'select(.ledger) | .pending // []' ${HISTORY_FILE} 2>/dev/null | tail -n 1`
-// Claude Code 2.1.345 refused a scout answer of 132,000 characters, which it could not check for customer names, and let one of 72,000 through. So the scout writes its long lists to files with jq, and cheap agents read them back a page at a time.
-const LISTS_DIR = '~/.cache/claude-dream/scout'
+// Claude Code 2.1.345 refused a scout answer of 132,000 characters, which it could not check for customer names, and let one of 72,000 through. So the scout and the lister of older transcripts write their long lists to files with jq, and cheap agents read them back a page at a time.
+const LISTS_DIR = '~/.cache/claude-dream/lists'
 const LIST_NAMES = ['sessions', 'pending', 'history', 'weeks', 'backlog', 'work-sessions', 'work-pending']
 const LIST_PAGE_CHARS = 30000
-const CLEAR_LISTS = `mkdir -p ${LISTS_DIR} && for n in ${LIST_NAMES.join(' ')}; do : > ${LISTS_DIR}/$n.jsonl; done`
-const SESSIONS_TO_FILE = `s='<since>'; ${FIND_MAIN} -newermt "$s" | while IFS= read -r f; do l=$(jq -r 'select(.type == "user" or .type == "assistant") | .timestamp // empty' "$f" 2>/dev/null | tail -n 1); [ -n "$l" ] && jq -nc --arg s "$s" --arg l "$l" --arg f "$f" --arg p "$(basename "$(dirname "$f")")" --argjson b "$(stat -c %s "$f" 2>/dev/null || stat -f %z "$f")" --argjson t "$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f")" 'select(($l | sub("\\\\.[0-9]+"; "")) > ($s | sub("\\\\.[0-9]+"; ""))) | {path: $f, project: $p, bytes: $b, mtime: ($t | todate), lastActivity: $l}'; done > ${LISTS_DIR}/sessions.jsonl; wc -l < ${LISTS_DIR}/sessions.jsonl`
+const CLEAR_LISTS = `mkdir -p ${LISTS_DIR} && for n in ${LIST_NAMES.join(' ')} older subagents; do : > ${LISTS_DIR}/$n.jsonl; done`
+const noFraction = v => `(${v} | sub("\\\\.[0-9]+"; ""))`
+// The main transcripts whose last user or assistant record is after from, and not after until when one is given. The desktop app appends untimestamped records to old sessions, so a file's modification time only narrows the search.
+const sessionsToFile = (from, name, until) => `s='${from}'; u='${until || ''}'; ${FIND_MAIN} -newermt "$s" | while IFS= read -r f; do l=$(jq -r 'select(.type == "user" or .type == "assistant") | .timestamp // empty' "$f" 2>/dev/null | tail -n 1); [ -n "$l" ] && jq -nc --arg s "$s" --arg u "$u" --arg l "$l" --arg f "$f" --arg p "$(basename "$(dirname "$f")")" --argjson b "$(stat -c %s "$f" 2>/dev/null || stat -f %z "$f")" --argjson t "$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f")" 'select(${noFraction('$l')} > ${noFraction('$s')} and ($u == "" or ${noFraction('$l')} <= ${noFraction('$u')})) | {path: $f, project: $p, bytes: $b, mtime: ($t | todate), lastActivity: $l}'; done > ${LISTS_DIR}/${name}.jsonl; wc -l < ${LISTS_DIR}/${name}.jsonl`
+const SESSIONS_TO_FILE = sessionsToFile('<since>', 'sessions')
+// One row for each workflow run folder, with how many of its agent transcripts the window holds, and one for each other subagent transcript, newest first.
+const subagentsToFile = (from, until) => `find ~/.claude/projects/ -path '*/subagents/*' -type f -name 'agent-*.jsonl'${from ? ` -newermt ${from}` : ''} ! -newermt ${until} | while IFS= read -r f; do printf '%s\\t%s\\t%s\\n' "$f" "$(stat -c %s "$f" 2>/dev/null || stat -f %z "$f")" "$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f")"; done | jq -Rnc '[inputs | split("\\t") | {f: .[0], b: (.[1] | tonumber), t: (.[2] | tonumber)} | .project = ((.f | capture("/projects/(?<p>[^/]+)/") | .p) // "") | .wf = ((.f | capture("^(?<w>.*/subagents/workflows/wf_[^/]+)/") | .w) // null)] | (map(select(.wf)) | group_by(.wf) | map({path: .[0].wf, project: .[0].project, agents: length, bytes: (map(.b) | add), mtime: (map(.t) | max | todate)})) + (map(select(.wf | not)) | map({path: .f, project, bytes: .b, mtime: (.t | todate)})) | sort_by(.mtime) | reverse | .[:${MAX_SUBAGENT_FILES}][]' > ${LISTS_DIR}/subagents.jsonl; wc -l < ${LISTS_DIR}/subagents.jsonl`
 const BACKLOG_TO_FILE = `if [ ! -e ${BACKLOG_FILE} ]; then echo valid; elif ${BACKLOG_INDEX} > ${LISTS_DIR}/backlog-index.json 2>/dev/null && jq -c '(.open[] | {list: "open", item: .}), (.closed[] | {list: "closed", item: .}), (.unchecked[] | {list: "unchecked", item: .})' ${LISTS_DIR}/backlog-index.json > ${LISTS_DIR}/backlog.jsonl; then echo valid; else : > ${LISTS_DIR}/backlog.jsonl; echo invalid; fi`
 const WORK_TO_FILE = `d=${LISTS_DIR}; jq -r '.path' $d/sessions.jsonl $d/pending.jsonl | tr '\\n' '\\0' | xargs -0 ${WORK_SH} held > $d/held.txt; for n in sessions pending; do jq -c --rawfile h $d/held.txt 'select(.path | IN($h | split("\\n")[]))' $d/$n.jsonl >> $d/work-sessions.jsonl; jq -c --rawfile h $d/held.txt 'select(.path | IN($h | split("\\n")[]) | not)' $d/$n.jsonl > $d/$n.tmp && mv $d/$n.tmp $d/$n.jsonl; done`
-const LIST_SIZES = `for n in ${LIST_NAMES.join(' ')}; do printf '%s %s %s\\n' "$n" "$(wc -l < ${LISTS_DIR}/$n.jsonl | tr -d ' ')" "$(wc -c < ${LISTS_DIR}/$n.jsonl | tr -d ' ')"; done`
+const listSizes = names => `for n in ${names.join(' ')}; do printf '%s %s %s\\n' "$n" "$(wc -l < ${LISTS_DIR}/$n.jsonl | tr -d ' ')" "$(wc -c < ${LISTS_DIR}/$n.jsonl | tr -d ' ')"; done`
+const LIST_SIZES = listSizes(LIST_NAMES)
 const LIST_PAGE = { type: 'object', required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } }
 // A page that comes back short or with a line that is not JSON is read once more.
-async function readList(name, sizes) {
+async function readList(name, sizes, phase = 'Scout') {
   const size = (sizes || []).find(l => l && l.name === name)
   if (!size) return { lines: [], complete: false }
   const lines = Math.max(0, Math.floor(Number(size.lines) || 0))
@@ -638,7 +641,7 @@ async function readList(name, sizes) {
     const want = last ? Math.max(0, lines - a + 1) : per
     let best = []
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await dreamAgent(`Run sed -n '${a},${last ? '$' : a + per - 1}p' ${LISTS_DIR}/${name}.jsonl and return each line it prints as lines, verbatim and in order, every character as printed, never shortened, summarised or reformatted, and an empty list when it prints nothing.`, { label: `read ${name}${starts.length > 1 ? ` ${i + 1}/${starts.length}` : ''}${attempt ? ' again' : ''}`, phase: 'Scout', model: 'haiku', effort: 'low', schema: LIST_PAGE })
+      const r = await dreamAgent(`Run sed -n '${a},${last ? '$' : a + per - 1}p' ${LISTS_DIR}/${name}.jsonl and return each line it prints as lines, verbatim and in order, every character as printed, never shortened, summarised or reformatted, and an empty list when it prints nothing.`, { label: `read ${name}${starts.length > 1 ? ` ${i + 1}/${starts.length}` : ''}${attempt ? ' again' : ''}`, phase, model: 'haiku', effort: 'low', schema: LIST_PAGE })
       const raw = r && Array.isArray(r.lines) ? r.lines : []
       const good = raw.filter(l => { try { return typeof JSON.parse(l) === 'object' } catch (e) { return false } })
       if (good.length > best.length) best = good
@@ -721,7 +724,7 @@ ${claimId('$(date +%F)')}
 Then, before any later step, write the marker that tells other dream runs this one is going: the one line {"machine":"<machine>","runId":"<runId>","started":"<now>","alive":"<now>","aliveEpoch":<the output of date -u +%s>}, with your values, to ${MARKER_FILE}, replacing what it holds. Then run ${CLEAR_LISTS}, which empties the list files.
 3. since is ${opts.since ? `"${opts.since}", given by the user` : `the readTo field of the last line of ${HISTORY_FILE} when it has one, else that line's time field, else its date at 00:00 UTC, else now minus 7 days`}, as an ISO time in UTC.${runNote ? ` The user started the run with this note, which may name a different window: "${runNote}".` : ''} Say in sinceReason how you chose it. lookbackFrom is since minus ${LOOKBACK_DAYS} days, as an ISO time.
 4. Run "$CLAUDE_CODE_EXECPATH" --version, the Claude Code build this session runs on, or claude --version when that variable is unset, and return the version number.
-5. ${requested.includes('transcripts') ? `List the main session transcripts whose last user or assistant record is after since in ${LISTS_DIR}/sessions.jsonl, one object per line, with this command, <since> replaced by since; it prints how many it wrote:
+5. ${requested.includes('transcripts') ? `List the main session transcripts whose last user or assistant record is after since in ${LISTS_DIR}/sessions.jsonl, one object per line, with this command, <since> replaced by since. It reads every transcript changed since then, so give the Bash call a timeout of 600000 ms; it prints how many it wrote:
 ${SESSIONS_TO_FILE}
 ${FIND_ONCE} Also return as oldestTranscript the modification time, as an ISO time in UTC, of the oldest file ${FIND_MAIN} prints.` : 'Transcripts are out of scope for this run, so leave the sessions file empty.'}
 6. ${requested.includes('skills') ? `Read ${REPOS_FILE} if it exists. Each non-empty line not starting with # names a GitHub repository as owner/repo, optionally followed by /path to a folder inside it, then optionally a note after whitespace. Return each as repo and note, the note empty when there is none. Return an empty list when the file is missing.` : 'Skill repositories are out of scope for this run. Return an empty skillRepos list.'}
@@ -2032,11 +2035,22 @@ function verifyTier(n, proposals) {
 }
 
 const olderListed = (DEEP || only.includes('subagents'))
-  ? outside('merge', () => dreamAgent(`List two sets of Claude Code transcripts.
-1. older: ${DEEP ? `the main session transcripts whose lastActivity is after ${findTime(deepFrom)} and not after ${findTime(deepEnd)}: of the files ${FIND_MAIN} -newermt <the first of those times> prints. ${LAST_ACTIVITY}` : 'return an empty list.'}
-2. subagents: ${only.includes('subagents') ? `the subagent transcripts modified ${subagentsFrom ? `after ${subagentsFrom} and ` : ''}not after ${scout.now}, so this run's own agents wait for the next run: the files find ~/.claude/projects/ -path '*/subagents/*' -type f -name 'agent-*.jsonl'${subagentsFrom ? ` -newermt ${subagentsFrom}` : ''} ! -newermt ${scout.now} prints. Return one row for each workflow run folder, a folder named wf_* under subagents/workflows/, with its absolute path without a trailing slash as path, how many of those files it holds as agents, their total size as bytes and the newest of their modification times as mtime, and one row for each other file, newest first, at most ${MAX_SUBAGENT_FILES} rows.` : 'return an empty list.'}
-${FIND_ONCE} ${LIST_FILES}
-${GROUND}`, { label: 'list older', phase: 'Older', effort: 'low', schema: OLDER }))
+  ? outside('merge', async () => {
+    const sizes = await dreamAgent(`List two sets of Claude Code transcripts in files in ${LISTS_DIR}, with the commands below, which the run reads back itself: never print one of those files whole, and never type a list into a command or your answer. First run mkdir -p ${LISTS_DIR}. The first two commands read every transcript changed in their window, so give each Bash call a timeout of 600000 ms.
+1. older: ${DEEP ? `run this, which writes the main session transcripts whose last user or assistant record is after ${findTime(deepFrom)} and not after ${findTime(deepEnd)} to ${LISTS_DIR}/older.jsonl and prints how many it wrote:
+${sessionsToFile(findTime(deepFrom), 'older', findTime(deepEnd))}` : `run : > ${LISTS_DIR}/older.jsonl`}
+2. subagents: ${only.includes('subagents') ? `run this, which writes the subagent transcripts modified ${subagentsFrom ? `after ${subagentsFrom} and ` : ''}not after ${scout.now}, so this run's own agents wait for the next run, to ${LISTS_DIR}/subagents.jsonl, at most ${MAX_SUBAGENT_FILES} rows, and prints how many it wrote:
+${subagentsToFile(subagentsFrom, scout.now)}` : `run : > ${LISTS_DIR}/subagents.jsonl`}
+3. Run ${listSizes(['older', 'subagents'])} and return each line it prints in lists, as name, lines and bytes, the last two as numbers.
+${GROUND}`, { label: 'list older', phase: 'Older', model: 'haiku', effort: 'low', schema: OLDER })
+    if (!sizes) return null
+    const [older, subagents] = await parallel(['older', 'subagents'].map(n => () => readList(n, sizes.lists, 'Older')))
+    const rows = (n, got) => {
+      if (!got || !got.complete) log(`Read back only part of the ${n} list from ${LISTS_DIR}`)
+      return (got ? got.lines : []).map(l => JSON.parse(l)).filter(o => o && typeof o === 'object')
+    }
+    return { older: rows('older', older), subagents: rows('subagents', subagents) }
+  })
   : Promise.resolve(null)
 
 const tier4 = olderListed.then(list => {

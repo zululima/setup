@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give the Slack draft with every step that sends one
+## dream: the older-transcripts lister writes its lists to files
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: shall I give the older-transcripts lister the same file-and-pages change?)
+> Yes, change it
+
+## Give the Slack draft with every step that sends one
+
+2026-12-15, commit [a12eeeb](https://github.com/zululima/setup/commit/a12eeebf3ae1735217eefc16e29563c253b0cae4), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about a work email left out]
