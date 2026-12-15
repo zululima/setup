@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: read work on the desktop, battery source on macOS only
+## settings: point the Fable effort line at Fable 5.2, at high
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> which part of my setup does the model and effort choosing: [pasted:
+> a link to a Slack message]
+
+Reply: The models skill and its pace.sh pick the model and effort. settings.json only sets the effort a session starts on, and the dream workflow suggests table changes once a week. Nothing was changed. The Fable line in settings.json names Fable 5.1, not 5.2.
+
+**2.** (answer to: point the Fable effort line at Fable 5.2, at high?)
+> Yes, at high
+
+## dream: read work on the desktop, battery source on macOS only
+
+2026-12-15, commit [60e1350](https://github.com/zululima/setup/commit/60e1350c65f18b6d9068e1c728e72f8b7ac92531), model claude-opus-5-5, effort xhigh.
 
 **7.**
 > so dream on desktop when mac is on same wifi does the same work that
