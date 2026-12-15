@@ -181,9 +181,19 @@ const SESSION = {
   },
 }
 
+const BACKLOG_LISTS = {
+  type: 'object',
+  required: ['valid', 'open', 'closed', 'unchecked'],
+  properties: {
+    valid: { type: 'boolean' },
+    open: { type: 'array', items: { type: 'object' } },
+    closed: { type: 'array', items: { type: 'object' } },
+    unchecked: { type: 'array', items: { type: 'object' } },
+  },
+}
 const SCOUT = {
   type: 'object',
-  required: ['now', 'today', 'utcOffset', 'machine', 'runId', 'since', 'lookbackFrom', 'installedVersion', 'previousReports', 'sessions', 'skillRepos', 'model', 'effort', 'usage', 'historyLines', 'weekLines', 'backlog', 'ruleSections', 'repos', 'upstreams', 'prs', 'workOwners', 'workSessions', 'workPending'],
+  required: ['now', 'today', 'utcOffset', 'machine', 'runId', 'since', 'lookbackFrom', 'installedVersion', 'previousReports', 'skillRepos', 'model', 'effort', 'usage', 'backlogValid', 'ruleSections', 'repos', 'upstreams', 'prs', 'workOwners', 'lists'],
   properties: {
     now: { type: 'string' },
     today: { type: 'string' },
@@ -196,18 +206,10 @@ const SCOUT = {
     model: { type: 'string' },
     effort: { type: 'string' },
     usage: { type: 'object' },
-    historyLines: { type: 'array', items: { type: 'string' } },
-    pending: { type: 'array', items: { ...SESSION, properties: { ...SESSION.properties, from: { type: 'string' } } } },
-    weekLines: { type: 'array', items: { type: 'string' } },
-    backlog: {
-      type: 'object',
-      required: ['valid', 'open', 'closed', 'unchecked'],
-      properties: {
-        valid: { type: 'boolean' },
-        open: { type: 'array', items: { type: 'object' } },
-        closed: { type: 'array', items: { type: 'object' } },
-        unchecked: { type: 'array', items: { type: 'object' } },
-      },
+    backlogValid: { type: 'boolean' },
+    lists: {
+      type: 'array',
+      items: { type: 'object', required: ['name', 'lines', 'bytes'], properties: { name: { type: 'string' }, lines: { type: 'number' }, bytes: { type: 'number' } } },
     },
     skillRepos: {
       type: 'array',
@@ -217,7 +219,6 @@ const SCOUT = {
     oldestTranscript: { type: 'string' },
     localWaiting: { type: 'number', description: 'Findings of the local model that no dream run has had' },
     previousReports: { type: 'array', items: { type: 'string' } },
-    sessions: { type: 'array', items: SESSION },
     ruleSections: { type: 'array', items: { type: 'string' } },
     repos: {
       type: 'array',
@@ -236,8 +237,6 @@ const SCOUT = {
       },
     },
     workOwners: { type: 'array', items: { type: 'string' } },
-    workSessions: { type: 'array', items: { ...SESSION, properties: { ...SESSION.properties, from: { type: 'string' } } } },
-    workPending: { type: 'array', items: { ...SESSION, properties: { ...SESSION.properties, from: { type: 'string' } } } },
     prs: {
       type: 'array',
       items: {
@@ -476,7 +475,7 @@ function resetsCheck(today, machine, recordText) {
 const REVIEW_SETUP = {
   type: 'object',
   required: ['today', 'report', 'backlog', 'shown', 'weeklyResetsAt', 'machine', 'resetsRecord'],
-  properties: { today: { type: 'string' }, report: { type: 'string' }, backlog: SCOUT.properties.backlog, shown: { type: 'string' }, weeklyResetsAt: { type: 'string' }, machine: { type: 'string' }, resetsRecord: { type: 'string' } },
+  properties: { today: { type: 'string' }, report: { type: 'string' }, backlog: BACKLOG_LISTS, shown: { type: 'string' }, weeklyResetsAt: { type: 'string' }, machine: { type: 'string' }, resetsRecord: { type: 'string' } },
 }
 const SHOWN_FILE = `${OUT}/shown.txt`
 // A review skips the run, shows a short review of the latest report unless a review showed it already, reruns the evals and asks about the open backlog.
@@ -614,6 +613,41 @@ const READ_LEDGERS = `jq -c 'select(.ledger) | {machine, ledger}' ${HISTORY_FILE
 // The carried transcripts are nearly all of that, so the scout gets each line with their count in their place, and the list itself, as objects, only when the run reads transcripts.
 const READ_HISTORY = `jq -c '(if has("pending") then .pendingCount = ((.pending // []) | length) | del(.pending) else . end) | del(.workPending)' ${HISTORY_FILE} 2>/dev/null`
 const LAST_PENDING = `jq -c 'select(.ledger) | .pending // []' ${HISTORY_FILE} 2>/dev/null | tail -n 1`
+// Claude Code 2.1.345 refused a scout answer of 132,000 characters, which it could not check for customer names, and let one of 72,000 through. So the scout writes its long lists to files with jq, and cheap agents read them back a page at a time.
+const LISTS_DIR = '~/.cache/claude-dream/scout'
+const LIST_NAMES = ['sessions', 'pending', 'history', 'weeks', 'backlog', 'work-sessions', 'work-pending']
+const LIST_PAGE_CHARS = 30000
+const CLEAR_LISTS = `mkdir -p ${LISTS_DIR} && for n in ${LIST_NAMES.join(' ')}; do : > ${LISTS_DIR}/$n.jsonl; done`
+const SESSIONS_TO_FILE = `s='<since>'; ${FIND_MAIN} -newermt "$s" | while IFS= read -r f; do l=$(jq -r 'select(.type == "user" or .type == "assistant") | .timestamp // empty' "$f" 2>/dev/null | tail -n 1); [ -n "$l" ] && jq -nc --arg s "$s" --arg l "$l" --arg f "$f" --arg p "$(basename "$(dirname "$f")")" --argjson b "$(stat -c %s "$f" 2>/dev/null || stat -f %z "$f")" --argjson t "$(stat -c %Y "$f" 2>/dev/null || stat -f %m "$f")" 'select(($l | sub("\\\\.[0-9]+"; "")) > ($s | sub("\\\\.[0-9]+"; ""))) | {path: $f, project: $p, bytes: $b, mtime: ($t | todate), lastActivity: $l}'; done > ${LISTS_DIR}/sessions.jsonl; wc -l < ${LISTS_DIR}/sessions.jsonl`
+const BACKLOG_TO_FILE = `if [ ! -e ${BACKLOG_FILE} ]; then echo valid; elif ${BACKLOG_INDEX} > ${LISTS_DIR}/backlog-index.json 2>/dev/null && jq -c '(.open[] | {list: "open", item: .}), (.closed[] | {list: "closed", item: .}), (.unchecked[] | {list: "unchecked", item: .})' ${LISTS_DIR}/backlog-index.json > ${LISTS_DIR}/backlog.jsonl; then echo valid; else : > ${LISTS_DIR}/backlog.jsonl; echo invalid; fi`
+const WORK_TO_FILE = `d=${LISTS_DIR}; jq -r '.path' $d/sessions.jsonl $d/pending.jsonl | tr '\\n' '\\0' | xargs -0 ${WORK_SH} held > $d/held.txt; for n in sessions pending; do jq -c --rawfile h $d/held.txt 'select(.path | IN($h | split("\\n")[]))' $d/$n.jsonl >> $d/work-sessions.jsonl; jq -c --rawfile h $d/held.txt 'select(.path | IN($h | split("\\n")[]) | not)' $d/$n.jsonl > $d/$n.tmp && mv $d/$n.tmp $d/$n.jsonl; done`
+const LIST_SIZES = `for n in ${LIST_NAMES.join(' ')}; do printf '%s %s %s\\n' "$n" "$(wc -l < ${LISTS_DIR}/$n.jsonl | tr -d ' ')" "$(wc -c < ${LISTS_DIR}/$n.jsonl | tr -d ' ')"; done`
+const LIST_PAGE = { type: 'object', required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } }
+// A page that comes back short or with a line that is not JSON is read once more.
+async function readList(name, sizes) {
+  const size = (sizes || []).find(l => l && l.name === name)
+  if (!size) return { lines: [], complete: false }
+  const lines = Math.max(0, Math.floor(Number(size.lines) || 0))
+  const bytes = Math.max(0, Number(size.bytes) || 0)
+  if (!bytes) return { lines: [], complete: true }
+  const per = Math.max(1, Math.ceil(Math.max(lines, 1) / Math.ceil(bytes / LIST_PAGE_CHARS)))
+  const starts = []
+  for (let a = 1; a <= Math.max(lines, 1); a += per) starts.push(a)
+  const pages = await parallel(starts.map((a, i) => async () => {
+    const last = i === starts.length - 1
+    const want = last ? Math.max(0, lines - a + 1) : per
+    let best = []
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const r = await dreamAgent(`Run sed -n '${a},${last ? '$' : a + per - 1}p' ${LISTS_DIR}/${name}.jsonl and return each line it prints as lines, verbatim and in order, every character as printed, never shortened, summarised or reformatted, and an empty list when it prints nothing.`, { label: `read ${name}${starts.length > 1 ? ` ${i + 1}/${starts.length}` : ''}${attempt ? ' again' : ''}`, phase: 'Scout', model: 'haiku', effort: 'low', schema: LIST_PAGE })
+      const raw = r && Array.isArray(r.lines) ? r.lines : []
+      const good = raw.filter(l => { try { return typeof JSON.parse(l) === 'object' } catch (e) { return false } })
+      if (good.length > best.length) best = good
+      if (r && good.length === raw.length && good.length >= want) return { lines: good, complete: true }
+    }
+    return { lines: best, complete: false }
+  }))
+  return { lines: pages.flatMap(p => p ? p.lines : []), complete: pages.every(p => p && p.complete) }
+}
 phase('Scout')
 const pre = await dreamAgent(`${READ_USAGE} Then run date +%z and return it as utcOffset, and ${MACHINE_SH} and return it as machine. Then run ${READ_MARKER} and return the line it prints as running, or an empty string when it prints nothing. Then run ${READ_LEDGERS} and return each line it prints as historyLines, and run cat ${WEEKS_FILE} 2>/dev/null and return each line it prints as weekLines, both verbatim, in order, and an empty list when the command prints nothing. Then run ${READ_RESETS} and return what it prints as resetsRecord, verbatim, or an empty string when it prints nothing.`, { label: 'usage before the scout', phase: 'Scout', model: 'haiku', effort: 'low', schema: PRE_USAGE })
 const preShift = ms => new Date(ms + parseOffset(pre && pre.utcOffset)).toISOString()
@@ -680,25 +714,31 @@ Then give back the id the run took, which it wrote nothing under. Run: jq -e 'se
 Return ok true.`, { label: 'clear marker', phase: 'Report', model: 'haiku', effort: 'low', schema: OK }).catch(() => null)
 
 phase('Scout')
-const scout = await dreamAgent(`Set up a dream run, a review of this user's Claude Code use since the last run.
+const scout = await dreamAgent(`Set up a dream run, a review of this user's Claude Code use since the last run. The long lists of the steps below go to files in ${LISTS_DIR} through the commands given, which the run reads back itself: never print one of those files whole, and never type a list into a command or your answer.
 1. Run date -u +%Y-%m-%dT%H:%M:%SZ for now, date +%F for today, date +%z for utcOffset and ${MACHINE_SH} for machine.
 2. List the files in ${OUT} named YYYY-MM-DD.md or YYYY-MM-DD-N.md (expand ~, the directory may not exist yet). Return their paths, newest first, as previousReports. Then run this one command, which takes the run's id, today's date or that date with the next free -N, and return the one line it prints as runId, or an empty string when it prints nothing:
 ${claimId('$(date +%F)')}
-Then, before any later step, write the marker that tells other dream runs this one is going: the one line {"machine":"<machine>","runId":"<runId>","started":"<now>","alive":"<now>","aliveEpoch":<the output of date -u +%s>}, with your values, to ${MARKER_FILE}, replacing what it holds.
+Then, before any later step, write the marker that tells other dream runs this one is going: the one line {"machine":"<machine>","runId":"<runId>","started":"<now>","alive":"<now>","aliveEpoch":<the output of date -u +%s>}, with your values, to ${MARKER_FILE}, replacing what it holds. Then run ${CLEAR_LISTS}, which empties the list files.
 3. since is ${opts.since ? `"${opts.since}", given by the user` : `the readTo field of the last line of ${HISTORY_FILE} when it has one, else that line's time field, else its date at 00:00 UTC, else now minus 7 days`}, as an ISO time in UTC.${runNote ? ` The user started the run with this note, which may name a different window: "${runNote}".` : ''} Say in sinceReason how you chose it. lookbackFrom is since minus ${LOOKBACK_DAYS} days, as an ISO time.
 4. Run "$CLAUDE_CODE_EXECPATH" --version, the Claude Code build this session runs on, or claude --version when that variable is unset, and return the version number.
-5. ${requested.includes('transcripts') ? `List the main session transcripts used after since: of the files ${FIND_MAIN} -newermt <since> prints, those whose lastActivity is after since. ${FIND_ONCE} ${LIST_FILES} ${LAST_ACTIVITY} Also return as oldestTranscript the modification time, as an ISO time in UTC, of the oldest file ${FIND_MAIN} prints.` : 'Transcripts are out of scope for this run. Return an empty sessions list.'}
+5. ${requested.includes('transcripts') ? `List the main session transcripts whose last user or assistant record is after since in ${LISTS_DIR}/sessions.jsonl, one object per line, with this command, <since> replaced by since; it prints how many it wrote:
+${SESSIONS_TO_FILE}
+${FIND_ONCE} Also return as oldestTranscript the modification time, as an ISO time in UTC, of the oldest file ${FIND_MAIN} prints.` : 'Transcripts are out of scope for this run, so leave the sessions file empty.'}
 6. ${requested.includes('skills') ? `Read ${REPOS_FILE} if it exists. Each non-empty line not starting with # names a GitHub repository as owner/repo, optionally followed by /path to a folder inside it, then optionally a note after whitespace. Return each as repo and note, the note empty when there is none. Return an empty list when the file is missing.` : 'Skill repositories are out of scope for this run. Return an empty skillRepos list.'}
 7. Return as model the model id you run on, from your own system prompt, and as effort the value of $CLAUDE_EFFORT, or "unknown" when it is unset.
 8. ${READ_USAGE} Put the result in usage, an object with available and windows.
-9. Run ${READ_HISTORY} and return each line it prints verbatim as historyLines, oldest first, or an empty list when it prints nothing. ${requested.includes('transcripts') ? `Run ${LAST_PENDING} | jq -c '.[]' and return each object it prints as pending, every field as printed and every object, never shortened or summarised, or an empty list when it prints nothing.` : 'Return an empty pending list.'} Return the lines of ${WEEKS_FILE} verbatim as weekLines, oldest first, or an empty list when the file does not exist.
-10. Run ${BACKLOG_INDEX} and return its output as backlog, parsed, every field as jq prints it, never shortened or summarised. When the file does not exist, return valid true and empty lists; when jq fails on it, return valid false and empty lists.
+9. Run ${READ_HISTORY} > ${LISTS_DIR}/history.jsonl. ${requested.includes('transcripts') ? `Run ${LAST_PENDING} | jq -c '.[]' > ${LISTS_DIR}/pending.jsonl.` : 'Leave the pending file empty.'} Run cat ${WEEKS_FILE} > ${LISTS_DIR}/weeks.jsonl 2>/dev/null.
+10. Run this, which writes the items of the backlog to ${LISTS_DIR}/backlog.jsonl, and return backlogValid true when it prints valid and false when it prints invalid:
+${BACKLOG_TO_FILE}
 11. ${requested.includes('rules') ? 'Return as ruleSections the headings of ~/.claude/CLAUDE.md that start with "## ", without the "## ", in file order.' : 'Return an empty ruleSections list.'}
 12. ${requested.includes('projects') ? `Find the repositories the user worked in: for each project folder holding one of the files ${FIND_MAIN} prints whose last user or assistant record is after lookbackFrom, read the cwd fields of those transcripts with jq -r 'select(.cwd) | .cwd' FILE | sort -u. Keep a cwd that is inside a git work tree, and map it to its main checkout, the parent of git -C <cwd> rev-parse --path-format=absolute --git-common-dir. Leave out ~/.claude and everything below it, and any path containing scratch-workspaces. Return each main checkout once, as a ~ path in path, with the project directory names that led to it in projectDirs, and as owner the owner part of the URL git -C <path> remote get-url origin prints, such as octocat for https://github.com/octocat/app.git, or an empty string when it has no origin.` : 'Return an empty repos list.'}
 13. ${requested.includes('prs') ? 'List the open pull requests the user authored: gh search prs --author @me --state open --limit 100 --json url,title,repository,number,isDraft,updatedAt. Keep one only when it was updated in the last 14 days or its repository is the origin or upstream remote of a checkout under ~/Projects (git -C <checkout> remote -v), since old contributions elsewhere are not the user\'s current work. Return each with repo as its repository nameWithOwner. Return an empty list when gh fails.' : 'Return an empty prs list.'}
 14. ${requested.includes('upstreams') ? `Read ${UPSTREAMS_FILE} if it exists. Each non-empty line not starting with # names an upstream, a ~ path to its checkout or owner/repo on GitHub, optionally followed by /path to a folder inside it, then after whitespace the projects derived from it as ~ paths to their checkouts, separated by commas, then optionally a note after whitespace. Return each as upstream, derived and note, the note empty when there is none, and leave out a derived path that is not a git checkout. Return an empty list when the file is missing.` : 'Return an empty upstreams list.'}
 15. ${requested.includes('local') ? 'Run ~/.claude/skills/local-dream/local-dream.sh waiting and return the number it prints as localWaiting, or 0 when the script is missing or prints no number.' : 'Return 0 as localWaiting.'}
-16. Run ${WORK_SH} owners and return each line it prints as workOwners, or an empty list when it prints nothing. Run ${WORK_SH} dirs > ${WORK_DIRS_FILE} (expand ~). When workOwners is not empty, pass the path of every transcript of sessions and every object of pending to ${WORK_SH} held, as in printf '%s\\n' <paths> | tr '\\n' '\\0' | xargs -0 ${WORK_SH} held, and move each transcript or object whose path it prints into workSessions, keeping an object of pending as it came, from field included; otherwise return workSessions empty. Run ${LAST_WORK_PENDING} | jq -c '.[]' and return each object it prints, verbatim, as workPending, or an empty list when it prints nothing.
+16. Run ${WORK_SH} owners and return each line it prints as workOwners, or an empty list when it prints nothing. Run ${WORK_SH} dirs > ${WORK_DIRS_FILE} (expand ~). When workOwners is not empty, run this, which moves each transcript of the sessions and pending files that ${WORK_SH} held prints into ${LISTS_DIR}/work-sessions.jsonl, an object of pending as it came, from field included:
+${WORK_TO_FILE}
+Run ${LAST_WORK_PENDING} | jq -c '.[]' > ${LISTS_DIR}/work-pending.jsonl.
+17. Last, run ${LIST_SIZES} and return each line it prints in lists, as name, lines and bytes, the last two as numbers.
 ${GROUND}`, { label: 'scout', schema: SCOUT })
 
 if (!scout) {
@@ -709,6 +749,22 @@ if (!isRunId(scout.runId)) {
   if (scout.machine && scout.now) await clearMarker(String(scout.machine).replace(/[^A-Za-z0-9._-]/g, ''), String(scout.now).replace(/[^0-9TZ:.-]/g, ''))
   return { error: `Nothing ran. The scout took no run id in ${OUT}, where a run makes the folder of its id before any other step, so this run would have written under a name it does not hold. It stopped after its scout.` }
 }
+const listsRead = await parallel(LIST_NAMES.map(n => () => readList(n, scout.lists)))
+const list = {}
+LIST_NAMES.forEach((n, i) => { list[n] = listsRead[i] || { lines: [], complete: false } })
+const shortLists = LIST_NAMES.filter(n => !list[n].complete)
+if (shortLists.length) log(`Read back only part of the scout's ${shortLists.join(', ')} list from ${LISTS_DIR}`)
+const listObjects = n => list[n].lines.map(l => JSON.parse(l)).filter(o => o && typeof o === 'object')
+scout.sessions = listObjects('sessions')
+scout.pending = listObjects('pending')
+scout.historyLines = list.history.lines
+scout.weekLines = list.weeks.lines
+scout.workSessions = listObjects('work-sessions')
+scout.workPending = listObjects('work-pending')
+const backlogItems = listObjects('backlog')
+const backlogOf = name => backlogItems.filter(b => b.list === name && b.item && typeof b.item === 'object').map(b => b.item)
+// A backlog read only in part counts as unreadable, so the run writes its own beside it and leaves the file as it is.
+scout.backlog = { valid: scout.backlogValid === true && list.backlog.complete, open: backlogOf('open'), closed: backlogOf('closed'), unchecked: backlogOf('unchecked') }
 // Two machines with a plan each can share this folder: the runs of both are on record, and a run estimates from its own machine's. A row from before the machine was recorded counts as this machine's.
 const MACHINE = String(scout.machine || '').replace(/[^A-Za-z0-9._-]/g, '')
 const mine = r => !r.machine || !MACHINE || r.machine === MACHINE

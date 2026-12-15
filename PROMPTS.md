@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Open each background run's name with its estimate
+## dream: the scout writes its long lists to files
 
 2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: The dream workflow is running in the background and shows in the tasks pane. Local dreaming did not start, since it runs on macOS only.
+
+**2.** [a question about plan usage left out]
+
+**3.** [a question about what this machine can read left out]
+
+Reply: The dream run failed at its first step, the scout, after 21 minutes. Nothing after the scout ran: no transcripts were read, no proposals made, no report written.
+
+**4.** (answer to: shall I change the dream workflow so the scout saves its long lists to a file and returns only the file paths?)
+> Yes, change it
+
+## Open each background run's name with its estimate
+
+2026-12-15, commit [e445d66](https://github.com/zululima/setup/commit/e445d66e3cf629006f2fd6e7322c053cf6fa773a), model claude-opus-5-5, effort xhigh.
 
 **1.** to 5.
 > [asks about a downstream project left out]
