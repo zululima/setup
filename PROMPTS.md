@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Measure a dream run's length on earlier runs of its mode
+## Skip local-dream.sh status's estimate on machines without macOS
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I make local-dream.sh status skip its estimate on    Linux, the way start does?)
+> Yes, fix it
+
+## Measure a dream run's length on earlier runs of its mode
+
+2026-12-16, commit [3414e2f](https://github.com/zululima/setup/commit/3414e2f75443fdb9828f853591f5d1bd8f4d134b), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 

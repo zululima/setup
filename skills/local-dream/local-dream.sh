@@ -492,7 +492,11 @@ cmd_status() {
     echo 'awake: not dreaming'
   fi
   echo "on battery: $(cat "$base/battery" 2> /dev/null || echo pause)"
-  echo "estimate: $(estimate)"
+  if [ "$(uname)" = Darwin ]; then
+    echo "estimate: $(estimate)"
+  else
+    echo 'estimate: skipped, local dreaming runs on macOS only'
+  fi
   echo "waiting for a dream run: $(backlog) findings, the strongest $backlog_max kept"
 }
 
