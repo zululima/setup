@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Move the read-aloud rule from a skill to an on-demand rule
+## vpn-check: give the CachyOS desktop's check beside the Mac's
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+## Move the read-aloud rule from a skill to an on-demand rule
+
+2026-12-16, commit [57d9c43](https://github.com/zululima/setup/commit/57d9c435666abc988f610baa7c9c6b670ccbffbf), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

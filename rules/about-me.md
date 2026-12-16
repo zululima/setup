@@ -130,7 +130,7 @@
   reading [2026-11-17], after a reply called a network with gateway 192.168.218.1 home Wi-Fi.
 - Proton VPN is usually off on the M5 Air and the CachyOS desktop: "i dont use vpn usually anymore
   on desktop nor laptop only when needed specifically to hide ip" [2026-11-07]. Claude's reading: a
-  step names the VPN only when `scutil --nc list` shows it connected.
+  step names the VPN only when the check in the `vpn-check` skill shows it connected.
 - Sleep stays disabled on the M5 Air: "no no i wont put sleep back on i need disable sleep for
   claude to wrok constantely. fix this somehow else" [2026-11-20], said after a gm reply proposed
   `sudo pmset -a disablesleep 0` against an overnight battery drain. Claude's reading: a fix for
