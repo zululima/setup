@@ -1242,8 +1242,8 @@ function measure(until) {
   })
 }
 
-function settle() {
-  if (usage && !measuring && completionsSinceRead && (completionsSinceRead >= MEASURE_EVERY || stalled || !inFlight.length)) measure()
+function settle(force) {
+  if (usage && !measuring && (force || (completionsSinceRead && (completionsSinceRead >= MEASURE_EVERY || stalled || !inFlight.length)))) measure()
   pump()
 }
 
@@ -1254,16 +1254,18 @@ function submit(t) {
   })
 }
 
-// Merges and listings run outside the pool, since every later step waits on them.
+// Merges and listings run outside the pool, since every later step waits on them. A step given no kind is no unit of work: the limits are read as it ends, so the work that finishes next is not measured with what its cheap agents cost. Not while a merge still runs, whose cost would go to that reading if it ended during it.
 async function outside(kind, run) {
   outsideRunning++
   try {
     return await run()
   } finally {
     outsideRunning--
-    doneUnits[kind] = (doneUnits[kind] || 0) + 1
-    completionsSinceRead++
-    settle()
+    if (kind) {
+      doneUnits[kind] = (doneUnits[kind] || 0) + 1
+      completionsSinceRead++
+    }
+    settle(!kind && !outsideRunning)
   }
 }
 
@@ -2060,7 +2062,7 @@ function verifyTier(n, proposals) {
 }
 
 const olderListed = (DEEP || only.includes('subagents'))
-  ? outside('merge', async () => {
+  ? outside(null, async () => {
     const sizes = await dreamAgent(`List two sets of Claude Code transcripts in files in ${LISTS_DIR}, with the commands below, which the run reads back itself: never print one of those files whole, and never type a list into a command or your answer. First run mkdir -p ${LISTS_DIR}. The first two commands read every transcript changed in their window, so give each Bash call a timeout of 600000 ms.
 1. older: ${DEEP ? `run this, which writes the main session transcripts whose last user or assistant record is after ${findTime(deepFrom)} and not after ${findTime(deepEnd)} to ${LISTS_DIR}/older.jsonl and prints how many it wrote:
 ${sessionsToFile(findTime(deepFrom), 'older', findTime(deepEnd))}` : `run : > ${LISTS_DIR}/older.jsonl`}

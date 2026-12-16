@@ -115,6 +115,11 @@ const scenarios = [
     ['last use before the reset', st => st.lastUse < Date.parse('2026-11-20T05:00:00Z')],
     noHits,
   ]],
+  ['eve on that plan with no older transcripts to list', { ...nov19pro, older: 0 }, [
+    ['counts the lister as no merge', st => ((recorded(st).ledger || {}).merge || {})['5-hour limit']?.units === st.started.filter(s => s.label.startsWith('merge ')).length],
+    ['starts work in each of the three 5-hour windows left before the reset', st => workWindows(st).size === 3],
+    noHits,
+  ]],
   ['eve on that plan a week later, the ledger of the first run half of what the work costs', { ...nov19pro, five: 0, fiveReset: '2026-11-26T12:00:00Z', weekReset: '2026-11-27T05:00:00Z', now: '2026-11-26T14:30:00Z', since: '2026-11-19T13:56:00Z', history: [proLedger(0.5)] }, [
     ['waits for a 5-hour reset', st => waited(st)],
     ['starts work in three 5-hour windows', st => workWindows(st).size === 3],

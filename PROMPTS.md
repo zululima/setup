@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Fix the dream review's backlog read and the dream simulation
+## Book the dream run's older-transcripts lister as no unit of work
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: shall I fix how a dream run books the cost of its older-transcripts lister?)
+> Yes, fix it
+
+Reply: The 5-hour limit is on pace for 109% at its 23:20 reset, so the lister fix waits for your pick of model. Its brief is written and nothing is changed yet.
+
+**6.** (answer to: shall the subagent for the lister fix run on Fable 5.2 at high effort or on Opus 5.5 at xhigh effort?)
+> Fable 5.2 high
+
+## Fix the dream review's backlog read and the dream simulation
+
+2026-12-16, commit [e2663e9](https://github.com/zululima/setup/commit/e2663e9d1cf97f47b942ce21b2949d92de9d2bec), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: shall I fix the two dream workflow faults here?)
 > Yes, fix them
