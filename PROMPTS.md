@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Credit no single step when several could be the fix
+## slack-draft: check whether a message is already answered
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> [a person] kertoi jo tuosta. eikö tuo ole siis backend ongelma
+
+## Credit no single step when several could be the fix
+
+2026-12-16, commit [69f7e46](https://github.com/zululima/setup/commit/69f7e4694a28ec22316a03851fc6096e3be50eb9), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > [a question why a TV streamer did not show up in a phone app left out]

@@ -10,6 +10,12 @@ and sends. The CLAUDE.md rule on reading every source before drafting still hold
 prompts about drafts for the same app or recipient carry over a format settled in another session,
 such as a line width.
 
+A draft that answers a message first checks whether someone already answered it: it reads the whole
+thread and the channel or DM itself from the message on, since people answer outside the thread and
+in other words than the question's, such as screen capture for screenshot, and a search by the
+question's words misses that. When an answer there settles the question, no draft is made: the
+reply names who answered, when and what they said, and what the session's own finding adds to it.
+
 A draft that links a guide, a page or a document says only what the link does not: that it exists
 or changed, and what the reader should do with it. A step, a sign-in, a person to ask or an address
 that the linked page already gives stays out of the draft, and so does a list of what the page
