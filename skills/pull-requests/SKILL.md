@@ -487,6 +487,11 @@ GitHub.
   none, the next-step box asks public or private before `gh repo create`, and says so when the owner
   is an organisation whose `members_can_change_repo_visibility`, as `gh api orgs/<org>` gives it, is
   false: there only an owner can change it later.
+- A repository a session creates, forks or renames for the user takes a name with no capital
+  letters, its words joined by dashes as in the user's own repositories, such as
+  `steam-shader-tray`. A fork takes such a name in place of its parent's, with `gh repo fork
+  --fork-name <name>`. Files inside keep the names their tools and readers expect, such as
+  `README.md` and `LICENSE`.
 - The user's own repositories on GitHub turn off Releases, Packages and Deployments in the About
   dialog in Claude in Chrome, each one the repository has none of, and carry a few short topics, a
   word each where one does, that fit one line of the sidebar. The description is as short as it

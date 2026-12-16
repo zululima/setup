@@ -6,9 +6,32 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refresh the evals after the 16 Dec dream review
+## Lowercase repo names; check before calling a fact unchecked
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**19.**
+> [an ask about a stick dead zone and the game's resolution left out]
+> i assume our mod checks [a family member's] hz rates and halves them
+> to close 30
+
+Reply: The dead zone fix is not inverted. [The rest, on a game's resolution and frame cap, left out.]
+
+**24.**
+> i cant just publish them to github?
+
+**25.**
+> also I haven't checked whether this screen offers 120 Hz, and the
+> switch has never run on a real Windows screen.??? always check these
+
+Reply: Yes, you can. The mod is under the MIT license, which lets anyone publish a changed copy as long as the original copyright notice and license text go with it.
+
+**26.**
+> never capital letters in github repos
+
+## Refresh the evals after the 16 Dec dream review
+
+2026-12-16, commit [296a705](https://github.com/zululima/setup/commit/296a705a7c60311bcf4207619c6f479488dd6b20), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
