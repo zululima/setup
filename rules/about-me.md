@@ -93,14 +93,6 @@
   in python? why? shouldnt it be shell script if its build?". Since the user sees code only
   through a reply's words, a reply names each file by what its header or the project's docs say it
   does, never by a category it guessed.
-- No Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after a
-  session wrote a game mod's helpers for a Linux console in Python, then "oof literally anything
-  but python its heavy, dynamicly typed and interpreted" [2026-12-14], which picked moving all of
-  that mod's Python, its picture and install tools too. Claude's reading: a program a session
-  writes for the user to keep, such as a service, a command-line tool, a helper on a device or a
-  script a project's docs tell people to run, is written in Rust or another compiled, statically
-  typed language, and a step that only runs other tools may be shell; one-liners and commands a
-  session runs once are no such program.
 - No dictation: "i will not to do dictation its slow and i cant do that i work with other people
   around me" [2026-11-23], said after a reply ranked push-to-talk dictation among the ideas worth
   building. Claude's reading: no reply suggests dictation, voice input or a tool built on them.
@@ -127,19 +119,13 @@
   stranger, as plain words and warned of street scams, while a used-computer shop whose name sounds
   like those words stood in its own map results. Claude's reading: a name the user only heard, even
   one made of dictionary words, is also matched by its sounds against the names the session's
-  searches return, and a match leads the reply.
-- A download a task needs runs with no ask first, whatever its size: "yes always download stuff
-  as needed dont ask things like that" [2026-11-25], said after a reply asked whether to pull a
-  669 MB Playwright image. Before a download of over 1 GB, run `netstat -rn -f inet | grep
-  '^default'`, so the reply can name the network it ran over: a default route through 172.20.10.1
-  is the iPhone XR hotspot, which runs on mobile data and slowed pulls to about 1 MB/s. `route -n
-  get default` cannot show it: with Proton VPN on, it names only the utun tunnel. The check dates
-  from 2026-10-23, after a session pulled about 8.6 GB of models over the hotspot, and asked first
-  until 2026-11-25; that the newer words drop the ask over the hotspot too is Claude's reading.
-  A reply names the network a download
-  runs over only when its gateway matches one a source records, such as home Wi-Fi's 192.168.0.1
-  in `~/.claude/about-me/profile.md`, and otherwise gives the gateway as not identified: Claude's
-  reading [2026-11-17], after a reply called a network with gateway 192.168.218.1 home Wi-Fi.
+  searches return, and a match leads the reply. "its the [an association's name]
+  github.com/kaikille" [2026-12-14], said after a session read "kaikille github org", the answer
+  to which GitHub Pages address a page gets, as the Finnish word for "for all" and proposed a new
+  organisation, while `~/.claude/about-me/profile.md` named that association. Claude's reading:
+  a word in an answer that fits none of the options asked is first grepped in the background
+  files and looked up on the service named beside it, such as GitHub's organisations, as a name
+  of the user's own, before it is read as a plain word.
 - Proton VPN is usually off on the M5 Air and the CachyOS desktop: "i dont use vpn usually anymore
   on desktop nor laptop only when needed specifically to hide ip" [2026-11-07]. Claude's reading: a
   step names the VPN only when the check in the `vpn-check` skill shows it connected.
@@ -160,27 +146,6 @@
   1Password, which a note of 2026-11-22 had named for [a relative]'s RustDesk. Claude's reading: a step
   that saves or fetches a personal password, PIN or code names Proton Pass, and only one for
   the employer names 1Password.
-- A test whose result only the user can observe runs only after the user says they are ready for it:
-  "whenever you need i/o evalution from me assume always that im afk so ask before doing tests like
-  these that you need my evaluation from" [2026-11-28], said after a session sent rumble tests to a
-  DualSense and asked each time afterwards whether it buzzed. Claude's reading: such a test, such as
-  a buzz to feel, a sound to hear, a light to see or a game or app to watch or play, is asked about
-  in the next-step box with what to watch for, and starts on the yes; a test whose result a log, a
-  file or a screen capture shows runs without asking.
-  Claude's own correction, 2026-12-06: a session asked the user twice to press mouse buttons in CS2
-  for a recorder that then crashed, once on an event field python-xlib leaves unparsed and once on
-  an edit never run. Before the ask, and again after every edit, the tool a test with the user's input
-  depends on runs end to end with each event path firing at least once, such as by a click the
-  session waits for over the window under test.
-- A microphone of the user's comes on only after the user says yes to it: "Yes, add the rule"
-  [2026-12-07], the answer to "Should sessions ask you before they turn on the Mac's microphone?",
-  asked after a session testing a voice call joined a room from an app on the Mac in the middle of a
-  turn and the menu bar's orange microphone lit up while the user was chatting elsewhere. Claude's
-  reading: a step that turns on a microphone on any of the user's devices, such as joining a call or
-  voice room, starting a recording or running a speech test, is asked about first in the next-step
-  box, also inside a task the user already said go to and in a test whose result a log shows. The
-  question names the app, what the microphone is for and how long it stays on or how many joins it
-  covers, the yes covers only that, and the reply after it says whether the microphone is off again.
 
 Background on identity, family, health, money, education, work, projects, devices and interests is
 in `~/.claude/about-me/profile.md`, which no session loads on its own. Read it when a request is

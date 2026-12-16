@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## settings: deny the Claude Docs and Claude Data connectors
+## Move four situational rules to on-demand files, budget rules/ too
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+Reply: You now have 11 of the 13 proposals from the 16 Dec dream report applied and pushed in ~/Projects/setup, with the evals refreshed in 296a705. p2 (deny Claude Docs and Claude Data) and p6 (move four about-me.md rules, raise the budget) wait for your answer, p2 first.
+
+**2.** (answer to: shall I add p2, the deny of the Claude Docs and Claude Data connectors?) Quoted under [a1b5bc4](https://github.com/zululima/setup/commit/a1b5bc4915ed4a2d4f00dd47963139abc5876baa).
+
+Reply: p2 is added and pushed in a1b5bc4: Claude Docs and Claude Data are denied and the docs skill is off. 12 of the 13 proposals are now in; p6 waits for your answer, and its script runs clean against today's files.
+
+**3.** (answer to: shall I add p6, moving four about-me.md rules out and budgeting rules/ at 84,000 bytes?)
+> a, yes add it
+
+## settings: deny the Claude Docs and Claude Data connectors
+
+2026-12-16, commit [a1b5bc4](https://github.com/zululima/setup/commit/a1b5bc4915ed4a2d4f00dd47963139abc5876baa), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

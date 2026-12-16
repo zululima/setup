@@ -167,15 +167,17 @@
   away, [`code-signing.md`](../on-demand/code-signing.md) for the certificate my tools are signed
   with, [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
   [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
-  [`estimates.md`](../on-demand/estimates.md) for estimates of my own work,
+  [`downloads.md`](../on-demand/downloads.md) for downloads, which run without asking and name the
+  network they ran over, [`estimates.md`](../on-demand/estimates.md) for estimates of my own work,
   [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training run through a queue,
   which the session that queued it waits for as a background task,
   [`finnish-terms.md`](../on-demand/finnish-terms.md), my glossary of Finnish words for terms from
   English, [`heavy-local-work.md`](../on-demand/heavy-local-work.md) for model work on my Mac, which
   runs lid open or shut and says how much memory and time it takes,
   [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures and shortcuts from [my
-  iPhone](iphone.md), [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux
-  desktop that share `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working
+  iPhone](iphone.md), [`microphone.md`](../on-demand/microphone.md) for my microphones, which come
+  on only once I say yes, [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the
+  Linux desktop that share `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working
   hours.
 - [`rules/causes.md`](../rules/causes.md): before Claude names the cause of a change, such as a
   battery drain or an error that started on some day, it compares the same measure at a time without
@@ -183,12 +185,11 @@
   guess. Claude Code reads every file in `~/.claude/rules/` in each session.
 - [`rules/about-me.md`](../rules/about-me.md): how I want answers, with the corrections behind each
   in my own words: the shell of each machine, answers for Finland in metric units, copy-ready
-  blocks, tables and numbered sources, one-liners I can type, and tests that need my eyes or ears
-  asked about first. [`rules/known-abbreviations.md`](../rules/known-abbreviations.md) lists the
-  abbreviations Claude may leave unexplained, and
-  [`rules/machine-setups.md`](../rules/machine-setups.md) points to the private files about my
-  machines, family and car. My pronouns and the names of people and organisations sit in private
-  files beside them.
+  blocks, tables and numbered sources, and one-liners I can type.
+  [`rules/known-abbreviations.md`](../rules/known-abbreviations.md) lists the abbreviations Claude
+  may leave unexplained, and [`rules/machine-setups.md`](../rules/machine-setups.md) points to the
+  private files about my machines, family and car. My pronouns and the names of people and
+  organisations sit in private files beside them.
 - [`claude-md-changed.sh`](../hooks/claude-md-changed.sh): tells a running session when the rules,
   or the skill for pull requests, commit messages or models, were changed in another window.
 - [`permission-mode-changed.sh`](../hooks/permission-mode-changed.sh): tells a running session when
@@ -556,9 +557,9 @@
 - [`sync.sh`](../sync.sh): keeps this copy and my own `~/.claude` the same, and checks that nothing
   private gets published. It also stops on a shell script with a syntax error, a file this list
   leaves out, or a line in `CLAUDE.md`, the pull request skill, the README or these docs wider than
-  100 characters, and commits no `CLAUDE.md` over the byte count in `claude-md-budget.txt` until I
-  cut something or raise the count, nor an on-demand rule too long for `on-demand.sh` to add whole.
-  `--install` copies everything onto a new computer.
+  100 characters, and commits no `CLAUDE.md` or file of `rules/` while the two together pass the
+  byte count in `claude-md-budget.txt` until I cut something or raise the count, nor an on-demand
+  rule too long for `on-demand.sh` to add whole. `--install` copies everything onto a new computer.
 - [`own-hunks.sh`](../hooks/own-hunks.sh): notes which changes each Claude window makes to the files
   published here, leaving out what other windows changed meanwhile, so `sync.sh --commit` publishes
   only the changes of the window that runs it. It waits for another window when its own change edits

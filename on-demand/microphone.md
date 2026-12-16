@@ -1,0 +1,23 @@
+---
+trigger: tool :: ^Bash$ :: avfoundation|arecord|parecord|pw-record|pw-cat[^|;&]*--record|(^|[^[:alnum:]_.-])rec[[:space:]]|ffmpeg[^|;&]*-f[[:space:]]+(pulse|alsa|pipewire)|(press|presslike|pressin)[[:space:]][^|;&]*(join|unmute|record|microphone) :: block
+trigger: tool :: ^mcp__.*__(find|computer|type|click|left_click|form_input)$ :: "(query|text)":"[^"]*(join|unmute|microphone|mikrofoni|liity) :: block
+trigger: prompt :: (^|[^[:alpha:]])(mic|mics|mikki|mikrofoni|microphone|voice|huddle|puhelu|puhelun|puheluun|recording|nauhoita|nauhoitus|speech|whisper)([^[:alpha:]]|$)|(voice|video|audio|group|zoom|teams|discord|slack) ?calls?|google meet|meet\.google
+---
+
+# Microphones
+
+- A microphone of the user's comes on only after the user says yes to it: "Yes, add the rule"
+  [2026-12-07], the answer to "Should sessions ask you before they turn on the Mac's microphone?",
+  asked after a session testing a voice call joined a room from an app on the Mac in the middle of a
+  turn and the menu bar's orange microphone lit up while the user was chatting elsewhere. Claude's
+  reading: a step that turns on a microphone on any of the user's devices, such as joining a call or
+  voice room, starting a recording or running a speech test, is asked about first in the next-step
+  box, also inside a task the user already said go to and in a test whose result a log shows. The
+  question names the app, what the microphone is for and how long it stays on or how many joins it
+  covers, the yes covers only that, and the reply after it says whether the microphone is off again.
+  Claude's own correction, 2026-12-08: a session named about 5 minutes for a voice room test on
+  the Mac and left the room after 11, because it ended its turn with steps for the user and the
+  microphone stayed on until the user answered. A microphone that is on when a turn ends is off
+  again by the time the question named: the turn that ends starts a background wait of that
+  length, which wakes the session to leave the room or stop the recording, whatever the user has
+  done by then, and a test that needs longer asks again.

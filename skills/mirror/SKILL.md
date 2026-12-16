@@ -119,18 +119,21 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   hook that watches `CLAUDE.md` counts the change as the session's own edit. It fills greedily each
   paragraph that differs from the checkout's last commit, in `~/.claude` and in the checkout, from
   the line before the first change, and leaves the other paragraphs as they are.
-- `sync.sh` holds `CLAUDE.md` to the byte count in the checkout's `claude-md-budget.txt`: over it, a
-  run lists the file's sections by size and `--commit` refuses `CLAUDE.md`. The session then makes
-  room itself, in the same turn and without asking: it moves a block at least as large as the
-  overage, unchanged, into the skill whose description loads it wherever the block applies, or cuts
-  sentences such a skill already states, and the reply names each block moved or cut and where it
-  went. No sentence that stood in the file before the session's edit is reworded shorter or dropped
-  to fit the budget, in the bullet that edit changes too, unless such a skill states it. Raising the
-  budget is the user's call alone, so a session that finds nothing to move or cut takes its own edit
-  back out of `CLAUDE.md` before it asks, and no uncommitted hunk waits on the answer. After a move,
-  a cut or any other change that shrinks the file, write its new size rounded up to the next 1,000
-  into `claude-md-budget.txt` and commit that file with the rest, so the budget falls with every cut
-  and rises only on the user's yes.
+- `sync.sh` holds `CLAUDE.md` and the files of `~/.claude/rules/`, which load into every session
+  too, together to the byte count in the checkout's `claude-md-budget.txt`: over it, a run lists the
+  sections of `CLAUDE.md` and those files by size, and `--commit` refuses `CLAUDE.md` and each file
+  of `rules/`. The session then makes room itself, in the same turn and without asking: it moves a
+  block at least as large as the overage, unchanged, into the skill whose description loads it
+  wherever the block applies, or into a file of `~/.claude/on-demand/` whose triggers fire there
+  when the block matters only around one tool, command, kind of prompt or kind of session, or cuts
+  sentences such a skill or file already states, and the reply names each block moved or cut and
+  where it went. No sentence that stood in those files before the session's edit is reworded shorter
+  or dropped to fit the budget, in the bullet that edit changes too, unless such a skill or file
+  states it. Raising the budget is the user's call alone, so a session that finds nothing to move or
+  cut takes its own edit back out before it asks, and no uncommitted hunk waits on the answer. After
+  a move, a cut or any other change that shrinks them, write their new total rounded up to the next
+  1,000 into `claude-md-budget.txt` and commit that file with the rest, so the budget falls with
+  every cut and rises only on the user's yes.
 - `sync.sh --commit <file> <path>...` commits the named paths and pushes them to the default branch,
   then every mirror below. It refuses a run that names no path, or no path with a change, and before
   anything else a message without the prompts heading the `commit-messages` skill gives. No PR: the

@@ -66,9 +66,11 @@
 # folder's, and no prose line of CLAUDE.md, README.md, docs/ or the
 # pull-requests skill may pass 100 columns, leaving out front matter, code
 # blocks, tables and the evals block; reflow.sh rewraps the paragraphs an edit
-# touched. A CLAUDE.md larger than the byte count in claude-md-budget.txt gets
-# its sections listed by size, and fails the check when --commit names it. A
-# file of on-demand/ longer than the 9600 characters that hooks/on-demand.sh
+# touched. When CLAUDE.md and the files of rules/ in the configuration
+# directory, which load into every session too, together pass the byte count in
+# claude-md-budget.txt, the sections of CLAUDE.md and those files get listed by
+# size, and the check fails when --commit names CLAUDE.md or a file of rules/.
+# A file of on-demand/ longer than the 9600 characters that hooks/on-demand.sh
 # puts in the context, which then only names it for a Read, gets its length
 # listed and fails the same way. A failed check, like a scan hit, stops the
 # mirror copy and the commit.
@@ -259,6 +261,7 @@ mirrored=(
   on-demand/cv-review.md
   on-demand/data-checks.md
   on-demand/device-specs.md
+  on-demand/downloads.md
   on-demand/drafts.md
   on-demand/estimates.md
   on-demand/fine-tune-queue.md
@@ -269,6 +272,7 @@ mirrored=(
   on-demand/in-place-edits.md
   on-demand/iphone-photos.md
   on-demand/local-stacks.md
+  on-demand/microphone.md
   on-demand/next-step-box.md
   on-demand/no-folder.md
   on-demand/notifications.md
@@ -1091,15 +1095,24 @@ done
 if [ -f claude-md-budget.txt ]; then
   claude_md="$(check_copy CLAUDE.md)"
   claude_md_size="$(wc -c < "${claude_md:-CLAUDE.md}" | tr -d ' ')"
+  always_size="$claude_md_size"
+  for rule in "$source_dir"/rules/*.md; do
+    if [ -f "$rule" ]; then always_size=$((always_size + $(wc -c < "$rule"))); fi
+  done
   claude_md_budget="$(tr -d ' \n' < claude-md-budget.txt)"
-  if [ "$claude_md_size" -gt "$claude_md_budget" ]; then
-    printf 'sync: CLAUDE.md is %s bytes, %s over claude-md-budget.txt, by section:\n' \
-      "$claude_md_size" "$((claude_md_size - claude_md_budget))" >&2
-    LC_ALL=C awk '/^## / { name = $0 } name != "" { size[name] += length($0) + 1 }
-      END { for (s in size) printf "  %6d %s\n", size[s], s }' "${claude_md:-CLAUDE.md}" | sort -rn >&2
-    echo "sync: --commit refuses CLAUDE.md until it fits, the mirror skill says how to make room" >&2
+  if [ "$always_size" -gt "$claude_md_budget" ]; then
+    printf 'sync: CLAUDE.md and rules/ are %s bytes, %s over claude-md-budget.txt, by part:\n' \
+      "$always_size" "$((always_size - claude_md_budget))" >&2
+    {
+      LC_ALL=C awk '/^## / { name = $0 } name != "" { size[name] += length($0) + 1 }
+        END { for (s in size) printf "  %6d %s\n", size[s], s }' "${claude_md:-CLAUDE.md}"
+      for rule in "$source_dir"/rules/*.md; do
+        if [ -f "$rule" ]; then printf '  %6d rules/%s\n' "$(($(wc -c < "$rule")))" "${rule##*/}"; fi
+      done
+    } | sort -rn >&2
+    echo "sync: --commit refuses CLAUDE.md and rules/ until they fit, the mirror skill says how to make room" >&2
     case " ${public_paths[*]+${public_paths[*]}} " in
-      *" . "* | *" CLAUDE.md "* | *" ./CLAUDE.md "*) failed=1 ;;
+      *" . "* | *" CLAUDE.md "* | *" ./CLAUDE.md "* | *" rules"* | *" ./rules"*) failed=1 ;;
     esac
   fi
 fi

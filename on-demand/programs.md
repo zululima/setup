@@ -6,6 +6,8 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
 trigger: tool :: ^PushNotification$ :: . :: context
 trigger: tool :: ^Bash$ :: mkdir[^|;&"]*Projects/|git([[:space:]]+-C[[:space:]]+[^[:space:]"]+)?[[:space:]]+init([[:space:]"]|$) :: context
 trigger: prompt :: myhelp|notif|ilmoitu|launchagent|systemd
+trigger: tool :: ^Write$ :: "file_path":"[^"]*\.py" :: context
+trigger: prompt :: python
 trigger: prompt :: new tool|uusi (työkalu|sovellus)|(make|build|create|write|tee|tehdä|rakenna|koodaa)[^.?!]{0,30}(tool|app|script|extension|työkalu|sovellus|skripti|ohjelma|laajennus)
 ---
 
@@ -49,3 +51,11 @@ are in `~/.claude/about-me/programs.md`, a private file.
   no time. This is the exception to the rule in `~/.claude/CLAUDE.md` that no session waits in the
   background on a step the user takes by hand. The tool has no setting to keep a notification up:
   the phone keeps it on its lock screen until cleared.
+- No Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after a
+  session wrote a game mod's helpers for a Linux console in Python, then "oof literally anything
+  but python its heavy, dynamicly typed and interpreted" [2026-12-14], which picked moving all of
+  that mod's Python, its picture and install tools too. Claude's reading: a program a session
+  writes for the user to keep, such as a service, a command-line tool, a helper on a device or a
+  script a project's docs tell people to run, is written in Rust or another compiled, statically
+  typed language, and a step that only runs other tools may be shell; one-liners and commands a
+  session runs once are no such program.

@@ -1,6 +1,7 @@
 ---
-trigger: tool :: ^Bash$ :: steam://|-applaunch|retroarch|dolphin|lutris|heroic|gamescope|pcsx2|ryujinx|cemu|duckstation|rumble|haptic|power_supply :: context
+trigger: tool :: ^Bash$ :: steam://|-applaunch|retroarch|dolphin|lutris|heroic|gamescope|pcsx2|ryujinx|cemu|duckstation|power_supply :: context
 trigger: prompt :: steam|dualsense|controller|ohjain|rumble|vibrat|haptic|(^|[^[:alpha:]])(game|games|peli|pelit)([^[:alpha:]]|$)
+trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])(afplay|paplay|aplay|pw-play)[[:space:]] :: block
 ---
 
 # Games and apps started for a test
@@ -16,6 +17,18 @@ trigger: prompt :: steam|dualsense|controller|ohjain|rumble|vibrat|haptic|(^|[^[
   `capacity_level` under `/sys/class/power_supply/` on Linux or a log that records it, and a test
   job of its own logs that level beside each result. A level reported low is the first cause the
   reply names, and the next test runs on fresh or charged batteries.
+- A test whose result only the user can observe runs only after the user says they are ready for it:
+  "whenever you need i/o evalution from me assume always that im afk so ask before doing tests like
+  these that you need my evaluation from" [2026-11-28], said after a session sent rumble tests to a
+  DualSense and asked each time afterwards whether it buzzed. Claude's reading: such a test, such as
+  a buzz to feel, a sound to hear, a light to see or a game or app to watch or play, is asked about
+  in the next-step box with what to watch for, and starts on the yes; a test whose result a log, a
+  file or a screen capture shows runs without asking.
+  Claude's own correction, 2026-12-06: a session asked the user twice to press mouse buttons in CS2
+  for a recorder that then crashed, once on an event field python-xlib leaves unparsed and once on
+  an edit never run. Before the ask, and again after every edit, the tool a test with the user's input
+  depends on runs end to end with each event path firing at least once, such as by a click the
+  session waits for over the window under test.
 
 # Resolutions under Proton
 
