@@ -184,9 +184,9 @@ GitHub.
   changed, in which commit, and that the thread is resolved, so the user can still answer it or open
   it again.
 - After a commit that answers review threads, read the PR body against each thread. A fix that
-  changes what a page shows gets the PR's video recorded again, and the summary sentence and the
-  list are rewritten when they no longer cover the PR. A fix nothing on screen shows needs no new
-  video.
+  changes what a page shows makes the PR's video due again, offered as Screenshots and recordings
+  says, and the summary sentence and the list are rewritten when they no longer cover the PR. A fix
+  nothing on screen shows needs no new video.
 
 ## How to verify
 
@@ -406,8 +406,11 @@ GitHub.
 ## Screenshots and recordings
 
 - A PR of the user's that changes what a web page shows gets a narrated video of the change, a draft
-  PR too, made with the installed skill that records story videos, as its `SKILL.md` says, in the
-  turn that opens the PR. It gets no before and after pairs, and the PR body holds no picture but
+  PR too, made with the installed skill that records story videos, as its `SKILL.md` says. The
+  session records it, a first time or again, only once the user has pressed the first button of a
+  next-step box question that offers that recording, the one Cmd+Enter presses, and never as a step
+  of other work: the turn that opens the PR, and each turn after a push that changes what the video
+  shows, offers it there. It gets no before and after pairs, and the PR body holds no picture but
   the video. A manual step given in chat gets a screenshot of the state it describes, so the reader
   sees what should happen before acting. Where no such skill is installed, or the change shows only
   where it cannot record, such as in a phone app, a recording comes only where motion is the point,
@@ -460,8 +463,9 @@ GitHub.
   that line holds the number and one short clause naming what the picture shows, the picture follows
   on its own line under it, indented to the step, and the step's text comes after the picture. Write
   the body back with `gh pr edit`.
-- Record the video again after every push that changes what it shows, the way the prompts block is
-  refreshed, so no reviewer judges a stale picture, its new URL in place of the old one.
+- Offer the video again, as the first bullet of this section says, after every push that changes
+  what it shows, the way the prompts block is refreshed, so no reviewer judges a stale picture, and
+  put the new recording's URL in place of the old one.
 
 ## Issues
 
