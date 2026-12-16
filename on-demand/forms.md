@@ -20,6 +20,10 @@ before filling a form, never ask the user for a detail it holds.
 - A checkout or sign-up for a personal purchase gets every other field from the background files,
   and its email fields stay empty for the alias the user makes for that shop, a step that names
   the tab and the fields.
+- A purchase is personal unless the user says it is for work or that the employer pays, also one
+  sent to the office. It goes in the user's own name as a private buyer: at the office, the
+  employer's name stands only on the second address line, and no saved recipient or account that
+  carries a company, a business ID or a VAT ID, such as a Y-tunnus or an ALV-tunniste, is picked.
 - A form that requires a gendered salutation and offers nothing neutral gets the one that file
   names. Where the form allows it, the session picks a neutral option or leaves the field empty,
   and the user's pronouns in every text a session writes stay as their background files state.
