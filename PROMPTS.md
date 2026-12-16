@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add an on-demand rule for in-place edits with perl and sed
+## shopping: place local models by their smallest published copy
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about an earlier report left out]
+
+**2.**
+> * 1 TB: adds nothing on the leaderboard. but doesnt that give me ergo
+
+## Add an on-demand rule for in-place edits with perl and sed
+
+2026-12-16, commit [7824d2d](https://github.com/zululima/setup/commit/7824d2d71681cf3add2c9814d1be078372f604af), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: a question about a test run in another project)
 > [an answer about a test run in another project, left out]
@@ -12287,7 +12297,7 @@ Stop, add it to dotclaude?)
 - sod: start of day
 - spdx: Software Package Data Exchange
 - ss: screenshot
-- tb: terabytes
+- TB: terabytes
 - tg: Telegram
 - tmp: the temporary directory, /tmp
 - tms: tai muuta sellaista, or the like
