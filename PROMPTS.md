@@ -6,9 +6,25 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Run KWin scripts past a taken D-Bus path
+## Load the estimates rule at questions about building something
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a question about playing a music service on a TV left out]
+
+**2.**
+> [a follow-up on the same left out]
+
+**3.**
+> [a question whether to build a small TV app left out]
+
+**4.**
+> [a question whether to build a phone or Mac app left out]
+
+## Run KWin scripts past a taken D-Bus path
+
+2026-12-16, commit [5830cf1](https://github.com/zululima/setup/commit/5830cf1a3555a9eda71a1f7b871c1e999769f234), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > chromea ei ole auki

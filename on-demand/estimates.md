@@ -1,5 +1,6 @@
 ---
 trigger: prompt :: (^|[^[:alpha:]])(how long|kauanko|kuinka kauan|estimate|estimates|arvio|arvioi|arvioida|työmäärä)([^[:alpha:]]|$)
+trigger: prompt :: (should|shall|could) (we|i) (build|make|write)|(build|make) (our|my) own|own version|(local|own|custom) ([[:alpha:]]+ )?(app|client|player|tool)|kannattaako (rakentaa|tehdä)|tehdäänkö oma|rakennetaanko
 trigger: reply-words :: estimate|estimates|estimated|arvio|arvion|arvioni :: 1
 ---
 
