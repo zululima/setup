@@ -144,7 +144,8 @@
   kind of session out of `CLAUDE.md`, so they cost nothing until they apply. Each file in
   `~/.claude/on-demand/` says in its first lines when it applies, and the hook adds it to the
   session the first time that happens, or holds a tool call once when the rule has to come before
-  it. The files here: [`background-runs.md`](../on-demand/background-runs.md),
+  it. The files here: [`app-automation.md`](../on-demand/app-automation.md),
+  [`background-runs.md`](../on-demand/background-runs.md),
   [`data-checks.md`](../on-demand/data-checks.md),
   [`device-specs.md`](../on-demand/device-specs.md), [`forms.md`](../on-demand/forms.md),
   [`games.md`](../on-demand/games.md), [`in-place-edits.md`](../on-demand/in-place-edits.md),

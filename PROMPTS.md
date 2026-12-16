@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## next-step-box: load on a Ctrl+Enter question, name the app's failure
+## Add on-demand rule for driving apps through accessibility
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> can i somehow hide that recently deleted from reminders
+
+Reply: Reminders on macOS 27.3 has no setting to hide Recently Deleted. The only ways to clear it are emptying it, which permanently deletes the 119 reminders in it, or waiting for each one to expire 30 days after it was deleted. Nothing has been deleted.
+
+**2.** (answer to: shall I empty Recently Deleted for good?)
+> yes, empty it
+
+## next-step-box: load on a Ctrl+Enter question, name the app's failure
+
+2026-12-16, commit [7fe8d44](https://github.com/zululima/setup/commit/7fe8d447879e4cec7063c1d591dd6d89cd5b61df), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > archive. also again no ctrl enter prompt
