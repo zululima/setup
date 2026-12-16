@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## shopping: name what beats a product called less than the best
+## shopping: look a named shop up as a page title before denying it
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [asks about camera parts, a car stereo and a fuel kit left out]
+> ilmasuutin [a car model], toyota-varaosat also i should get a quote
+> or where can i order this ilmasuutin for my [car]
+
+Reply: Claude said no shop called toyota-varaosat exists and pointed to a printable part instead.
+
+**3.**
+> [an ask about a charger left out] also lets send the toyota email
+> [an ask about a car stereo left out]
+
+## shopping: name what beats a product called less than the best
+
+2026-12-16, commit [692e7d8](https://github.com/zululima/setup/commit/692e7d8c729632121989d0d7156818b9b54ea669), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about camera parts left out] also are you sure this pioneer

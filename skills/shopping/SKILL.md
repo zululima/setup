@@ -21,6 +21,11 @@ description: Finding, comparing and buying products and parts in Finland: review
   of product, not only electronics chains and Hintaopas: search in Finnish by the trade's own
   product name, such as NFC-tunniste, accept a variant that does the job, such as NTAG216 for
   NTAG215, and name every shop checked before saying no Finnish shop has it.
+- A shop or site the user names for buying something, which no search finds as a company, may be a
+  page's title or a dealer's service, such as a brand dealer's parts page titled after the brand's
+  parts. Before a reply says no such shop exists, the session searches the name as a phrase and on
+  the sites of the brand's importer and dealers, and a page that carries the name is the one the
+  user meant.
 - A part for the user's car or a device fits by its attachment type: match the attachment the
   user's photos or vehicle data show against the maker's fitment data or a shop's attachment
   field, such as Motonet's Koukkukiinnitys, never against a line such as fits most arms, and name
