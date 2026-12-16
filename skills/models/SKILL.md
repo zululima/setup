@@ -237,9 +237,9 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   in the new window: its row's, or its rung's when a weekly limit is tight too. Its first button
   starts the task at that reset and its second starts it now, on the rung. On the first, the turn
   makes a one-time task under Scheduled for a minute after the reset in place of `start_session`.
-  The scheduling tool sets no model, so the task's prompt holds the brief and has the session it
-  opens start the brief's session on that model and effort as a spawner, with no question, since
-  the user said yes.
+  The scheduling tool takes a model but no effort, so the task's prompt holds the brief and has
+  the session it opens start the brief's session on that model and effort as a spawner, with no
+  question, since the user said yes.
 - A session started on a second rung that has the context it needs and still gets the task wrong
   twice says so and names its row's model and effort, which the user picks in the app's model
   menu.

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## models: let the Linux desktop move tasks up to Fable 5.2
+## models: the scheduling tool takes a model now
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**11.** (answer to: shall I start the research at 18:20 in a new session on Fable 5.2 at medium effort, or now in a helper agent on Fable 5.2 at low effort?)
+> not done. do that 1820
+
+## models: let the Linux desktop move tasks up to Fable 5.2
+
+2026-12-16, commit [b06cfed](https://github.com/zululima/setup/commit/b06cfeded15e048f921be7fffb7ea053d7db11f7), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > [an ask about a purchase left out]
