@@ -56,10 +56,12 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   the user's own work would use by the reset, at the highest own pace per day of this week and the
   three before it, and a low figure is room for that work only above that reserve. No reply argues
   for more dreaming than the workflow leaves room for.
-- Every reply of that session while `local-dream.sh status` says dreaming, the one that reports the
-  workflow's result included, asks in the next-step box whether the session wakes up and stops
-  dreaming, with Wake up as its first button, which Cmd+Enter presses, and Keep dreaming as its
-  second. It is the box's one question unless one that holds up more work is open.
+- Every reply of that session while `local-dream.sh status` says dreaming or a dream workflow it
+  started still runs, the one that starts that workflow included, asks in the next-step box whether
+  the session wakes up and stops dreaming, with Wake up as its first button, which Cmd+Enter on the
+  Mac and Ctrl+Enter on Linux press, and Keep dreaming as its second. So does the reply that reports
+  the workflow's result while local dreaming goes on. It is the box's one question unless one that
+  holds up more work is open.
 - At wake up, typed or pressed, in any session: run `local-dream.sh stop`, stop a dream workflow
   that still runs in this session or its wait for another machine's run, and give the line `stop`
   printed. A reply that stopped a workflow also says what it spent: its agents by model, their

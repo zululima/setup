@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Book the dream run's older-transcripts lister as no unit of work
+## local-dream: ask Wake up while a dream workflow runs
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: Your dream run is going. Only Claude dreams tonight: local dreaming didn't start, because the local model runs on macOS only and this is the CachyOS desktop.
+
+**2.**
+> wake up. you should ctrl enter ask that
+
+## Book the dream run's older-transcripts lister as no unit of work
+
+2026-12-16, commit [f46c843](https://github.com/zululima/setup/commit/f46c84357d1efd42b14fa06fa1b65da325e3fdce), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: shall I fix how a dream run books the cost of its older-transcripts lister?)
 > Yes, fix it
