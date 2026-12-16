@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Move four situational rules to on-demand files, budget rules/ too
+## Fix the dream review's backlog read and the dream simulation
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: shall I fix the two dream workflow faults here?)
+> Yes, fix them
+
+## Move four situational rules to on-demand files, budget rules/ too
+
+2026-12-16, commit [8f32fca](https://github.com/zululima/setup/commit/8f32fca9bd876a00eff29d6fa36d9d5e1e8fde71), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

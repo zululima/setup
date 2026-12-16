@@ -264,7 +264,7 @@ const scenarios = [
     ['and to add the energy to the report file without showing it', (st, r) => /usage\.sh --run/.test(r.forTheSession) && /Show none of it in the chat/.test(r.forTheSession) && !/the dollars at API list prices/.test(r.forTheSession)],
     ['and no week of all sessions, which only a final run adds', (st, r) => !/usage\.sh --since/.test(r.forTheSession)],
     ['and leaves the evals to the review', (st, r) => !/evals\.mjs/.test(r.forTheSession)],
-    ['and leaves the steps to a dream review in a new session in the checkout', (st, r) => /\d+ proposals and the report wait for dream review/.test(r.forTheSession) && r.forTheSession.includes('start a new session in ~/Projects/setup and type "dream review" there') && !/one step per message/.test(r.forTheSession)],
+    ['and leaves the steps to a dream review in a new session in the checkout', (st, r) => /\d+ proposals and the report wait for dream review/.test(r.forTheSession) && r.forTheSession.includes('call start_session with initiation "user_asked", context "fresh", cwd ~/Projects/setup and the prompt "dream review"') && !/one step per message/.test(r.forTheSession)],
   ]],
   ['backlog steps carried out as pull requests', prRun, [
     ['the check reads each pull request with gh pr view', st => /run gh pr view number --repo owner\/repo --json state,mergedAt/.test(st.prompts['backlog check'] || '') && st.prompts['backlog check'].includes('"waitsOn":"o/r#2"')],
@@ -307,6 +307,7 @@ const scenarios = [
     ['uses the one-at-a-time dialogue', (st, r) => /1 open proposals wait/.test(r.forTheSession) && /one step per message/.test(r.forTheSession)],
     ['tests a script in a sandbox before running it', (st, r) => /test it in a sandbox before running it for real/.test(r.forTheSession)],
     ['names the unchecked ones', (st, r) => /1 unchecked proposals wait/.test(r.forTheSession)],
+    ['reads the open items and the keys of the unchecked ones, without the closed list', st => { const p = st.prompts['review setup'] || ''; return p.includes("closed: [], unchecked: [.unchecked[]? | {key}]}'") && !p.includes('.closed[]') }],
     ['leaves the tokens and dollars of the week out', (st, r) => !/usage\.sh --since/.test(r.forTheSession)],
     ['records the report as shown', (st, r) => r.forTheSession.includes('"2026-10-10T13:59:59.000Z ~/.claude/dream/2026-10-17.md" to ~/.claude/dream/shown.txt')],
   ]],
@@ -394,10 +395,10 @@ const scenarios = [
     ['the scout takes the window start from readTo, and from the time of a line without one', st => /the readTo field of the last line of \S+ when it has one, else that line's time field/.test(st.prompts.scout || '')],
     ['the run hands on the transcript carried to it', st => recorded(st).pending.length === 1 && recorded(st).pending[0].path === '/t/carried.jsonl' && recorded(st).pending[0].from === '2026-10-12T00:00:00Z'],
     ['and the window start it got, under its own time', st => recorded(st).readTo === '2026-10-13T18:00:00Z' && recorded(st).time === '2026-10-14T18:00:00Z'],
-    ['the list passes through no agent: the scout gets its count, and jq copies it into the new line', st => /Return an empty pending list\./.test(st.prompts.scout || '') && /'\.pending = \$p' >> /.test(st.prompts['record run'] || '') && !/"pending"/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
+    ['the list passes through no agent: the scout gets its count, and jq copies it into the new line', st => /Leave the pending file empty\./.test(st.prompts.scout || '') && /'\.pending = \$p' >> /.test(st.prompts['record run'] || '') && !/"pending"/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
   ]],
   ['a run that reads the transcripts, after a run that carried one over', { ...wed, week: 30, sessions: 4, extraHistory: [carried('2026-10-13T18:00:00Z')] }, [
-    ['asks the scout for the list and hands the carried transcript on in the line it writes', st => /return each object it prints as pending/.test(st.prompts.scout || '') && /"pending":\[[^\]]*\/t\/carried\.jsonl/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
+    ['asks the scout for the list and hands the carried transcript on in the line it writes', st => /\| jq -c '\.\[\]' > ~\/\.cache\/claude-dream\/lists\/pending\.jsonl\./.test(st.prompts.scout || '') && /"pending":\[[^\]]*\/t\/carried\.jsonl/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
   ]],
   ['a scout that returns the carried list short', { ...wed, week: 30, sessions: 4, shortPending: true, extraHistory: [carried('2026-10-13T18:00:00Z')] }, [
     ['says how many dropped out, in the log and the report', st => st.logs.some(l => /returned 0 of the 1 transcripts carried to this run, so 1 drop out/.test(l)) && /carried transcripts: the scout returned 0 of the 1/.test(st.prompts.report || '')],
@@ -472,7 +473,7 @@ const scenarios = [
   ['a final run with 1255 findings of the local model waiting', { five: 0, fiveReset: '2026-10-17T05:00:00Z', week: 40, weekReset: '2026-10-17T13:59:59Z', now: '2026-10-17T00:30:00Z', since: '2026-10-16T22:00:00Z', localWaiting: 1255 }, [
     ['asks the scout for the count', st => (st.prompts.scout || '').includes('local-dream.sh waiting')],
     ['checks the first 12 in tier 1', st => st.started.some(s => s.label === 'local')],
-    ['has the run record lapse the rest down to the strongest 60, on macOS alone', st => /only when uname -s prints Darwin, the one system local dreaming runs on, run ~\/\.claude\/skills\/local-dream\/local-dream\.sh lapse 60/.test(st.prompts['record run'] || '')],
+    ['lapses nothing, since the local model keeps its own cap', st => Boolean(st.prompts['record run']) && !st.prompts['record run'].includes('lapse')],
     noHits,
   ]],
   ['an eve run with 1255 findings waiting', { ...fri, week: 40, localWaiting: 1255 }, [

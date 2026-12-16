@@ -53,25 +53,44 @@ export async function simulate(wf, sc) {
   const linked = list => list.concat(sc.dupes ? list.slice(0, 3).map(s => ({ ...s, path: s.path.replace(/^\/(\w+)\//, '/$1/link/'), project: 'link' })) : [])
   const history = sc.dupes ? JSON.stringify({ ...JSON.parse(HISTORY), pending: [{ path: '/t/link/s5.jsonl', project: 'link', bytes: 1e6, mtime: sc.since, from: '2026-10-12T00:00:00Z' }] }) : HISTORY
   const allHistory = (sc.earlierHistory || []).concat(sc.history || [history], sc.extraHistory || [])
-  // The scout gets each history line with the count of its carried transcripts in their place, and the last run's list only when its prompt asks for it; with shortPending it returns one too few.
+  // The scout writes each history line with the count of its carried transcripts in their place, and the last run's list only when its prompt asks for it; with shortPending that file holds one too few.
   const counted = l => { const { pending, ...r } = JSON.parse(l); return pending === undefined ? l : JSON.stringify({ ...r, pendingCount: (pending || []).length }) }
   const lastPending = () => (allHistory.map(l => JSON.parse(l)).filter(r => r.ledger).pop() || {}).pending || []
   // sc.earlierHistory goes before the last run's line, so the window still starts from that run.
   const fit = { verdict: 'keep', reason: 'ok', finalProposal: '', script: 'echo', exactChange: 'a line', exampleWrong: 'it broke', exampleFixed: 'it works' }
+  // The scout and the lister of older transcripts write their long lists to files and return each file's size, and agents read them back a page at a time with sed.
+  const files = {}
+  const writeLists = lists => Object.entries(lists).map(([name, rows]) => {
+    files[name] = rows.map(r => typeof r === 'string' ? r : JSON.stringify(r))
+    return { name, lines: files[name].length, bytes: files[name].reduce((n, l) => n + Buffer.byteLength(l) + 1, 0) }
+  })
   function respond(label, prompt) {
     st.prompts[label] = prompt
     if (label === 'review setup') return { today: sc.now.slice(0, 10), report: '~/.claude/dream/2026-10-17.md', backlog: sc.backlog || { valid: true, open: [], closed: [], unchecked: [] }, shown: sc.shown || '', weeklyResetsAt: new Date(st.weekReset).toISOString(), machine: sc.machine || 'mac', resetsRecord: sc.resetsRecord || '' }
-    if (label === 'scout') return {
-      now: sc.now, today: sc.now.slice(0, 10), utcOffset: sc.utcOffset || '+0300', machine: sc.machine || 'mac', runId: sc.now.slice(0, 10), since: sc.since, lookbackFrom: new Date(Date.parse(sc.since) - 7 * 24 * H).toISOString(),
-      oldestTranscript: '2026-09-21T08:00:00Z', installedVersion: '2.1.299', previousReports: [], localWaiting: sc.localWaiting || 0,
-      sessions: linked(Array.from({ length: sc.sessions }, (_, i) => ({ path: `/t/s${i}.jsonl`, project: `p${i % 5}`, bytes: 1e6 + i, mtime: new Date(Date.parse(sc.now) - i * H).toISOString(), lastActivity: new Date(Date.parse(sc.now) - i * H).toISOString() }))),
-      skillRepos: [], model: 'claude-opus-5-5', effort: 'xhigh', usage: usageCard(), historyLines: allHistory.map(counted), weekLines: sc.weekLines || [],
-      pending: /return each object it prints as pending/.test(prompt) ? lastPending().slice(0, sc.shortPending ? -1 : undefined) : [],
-      backlog: sc.backlog || { valid: true, open: [], closed: [], unchecked: [] },
-      ruleSections: ['Git', 'Remote', 'Commands', 'Commits', 'PRs', 'Prose', 'Feedback', 'Comments', 'Running', 'Permissions', 'Public', 'Memory'],
-      repos: [1, 2, 3, 4, 5].map(i => ({ path: `~/Projects/r${i}`, projectDirs: [`-r${i}`] })),
-      upstreams: sc.upstreams || [],
-      prs: [1, 2, 3, 4].map(i => ({ url: `https://github.com/o/r/pull/${i}`, repo: 'o/r', number: i, title: `pr ${i}`, isDraft: true, updatedAt: `2026-10-1${i}T00:00:00Z` })),
+    if (label === 'scout') {
+      const backlog = sc.backlog || { valid: true, open: [], closed: [], unchecked: [] }
+      return {
+        now: sc.now, today: sc.now.slice(0, 10), utcOffset: sc.utcOffset || '+0300', machine: sc.machine || 'mac', runId: sc.now.slice(0, 10), since: sc.since, lookbackFrom: new Date(Date.parse(sc.since) - 7 * 24 * H).toISOString(),
+        oldestTranscript: '2026-09-21T08:00:00Z', installedVersion: '2.1.299', previousReports: [], localWaiting: sc.localWaiting || 0,
+        skillRepos: [], model: 'claude-opus-5-5', effort: 'xhigh', usage: usageCard(), backlogValid: backlog.valid,
+        lists: writeLists({
+          sessions: linked(Array.from({ length: sc.sessions }, (_, i) => ({ path: `/t/s${i}.jsonl`, project: `p${i % 5}`, bytes: 1e6 + i, mtime: new Date(Date.parse(sc.now) - i * H).toISOString(), lastActivity: new Date(Date.parse(sc.now) - i * H).toISOString() }))),
+          pending: /'\.\[\]' > \S+\/pending\.jsonl/.test(prompt) ? lastPending().slice(0, sc.shortPending ? -1 : undefined) : [],
+          history: allHistory.map(counted),
+          weeks: sc.weekLines || [],
+          backlog: backlog.valid ? ['open', 'closed', 'unchecked'].flatMap(list => backlog[list].map(item => ({ list, item }))) : [],
+          'work-sessions': [],
+          'work-pending': [],
+        }),
+        ruleSections: ['Git', 'Remote', 'Commands', 'Commits', 'PRs', 'Prose', 'Feedback', 'Comments', 'Running', 'Permissions', 'Public', 'Memory'],
+        repos: [1, 2, 3, 4, 5].map(i => ({ path: `~/Projects/r${i}`, projectDirs: [`-r${i}`] })),
+        upstreams: sc.upstreams || [],
+        prs: [1, 2, 3, 4].map(i => ({ url: `https://github.com/o/r/pull/${i}`, repo: 'o/r', number: i, title: `pr ${i}`, isDraft: true, updatedAt: `2026-10-1${i}T00:00:00Z` })),
+      }
+    }
+    if (label.startsWith('read ')) {
+      const [, a, b, name] = /sed -n '(\d+),(\d+|\$)p' \S+\/([\w-]+)\.jsonl/.exec(prompt)
+      return { lines: (files[name] || []).slice(a - 1, b === '$' ? undefined : Number(b)) }
     }
     // sc.marker is the line another run's marker holds while that run gives signs of life.
     // Its history lines are what the jq in its prompt prints: each run's machine and ledger.
@@ -86,10 +105,10 @@ export async function simulate(wf, sc) {
     if (label.startsWith('usage')) return usageCard()
     if (/^(timer|clock)/.test(label)) return { now: new Date(st.now).toISOString() }
     if (label === 'backlog check') return { items: sc.checks || [] }
-    if (label === 'list older') return {
+    if (label === 'list older') return { lists: writeLists({
       older: linked(Array.from({ length: 12 }, (_, i) => ({ path: `/old/o${i}.jsonl`, project: 'p', bytes: 2e6, mtime: new Date(Date.parse('2026-10-06T00:00:00Z') - i * 30 * H).toISOString() }))),
       subagents: linked(Array.from({ length: 40 }, (_, i) => ({ path: `/sub/a${i}.jsonl`, project: 'p', bytes: 3e5, mtime: new Date(Date.parse(sc.now) - i * 5 * H).toISOString() }))),
-    }
+    }) }
     if (label.startsWith('merge')) {
       const findings = JSON.parse(prompt.split('Findings, as JSON:\n')[1].split('\n')[0])
       const prefix = /starts with (\w+),/.exec(prompt)[1]
@@ -116,7 +135,7 @@ export async function simulate(wf, sc) {
     return { findings: [{ kind: 'hook', title: `${label} a`, problem: 'p', proposal: 'q', target: '~/x', evidence: [], impact: 'low' }, { kind: 'hook', title: `${label} b`, problem: 'p', proposal: 'q', target: '~/x', evidence: [], impact: 'low' }], coverage: 'c' }
   }
 
-  const COST = { scout: [3, 0.5], 'record reading': [0.05, 1], 'clear marker': [0.05, 1], 'run id': [0.05, 1], usage: [0.05, 1], timer: [0.05, 1], clock: [0.05, 1], 'backlog check': [1, 4], 'list older': [0.3, 2], merge: [1, 6], evidence: [0.6, 8], fit: [0.6, 10], review: [2.6, 20], check: [1, 8], report: [2, 10] }
+  const COST = { scout: [3, 0.5], 'record reading': [0.05, 1], 'clear marker': [0.05, 1], 'run id': [0.05, 1], usage: [0.05, 1], timer: [0.05, 1], clock: [0.05, 1], read: [0.05, 1], 'backlog check': [1, 4], 'list older': [0.3, 2], merge: [1, 6], evidence: [0.6, 8], fit: [0.6, 10], review: [2.6, 20], check: [1, 8], report: [2, 10] }
   const agent = (prompt, o = {}) => new Promise(resolve => {
     const go = () => {
       running++

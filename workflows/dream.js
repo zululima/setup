@@ -457,6 +457,8 @@ const FIND_MAIN = `find ~/.claude/projects/ -mindepth 2 -maxdepth 2 -type f -nam
 const FIND_ONCE = 'Run find as given, without -L, and never list these files with a glob such as ~/.claude/projects/*/*.jsonl or with ls: some project folders there are symlinks to others, so a glob lists their files a second time.'
 // The backlog file outgrew what an agent can repeat verbatim, so a run passes an index around and agents read whole items from the file by key.
 const BACKLOG_INDEX = `jq -c '{valid: true, open: [.open[]? | {key, title, kind, impact, target, firstSeen, lastSeen, scriptFile: (.scriptFile // ""), askAgainAfter: (.askAgainAfter // "")} + (if .waitsOn then {waitsOn, unmerged} else {} end)], closed: ([.closed[]? | {title, closedOn, reason: ((.reason // "") | .[0:160])}] | .[-150:]), unchecked: [.unchecked[]? | {key, title, kind, impact, target, firstSeen}]}' ${BACKLOG_FILE}`
+// A review reads only the open items and counts the unchecked keys, and the closed list made its index too long for its agent to repeat.
+const REVIEW_INDEX = `jq -c '{valid: true, open: [.open[]? | {key, title, impact, target, scriptFile: (.scriptFile // ""), askAgainAfter: (.askAgainAfter // "")} + (if .waitsOn then {waitsOn, unmerged} else {} end)], closed: [], unchecked: [.unchecked[]? | {key}]}' ${BACKLOG_FILE}`
 const readItem = (list, key) => `jq '.${list}[] | select(.key == "${key}")' ${BACKLOG_FILE}`
 
 // The workflow cannot see its own token counts, so the calling session sums its agents' transcripts after the run.
@@ -493,7 +495,7 @@ if (opts.review === true || /^\s*review\s*$/i.test(runNote)) {
   phase('Scout')
   const r = await dreamAgent(`Get ready to go through the open proposals of the user's dream backlog.
 1. Run date +%F and return it as today.
-2. Run ${BACKLOG_INDEX} and return its output as backlog, parsed, every field as jq prints it, never shortened or summarised. When the file does not exist, return valid true and empty lists; when jq fails on it, return valid false and empty lists.
+2. Run ${REVIEW_INDEX} and return its output as backlog, parsed, every field as jq prints it, never shortened or summarised. When the file does not exist, return valid true and empty lists; when jq fails on it, return valid false and empty lists.
 3. Return as report the path of the newest file in ${OUT} named YYYY-MM-DD.md or YYYY-MM-DD-N.md, or an empty string when there is none.
 4. Return as shown the first line of ${SHOWN_FILE}, or an empty string when the file does not exist.
 5. Load the tool mcp__ccd_session_mgmt__get_usage with ToolSearch and call it with no arguments. Return as weeklyResetsAt the resetsAt of the window whose label names all models, exactly as reported, or an empty string when the tool cannot be found or its plan status is not "ok".
@@ -2065,6 +2067,7 @@ ${sessionsToFile(findTime(deepFrom), 'older', findTime(deepEnd))}` : `run : > ${
 2. subagents: ${only.includes('subagents') ? `run this, which writes the subagent transcripts modified ${subagentsFrom ? `after ${subagentsFrom} and ` : ''}not after ${scout.now}, so this run's own agents wait for the next run, to ${LISTS_DIR}/subagents.jsonl, at most ${MAX_SUBAGENT_FILES} rows, and prints how many it wrote:
 ${subagentsToFile(subagentsFrom, scout.now)}` : `run : > ${LISTS_DIR}/subagents.jsonl`}
 3. Run ${listSizes(['older', 'subagents'])} and return each line it prints in lists, as name, lines and bytes, the last two as numbers.
+${FIND_ONCE}
 ${GROUND}`, { label: 'list older', phase: 'Older', model: 'haiku', effort: 'low', schema: OLDER })
     if (!sizes) return null
     const [older, subagents] = await parallel(['older', 'subagents'].map(n => () => readList(n, sizes.lists, 'Older')))
