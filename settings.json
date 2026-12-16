@@ -890,7 +890,8 @@
     "artifact-capabilities": "name-only",
     "artifact-design": "name-only",
     "artifact-diagramming": "name-only",
-    "share": "name-only"
+    "share": "name-only",
+    "steal": "name-only"
   },
   "includeGitInstructions": false
 }
