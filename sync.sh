@@ -262,6 +262,7 @@ mirrored=(
   on-demand/forms.md
   on-demand/games.md
   on-demand/heavy-local-work.md
+  on-demand/in-place-edits.md
   on-demand/iphone-photos.md
   on-demand/local-stacks.md
   on-demand/next-step-box.md

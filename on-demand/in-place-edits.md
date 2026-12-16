@@ -1,0 +1,14 @@
+---
+trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-[a-zA-Z0-9]*i :: block
+---
+
+# In-place edits with perl and sed
+
+- A substitution run in place with `perl -i` or `sed -i` takes a delimiter that appears nowhere in
+  its pattern or its replacement, such as `#` or `{}` for perl. A `|` inside `s|...|...|`, as in an
+  alternation like `(127\.0\.0\.1|localhost)`, ends the pattern there: the substitution matches only
+  part of the old text, leaves the rest in the file and reports no error.
+- A replacement of more than one line, or of code, goes through the Edit tool, which refuses an old
+  text that does not match exactly once, in place of a regex that replaces whatever it matches.
+- After an in-place substitution in code, the file is parsed or built before the next step, such
+  as `node --check` for JavaScript or the project's build, and its `git diff` is read.

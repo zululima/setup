@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## shopping: look a named shop up as a page title before denying it
+## Add an on-demand rule for in-place edits with perl and sed
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: a question about a test run in another project)
+> [an answer about a test run in another project, left out]
+
+## shopping: look a named shop up as a page title before denying it
+
+2026-12-16, commit [99c078e](https://github.com/zululima/setup/commit/99c078e876c73f1d689ef7fcad42fe531cd529ee), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [asks about camera parts, a car stereo and a fuel kit left out]
