@@ -33,11 +33,8 @@ for (const w of workspace.windowList()) {
   w.demandsAttention = true;
 }
 EOF
-  kwin() { busctl --user call org.kde.KWin "$@" 2>/dev/null; }
-  kwin /Scripting org.kde.kwin.Scripting unloadScript s claude-front-tab >/dev/null
-  id=$(kwin /Scripting org.kde.kwin.Scripting loadScript ss "$js" claude-front-tab | awk '{print $2}')
-  [ -n "$id" ] && kwin "/Scripting/Script$id" org.kde.kwin.Script run >/dev/null
-  sleep 1
-  kwin /Scripting org.kde.kwin.Scripting unloadScript s claude-front-tab >/dev/null
+  "$(dirname "$0")/../hooks/kwin-run.sh" "$js" claude-front-tab && sleep 1
+  busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting unloadScript s \
+    claude-front-tab >/dev/null 2>&1
   rm -f "$js"
 fi

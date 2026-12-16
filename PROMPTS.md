@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Run KWin scripts past a taken D-Bus path
+
+2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> chromea ei ole auki
+
 ## games: test a game's log or overlay before calling it set up
 
-2026-12-15, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-15, commit [c572aca](https://github.com/zululima/setup/commit/c572aca578e27aa02937d870edca7c3c8ca21b0e), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > [an ask about a game's settings and input tools left out] also

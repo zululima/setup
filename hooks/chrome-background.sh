@@ -51,12 +51,10 @@ if [ "$(uname -s)" = Linux ]; then
       cat "$prefs.claude-tmp" >"$prefs"
     rm -f "$prefs.claude-tmp"
   fi
-  kwin /Scripting org.kde.kwin.Scripting unloadScript s claude-chrome-anchor >/dev/null
-  id=$(kwin /Scripting org.kde.kwin.Scripting loadScript ss "$hooks/chrome-anchor-kwin.js" \
-    claude-chrome-anchor | awk '{print $2}')
-  [ -n "$id" ] && kwin "/Scripting/Script$id" org.kde.kwin.Script run
+  hiding=yes
+  "$hooks/kwin-run.sh" "$hooks/chrome-anchor-kwin.js" claude-chrome-anchor || hiding=no
   setsid -f "$browser" "file://$anchor" >/dev/null 2>&1 </dev/null
-  if [ -z "$id" ]; then
+  if [ "$hiding" = no ]; then
     echo "$name has a window for Claude in Chrome, left in view since KWin did not answer"
     exit 0
   fi
