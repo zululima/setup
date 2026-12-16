@@ -1240,7 +1240,7 @@ elif [ -n "$message_file" ]; then
     }
     stale="$(gh search prs --author @me --state open --limit 100 --json url --jq '.[].url' |
       while IFS= read -r pr; do
-        body="$(gh pr view "$pr" --json body --jq .body)" || continue
+        body="$(gh pr view "$pr" --json body --jq .body 2>/dev/null)" || { echo "sync: could not read $pr" >&2; continue; }
         new="$body"
         for i in "${!repo_urls[@]}"; do
           if rules_stand "$new" "$i"; then
