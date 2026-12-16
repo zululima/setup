@@ -1,8 +1,19 @@
 ---
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: . :: context
+trigger: prompt :: (ctrl|cmd)[ +-]?enter
 ---
 
 # The next-step box
+
+- A session with no `wrap_up` tool, as every session on the CachyOS desktop, gets its box from a
+  side question the desktop app asks Claude Code once the turn ends and drops after 10 seconds, as
+  the app's code shows in claude-desktop 19.9903.1. A box missing under a reply whose question stood
+  alone on its last line is that side question failing, filed as
+  [https://github.com/anthropics/claude-code/issues/117598](https://github.com/anthropics/claude-code/issues/117598).
+  When the user asks where the box or its Ctrl+Enter button went, the session checks the closing
+  line against the rules here, reads `~/.config/Claude/logs/main.log` for an `[AnswerBox]` line at
+  that turn's end, gives what both showed and links the issue with its state from `gh issue view`.
+  It changes no rule for a failure the closing line did not cause.
 
 - The question whether to archive the session reads "Shall I write the handoff and archive this
   session?", with Archive as a reply button first and Not yet second, and no button is the app's

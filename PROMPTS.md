@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## shopping: place local models by their smallest published copy
+## next-step-box: load on a Ctrl+Enter question, name the app's failure
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> archive. also again no ctrl enter prompt
+
+## shopping: place local models by their smallest published copy
+
+2026-12-16, commit [70d92d6](https://github.com/zululima/setup/commit/70d92d6254670a80b5530ead125aa4a901b4f9d2), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about an earlier report left out]
