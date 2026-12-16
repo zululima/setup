@@ -6,9 +6,30 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Load the estimates rule at questions about building something
+## Credit no single step when several could be the fix
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> [a question why a TV streamer did not show up in a phone app left out]
+
+Reply: Said the phone app lists the streamer only once it has Local Network permission, and gave steps: turn that on, then restart the app.
+
+**6.** (answer to: does it show in the app's output list?)
+> Done, it shows
+
+Reply: Credited the Local Network permission and wrote that into a background note.
+
+**7.** (answer to: does the track play on the TV?)
+> Done, it plays
+
+**8.**
+> iphone local permissions was on all along. a restrat of the qobuz
+> iphoen player worked
+
+## Load the estimates rule at questions about building something
+
+2026-12-16, commit [d9e27be](https://github.com/zululima/setup/commit/d9e27beb145e54f0dc0a23dd17a52b8f9c805f5a), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [a question about playing a music service on a TV left out]

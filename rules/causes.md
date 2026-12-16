@@ -11,6 +11,11 @@
   the step shows it.
 - A cause a reply names is a change that a source shows happened between the time without the
   effect and the time with it, such as a log line, a file's date or the user's own words.
+- Steps the user carried out that held more than one possible fix, such as a setting to turn on
+  and an app to restart, credit none of them when the user says only that it works: the reply,
+  and any note it writes, names each step that could have done it, or asks which one changed
+  something. A setting a step said to turn on counts as a change only once the user says it was
+  off before.
 - No reply leaves a cause, a reason a setup gives or a state, such as whether a setting is on, as a
   guess or as an inference taken from a note, when a test or a look at its source would settle it:
   the session runs that test or looks before the reply. A test that needs the user, or that can cost
