@@ -889,7 +889,8 @@
     "claude-approvals": "name-only",
     "artifact-capabilities": "name-only",
     "artifact-design": "name-only",
-    "artifact-diagramming": "name-only"
+    "artifact-diagramming": "name-only",
+    "share": "name-only"
   },
   "includeGitInstructions": false
 }
