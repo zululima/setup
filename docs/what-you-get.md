@@ -456,9 +456,10 @@
   look unused, one sudo prompt per task, screenshots that never take over an open Spectacle, config
   files that hold keys read by their key names alone, and a power-off once the work is done, which
   [`poweroff-after.sh`](../skills/cachyos/poweroff-after.sh) arms before anything can stop for an
-  approval. A greeting there also says when to type dream for the week to end at about 99% used at
-  the weekly reset, which [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the
-  machine's own limits and dream run history.
+  approval and which archives the session. A greeting there also says when to type dream for the
+  week to end at about 99% used at the weekly reset, which
+  [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the machine's own limits and
+  dream run history.
 - [`skills/pages`](../skills/pages/SKILL.md): where a page Claude makes for you goes, and the check
   that a page meant for a glance fits one laptop screen.
 - [`skills/emoji-and-stickers`](../skills/emoji-and-stickers/SKILL.md): when you add stickers or

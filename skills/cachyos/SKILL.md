@@ -232,11 +232,16 @@ until the user approved it at 15:30, home again, with the desktop still on.
   step. It finishes the rest, powers off, and its closing reply names each step it left for the
   next prompt. The user, 2026-11-30: "bro you again stoped to ask something when i said poweroff",
   after a session went on past "poweroff" to a `git config` change and `gh repo create --public`.
-- The last tool call before the wrap-up stops the armed job and starts `poweroff-after.sh 2` in the
-  background, so the closing reply goes out before the machine goes down. When poweroff arrives
-  after the turn's wrap-up call, the session starts the job and then calls the wrap-up again with the
-  same question, so the wrap-up stays the turn's last call. The user, 2026-12-02: "why no ctrl enter
-  question prompt?", after a session put its question in the next-step box, then started the
+- Poweroff also archives the session: the user, 2026-12-16: "and from here on out archive this
+  session if i say poweroff". Once `handoff.md` holds what a later session needs for any work this
+  one leaves open, as the archive rule in `~/.claude/CLAUDE.md` says, the session stops the armed
+  job with TaskStop and starts `systemd-run --user --unit=claude-poweroff --collect
+  ~/.claude/skills/cachyos/poweroff-after.sh 2`, which runs outside the session, since archiving
+  stops the session's process and refuses a session with live background work. Its last message
+  holds the closing reply and then its last call, `archive_session` with `self`, since the
+  conversation ends at that call's result. A wrap-up call, when the turn has one, comes after the
+  job starts and before the archive, so its question shows: the user, 2026-12-02: "why no ctrl
+  enter question prompt?", after a session put its question in the next-step box, then started the
   power-off, and the box showed no question.
 - Claude's reading: a prompt saying the user is back at the machine ends the ask, so the session
   stops the job and powers nothing off.

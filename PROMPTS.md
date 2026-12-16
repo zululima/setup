@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Restart Steam the way a login starts it
+## cachyos: archive the session at poweroff
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> poweroff
+
+**2.**
+> and from here on out archive this session if i say poweroff
+
+## Restart Steam the way a login starts it
+
+2026-12-16, commit [728fd18](https://github.com/zululima/setup/commit/728fd1862cd0d1352be61483a925955330b91a5c), model claude-opus-5-5, effort xhigh.
 
 **1.** [a question about a game's overlay left out]
 
