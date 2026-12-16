@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add on-demand rule for driving apps through accessibility
+## prompt-inbox: check the inbox at the day's first prompt
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> hi. also could a new prompt of the day just spawn another session
+> always that does the hi things? or maybe like always at every prompt
+> check theres no tasks in hi? is that heavy?
+
+Reply: Hi. I ran the hi check by hand: the hook only reacts to a greeting on its own, up to 20 characters, so "hi. also ..." didn't trigger it.
+
+**12.** (answer to: shall I build a, the day's first prompt checking the folder and starting a session only when something waits?)
+> Yes, build a
+
+## Add on-demand rule for driving apps through accessibility
+
+2026-12-16, commit [48ef38b](https://github.com/zululima/setup/commit/48ef38b497145122f70aaa515736653aeb3a43ff), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > can i somehow hide that recently deleted from reminders

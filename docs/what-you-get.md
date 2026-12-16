@@ -228,7 +228,8 @@
   prompts as files in a synced folder, a greeting alone on the Linux one, such as hi, lists the
   prompt files no session there finished, so Claude runs what is left, and calls a run stopped when
   its transcript has sat unchanged for 30 minutes, so Claude can look at its pane and take it over.
-  It does nothing otherwise.
+  The day's first other prompt there gets the same check, and when a file waits, Claude starts a
+  session that says hi for you. It does nothing otherwise.
 - [`plan-limits.sh`](../hooks/plan-limits.sh): a status line for Claude Code in a terminal, which
   shows how much of your plan's 5-hour and weekly limits is used, on the plans that report it, and
   keeps those figures in a file. With it `/dream` stops before your limits in a terminal session

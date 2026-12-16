@@ -16,8 +16,9 @@ trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|se
   folder", 2026-11-07). Claude's reading: once `claude-prompts/setup-spawner.md` has run there, a
   systemd path unit starts one tmux session of Claude Code for each batch of new files; it moves
   each file to `started/`, then to `done/` with a `<word>-report.md` beside it, and a failed one
-  stays in `started/`. A greeting such as hi on the desktop takes up every file left there, as the
-  Greeting section of the `cachyos` skill says: "couldnt this go with the hi" [2026-12-09], said
+  stays in `started/`. A greeting such as hi on the desktop takes up every file left there, and so
+  does a session that the day's first prompt there starts, as the Greeting section of the `cachyos`
+  skill says: "couldnt this go with the hi" [2026-12-09], said
   after a reply offered a new prompt for four files stuck in `started/`, then "lol what ill say it
   when i get there" [2026-12-09], said after a next-step box asked whether they had said hi on the
   desktop yet. Claude's reading: a reply that finds files stuck there says in one line that the

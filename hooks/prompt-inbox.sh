@@ -12,7 +12,11 @@
 # A to-do session whose transcript has not changed for PROMPT_INBOX_IDLE_MIN
 # minutes (default 30) is called stopped, with its tmux pane, since one that
 # ended its turn with a file left waits for input nobody types.
-# Any other prompt, or the Mac, lets the prompt through without a word.
+# The day's first other prompt on Linux, outside a to-do session, gets the same
+# check, and when a file waits that no to-do session runs, the session is told
+# to start a session whose prompt is hi. PROMPT_INBOX_STATE names the file that
+# holds the day of the last check. Any other prompt, or the Mac, lets the prompt
+# through without a word.
 
 set -u
 
@@ -22,11 +26,22 @@ command -v jq >/dev/null 2>&1 || exit 0
 prompt="$(jq -r '.prompt // "" | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "")
   | gsub("^\\s+|\\s+$"; "")' 2>/dev/null)"
 word="$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z')"
-printf '%s' "$word" | grep -Eqx 'hi+|hey+|hello+|hei+|moi+|moro+|morjens|moikka|heippa|terve' || exit 0
-[ "${#prompt}" -le 20 ] || exit 0
+greeting=""
+if printf '%s' "$word" | grep -Eqx 'hi+|hey+|hello+|hei+|moi+|moro+|morjens|moikka|heippa|terve' &&
+  [ "${#prompt}" -le 20 ]; then
+  greeting=1
+fi
+
+state="${PROMPT_INBOX_STATE:-$HOME/.local/state/claude-prompt-inbox}"
+today="$(date +%F)"
+if [ -z "$greeting" ]; then
+  [ -z "${CLAUDE_PROMPT_BATCH:-}" ] || exit 0
+  [ "$(cat "$state" 2>/dev/null)" != "$today" ] || exit 0
+fi
 
 dir="${CLAUDE_PROMPTS_DIR:-$HOME/Misc/claude-prompts}"
 [ -d "$dir" ] || exit 0
+mkdir -p "$(dirname "$state")" && printf '%s\n' "$today" >"$state"
 
 when() {
   { stat -c %y "$1" 2>/dev/null || stat -f %Sm -t '%F %H:%M' "$1" 2>/dev/null; } | cut -c1-16
@@ -58,11 +73,13 @@ for env in "$proc"/[0-9]*/environ; do
 done
 
 list=""
+waiting=""
 for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   [ -f "$f" ] || continue
   name="$(basename "$f" .md)"
   case "$name" in *-report) continue ;; esac
   stage="$(basename "$(dirname "$f")")"
+  leave=""
   line="- $stage/$name.md, there since $(when "$f")"
   match="(^|[^A-Za-z0-9_.-])$name[.]md($|[^A-Za-z0-9_.-])"
   run="$(printf '%s' "$runs" | awk -F'|' -v re="$match" '$3 ~ re { print $1 "|" $2; exit }')"
@@ -86,9 +103,11 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
       line="$line: $where holds it, but $seen, so it has stopped: settle it as the Greeting section says"
     else
       line="$line: $where still runs it, so leave it"
+      leave=1
     fi
   elif printf '%s\n' "$live" | grep -Eq "$match"; then
     line="$line: a to-do session still runs it, so leave it"
+    leave=1
   elif [ "$stage" = pending ]; then
     line="$line: the spawner has not taken it"
   fi
@@ -99,7 +118,16 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   fi
   list="$list$line
 "
+  [ -n "$leave" ] || waiting="$waiting${waiting:+, }$stage/$name.md"
 done
+
+if [ -z "$greeting" ]; then
+  [ -n "$waiting" ] || exit 0
+  text="This is the first prompt on this desktop today, and these prompt files from the Mac wait here unfinished: $waiting.
+Before answering the prompt, start a session that runs them: read the limits as the models skill says, whose question comes in place of the start on a tight pace, then call start_session with initiation \"user_asked\", context \"fresh\", title \"hi inbox\", prompt \"hi\", model claude-opus-5-5 and effort xhigh, as far as this session's own model and effort allow, and detach_session on it in the next message. Its hi runs the files as the Greeting section of the cachyos skill says. Link it in one line of the reply, then answer the prompt. If the app refuses the start, say in that line that the next hi here takes them up."
+  jq -n --arg text "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $text}}'
+  exit 0
+fi
 
 mac=""
 for f in "$dir"/mac/*.md; do

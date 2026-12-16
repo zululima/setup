@@ -58,6 +58,16 @@ answers the greeting:
 
 With nothing waiting, the reply says so in one line, gives the dream line and answers the greeting.
 
+The user, 2026-12-16: "could a new prompt of the day just spawn another session always that does
+the hi things? or maybe like always at every prompt check theres no tasks in hi? is that heavy?",
+then "Yes, build a", the answer to whether the day's first prompt should check the folder and start
+a session only when something waits. The day's first prompt on this desktop that is no greeting,
+in any session but a to-do session, gets the same check from the hook, and a greeting counts as
+that day's check too. When a file waits that no to-do session runs, the session starts a session
+titled hi inbox whose prompt is hi, as the hook's context says, links it in one line of its reply
+and answers its own prompt. With nothing waiting, the hook adds nothing and the reply says nothing
+of the folder.
+
 ## Upgrades on the Arch (CachyOS) machine
 
 The user, 2026-10-23: "always on my arch setup do that before telling me to pacman syu", where
