@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## models: the scheduling tool takes a model now
+## settings: deny the Claude Docs and Claude Data connectors
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+Reply: You now have 11 of the 13 proposals from the 16 Dec dream report applied and pushed in ~/Projects/setup, with the evals refreshed in 296a705. p2 (deny Claude Docs and Claude Data) and p6 (move four about-me.md rules, raise the budget) wait for your answer, p2 first.
+
+**2.** (answer to: shall I add p2, the deny of the Claude Docs and Claude Data connectors?)
+> a, yes add it
+
+## models: the scheduling tool takes a model now
+
+2026-12-16, commit [1434d17](https://github.com/zululima/setup/commit/1434d17821e927c2f0510fa83467ac4cceceba89), model claude-opus-5-5, effort xhigh.
 
 **11.** (answer to: shall I start the research at 18:20 in a new session on Fable 5.2 at medium effort, or now in a helper agent on Fable 5.2 at low effort?)
 > not done. do that 1820
@@ -12394,7 +12405,7 @@ Stop, add it to dotclaude?)
 - co2: carbon dioxide
 - cs: computer science
 - cuz: because
-- dec: December
+- Dec: December
 - descr: description
 - dev: developer
 - dev: the default branch of the repository in question

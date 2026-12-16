@@ -49,7 +49,9 @@
       "mcp__ccd_session__read_widget_context",
       "AskUserQuestion",
       "Artifact",
-      "mcp__Claude_Browser"
+      "mcp__Claude_Browser",
+      "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c",
+      "mcp__29882e05-23cb-5f75-9c2d-95ba70d8644d"
     ],
     "allow": [
       "Bash(gh repo create:*)",
@@ -890,7 +892,8 @@
     "artifact-design": "name-only",
     "artifact-diagramming": "name-only",
     "share": "name-only",
-    "steal": "name-only"
+    "steal": "name-only",
+    "anthropic-skills:docs": "off"
   },
   "includeGitInstructions": false
 }
