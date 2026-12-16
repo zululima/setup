@@ -558,7 +558,8 @@
   private gets published. It also stops on a shell script with a syntax error, a file this list
   leaves out, or a line in `CLAUDE.md`, the pull request skill, the README or these docs wider than
   100 characters, and commits no `CLAUDE.md` over the byte count in `claude-md-budget.txt` until I
-  cut something or raise the count. `--install` copies everything onto a new computer.
+  cut something or raise the count, nor an on-demand rule too long for `on-demand.sh` to add whole.
+  `--install` copies everything onto a new computer.
 - [`own-hunks.sh`](../hooks/own-hunks.sh): notes which changes each Claude window makes to the files
   published here, leaving out what other windows changed meanwhile, so `sync.sh --commit` publishes
   only the changes of the window that runs it. It waits for another window when its own change edits

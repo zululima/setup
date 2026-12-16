@@ -68,7 +68,10 @@
 # blocks, tables and the evals block; reflow.sh rewraps the paragraphs an edit
 # touched. A CLAUDE.md larger than the byte count in claude-md-budget.txt gets
 # its sections listed by size, and fails the check when --commit names it. A
-# failed check, like a scan hit, stops the mirror copy and the commit.
+# file of on-demand/ longer than the 9600 characters that hooks/on-demand.sh
+# puts in the context, which then only names it for a Read, gets its length
+# listed and fails the same way. A failed check, like a scan hit, stops the
+# mirror copy and the commit.
 #
 # Key order: a mirrored JSON file changed locally is first put back into the
 # key order the checkout has, when jq is installed, so a tool that writes the
@@ -1068,6 +1071,22 @@ if [ -n "$long" ]; then
   printf 'sync: %s rewraps them, run it on its own\n' "$checkout/reflow.sh" >&2
   failed=1
 fi
+
+for path in "${mirrored[@]}"; do
+  case "$path" in on-demand/*.md) ;; *) continue ;; esac
+  copy="$(check_copy "$path")"
+  [ -n "$copy" ] && [ -f "$copy" ] || continue
+  text="$(awk 'NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { fm = 0; next }
+    !fm && (seen || $0 != "") { seen = 1; print }' "$copy")"
+  chunk="From ~/.claude/$path:"$'\n\n'"$text"
+  [ "${#chunk}" -gt 9600 ] || continue
+  printf 'sync: %s is %s characters in the context, over the 9600 that\n' "$path" "${#chunk}" >&2
+  echo "sync: hooks/on-demand.sh puts there, so each trigger only names it for a Read" >&2
+  if names "$path"; then
+    echo "sync: --commit refuses it until a part moves to a file with triggers of its own" >&2
+    failed=1
+  fi
+done
 
 if [ -f claude-md-budget.txt ]; then
   claude_md="$(check_copy CLAUDE.md)"

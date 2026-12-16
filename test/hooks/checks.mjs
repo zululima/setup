@@ -1981,6 +1981,8 @@ suites.push(['on-demand.sh', run => {
   rule('tool-block', ['tool :: ^Bash$ :: frobnicate :: block'], 'Block rule text.')
   rule('tool-context', ['tool :: ^mcp__demo__open$ :: . :: context'], 'Context rule text.')
   rule('big-rule', ['prompt :: hugeword'], 'y'.repeat(9700))
+  rule('wide-start', ['start :: cwd=.*wide-space'], 'w'.repeat(9500))
+  rule('narrow-start', ['start :: cwd=.*wide-space'], 'Narrow start text.')
   const start = (session_id, cwd, source = 'startup') => ({ hook_event_name: 'SessionStart', session_id, cwd, source })
   const prompt = (session_id, text) => ({ hook_event_name: 'UserPromptSubmit', session_id, prompt: text })
   const stop = (session_id, last, extra = {}) => ({ hook_event_name: 'Stop', session_id, stop_hook_active: false, last_assistant_message: last, ...extra })
@@ -2011,6 +2013,13 @@ suites.push(['on-demand.sh', run => {
       run(start('d11', path.join(home, 'project'), 'compact'))
       return context(run(prompt('d11', 'a widget'))).includes('Widget rule text.')
     }],
+    ['makes a start rule that does not fit wait for the first prompt', () => {
+      const first = context(run(start('d13', path.join(home, 'wide-space', 'a'))))
+      const next = context(run(prompt('d13', 'hello')))
+      return first.includes('wwww') && !first.includes('narrow-start.md')
+        && next.includes('Narrow start text.') && !next.includes('wwww')
+    }],
+    ['still names it after a compaction', () => context(run(start('d14', path.join(home, 'wide-space', 'a'), 'compact'))).includes('on-demand/narrow-start.md')],
     ['names a rule too long to fit for Claude to read', () => {
       const c = context(run(prompt('d12', 'hugeword')))
       return c.includes('on-demand/big-rule.md') && !c.includes('yyyy') && c.length < 10000

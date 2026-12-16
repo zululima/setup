@@ -20,7 +20,9 @@
 # sends the turn back once with it. A file comes once per session, and again
 # after a compaction or a clear. Hook output over 10,000 characters reaches
 # Claude only as a preview, so a file that does not fit beside the others is
-# named for Claude to read instead.
+# named for Claude to read instead. At a start other than after a compaction,
+# such a file waits for the first prompt's hook, which comes before Claude
+# acts, unless it is too long to fit even alone.
 
 set -u
 
@@ -42,10 +44,12 @@ mkdir -p "$state_dir" 2>/dev/null || exit 0
 state="$state_dir/$session${agent:+-$agent}"
 
 tool=""
+can_wait=""
 case "$event" in
   SessionStart)
     source="$(field .source)"
-    case "$source" in compact|clear) rm -f "$state" ;; esac
+    case "$source" in compact|clear) rm -f "$state" "$state.next" ;; esac
+    [ "$source" = compact ] || can_wait=1
     find "$state_dir" -type f -mtime +14 -exec rm -f {} + 2>/dev/null
     kinds="start"
     subject="cwd=$(field .cwd) os=${ON_DEMAND_OS:-$(uname)} source=${source:-startup}"
@@ -129,6 +133,17 @@ while IFS=$'\t' read -r name kind a b c; do
 done <<EOF
 $triggers
 EOF
+case "$event" in UserPromptSubmit | PreToolUse)
+  if [ -s "$state.next" ]; then
+    while IFS= read -r name; do
+      [ -f "$dir/$name" ] || continue
+      grep -qxF -- "$name" "$state" 2>/dev/null && continue
+      case " $picked " in *" $name "*) ;; *) picked="$picked $name" ;; esac
+    done < "$state.next"
+    rm -f "$state.next"
+  fi
+  ;;
+esac
 [ -n "$picked" ] || exit 0
 
 body=""
@@ -139,6 +154,9 @@ for name in $largest_first; do
   chunk="From ~/.claude/on-demand/$name:"$'\n\n'"$text"
   if [ $(( ${#body} + ${#chunk} )) -le 9600 ]; then
     body="$body${body:+$'\n\n'}$chunk"
+  elif [ -n "$can_wait" ] && [ "${#chunk}" -le 9600 ]; then
+    printf '%s\n' "$name" >> "$state.next"
+    continue
   else
     late="$late${late:+, }~/.claude/on-demand/$name"
   fi
