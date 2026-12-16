@@ -24,8 +24,9 @@ are in `~/.claude/about-me/programs.md`, a private file.
 - A program of the user's own that a session makes, such as an app, a command, a browser extension
   or a watch face, and that has no repository on the user's GitHub account yet, gets the question
   whether the session publishes it. It comes in the next-step box of the first reply that hands
-  over a working build, in the session that made it or in a later one that works on it, and names
-  the public repository and each other place people get such a program from where one fits, such
+  over a working build, in the session that made it or in a later one that works on it. Publishing
+  is its recommended answer, the first button, which Cmd+Enter presses, since what a session finds
+  and builds for the user can help others too. The question names the public repository and each other place people get such a program from where one fits, such
   as Flathub or a browser's add-on store but never the AUR, with any personal detail that would go
   public with it, read from the code and from every commit's author, committer and message, such as
   an email address that none of the user's public repositories carries yet. On the yes the session

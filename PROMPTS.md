@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pull-requests: record a PR video only on the box's first button
+## on-demand: recommend publishing in the publish question
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about a desktop setting left out]
+
+Reply: [left out with the prompt]
+
+**2.** (answer to: keep the fix on this machine or publish it?)
+> [an ask to publish a tool left out] also publishing should be cmd
+> enter thingy cuz i think this is surely useful ai discovery for
+> others right
+
+## pull-requests: record a PR video only on the box's first button
+
+2026-12-16, commit [6e4c814](https://github.com/zululima/setup/commit/6e4c8147bb6c0268fcbd091a08ee494b62dc3961), model claude-opus-5-5, effort xhigh.
 
 **45.**
 > video recording should be done only when you cmd enter prompt me to.
