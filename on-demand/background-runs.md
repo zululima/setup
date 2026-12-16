@@ -12,3 +12,7 @@ trigger: tool :: ^(Monitor|Agent|Workflow)$ :: . :: block
   measured on earlier runs of the same job, such as `gh run list` for a CI run or the timestamps of
   an earlier run's log, leaving out a run that hung, and the clock time comes from `date`. A job with
   no earlier run to measure opens with `no estimate:` instead.
+- A dream run is measured on earlier runs of the same mode: the `<duration_ms>` that ends the
+  transcript line holding `global setup\" completed` under `~/.claude/projects`, each path passed
+  after `--`, since those folder names start with a dash. Runs of one mode differ by hours, so the
+  name gives the shortest and the longest, such as `28 min to 7 h, ends 07:00 to 13:35: dream`.

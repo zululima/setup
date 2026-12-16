@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: recommend publishing in the publish question
+## Measure a dream run's length on earlier runs of its mode
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+## on-demand: recommend publishing in the publish question
+
+2026-12-16, commit [4437de4](https://github.com/zululima/setup/commit/4437de4a6eae22bbbc45a28b56e7ca0f1f85b1ae), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about a desktop setting left out]
