@@ -6,9 +6,33 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: ask Wake up while a dream workflow runs
+## Restart Steam the way a login starts it
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [a question about a game's overlay left out]
+
+**2.** [an ask about a game and Steam left out]
+
+**3.** [a question about a controller button left out]
+
+**4.** (answer to: shall I close Steam for a few seconds and turn off its    overlay for Melee?)
+> Yes, turn it off
+
+Reply: The Steam overlay is now off for Melee. I closed Steam, changed the one byte in Melee's shortcut that turns the overlay on (`AllowOverlay`, 1 to 0) and started Steam again in the tray, the way it starts at login. After Steam came back the byte was still 0, so Steam didn't overwrite it.
+
+**5.** (answer to: shall I start Melee now, have you press PS once, then    quit Steam to check Melee keeps running?)
+> Yes, start it
+
+Reply: Melee is up and running in its own service (`melee-dolphin-1663288`), and the rumble hold is at 50%. Next I'll check whether Steam started its overlay for it.
+
+**6.**
+> also why doesnt steam open up my friends anymore on default when it
+> restarts?
+
+## local-dream: ask Wake up while a dream workflow runs
+
+2026-12-16, commit [a3414e6](https://github.com/zululima/setup/commit/a3414e6efa07ebb2e63eb5fc650dc83e5cac5830), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 

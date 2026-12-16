@@ -1,5 +1,5 @@
 ---
-trigger: tool :: ^Bash$ :: steam://|-applaunch|retroarch|dolphin|lutris|heroic|gamescope|pcsx2|ryujinx|cemu|duckstation|power_supply :: context
+trigger: tool :: ^Bash$ :: steam://|-applaunch|steam -shutdown|app-steam@|retroarch|dolphin|lutris|heroic|gamescope|pcsx2|ryujinx|cemu|duckstation|power_supply :: context
 trigger: prompt :: steam|dualsense|controller|ohjain|rumble|vibrat|haptic|(^|[^[:alpha:]])(game|games|peli|pelit)([^[:alpha:]]|$)
 trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])(afplay|paplay|aplay|pw-play)[[:space:]] :: block
 ---
@@ -9,6 +9,10 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
 - A game or app a session starts for a test is closed by the session once the test is done and
   before the reply, also while the user is at the machine and pressed something in it for the
   test, unless the user says in that session that they want to keep playing or using it.
+- A session that quits Steam, for a test or to edit a file Steam reads only at start, starts it
+  again as a login does, with whatever the login starts beside it, such as an opener of the library
+  and the friends list, so the windows the user had come back. `~/.claude/machine-setups.md` names
+  that opener and its unit for each machine.
 
 # Output a person feels, sees or hears
 
