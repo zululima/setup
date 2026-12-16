@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## prompt-inbox: check the inbox at the day's first prompt
+## prompt-inbox: leave automated prompts to their own task
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [b0053b0](https://github.com/zululima/setup/commit/b0053b0aa80801c9384555241de7cde72b9e7279).
+
+**12.** (answer to: shall I build a, the day's first prompt checking the folder and starting a session only when something waits?) Quoted under [b0053b0](https://github.com/zululima/setup/commit/b0053b0aa80801c9384555241de7cde72b9e7279).
+
+## prompt-inbox: check the inbox at the day's first prompt
+
+2026-12-16, commit [b0053b0](https://github.com/zululima/setup/commit/b0053b0aa80801c9384555241de7cde72b9e7279), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > hi. also could a new prompt of the day just spawn another session

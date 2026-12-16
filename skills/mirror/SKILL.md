@@ -247,6 +247,11 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 
 ## Hooks that back rules
 
+- A hook that `settings.json` registers runs in every session of the machine while it is edited,
+  so a change of more than one edit to it is made in a copy in the drafts folder, tested there and
+  put in place with one `mv`. A hook that reads prompts is tested on a task notification, a peer
+  session's message and a session's opening prompt from another session too, and acts on none of
+  them unless they are what it is for.
 - A `UserPromptSubmit` hook in `~/.claude/settings.json` runs `~/.claude/hooks/git-fetch-prune.sh`
   in the background on every prompt. Inside a repository with remotes it fetches all of them with
   pruning at most once every 15 minutes per repository, with every credential prompt disabled so

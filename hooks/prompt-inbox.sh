@@ -36,6 +36,10 @@ state="${PROMPT_INBOX_STATE:-$HOME/.local/state/claude-prompt-inbox}"
 today="$(date +%F)"
 if [ -z "$greeting" ]; then
   [ -z "${CLAUDE_PROMPT_BATCH:-}" ] || exit 0
+  case "$prompt" in
+    '<task-notification'* | '<cross-session-message'* | '<agent-message'* | '<teammate-message'* | \
+      'Background (from the session that started this one)'*) exit 0 ;;
+  esac
   [ "$(cat "$state" 2>/dev/null)" != "$today" ] || exit 0
 fi
 
@@ -62,7 +66,7 @@ live="$(grep -a -o 'CLAUDE_PROMPT_BATCH=[^[:cntrl:]]*' "$proc"/[0-9]*/environ 2>
 runs=""
 for env in "$proc"/[0-9]*/environ; do
   [ -r "$env" ] || continue
-  batch="$(tr '\0' '\n' <"$env" 2>/dev/null | sed -n 's/^CLAUDE_PROMPT_BATCH=//p')"
+  batch="$(tr '\0' '\n' 2>/dev/null <"$env" | sed -n 's/^CLAUDE_PROMPT_BATCH=//p')"
   [ -n "$batch" ] || continue
   id="$(tr '\0' ' ' <"$(dirname "$env")/cmdline" 2>/dev/null |
     grep -o -E -- '--session-id[= ][0-9A-Za-z-]+' | head -n 1 | sed 's/^--session-id[= ]//')"
