@@ -1,6 +1,6 @@
 ---
-name: read-aloud
-description: Rules for turning a PDF or another document into speech. Load it before cleaning up a document's text for text-to-speech and before generating audio from it.
+trigger: prompt :: text.to.speech|audiobook|äänikirj|(^|[^[:alpha:]-])aloud|ääneen|(audio|sound|speech|mp3|m4a|kuunnel).*(pdf|epub|chapter|(^|[^[:alpha:]])books?([^[:alpha:]]|$))|(pdf|epub|chapter|(^|[^[:alpha:]])books?([^[:alpha:]]|$)).*(audio|sound|speech|mp3|m4a|kuunnel)
+trigger: tool :: ^(Bash|Write|Edit)$ :: kokoro|piper|espeak|edge-tts|mlx.audio|text.to.speech|(^|[^[:alnum:]_-])say -[vo] :: context
 ---
 
 # Documents read aloud

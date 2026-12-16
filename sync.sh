@@ -275,6 +275,7 @@ mirrored=(
   on-demand/other-machine.md
   on-demand/program-options.md
   on-demand/programs.md
+  on-demand/read-aloud.md
   on-demand/rebase-dates.md
   on-demand/release-docs.md
   on-demand/remote-branches.md
@@ -367,7 +368,6 @@ mirrored=(
   skills/portfolio-work/SKILL.md
   skills/scheduling/SKILL.md
   skills/vpn-check/SKILL.md
-  skills/read-aloud/SKILL.md
   skills/models/SKILL.md
   skills/models/pace.sh
   skills/local-dream/SKILL.md

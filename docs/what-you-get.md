@@ -153,7 +153,8 @@
   [`next-step-box.md`](../on-demand/next-step-box.md), [`no-folder.md`](../on-demand/no-folder.md),
   [`notifications.md`](../on-demand/notifications.md),
   [`program-options.md`](../on-demand/program-options.md),
-  [`programs.md`](../on-demand/programs.md), [`rebase-dates.md`](../on-demand/rebase-dates.md),
+  [`programs.md`](../on-demand/programs.md), [`read-aloud.md`](../on-demand/read-aloud.md),
+  [`rebase-dates.md`](../on-demand/rebase-dates.md),
   [`release-docs.md`](../on-demand/release-docs.md),
   [`remote-branches.md`](../on-demand/remote-branches.md),
   [`simulators.md`](../on-demand/simulators.md),
@@ -467,14 +468,12 @@
   cause, Claude checks whether yours is on before blaming it, and asks before any way around it.
 - [`skills/portfolio-work`](../skills/portfolio-work/SKILL.md): for work you do to learn or show a
   skill, Claude teaches the norms behind it and leaves every choice to you.
-- [`skills/read-aloud`](../skills/read-aloud/SKILL.md): when Claude turns a PDF or another document
-  into speech, every heading stays a heading and gets a pause around it.
 - [`skills/models`](../skills/models/SKILL.md): which model and effort each kind of work runs on,
   with the benchmark scores behind each pick and what a response costs in my own sessions, so the
   picks are the strongest ones the plan's 5-hour limit carries through a working day: a subagent
   that only looks things up runs on a small model, most work on the mid-priced one, and only
-  software whose cause or design is still open on the strongest. A session asked for such work on
-  a cheaper model hands it to a copy of itself on the right model and effort, since it cannot switch
+  software whose cause or design is still open on the strongest. A session asked for such work on a
+  cheaper model hands it to a copy of itself on the right model and effort, since it cannot switch
   its own. Every other task runs in the session you type it in, with no question and no session
   started for it, since handing a task on costs more than a cheaper model saves. While your plan's
   5-hour or weekly limit is on pace to fill before it resets, no task moves up and the work a
