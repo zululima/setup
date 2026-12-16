@@ -6,9 +6,34 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## no-folder: rule files are mirrored when sync.sh lists them
+## models: let the Linux desktop move tasks up to Fable 5.2
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> [an ask about a purchase left out]
+
+Reply: [an answer about the purchase left out]
+
+**7.**
+> [an ask about a purchase left out]
+
+**8.**
+> [an ask about a purchase left out]
+
+Reply: [an answer about the purchase left out]
+
+**9.**
+> [an ask for research on print services left out]
+
+Reply: [...] My model rules hand research across many websites to Fable 5.2 at medium effort, and this session runs on Opus 5.5 at xhigh. [the rest, about the research, left out]
+
+**10.**
+> i think i have fable on this subscription now too
+
+## no-folder: rule files are mirrored when sync.sh lists them
+
+2026-12-16, commit [a8ebc99](https://github.com/zululima/setup/commit/a8ebc99967223485c018c3645a63edaad751bf4c), model claude-opus-5-5, effort xhigh.
 
 **25.** Quoted under [37bd920](https://github.com/zululima/setup/commit/37bd920325bda1d46a08223733f8992c2966629c).
 
