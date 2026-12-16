@@ -872,7 +872,6 @@
     "refreshInterval": 60
   },
   "bashEditDiffEnabled": true,
-  "autoCompactWindow": 400000,
   "skillOverrides": {
     "loop": "user-invocable-only",
     "steward": "user-invocable-only",
