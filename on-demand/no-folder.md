@@ -8,7 +8,9 @@ trigger: tool :: ^mcp__ccd_directory__ :: . :: context
 - A desktop session started with No folder gets a new memory key each time, which no later
   session loads, so a deny rule in `settings.json` blocks memory writes there. Save a project
   fact to that project's memory instead, and a private fact that holds everywhere to a file in
-  `~/.claude/rules/` after asking: it loads in every session and `sync.sh` does not mirror it.
+  `~/.claude/rules/` after asking: it loads in every session, and `sync.sh` publishes it only
+  when its `mirrored` list names that file, as it names `about-me.md` and `causes.md` but not
+  `organisations.md` or `pronouns.md`, so check that list before calling a rule file unmirrored.
   Only what changes how a session acts goes there. Background facts, such as devices or family,
   go in a file outside it that a line there names, read when a request needs them.
   The reply says where it went. When the topic is a local project, read its checkout's

@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Lowercase repo names; check before calling a fact unchecked
+## no-folder: rule files are mirrored when sync.sh lists them
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**25.** Quoted under [37bd920](https://github.com/zululima/setup/commit/37bd920325bda1d46a08223733f8992c2966629c).
+
+**26.** Quoted under [37bd920](https://github.com/zululima/setup/commit/37bd920325bda1d46a08223733f8992c2966629c).
+
+## Lowercase repo names; check before calling a fact unchecked
+
+2026-12-16, commit [37bd920](https://github.com/zululima/setup/commit/37bd920325bda1d46a08223733f8992c2966629c), model claude-opus-5-5, effort xhigh.
 
 **19.**
 > [an ask about a stick dead zone and the game's resolution left out]
