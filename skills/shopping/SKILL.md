@@ -31,6 +31,10 @@ description: Finding, comparing and buying products and parts in Finland: review
 - A pick or comparison of products reads the independent tests of them, such as a consumer
   organisation's crash test of a child seat or a lab's review, and gives each result beside its
   product.
+- A reply that answers whether a product is the best, or calls it less than the best, names each
+  product that beats it, the spec it beats it on, read from that maker's own page, and its price,
+  and says whether that spec matters for the user's use, such as a finer sound tuning for a car
+  that keeps its factory speakers. A claim the reply cannot back that way stays out of it.
 - A pick or comparison for a need, such as an amount of memory, looks on purpose for a cheaper way
   to the same need before a reply names the cheapest or the better buy: rank every configuration
   of each candidate by price per unit of the need, such as euros per GB of memory, price more

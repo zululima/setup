@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Skip local-dream.sh status's estimate on machines without macOS
+## shopping: name what beats a product called less than the best
 
 2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about camera parts left out] also are you sure this pioneer
+> is the absolute best thing for my [car, a model, a shop and a price
+> left out] [asks about a fuel kit and a car part left out]
+
+Reply: Claude said the stereo was the best buy for the car, though not the absolute best unit there is, and named no unit that beats it.
+
+**3.**
+> [an ask about a charger and an email left out] also you didnt
+> elaborate on the pioneer not being the best
+
+## Skip local-dream.sh status's estimate on machines without macOS
+
+2026-12-16, commit [3a72739](https://github.com/zululima/setup/commit/3a727395d3792c825e4844d7d1ee7d6c56f22241), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I make local-dream.sh status skip its estimate on    Linux, the way start does?)
 > Yes, fix it
