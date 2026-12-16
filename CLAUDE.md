@@ -172,8 +172,6 @@ apply to one repository belong in that repository's project memory.
   answers and native writers in the same place set its words, a legal or official term takes the
   form the authority's own texts in that language use, and the session reads it again as a native
   reader before the reply, rewriting each phrase that keeps English order or idiom.
-- A person whose pronouns no source states is they, them and their in every text a session writes: a
-  name or a role never decides a pronoun.
 - A message that owns up to a mistake, a draft the user sends or a reply, also says in a sentence
   what will be done differently from now on so that it does not happen again: the concrete check or
   change, in the sender's own voice, never only an apology. A reply makes that change in the same

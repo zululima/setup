@@ -266,10 +266,9 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   reach.
 - A `Stop` hook, `~/.claude/hooks/stop-gendered-pronoun.sh`, sends a turn back once when its closing
   message, or the recap or question of its next-step box, calls someone he, him, his, she or her
-  outside code, quotes and links, unless the reply
-  names a person whom `~/.claude/rules/pronouns.md` lists with those pronouns and their source. It
-  backs the rule in Prose of `~/.claude/CLAUDE.md` that a person whose pronouns no source states is
-  they.
+  outside code, quotes and links, unless the reply names a person whom `~/.claude/rules/pronouns.md`
+  lists with those pronouns and their source. It backs the rule, in Claude Code's system prompt and
+  in that file, that a person whose pronouns no source states is they.
 - Two hooks back the two stack rules in `~/.claude/on-demand/local-stacks.md` and replace
   neither. A `Stop` hook, `~/.claude/hooks/stop-running-stack.sh`, sends a turn back once when it
   started a stack that is still up. A `PreToolUse` hook, `~/.claude/hooks/stack-held-by-peer.sh`,

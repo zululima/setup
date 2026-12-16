@@ -2,11 +2,11 @@
 
 # Claude Code Stop hook. When the turn's closing message, or the recap or
 # question of its next-step box, calls someone he, him, his, himself, she, her,
-# hers or herself, it sends the turn back once with
-# that sentence, since the Prose rule of CLAUDE.md makes a person whose
-# pronouns no source states they. Fenced blocks other than text blocks, code
-# spans, URLs, quotes and block quotes are skipped, and so is he in a Finnish
-# sentence, where it means they. A person listed in rules/pronouns.md as
+# hers or herself, it sends the turn back once with that sentence, since a
+# person whose pronouns no source states is they. Fenced blocks other than text
+# blocks, code spans, URLs, quotes and block quotes are skipped, and so is he
+# in a Finnish sentence, where it means they. A person listed in
+# rules/pronouns.md as
 #
 #   - Full Name: she/her, source
 #
@@ -60,5 +60,5 @@ hit="$(jq -rn --arg last "$last" --arg listed "$listed" '
 ' 2>/dev/null)"
 [ -n "$hit" ] || exit 0
 
-printf '%s\n' "This reply gives someone a gendered pronoun in: \"$hit\". The Prose rule of ~/.claude/CLAUDE.md says a person whose pronouns no source states is they, them and their, whatever their name or role. Write the closing message again in full with they, them, their or the person's name in place of each such pronoun. Call wrap_up again first only when the sentence is in the next-step box's recap or question, with it fixed there. Where a source does state the person's pronouns, keep them and name that source in the reply." >&2
+printf '%s\n' "This reply gives someone a gendered pronoun in: \"$hit\". A person whose pronouns no source states is they, them and their, whatever their name or role. Write the closing message again in full with they, them, their or the person's name in place of each such pronoun. Call wrap_up again first only when the sentence is in the next-step box's recap or question, with it fixed there. Where a source does state the person's pronouns, keep them and name that source in the reply." >&2
 exit 2
