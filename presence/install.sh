@@ -7,7 +7,9 @@
 # tools. Run it again after changing the Swift file or the path. The listener
 # logs each lock and unlock to ~/Library/Logs/claude-presence.log. On Linux
 # with KDE Plasma it runs lock-listener-kde.sh instead, as the systemd user
-# service claude-presence with the graphical session, logging to its journal.
+# service claude-presence with the graphical session, logging to its journal,
+# and pushes also go out while a program that knows you have left keeps
+# ~/.local/state/claude-presence/away fresh.
 #
 #   install.sh               build, install and start the agent
 #   install.sh --uninstall   stop and remove the agent and the marker file
@@ -41,7 +43,7 @@ PartOf=graphical-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart="$dir/lock-listener-kde.sh" "$marker"
+ExecStart="$dir/lock-listener-kde.sh" "$marker" "$HOME/.local/state/claude-presence/away"
 Restart=always
 RestartSec=5
 

@@ -24,12 +24,12 @@ User services and timers that Claude set up, and what each does:
 | prompt spawner | `claude-prompts.path` | starts a Claude Code session in tmux for each batch of prompt files the Mac puts in `~/Misc/claude-prompts/pending`, and the session ends itself once each file has its report in `done/` |
 | dream timers | `dream-eve.timer`, `dream-final.timer` | queue a [`/dream`](../workflows/dream.js) run as a prompt file on Thursdays at 16:30 and Fridays at 06:50 |
 | Remote Control | `claude-remote-control.service` | keeps Claude's Remote Control server running from boot, so claude.ai/code and the Claude app can start sessions here |
-| lock listener | `claude-presence.service` | tells Claude Code sessions whether the screen is unlocked, from [presence](../presence/lock-listener-kde.sh) |
+| lock listener | `claude-presence.service` | tells Claude Code sessions whether the screen is unlocked and I am home, from [presence](../presence/lock-listener-kde.sh) |
 | project keys | `claude-project-keys.path` | links Claude Code's project folders here to the Mac's, from [machine-sync](../machine-sync/link-project-keys.sh) |
 | Syncthing | `syncthing.service` | keeps `~/.claude` and two other folders the same as on the Mac |
 | upgrades | `arch-autoupdate.timer`, a system timer | 15 minutes after boot and every 6 hours scores the pending pacman upgrade against the news and known breakages, stages it for the next boot when it passes, and updates Flatpaks and AUR packages |
 | photo copy | `proton-photos-sync.timer` | copies new photos from Proton Drive to the hard disk every 6 hours, by month with a folder per album |
-| light strip | `hue-arrival.service` | turns a Hue light strip off when my iPhone leaves the home Wi-Fi and on when it comes back |
+| light strip | `hue-arrival.service` | turns a Hue light strip off when my iPhone leaves the home Wi-Fi and on when it comes back, and marks me away for the lock listener meanwhile |
 | undim | `undim-on-unlock.service` | undoes KWin's dimming when the screens wake or unlock |
 | Steam menu | `steam-menu-sync.service` | adds a Plasma menu entry for each Steam game and shortcut |
 | RustDesk | `rustdesk-server.service`, `rustdesk-peer-sync` | lets the Mac control this desktop, and adds each device the Mac's RustDesk saves |

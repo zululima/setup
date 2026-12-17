@@ -2,7 +2,8 @@
 
 # Claude Code PreToolUse hook for PushNotification. It refuses the push while
 # the marker file that CLAUDE_CLIENT_PRESENCE_FILE names exists, which the
-# presence listener keeps there while the screen is on and unlocked. Claude
+# presence listener keeps there while the screen is on and unlocked and no
+# away file says the user has left. Claude
 # Code's own presence check covers only sessions bridged from the terminal, and
 # the desktop app sends a session's push to the phone whenever no window shows
 # that session, also while the user works in another one.

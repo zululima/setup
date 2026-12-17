@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Start the dream run's report steps only with room for them
+## presence: let pushes out on Linux while the phone is off home Wi-Fi
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> can you also make it so that when im not on wifi anymore claude
+> desktop understands it needs to send me notifications even though my
+> desktop is on (to iphone)
+
+## Start the dream run's report steps only with room for them
+
+2026-12-17, commit [f39dc75](https://github.com/zululima/setup/commit/f39dc7517cac1b9da95c78b06e5f952f3cf3c522), model claude-opus-5-5, effort xhigh.
 
 **9.** (answer to: shall I add the same room check before the report's agents?) Quoted under [ee55003](https://github.com/zululima/setup/commit/ee55003f47c18b34acb0aab2ab6389a9f3cdaf94).
 
