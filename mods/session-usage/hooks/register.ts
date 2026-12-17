@@ -368,11 +368,21 @@ const beaconPath = async ($: EngineInterface) => {
 // The Stop hook usage-waiting.sh writes a session's file under its id when its
 // turn ends with background work in flight. The session's own mod keeps the
 // file fresh while it waits and empties it when a turn starts, and a file its
-// last process left goes stale, since only a file written since this load
-// counts as its own.
+// last process left goes stale, since only a file written since this process
+// started counts as its own. A reload starts this module over while the
+// process goes on, and one that lands as a turn ends comes after the Stop hook
+// wrote the file, so the session's state keeps when the process started.
 let waitingDir: string | undefined
-let loadedAt = 0
+let startedAt = 0
 let hasOwnFile = false
+
+const processStart = async ($: EngineInterface) => {
+  const now = await $.clock.now()
+  const { value } = await $.state.get({ plugin: 'usage', key: 'startedAt' }).catch(() => ({ value: undefined }))
+  if (typeof value === 'number') return value
+  await $.state.set({ plugin: 'usage', key: 'startedAt' }, now).catch(() => undefined)
+  return now
+}
 
 const waitingPath = async ($: EngineInterface) => {
   if (waitingDir === undefined) {
@@ -408,7 +418,7 @@ const waitingSessions = async ($: EngineInterface, now: number) => {
   const id = await $.session.id()
   const entries = (await $.fs.list(dir).catch(() => [])).filter(e => e.kind === 'file' && e.size > 0)
   hasOwnFile = entries.some(e => e.name === id)
-  const isFresh = (e: (typeof entries)[number]) => now - e.mtimeMs < STALE && (e.name !== id || e.mtimeMs >= loadedAt)
+  const isFresh = (e: (typeof entries)[number]) => now - e.mtimeMs < STALE && (e.name !== id || e.mtimeMs >= startedAt)
 
   return new Set(entries.filter(isFresh).map(e => e.name))
 }
@@ -671,7 +681,7 @@ export const register: Register = on => {
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
-    loadedAt = await $.clock.now()
+    startedAt = await processStart($)
     await hasNews($)
     await readOthers($)
     await readLimits($)

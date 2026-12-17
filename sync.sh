@@ -346,6 +346,7 @@ mirrored=(
   mods/session-usage/hooks/hooks.json
   mods/session-usage/hooks/register.ts
   mods/session-usage/hooks/register.test.ts
+  mods/session-usage/types/index.d.ts
   mods/session-usage/usage.sh
   mods/archive-files/.claude-plugin/plugin.json
   mods/archive-files/hooks/hooks.json

@@ -585,6 +585,64 @@ test('marks a title with a gear while its file under usage-waiting is fresh', as
   expect(files.get(own)?.text).toBe('')
 })
 
+test('keeps the gear through a reload that lands after the Stop hook wrote its file', async ($, on) => {
+  const records = new Map([[record('own'), { title: 'This work', titleSource: 'auto' }]])
+  const renamed: string[] = []
+  const dir = '/config/usage-waiting'
+  const own = `${dir}/abc`
+  // The process started ten minutes ago, and its turn ended a second ago.
+  const files = new Map([[own, { text: '1\n', at: NOW - 1_000 }]])
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CONFIG_DIR: '/config' })
+  on('session.id', () => ({ value: 'abc' }))
+  on('state.get', () => ({ value: { value: NOW - 600_000, version: 1 } }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, 'This work', 'own', 'own', 'auto', 'abc')}\n`)
+    if (e.argv[1] === '--status') return warmFor(30)
+    return ran('')
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.stat', () => ({ value: { kind: 'file', size: 4, mtimeMs: NOW - 600_000, isLink: false } }))
+  on('fs.write', ($, e) => {
+    files.set(e.path, { text: e.text, at: clock.now() })
+    return { value: undefined }
+  })
+  on('fs.list', ($, e) => {
+    if (e.path === '/config/usage-queued') return { value: [] }
+    const entries = [...files].filter(([path]) => path.startsWith(`${dir}/`))
+    return {
+      value: entries.map(([path, { text, at }]) => ({
+        name: path.slice(dir.length + 1),
+        kind: 'file' as const,
+        size: text.length,
+        mtimeMs: at,
+        isLink: false,
+      })),
+    }
+  })
+  on('fs.read', ($, e) => {
+    const found = records.get(e.path)
+    return found ? { value: JSON.stringify(found) } : { deny: 'missing' }
+  })
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+    const { session_id: id, title } = e.args as { session_id: string; title: string }
+    renamed.push(`${id}: ${title}`)
+    const path = `/me/sessions/org/account/${id}.json`
+    records.set(path, { ...records.get(path)!, title, titleSource: 'tool' })
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(renamed).toEqual([`local_own: ${GEAR} This work`])
+
+  await clock.advance(15_000)
+  expect(files.get(own)?.at).toBe(NOW + 15_000)
+  expect(records.get(record('own'))?.title).toBe(`${GEAR} This work`)
+})
+
 test('marks a title with a gear while a job its session queued is in the queue', async ($, on) => {
   const records = new Map([
     [record('own'), { title: 'This work', titleSource: 'auto' }],

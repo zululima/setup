@@ -1,5 +1,6 @@
 {
   "name": "usage",
   "version": "0.1.0",
-  "description": "Status line with prompt cache minutes left or cold and context window use"
+  "description": "Status line with prompt cache minutes left or cold and context window use",
+  "types": "./types/index.d.ts"
 }

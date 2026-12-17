@@ -6,9 +6,31 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## next-step box: ask about a step only after the run it waits on
+## usage mod: keep the gear through a reload
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask for a headset and a keyboard to buy left out]
+
+Reply: [a reply on that ask left out]
+
+**2.**
+> [an ask to hand that research to another machine left out]
+
+Reply: [a reply on that ask left out]
+
+**3.**
+> this session has bg command running should this have a cogwheel
+
+Reply: This session should have shown the gear. It had one from 08:36 until 09:49, when another session's edit reloaded the usage mod, and the reloaded mod ignores waiting files written before it loaded. The gear comes back when this turn ends, because the bedrig wait is still running.
+
+**4.** (answer to: fix it here?)
+> Yes, fix it here
+
+## next-step box: ask about a step only after the run it waits on
+
+2026-12-17, commit [d5d533e](https://github.com/zululima/setup/commit/d5d533e86beac1eab2a5d0ebe4ecbb0224caefd2), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > maybe you should put a bg task that only asks me that after 1215?
