@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## presence: let pushes out on Linux while the phone is off home Wi-Fi
+## Suggest a restart only when no session is in progress
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a question about the Mac's login items, left out]
+
+**2.**
+> next time suggest restart when no sessions are in progress
+
+## presence: let pushes out on Linux while the phone is off home Wi-Fi
+
+2026-12-17, commit [f0b1689](https://github.com/zululima/setup/commit/f0b1689966f5bad2a74b1ba5e95ccfd52bc1b06b), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > can you also make it so that when im not on wifi anymore claude

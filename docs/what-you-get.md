@@ -157,7 +157,7 @@
   [`rebase-dates.md`](../on-demand/rebase-dates.md),
   [`release-docs.md`](../on-demand/release-docs.md),
   [`remote-branches.md`](../on-demand/remote-branches.md),
-  [`simulators.md`](../on-demand/simulators.md),
+  [`restarts.md`](../on-demand/restarts.md), [`simulators.md`](../on-demand/simulators.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
   [`training-sets.md`](../on-demand/training-sets.md), [`uninstalls.md`](../on-demand/uninstalls.md)
   and [`video.md`](../on-demand/video.md). A rule that needs a fact about you, such as your work
