@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cachyos: keep the look a removed package set as defaults
+## cachyos: keep protontricks and xvfb at the user's word
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**14.** (answer to: shall I go through the orphans and the config?)
+> Yes, go through them
+
+Reply: Nothing is removed or changed yet. I recommend removing 16 of the 18 orphans and keeping two. I'd also keep jq, which the removal would otherwise take along. The limine-snapper-sync config can be merged without losing anything.
+
+**15.** (answer to: which of options a, b and c?)
+> Yes, option a
+
+Reply: Nothing has run yet. I started the sudo prompt, but this session wasn't open in any window, so you couldn't see it. I stopped it before sudo timed out, and the config and all 18 packages are as they were.
+
+**16.** (answer to: shall I start the sudo prompt again?)
+> Yes, start it
+
+## cachyos: keep the look a removed package set as defaults
+
+2026-12-17, commit [9459780](https://github.com/zululima/setup/commit/9459780c1f8725daaecb1e770d906ff649706392), model claude-opus-5-5, effort xhigh.
 
 **7.** (answer to: quit Steam, run the second sudo script and reboot?)
 > Yes, go ahead
