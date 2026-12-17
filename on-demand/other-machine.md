@@ -53,8 +53,10 @@ trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|se
   steps. Then "Yes, gm starts them" [2026-12-07], the answer to "Should gm start each waiting Mac
   prompt as its own session?", asked after "wait why isnt the [a session's name] session here from
   cachyos like i asked". So gm on the M5 Air starts a session for each file in `mac/`, as the gm
-  skill's Prompt files line says, and the reply that writes one names its word and what it does in
-  a line, says the next gm on the Mac starts it, and gives the prompt that starts it there at once,
+  skill's Prompt files line says, and so does any other prompt typed there, through the
+  `prompt-inbox.sh` hook: "Kyllä, tee se" [2026-12-17], the answer to whether a check should start
+  one at the next prompt. The reply that writes one names its word and what it does in a line,
+  says the next prompt on the Mac starts it, and gives the prompt that starts it there at once,
   `run ~/Misc/claude-prompts/mac/<word>.md`, in a `text` block of its own, since that path loads
   this rule on the Mac where a bare word loads nothing: "also if there something like that you can
   just tell me the prompt for mac to get this going without hi or gm" [2026-12-13]. Neither it nor

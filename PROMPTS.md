@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name the dream proposals that wait for an answer in dream replies
+## prompt-inbox: start Mac prompt files from any prompt
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.**
+> move this to mac
+
+Reply: Kirjoitin Macille kehotetiedoston `ultra`. Se lukee tämän keskustelun handoffin ja jatkaa keskustelua Macilla. Seuraava gm Macilla käynnistää sen. Jos haluat jatkaa heti, kirjoita Macin Claude Codeen tämä:
+
+**8.**
+> maksaako se paljon jos mac tarkistaa joka promptilla onko uutta
+> tehtävaä gm lisäksi?
+
+Reply: Tarkistus ei maksa käytännössä mitään. Hook on shell-skripti, joka ajetaan ennen kuin kehote lähtee mallille. Se ei käytä tokeneita silloin, kun kansiossa ei ole mitään odottamassa. Tällä koneella `mac/`-kansion listaus vei 0,5 ms (100 ajon keskiarvo).
+
+**9.** (answer to: Teenkö Macille tarkistuksen, joka käynnistää odottavan tehtävän seuraavalla kehotteella?)
+> Kyllä, tee se
+
+## Name the dream proposals that wait for an answer in dream replies
+
+2026-12-17, commit [ee55003](https://github.com/zululima/setup/commit/ee55003f47c18b34acb0aab2ab6389a9f3cdaf94), model claude-opus-5-5, effort xhigh.
 
 **9.** (answer to: shall I add the same room check before the report's agents?)
 > Yes, fix it

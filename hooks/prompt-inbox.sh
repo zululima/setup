@@ -15,12 +15,18 @@
 # The day's first other prompt on Linux, outside a to-do session, gets the same
 # check, and when a file waits that no to-do session runs, the session is told
 # to start a session whose prompt is hi. PROMPT_INBOX_STATE names the file that
-# holds the day of the last check. Any other prompt, or the Mac, lets the prompt
+# holds the day of the last check. Any other prompt on Linux lets the prompt
 # through without a word.
+# On the Mac, a prompt a person typed moves each file waiting directly in mac/ to
+# mac/started/, so that one session alone claims it, and tells the session to
+# start a session that runs it. gm, which starts them itself, and a prompt that
+# runs one of them are let through, and PROMPT_INBOX_MAC_STATE records each file
+# claimed, so a file put back after a refused start waits for the next day.
 
 set -u
 
-[ "${PROMPT_INBOX_OS:-$(uname)}" = Linux ] || exit 0
+os="${PROMPT_INBOX_OS:-$(uname)}"
+case "$os" in Linux | Darwin) ;; *) exit 0 ;; esac
 command -v jq >/dev/null 2>&1 || exit 0
 # The desktop app puts a system-reminder block in front of the first prompt of a No folder session.
 prompt="$(jq -r '.prompt // "" | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "")
@@ -31,9 +37,41 @@ if printf '%s' "$word" | grep -Eqx 'hi+|hey+|hello+|hei+|moi+|moro+|morjens|moik
   [ "${#prompt}" -le 20 ]; then
   greeting=1
 fi
+today="$(date +%F)"
+dir="${CLAUDE_PROMPTS_DIR:-$HOME/Misc/claude-prompts}"
+
+if [ "$os" = Darwin ]; then
+  case "$prompt" in
+    '' | '<task-notification'* | '<cross-session-message'* | '<agent-message'* | '<teammate-message'* | \
+      'Background (from the session that started this one)'* | *claude-prompts/mac/*) exit 0 ;;
+  esac
+  [ "$word" != gm ] && [ -d "$dir/mac" ] || exit 0
+  lower="$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]')"
+  case "$lower" in
+    *[!a-z0-9_-]*) ;;
+    *) [ ! -f "$dir/mac/$lower.md" ] || exit 0 ;;
+  esac
+  claims="${PROMPT_INBOX_MAC_STATE:-$HOME/.local/state/claude-prompt-inbox-mac}"
+  claimed=""
+  for f in "$dir"/mac/*.md; do
+    [ -f "$f" ] || continue
+    name="$(basename "$f" .md)"
+    case "$name" in *-report) continue ;; esac
+    ! grep -qxF "$today $name" "$claims" 2>/dev/null || continue
+    [ ! -e "$dir/mac/started/$name.md" ] || continue
+    mkdir -p "$dir/mac/started" "$(dirname "$claims")" || exit 0
+    mv "$f" "$dir/mac/started/$name.md" 2>/dev/null || continue
+    printf '%s %s\n' "$today" "$name" >>"$claims"
+    claimed="$claimed${claimed:+, }$name"
+  done
+  [ -n "$claimed" ] || exit 0
+  text="This hook moved these prompt files, which the CachyOS desktop left for this Mac, from $dir/mac/ to mac/started/, so that no other session starts them too: $claimed.
+Before answering the prompt, start a session for each as the gm skill's Prompt files line says, reading the limits first as the models skill says: call start_session with initiation \"user_asked\", context \"fresh\", the file's word as its title and \"run ~/Misc/claude-prompts/mac/started/<word>.md\" as its prompt, on the model and effort that line names, then detach_session on each in the next message. Link each in one line of the reply, then answer the prompt. A file the app refuses to start, or one the pace check holds back, goes back into $dir/mac/, and that line says the next gm here takes it up."
+  jq -n --arg text "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $text}}'
+  exit 0
+fi
 
 state="${PROMPT_INBOX_STATE:-$HOME/.local/state/claude-prompt-inbox}"
-today="$(date +%F)"
 if [ -z "$greeting" ]; then
   [ -z "${CLAUDE_PROMPT_BATCH:-}" ] || exit 0
   case "$prompt" in
@@ -43,7 +81,6 @@ if [ -z "$greeting" ]; then
   [ "$(cat "$state" 2>/dev/null)" != "$today" ] || exit 0
 fi
 
-dir="${CLAUDE_PROMPTS_DIR:-$HOME/Misc/claude-prompts}"
 [ -d "$dir" ] || exit 0
 mkdir -p "$(dirname "$state")" && printf '%s\n' "$today" >"$state"
 
@@ -146,6 +183,6 @@ else
   text="The user greeted this desktop, and no prompt file from the Mac waits here unfinished. Say so in one line."
 fi
 [ -z "$mac" ] || text="$text
-Waiting in mac/ for the user to type on the Mac: $mac."
+Waiting in mac/ for the next prompt on the Mac, which starts them: $mac."
 
 jq -n --arg text "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $text}}'

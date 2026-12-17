@@ -46,7 +46,7 @@ answers the greeting:
   names another model is run on this session's model, which the reply says.
 - Asks in the next-step box for a step that needs the user, such as a button to press or a password,
   since the user is at the desktop when they greet it, and holds a sudo step to The run below.
-- Names each word in `mac/` in one line as waiting for the user to type on the Mac, apart from one
+- Names each word in `mac/` in one line as waiting for the next prompt on the Mac, apart from one
   that is work for the user's employer, as `~/.claude/on-demand/other-machine.md` keeps work
   topics off this desktop.
 - Says when to type dream here for the week to end at about 99% used at the weekly reset, with the
