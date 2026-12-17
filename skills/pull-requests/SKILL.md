@@ -496,6 +496,11 @@ GitHub.
   dialog in Claude in Chrome, each one the repository has none of, and carry a few short topics, a
   word each where one does, that fit one line of the sidebar. The description is as short as it
   takes, one line if need be, for About and Languages to show without scrolling at 1440x730.
+- A GitHub release, a pre-release included, goes out from a repository of the user's own only for a
+  build the user calls stable, or when they ask for a release in their own words. No reply offers
+  one for a build still being tested: its source is a commit on the default branch, and another
+  computer that is to try it gets the built file directly, such as on a USB stick or in a synced
+  folder.
 - The user's own software, every repository of theirs and a store listing alike, takes
   AGPL-3.0-or-later for its code, in `LICENSE`, and CC BY-SA 4.0 for the rest, such as the README,
   docs and images, in `LICENSE-PROSE`, unless the user names another licence. Both files sit at the

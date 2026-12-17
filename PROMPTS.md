@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## pull-requests: no GitHub release for a build still being tested
+
+2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**51.**
+> why would i publish anything as release on github? this is something
+> that is not stable
+
 ## cachyos: keep protontricks and xvfb at the user's word
 
-2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-17, commit [f873512](https://github.com/zululima/setup/commit/f87351298505f350a9cd6bcb5a7e064d84f10973), model claude-opus-5-5, effort xhigh.
 
 **14.** (answer to: shall I go through the orphans and the config?)
 > Yes, go through them
