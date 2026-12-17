@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Point the cachyos skill at arch-autoupdate in ai-arch
+
+2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+**2.**
+> [an answer about a sudo step left out]
+
+**3.**
+> holdup shouldnt arch auto update just be part of ai arch
+
+Reply: Commit 26bbad4 is pushed, installed on this desktop (cmp equal at 15:40), and the GitHub card and description now say Arch Linux. The ai-arch question is still open: nothing has changed in ai-arch yet.
+
+**4.** (answer to: should arch-autoupdate merge into ai-arch?)
+> b, merge into ai-arch
+
 ## pull-requests: no GitHub release for a build still being tested
 
-2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-17, commit [b83fe16](https://github.com/zululima/setup/commit/b83fe1691249a83c6748a256991b541233340fcc), model claude-fable-5-2, effort high.
 
 **51.**
 > why would i publish anything as release on github? this is something
