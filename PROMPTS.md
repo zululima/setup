@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## dream: retry the usage card and ignore another account's limits
+
+2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> dream here too. idc if the work is double just start working. a lot
+> of usage to use before 7am so just go crazy with it
+
 ## Let another computer fetch a test build from the repository
 
-2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-17, commit [3adf894](https://github.com/zululima/setup/commit/3adf894378e9f408b2501da33dcfaf7f70046477), model claude-fable-5-2, effort high.
 
 **53.**
 > cant [another PC] just fetch them from github with theprompt? it

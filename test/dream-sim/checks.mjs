@@ -455,7 +455,7 @@ const scenarios = [
     ['no window the run touched is open at 08:00 Friday', st => !st.windows.some(([a, b]) => a <= fridayWork && fridayWork < b && st.lastUse >= a)],
     ['a session without the usage card, or whose card has no numbers, reads the limits written for this machine in the last 5 minutes', st => {
       const p = st.prompts['usage before the scout'] || ''
-      return /When ToolSearch finds no such tool, as in a terminal session, or its plan status is anything but "ok", read the limits the status line and the usage mod keep instead/.test(p) && p.includes('select(.machine == $m and now - .writtenEpoch < 300)') && p.includes('~/.claude/plan-limits.json') && p.includes('uname -n | cut -d. -f1')
+      return /When its plan status is "unavailable", run sleep 60 and call it again, up to three calls in all, and use the first that is "ok"\. When ToolSearch finds no such tool, as in a terminal session, or no call's plan status is "ok", read the limits the status line and the usage mod keep instead/.test(p) && p.includes('select(.machine == $m and now - .writtenEpoch < 300)') && p.includes('~/.claude/plan-limits.json') && p.includes('uname -n | cut -d. -f1')
     }],
     ['and the session is pointed at that file for the points the run used', (st, r) => /or in a session without that tool, such as a terminal session, the limits in ~\/\.claude\/plan-limits\.json/.test(r.forTheSession)],
     ['its rows carry the machine', st => recorded(st).machine === 'desk' && weekLine(st).machine === 'desk' && weekLine(st).mode === 'eve'],
@@ -494,6 +494,20 @@ const scenarios = [
     ['reads once more, then starts no more work and reports, as an unattended run does', (st, r) => {
       const lost = st.started.filter(s => /^usage \d/.test(s.label)).pop()
       return st.logs.some(l => /Lost the usage limits, so the run starts no more work and reports/.test(l)) && /as the usage limits can no longer be read/.test(stopped(r)) && !st.started.some(s => work(s) && s.at > lost.at) && Boolean(r.report)
+    }],
+    noHits,
+  ]],
+  ['unattended, one reading holds another account\'s week', { ...thu, foreignReadings: [3] }, [
+    ['reads again, takes no weekly reset and works on', (st, r) => {
+      const odd = st.started.find(s => s.label === 'usage 3')
+      return Boolean(odd) && !st.logs.some(l => /The weekly limit reset/.test(l)) && st.started.some(s => work(s) && s.at > odd.at) && Boolean(r.report)
+    }],
+    noHits,
+  ]],
+  ['unattended, two readings in a row hold another account\'s week', { ...thu, foreignReadings: [3, 4] }, [
+    ['keeps its last reading of its own, takes no weekly reset and works on', (st, r) => {
+      const odd = st.started.find(s => s.label === 'usage 4')
+      return Boolean(odd) && st.logs.some(l => /Two readings in a row held another account's limits/.test(l)) && !st.logs.some(l => /The weekly limit reset|Lost the usage limits/.test(l)) && st.started.some(s => work(s) && s.at > odd.at) && Boolean(r.report)
     }],
     noHits,
   ]],

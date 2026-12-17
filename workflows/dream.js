@@ -449,7 +449,7 @@ const MAC_COPIES = '~/.claude/dream/mac'
 const LAST_WORK_PENDING = `jq -c 'select(.ledger) | .workPending // []' ${HISTORY_FILE} 2>/dev/null | tail -n 1`
 // The file holds only the windows that have use in them, so a 5-hour window not yet open reads as the card shows it: empty, five hours long from now.
 const READ_LIMITS = `jq -c --arg m "$(${MACHINE_SH})" 'select(.machine == $m and now - .writtenEpoch < ${LIMITS_MINUTES * 60}) | [.windows[] | select(.resetsEpoch > now) | {label, percentUsed, resetsAt}] | select(any(.label | test("all models"))) | if any(.label | test("hour")) then . else [{label: "5-hour limit", percentUsed: 0, resetsAt: (now + 18000 | floor | todate)}] + . end' ${LIMITS_FILE} 2>/dev/null`
-const READ_USAGE = `Run date -u +%Y-%m-%dT%H:%M:%SZ and return it as now. Then load the tool mcp__ccd_session_mgmt__get_usage with ToolSearch and call it with no arguments. When its plan status is "ok", return available true and its plan windows exactly as reported: label, percentUsed and resetsAt. When ToolSearch finds no such tool, as in a terminal session, or its plan status is anything but "ok", read the limits the status line and the usage mod keep instead, with this command: ${READ_LIMITS}
+const READ_USAGE = `Run date -u +%Y-%m-%dT%H:%M:%SZ and return it as now. Then load the tool mcp__ccd_session_mgmt__get_usage with ToolSearch and call it with no arguments. When its plan status is "ok", return available true and its plan windows exactly as reported: label, percentUsed and resetsAt. When its plan status is "unavailable", run sleep 60 and call it again, up to three calls in all, and use the first that is "ok". When ToolSearch finds no such tool, as in a terminal session, or no call's plan status is "ok", read the limits the status line and the usage mod keep instead, with this command: ${READ_LIMITS}
 When it prints a line, return available true and the windows of that line exactly as printed. Return available false with no windows when it prints nothing.`
 const USAGE_CARD = `the usage card with mcp__ccd_session_mgmt__get_usage, or in a session without that tool, such as a terminal session, the limits in ${LIMITS_FILE}`
 
@@ -900,6 +900,8 @@ if (usage) log(`Usage at start: ${showUsage(usage)}. Estimating from ${pastRuns.
 else log('The usage card is not readable here, so the run goes without the usage guard')
 
 const sameWindow = (a, b) => a.label === b.label && Math.abs(Date.parse(a.resetsAt) - Date.parse(b.resetsAt)) < 5 * 60 * 1000
+// The fallback for a failed usage card, ~/.claude/plan-limits.json, keeps the window that resets last of every session on the machine, so with two accounts signed in it can hold the other account's: a window that moves before its own reset is due is not this run's.
+const foreign = (before, after) => Boolean(before && readable(after)) && after.windows.some(w => { const p = before.windows.find(x => x.label === w.label); return p && !sameWindow(p, w) && Date.parse(after.now) < Date.parse(p.resetsAt) - 5 * 60 * 1000 })
 // An agent that reaches the 5-hour limit fails instead of waiting for its reset, so every mode guards it; only a day run keeps more of it free, for the user's own work.
 const FIVE_HOUR_MARGIN = DAY ? MARGIN : 1
 // Eve and final runs stop starting work at a set time, so work the 5-hour limit blocks waits for its reset when it can still finish by then; a night or day run has no such time and would wait into the user's own work.
@@ -1349,8 +1351,15 @@ async function takeReading(until) {
   const read = () => dreamAgent(until ? waitThenRead(until) : `${READ_USAGE} ${ALIVE}`, { label: `usage ${++reads}${until ? ` after the ${localTime(until)} reset` : ''}`, phase: 'Usage', model: 'haiku', effort: 'low', schema: USAGE })
   let after = await read()
   // One reading can fail for a reason of its own, so the run reads once more before it gives the limits up.
-  if (!readable(after)) after = await read()
+  if (!readable(after) || foreign(before, after)) after = await read()
   readingUnits = {}
+  if (foreign(before, after)) {
+    log('Two readings in a row held another account\'s limits, so the run keeps its last reading of its own')
+    for (const k in units) doneUnits[k] = (doneUnits[k] || 0) + units[k]
+    const t = Date.parse(after.now)
+    if (Number.isFinite(t)) { lastNowMs = t; tick(t) }
+    return
+  }
   if (!readable(after)) {
     if (usage) {
       log('Lost the usage limits, so the run starts no more work and reports')

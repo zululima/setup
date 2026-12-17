@@ -35,9 +35,16 @@ export async function simulate(wf, sc) {
     return true
   }
 
-  function usageCard() {
+  function usageCard(label) {
     // The limits can be out of reach for the whole run, or from a time on.
     if (sc.unreadable || (sc.unreadableFrom && st.now >= Date.parse(sc.unreadableFrom))) return { available: false, windows: [], now: new Date(st.now).toISOString() }
+    // The readings sc.foreignReadings numbers get another account's limits, as the fallback file can hold them.
+    if ((sc.foreignReadings || []).includes(Number((/^usage (\d+)/.exec(label || '') || [])[1]))) return {
+      available: true, now: new Date(st.now).toISOString(), windows: [
+        { label: '5-hour limit', percentUsed: 40, resetsAt: new Date(st.now + 3 * H).toISOString() },
+        { label: 'Weekly · all models', percentUsed: 97, resetsAt: new Date(st.weekReset + 33 * H).toISOString() },
+      ],
+    }
     const active = st.now < st.fiveReset
     const weekDone = st.now >= st.weekReset
     return {
@@ -102,7 +109,7 @@ export async function simulate(wf, sc) {
     if (label === 'clear marker') return { ok: true }
     // The run checks its id before its first write: a scenario can have another run hold it by then.
     if (label === 'run id') return { runId: sc.heldId || sc.now.slice(0, 10) }
-    if (label.startsWith('usage')) return usageCard()
+    if (label.startsWith('usage')) return usageCard(label)
     if (/^(timer|clock)/.test(label)) return { now: new Date(st.now).toISOString() }
     if (label === 'backlog check') return { items: sc.checks || [] }
     // A scenario can leave the lister no older transcripts to find, so no agent reads that list back.
