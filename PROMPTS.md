@@ -6,9 +6,39 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: keep the gear through a reload
+## what-you-get: embed the dream demo video
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**9.**
+> [a shared AI library] on their own is not probably enough. we should
+> expand that. should we make demo videos on those in the repo?
+
+Reply: Videos for your setup make sense, but they belong as GitHub attachments embedded in the [shared AI library's] docs [and a work channel], not committed to the repo. Nothing is recorded yet[, and a note on a work post left out].
+
+**12.**
+> but i also want them to show on my setup in public repo somehow
+
+Reply: Uploading each video once in your public setup repo makes it play for anyone, and the mirror copies the docs that embed it into [a shared AI library]. So one upload covers both repos [and a work channel]. Nothing is recorded or posted yet.
+
+**13.** (answer to: where do the videos go?)
+> a, public setup repo
+
+Reply: Nothing is built yet. Your weekly limit for all models is 52% used and on pace for 111% before it resets on Sat 19 Dec, so the dream video waits for you to pick a model. [A note on a work post left out]
+
+**15.**
+> dream video dont say anything about checking the news etc
+
+Reply: The dream video now shows the weekly news reading: a news panel overnight, a proposal from a Hacker News story and a News box in the diagram. It runs 1:43 at 6.4 MB. Nothing is uploaded, and whether "Claude Code" sounds right at 0:01 and 0:37 still needs your ear.
+
+**16.**
+> upload it. [an ask about another demo video left out]
+
+Reply: [A note on a work post left out] The dream video isn't uploaded yet: your weekly limit is 91% used with two days to go, so the upload [and another video] each wait on which model runs them.
+
+## usage mod: keep the gear through a reload
+
+2026-12-17, commit [2163c21](https://github.com/zululima/setup/commit/2163c2186210b69f7cc00a10a743f94c78a04df0), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask for a headset and a keyboard to buy left out]
@@ -12640,7 +12670,7 @@ Stop, add it to dotclaude?)
 - agpl3orlater: GNU Affero General Public License v3.0 or later
 - agplv3: GNU Affero General Public License, version 3
 - agplv3orlater: GNU Affero General Public License 3.0 or later
-- ai: artificial intelligence
+- AI: artificial intelligence
 - APK: Android application package
 - arch: Arch Linux
 - asap: as soon as possible

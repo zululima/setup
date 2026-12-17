@@ -555,6 +555,11 @@
   [`dream/idea-feeds.txt`](../dream/idea-feeds.txt) for practical ideas from people who build with
   AI, and the repositories in [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth
   borrowing from.
+
+  The video shows one night of it, from the evening to the morning report, and how it works.
+
+  https://github.com/user-attachments/assets/cdd8132b-2299-479e-95dd-306a0e4462cf
+
 - [`agents/dream-worker.md`](../agents/dream-worker.md): a lighter agent for `/dream`, so it uses
   fewer tokens.
 
