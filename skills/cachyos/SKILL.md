@@ -166,6 +166,15 @@ removals picked go into the script of The run below.
   by its launch count, and the menu button on every panel lost its icon `org.cachyos.hello` and
   showed a blank page. Such a package stays, or its step first repoints the setting, as the menu
   icon now points at `/usr/share/pixmaps/archlinux-logo.svg` from filesystem.
+- A package can set the desktop's look with no file of the user's naming it: a file in `/etc/xdg`,
+  a folder that a script in `/etc/xdg/plasma-workspace/env` adds to `XDG_CONFIG_DIRS`, or a global
+  theme whose `contents/defaults` Plasma copies into `~/.config/kdedefaults`. Before such a package
+  goes, list its files with `bsdtar -tf` on its file in the pacman cache, read each key they set
+  with `bsdtar -xOf`, and read the value the session uses now with `kreadconfig6`. The step writes
+  each value that the user's own file in `~/.config` lacks into that file with `kwriteconfig6`, and
+  points `LookAndFeelPackage` in `kdeglobals` at a global theme that stays, such as
+  `org.kde.breezedark.desktop`. After the next login, `kreadconfig6` and a screenshot show the same
+  look.
 - A package the user says to keep goes into the list below with the date, and no later reply asks
   about it again.
 

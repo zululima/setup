@@ -6,9 +6,44 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## CLAUDE.md: fix a fault the session's own test found without asking
+## cachyos: keep the look a removed package set as defaults
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.** (answer to: quit Steam, run the second sudo script and reboot?)
+> Yes, go ahead
+
+Reply: The snapper fix and reboot have not started yet. The sudo prompt waited about 30 seconds while this session wasn't open in any window, so I stopped it before sudo timed out. Nothing ran: there is no run2.log, Steam is still running with its config unchanged, and nothing rebooted.
+
+**8.** (answer to: shall I start the sudo prompt again?)
+> Yes, start it
+
+Reply: The desktop hasn't rebooted yet. The script stopped on purpose because snapshot 4 never made it into the boot menu. Everything before that step worked:
+
+**9.** (answer to: rename the boot menu entry to Arch Linux, a, or keep the name, b?)
+> Yes, a
+
+Reply: The rename script is written and tested, but the sudo prompt hasn't started yet. This session wasn't open in any window, so a password prompt would just have timed out. The old tab also refused the command because you typed in it, so next time I'll open a new tab for it.
+
+**10.** (answer to: shall I start the sudo prompt?)
+> Yes, start it
+
+**11.**
+> [an ask about where one of the user's repositories belongs left out]
+
+Reply: The boot menu isn't renamed yet. The script stopped at its own safety check before changing anything. The machine-id line is already in the boot menu file, but it sits one line above the "CachyOS" heading instead of under it, so limine-snapper-sync didn't count it as part of that entry.
+
+**12.** (answer to: shall I start the sudo prompt again?)
+> Yes, start it
+
+Reply: The script finished every step, and the desktop reboots at about 14:27. Ctrl+C in the boot menu fix and reboot tab still stops it.
+
+**13.**
+> yeah up but wtf is this light mode
+
+## CLAUDE.md: fix a fault the session's own test found without asking
+
+2026-12-17, commit [5902aad](https://github.com/zululima/setup/commit/5902aadaf35d183ea4f56ad63290b32a0f90d5ea), model claude-opus-5-5, effort xhigh.
 
 **12.** (answer to: shall I give [a downstream app]'s list rows names a     screen reader can read?)
 > why are you asking that? [the go for the fix left out]
@@ -12833,5 +12868,6 @@ Stop, add it to dotclaude?)
 - VIN: vehicle identification number
 - vpn: virtual private network
 - VTI: Statens väg- och transportforskningsinstitut, the Swedish National Road and Transport Research Institute
+- wtf: what the fuck
 - wth: what the hell
 - XDG: X Desktop Group, now freedesktop.org
