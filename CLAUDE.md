@@ -365,12 +365,8 @@ apply to one repository belong in that repository's project memory.
   a variable `path`, which zsh ties to `PATH`; and macOS has no `timeout` command, so a wait uses
   the tool's own timeout or a loop with a count. A command given to the user runs without that
   block, so it quotes a glob that is an argument and loops over an array, never over a string.
-- A removal a session runs names each target as a literal path, never through a shell variable, and
-  stands in the Bash command itself, never in a `bash -c` or `zsh -c` string. Claude Code's built-in
-  removal check refuses a target it cannot resolve, such as `"$D"/*.tmp`, and a `-c` script it
-  cannot read, before any part of the command runs, and no allow rule or auto mode lets it through.
-- A command given to the user works when pasted into a new terminal, which starts in `~`. Every
-  file it names has its full `~` path, and a command that runs inside a checkout uses the tool's
+- A command given to the user works when pasted into a new terminal, which starts in `~`. Every file
+  it names has its full `~` path, and a command that runs inside a checkout uses the tool's
   directory flag or a subshell, such as `(cd ~/Projects/<repo> && make test)`, also when it is
   quoted from a README whose paths are relative to the checkout. It works on a machine with no clone
   yet: it clones the repository first when its folder is missing, as in `([ -d ~/Projects/<repo> ]
@@ -551,12 +547,15 @@ apply to one repository belong in that repository's project memory.
   name, phone number, address, password, a one-time code or payment details, and makes only the
   decisions the session cannot settle from the request, the code or a source; such a decision is
   asked once with a recommended answer, in the next-step box, and a go given for another point does
-  not settle it. A flow with a part that is the user's, such as a sign-up, hands over that part
-  alone, also where a brief calls the whole flow the user's step: the session opens its page in
-  Claude in Chrome and takes each step after it, such as creating a project. Nor is the user asked a
-  fact that a source holds, such as which of the lettered commands they ran, which package a step
-  installed or what a car or device of theirs came with: the session reads it from the machine, its
-  logs, a tool's output or, for a thing the user owns, the maker's parts catalogue for its VIN,
+  not settle it. A fix for a fault the session's own test or check found in the work it was asked to
+  do, such as list rows a screen reader reads as ids, is settled by the request: the session makes
+  it in that turn in place of the next-step box question the app's instructions ask, and the reply
+  names the fault and the fix. A flow with a part that is the user's, such as a sign-up, hands over
+  that part alone, also where a brief calls the whole flow the user's step: the session opens its
+  page in Claude in Chrome and takes each step after it, such as creating a project. Nor is the user
+  asked a fact that a source holds, such as which of the lettered commands they ran, which package a
+  step installed or what a car or device of theirs came with: the session reads it from the machine,
+  its logs, a tool's output or, for a thing the user owns, the maker's parts catalogue for its VIN,
   serial or model code, found in the background facts or in the photos of earlier sessions, and a
   next-step box after steps the user carries out asks only whether they are done. Such an identifier
   read from a photo goes into the file for background facts in the same turn. A form whose answers a

@@ -284,6 +284,7 @@ mirrored=(
   on-demand/rebase-dates.md
   on-demand/release-docs.md
   on-demand/remote-branches.md
+  on-demand/removals.md
   on-demand/restarts.md
   on-demand/schedule.md
   on-demand/simulators.md

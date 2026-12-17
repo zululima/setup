@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## commit-messages: fix a pushed commit's wrong message without asking
+## CLAUDE.md: fix a fault the session's own test found without asking
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**12.** (answer to: shall I give [a downstream app]'s list rows names a     screen reader can read?)
+> why are you asking that? [the go for the fix left out]
+
+## commit-messages: fix a pushed commit's wrong message without asking
+
+2026-12-17, commit [721f956](https://github.com/zululima/setup/commit/721f956608f4987367d2a2ddcb655efe47dd0387), model claude-opus-5-5, effort xhigh.
 
 **11.** (answer to: shall I fix a pushed commit's message with an amend     and a force push?)
 > yeah yeah dont ask that again
