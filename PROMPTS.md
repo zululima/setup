@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: let Claude's renames through as written
+## dream: count skill use in place of running /skill-doctor
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: shall I replace the dream health check's /skill-doctor    run with a skill-use count?)
+> Yes, add it
+
+## usage mod: let Claude's renames through as written
+
+2026-12-17, commit [36c8174](https://github.com/zululima/setup/commit/36c817425f7e841e4d0d0d36f5f57d949d9ab716), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: shall I apply the dream fix that stops the usage mod    rewriting session renames?)
 > Yes, add it
