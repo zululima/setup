@@ -720,8 +720,9 @@ export const register: Register = on => {
     return measured
   })
 
-  // A rename Claude makes keeps the mark. A session renames itself in a turn,
-  // while its cache is warm.
+  // A rename Claude makes goes through as Claude wrote it, and the mod's own
+  // rename adds the mark after it: once a hook changes one call's input, auto
+  // mode drops its review of every other call in that response.
   on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, async ($, e, next) => {
     const long = await tooLong($, e.title)
     if (long) return { deny: long }
@@ -734,15 +735,15 @@ export const register: Register = on => {
     const t = [...titled.values()].find(t => (isSelf ? t.isOwn : t.record.endsWith(`/${e.session_id}.json`)))
     if (!isSelf && !t) return next(e)
 
-    const now = await $.clock.now()
-    const mark = t ? markOf(t, now, await waitingSessions($, now), await queuedSessions($)) : FIRE
-    const title = `${mark} ${bare(e.title)}`
     const was = t && (await $.fs.read(t.record).then(text => bare((JSON.parse(text) as SessionRecord).title ?? ''), () => bare(t.title)))
-    const renamed = await next({ ...e, title })
-    if (t && renamed.deny === undefined && renamed.isError !== true) {
-      t.title = title
+    const renamed = await next(e)
+    if (renamed.deny !== undefined || renamed.isError === true) return renamed
+
+    if (t) {
+      t.title = e.title
       if (was && was !== bare(e.title)) claimed.set(t.record, { base: bare(e.title), was })
     }
+    void (t ? retitle($) : readOthers($).then(() => retitle($)))
 
     return renamed
   })

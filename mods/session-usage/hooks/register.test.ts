@@ -690,8 +690,12 @@ test('tries a rename the app declines again ten minutes later', async ($, on) =>
   expect(calls).toBe(2)
 })
 
-test('keeps the mark on a rename Claude makes', async ($, on) => {
+test('lets a rename Claude makes through as written, then adds the mark with its own', async ($, on) => {
   const asked: string[] = []
+  const records = new Map([
+    [record('own'), { title: `${FIRE} 30m This work`, titleSource: 'tool' }],
+    [record('old'), { title: `${ICE} Old work`, titleSource: 'tool' }],
+  ])
   mock.clock(on, { now: NOW })
   on('session.id', () => ({ value: 'abc' }))
   on('process.run', ($, e) => {
@@ -704,15 +708,27 @@ test('keeps the mark on a rename Claude makes', async ($, on) => {
     return warmFor(30)
   })
   on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => {
+    const found = records.get(e.path)
+    return found ? { value: JSON.stringify(found) } : { deny: 'missing' }
+  })
+  on('mcp.call', ($, e) => {
+    const { session_id, title } = e.args as { session_id: string; title: string }
+    asked.push(`mod ${session_id}: ${title}`)
+    return { value: { content: [], isError: false } }
+  })
   on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, ($, e) => {
     asked.push(`${e.session_id}: ${e.title}`)
+    records.set(record(e.session_id === 'self' ? 'own' : e.session_id.slice('local_'.length)), { title: e.title, titleSource: 'tool' })
     return { result: {} }
   })
   on('session.start', () => ({ cwd: '/' }))
   on('turn.start', ($, e) => ({ turnId: e.turnId }))
 
-  const rename = (session_id: string, title: string) =>
-    $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id, title })
+  const rename = async (session_id: string, title: string) => {
+    await $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id, title })
+    await new Promise(resolve => setTimeout(resolve, 20))
+  }
 
   await $.session.start(START)
   await $.turn.start({ text: 'go', turnId: 't1' })
@@ -720,7 +736,13 @@ test('keeps the mark on a rename Claude makes', async ($, on) => {
   await rename('local_old', 'Older work')
   await rename('local_other', 'Other')
 
-  expect(asked).toEqual([`self: ${FIRE} 30m Mod titles`, `local_old: ${ICE} Older work`, 'local_other: Other'])
+  expect(asked).toEqual([
+    `self: ${FIRE} 3m Mod titles`,
+    `mod local_own: ${FIRE} 30m Mod titles`,
+    'local_old: Older work',
+    `mod local_old: ${ICE} Older work`,
+    'local_other: Other',
+  ])
 })
 
 test('puts back a title Claude gave when another session writes the one it replaced', async ($, on) => {
@@ -876,7 +898,7 @@ test('refuses a title that another session title holds, or that holds one', asyn
   expect((await rename('self', 'Retry rule')).deny).toBeUndefined()
   expect((await rename('self', 'This work, part')).deny).toBeUndefined()
   expect((await rename('local_store', 'Store status 2')).deny).toBeUndefined()
-  expect(asked).toEqual([`self: ${FIRE} Retry rule`, `self: ${FIRE} This work, part`, 'local_store: Store status 2'])
+  expect(asked).toEqual(['self: Retry rule', 'self: This work, part', 'local_store: Store status 2'])
 })
 
 const layoutOf = (isOnScreen: boolean, panes: string[] = []) => ({

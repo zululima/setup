@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dock-gap: reset the window server's Dock rectangle first
+## usage mod: let Claude's renames through as written
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: shall I apply the dream fix that stops the usage mod    rewriting session renames?)
+> Yes, add it
+
+## dock-gap: reset the window server's Dock rectangle first
+
+2026-12-17, commit [924c5b0](https://github.com/zululima/setup/commit/924c5b0c125c9074eec8046871b8cb2fc65a01d7), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > this bug again
