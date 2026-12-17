@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Start a dream run's merge only with room for it
+## Copy long texts to paste by a command, not in the reply
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**32.**
+> [an answer about a game test left out] also pls dont throw up big
+> stuff like that i need your instructions when i play. also you
+> should probably invent a better way to put that to my clipboard than
+> just vomiting it to my screen
+
+## Start a dream run's merge only with room for it
+
+2026-12-17, commit [82a01e9](https://github.com/zululima/setup/commit/82a01e9adbc0e929c6947d68805859da23966a9b), model claude-opus-5-5, effort xhigh.
 
 **7.** (answer to: shall I add a room check before the dream run's tier merges?)
 > Yes, fix it

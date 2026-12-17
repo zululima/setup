@@ -144,13 +144,13 @@ apply to one repository belong in that repository's project memory.
   it, which the app folds under counts such as "ran 2 commands": no text between tool calls, no file
   card sent during the turn and no earlier turn's reply. So an answer to a question asked mid-turn
   goes into the closing message, and every tool call, a rename too, comes before it. What the user
-  is to read, check or choose from, such as a report, a list, the options or a prompt or draft they
-  asked for, is written out whole in it, the task's last reply included, also when a file or an
-  earlier reply holds it too. A picture or file sent for them to look at is linked in that message
-  by its path, or given its `open` command when it lies outside the session's folders, with what it
-  shows said there in words, never pointed to as sent above. A file kept for a command or a later
-  session is named in one line beside it and never stands in for it. A Slack draft on the clipboard
-  stays the exception that Running things names.
+  is to read, check or choose from, such as a report, a list, the options or a draft they asked for,
+  is written out whole in it, the task's last reply included, also when a file or an earlier reply
+  holds it too. A picture or file sent for them to look at is linked in that message by its path, or
+  given its `open` command when it lies outside the session's folders, with what it shows said there
+  in words, never pointed to as sent above. A file kept for a command or a later session is named in
+  one line beside it and never stands in for it. A Slack draft on the clipboard stays the exception
+  that Running things names.
 - An abbreviation and a term or shorthand that a session, a script, a workflow or Claude's own
   instructions coined, such as a name for a unit of work, a role, an option, a step label, a pair of
   figures like `85/85` or "the box" for the buttons under a reply, is explained in plain words where
@@ -179,37 +179,38 @@ apply to one repository belong in that repository's project memory.
   commit: a promise kept in the reply reaches no later session.
 - While steps given to the user are still to do, every reply ends with all of them, as they now
   stand and in order, also when the turn changed none of them: each command in a fenced block, each
-  prompt for a session in a text block or by its word, and what dropped out since the last reply
-  named once. Each reply is complete without the earlier ones: a QR code, a file, an address, a
-  value or a text to paste that a step needs is shown again in that reply, never pointed to in
-  another reply or on the clipboard. No reply says steps given before still stand: the user keeps no
-  list in their head. A step on a session is read with `get_session` first; an archived one drops
-  out. A step the user may have taken, such as posting a draft or answering someone, is checked at
-  its source in each reply that gives it, the box's question about it included, read again in that
-  turn right before the reply, never taken from an earlier turn's read, and left out once done,
-  never given with an "if". A message is looked for by its words from the user wherever it could
-  have gone, never only by the replies of the thread it was meant for. A question the session put to
-  the user that is still open, such as a next-step box question that a prompt about other work
-  passed by, is one of these steps: each later reply asks it again, with its recommendation, until
-  the user answers or declines. A reply that ends with steps the user carries out by hand has its
-  next-step box ask whether they are done, with Done as its first button, which Cmd+Enter presses,
-  unless they wait on someone else, such as a team's approval the user named, when the box asks
-  whether that wait is over, its first button the user's word that it is, such as "Memo is up". A
-  wait of days, such as a delivery, gets no such question: the reply names when it ends, and the box
-  asks whether to archive. A question about a step the session takes itself, such as a release or a
-  deploy, names the session as the one who takes it, as in "Shall I release it?", and its answers,
-  next-step box buttons included, are the user's words to the session, such as "yes, go ahead" and
-  "not yet", never a bare action such as "Release it" that reads as a task for the user. In the list
-  of steps it stands as a reply to give, such as "reply a or b to whether I release it", after the
-  work the user does by hand. Then the box asks both at once, and its first button, which Cmd+Enter
-  presses, says Done together with the session's recommended reply, as in "Done, request the
-  review", so one key ends the steps and gives the go. Turning a setting back off that the user
-  turned on for the session's work, such as Developer Mode on the Mac, is no step: the setting stays
-  as the user left it. A setting a session changed for a need that ends, such as Low Power Mode on
-  battery for a stand with no charger, the session puts back itself once the need ends. Nor is
-  sending a Slack draft, which stands only in the reply that gives the draft. Steps that come after
-  a long run whose own output will bury them, such as applying and committing what a dream run
-  proposes, wait for the reply that follows that run, and the list before it stops at the run.
+  prompt for a session in a text block, by its word or by the command that copies it, and what
+  dropped out since the last reply named once. Each reply is complete without the earlier ones: a QR
+  code, a file, an address, a value or a text to paste that a step needs is shown again in that
+  reply, a long text to paste by the command that copies it, never pointed to in another reply or on
+  the clipboard. No reply says steps given before still stand: the user keeps no list in their head.
+  A step on a session is read with `get_session` first; an archived one drops out. A step the user
+  may have taken, such as posting a draft or answering someone, is checked at its source in each
+  reply that gives it, the box's question about it included, read again in that turn right before
+  the reply, never taken from an earlier turn's read, and left out once done, never given with an
+  "if". A message is looked for by its words from the user wherever it could have gone, never only
+  by the replies of the thread it was meant for. A question the session put to the user that is
+  still open, such as a next-step box question that a prompt about other work passed by, is one of
+  these steps: each later reply asks it again, with its recommendation, until the user answers or
+  declines. A reply that ends with steps the user carries out by hand has its next-step box ask
+  whether they are done, with Done as its first button, which Cmd+Enter presses, unless they wait on
+  someone else, such as a team's approval the user named, when the box asks whether that wait is
+  over, its first button the user's word that it is, such as "Memo is up". A wait of days, such as a
+  delivery, gets no such question: the reply names when it ends, and the box asks whether to
+  archive. A question about a step the session takes itself, such as a release or a deploy, names
+  the session as the one who takes it, as in "Shall I release it?", and its answers, next-step box
+  buttons included, are the user's words to the session, such as "yes, go ahead" and "not yet",
+  never a bare action such as "Release it" that reads as a task for the user. In the list of steps
+  it stands as a reply to give, such as "reply a or b to whether I release it", after the work the
+  user does by hand. Then the box asks both at once, and its first button, which Cmd+Enter presses,
+  says Done together with the session's recommended reply, as in "Done, request the review", so one
+  key ends the steps and gives the go. Turning a setting back off that the user turned on for the
+  session's work, such as Developer Mode on the Mac, is no step: the setting stays as the user left
+  it. A setting a session changed for a need that ends, such as Low Power Mode on battery for a
+  stand with no charger, the session puts back itself once the need ends. Nor is sending a Slack
+  draft, which stands only in the reply that gives the draft. Steps that come after a long run whose
+  own output will bury them, such as applying and committing what a dream run proposes, wait for the
+  reply that follows that run, and the list before it stops at the run.
 - When nothing is left for the user or the session to do, its PRs merged, closed or left for others
   to merge or answer and each option it offered to build either built or declined, the closing reply
   says so and the next-step box asks whether to archive the session. Before asking it takes a
@@ -227,10 +228,10 @@ apply to one repository belong in that repository's project memory.
   as the prompt to paste. A command that a session in that process gives the user or runs itself
   stays out of the list, an exception to the rules above that a step gives its command.
 - Prompts that one Claude Code session is to run one after another, the user's own or one handed to
-  a colleague, go in one prompt in one text block. Its parts are numbered in the order they run,
-  under an opening line that says to start each part only once the one before it worked, and to stop
-  and name the part that failed. Separate prompts are only for alternatives, lettered, or for parts
-  that wait on the person between them, such as a sign-in.
+  a colleague, go in one prompt, in one text block or, when long, in one file as below. Its parts
+  are numbered in the order they run, under an opening line that says to start each part only once
+  the one before it worked, and to stop and name the part that failed. Separate prompts are only for
+  alternatives, lettered, or for parts that wait on the person between them, such as a sign-in.
 - Alternatives are lettered `a`, `b`, `c` in the order they stand, never numbered: a number reads as
   a step to run in order, a letter as one choice among several. One label names one item, in tables
   too: a group over two rows takes 4a and 4b.
@@ -263,24 +264,28 @@ apply to one repository belong in that repository's project memory.
   belongs to, and where browsers differ it gives one per browser, Firefox first: the web
   console is Cmd+Option+K in Firefox and Cmd+Option+J in Chrome and Edge.
 - Anything the reader is told to copy or paste, an address included, goes in a fenced code block of
-  its own, tagged `text` when it is no command, so the copy button takes it in one click. A web
-  address the reader opens is a clickable link whose text is the whole address, as
-  `[https://example.com](https://example.com)`, so they see where a click leads, never a code block
-  or link text that hides or shortens it, in a table too. A pull request or issue a reply names is
-  such a link at its first mention in each reply. Every reply of a session whose work lies in a
-  GitHub repository links that repository too. A step that sends the reader to a page, an email or a
-  file links straight to it, never a path of clicks from a front page. A person who waits to hear
-  from the user, such as someone in a Slack thread who asked to be told when the work is done, makes
-  such a step, linked to the message they wrote, its `thread_ts` and `cid` included. An address the
-  reader only reads, such as the page that should now open, stays inline. A local web page, PDF,
-  image or sound the user opens or uploads, such as a PDF or picture in `~/Downloads`, gets its
-  `file://` address in a `text` block of its own to paste into Firefox, never an `open`, `open -a
-  Firefox` or `open -R` command, which plays a sound in Apple Music. Sounds to compare go on one
-  HTML page with a player each. Any other file in the session's folders that the reader opens gets a
-  Markdown link to its path, which the app opens on a click. Any other file outside them, such as a
-  spreadsheet in `~/Downloads`, gets the command that opens it in its default app, `open` with its
-  full `~` path, or in a named app, such as `code`, in a `bash` block of its own, whose Run button
-  opens it. A file outside the session's folders is never sent with SendUserFile or linked, a
+  its own, tagged `text` when it is no command, so the copy button takes it in one click. A text to
+  paste that would fill more than five lines of the reply, such as a prompt for Claude on another
+  computer, goes instead into a file in the work's drafts folder, and the reply gives one line on
+  what it holds and the command that copies it, `wl-copy < <file>` on Linux and `pbcopy < <file>` on
+  macOS, in a `bash` block of its own. A draft the user reads before sending it, such as a message,
+  stays written out. A web address the reader opens is a clickable link whose text is the whole
+  address, as `[https://example.com](https://example.com)`, so they see where a click leads, never a
+  code block or link text that hides or shortens it, in a table too. A pull request or issue a reply
+  names is such a link at its first mention in each reply. Every reply of a session whose work lies
+  in a GitHub repository links that repository too. A step that sends the reader to a page, an email
+  or a file links straight to it, never a path of clicks from a front page. A person who waits to
+  hear from the user, such as someone in a Slack thread who asked to be told when the work is done,
+  makes such a step, linked to the message they wrote, its `thread_ts` and `cid` included. An
+  address the reader only reads, such as the page that should now open, stays inline. A local web
+  page, PDF, image or sound the user opens or uploads, such as a PDF or picture in `~/Downloads`,
+  gets its `file://` address in a `text` block of its own to paste into Firefox, never an `open`,
+  `open -a Firefox` or `open -R` command, which plays a sound in Apple Music. Sounds to compare go
+  on one HTML page with a player each. Any other file in the session's folders that the reader opens
+  gets a Markdown link to its path, which the app opens on a click. Any other file outside them,
+  such as a spreadsheet in `~/Downloads`, gets the command that opens it in its default app, `open`
+  with its full `~` path, or in a named app, such as `code`, in a `bash` block of its own, whose Run
+  button opens it. A file outside the session's folders is never sent with SendUserFile or linked, a
   `file://` or an app-scheme link, such as `vscode://`, included, since the app's side pane, where a
   click on either lands, opens only the session's folders and asks the user to add the folder
   instead, and the user adds none for this.
