@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cachyos: read removal scriptlets before removing a package
+## terminal-tabs: check faillock before another sudo prompt
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: ready for me to start the sudo prompt now?)
+> Ready
+
+## cachyos: read removal scriptlets before removing a package
+
+2026-12-17, commit [9fb7350](https://github.com/zululima/setup/commit/9fb7350e947fe5f1b31147782bfad9b684d62ad4), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > wait so i actually still have some remainders of cachyos? just switch

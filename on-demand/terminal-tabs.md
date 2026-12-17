@@ -23,4 +23,9 @@ trigger: tool :: ^mcp__terminal__(open_terminal_tab|run_in_terminal|list_termina
 - A sudo prompt starts as the first tool call after the user's yes to it, and `show_pane` with its
   tab follows at once. When that call says no window shows the session, the user is in another
   session and reads the reply only later, after sudo has given up, so the session stops the prompt
-  with `stop_terminal_tab` before its reply and asks again whether the user is ready for it.
+  with `stop_terminal_tab` before its reply and asks again whether the user is ready for it. On
+  the CachyOS desktop a prompt that times out or is stopped counts as a failed try for
+  pam_faillock, which after 3 in 15 minutes refuses even the right password for 10 minutes, with
+  the same "Sorry, try again". So before each new prompt the session reads
+  `faillock --user "$USER"`, and with 2 tries in those 15 minutes it says in its reply when the
+  oldest one drops out and starts nothing before then.
