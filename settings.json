@@ -51,7 +51,8 @@
       "Artifact",
       "mcp__Claude_Browser",
       "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c",
-      "mcp__29882e05-23cb-5f75-9c2d-95ba70d8644d"
+      "mcp__29882e05-23cb-5f75-9c2d-95ba70d8644d",
+      "mcp__claude_ai_Claude_Docs"
     ],
     "allow": [
       "Bash(gh repo create:*)",
@@ -892,8 +893,7 @@
     "artifact-design": "name-only",
     "artifact-diagramming": "name-only",
     "share": "name-only",
-    "steal": "name-only",
-    "anthropic-skills:docs": "off"
+    "steal": "name-only"
   },
   "includeGitInstructions": false
 }

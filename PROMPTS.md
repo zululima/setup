@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: count skill use in place of running /skill-doctor
+## settings: deny Claude Docs by its terminal name, drop a dead override
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.** (answer to: shall I drop the docs skill and Claude Docs instructions    from every request?)
+> Yes, add it
+
+## dream: count skill use in place of running /skill-doctor
+
+2026-12-17, commit [7f10aa7](https://github.com/zululima/setup/commit/7f10aa70c705d16dfc4b96006e1cffb8f25adc15), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: shall I replace the dream health check's /skill-doctor    run with a skill-use count?)
 > Yes, add it
