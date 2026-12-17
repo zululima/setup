@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Start a dream run's merge only with room for it
+
+2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.** (answer to: shall I add a room check before the dream run's tier merges?)
+> Yes, fix it
+
+Reply: A subagent on Fable 5.2 at high effort is adding a room check before the dream run's tier merges, due around 23:16. Nothing is changed or committed yet; I check its simulation and variant runs before committing.
+
+**8.**
+> continue
+
 ## cachyos: archive the session at poweroff
 
-2026-12-16, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-16, commit [91b771a](https://github.com/zululima/setup/commit/91b771a4df435d60ae2d1a3312ef6de6f3cd319a), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > poweroff

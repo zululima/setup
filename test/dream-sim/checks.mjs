@@ -105,6 +105,8 @@ const workWindows = st => new Set(st.started.filter(s => !/^(usage|clock|timer|l
 const everyScript = r => r.plan.length > 0 && r.plan.every(p => p.endsWith(' runs'))
 // The ledger a run on that plan leaves, each kind at the given part of what it costs there.
 const proLedger = part => JSON.stringify({ date: '2026-11-19', time: '2026-11-19T13:58:35Z', model: 'claude-opus-5-5', effort: 'xhigh', sources: ['transcripts'], pending: [], ledger: Object.fromEntries(Object.entries({ gather: [3, 11.7], merge: [2, 9], verify: [4, 10.8], scripts: [4, 13.5], report: [1, 18] }).map(([kind, [units, cost]]) => [kind, { '5-hour limit': { units, delta: units * cost * part }, 'Weekly · all models': { units, delta: units * cost * part / 8 } }])) })
+// A ledger that puts a merge at 40 points of the 5-hour limit, so a run that waits for no reset has no room to start one.
+const dearMerge = JSON.stringify({ ...JSON.parse(HISTORY), ledger: { ...JSON.parse(HISTORY).ledger, merge: { '5-hour limit': { units: 1, delta: 40 }, 'Weekly · all models': { units: 1, delta: 1 } } } })
 const scenarios = [
   ['eve on a small plan, the 5-hour window too small for a piece and the checks it keeps room for', nov19pro, [
     ['waits for the 20:50 reset instead of dropping the work', st => waited(st)],
@@ -118,6 +120,19 @@ const scenarios = [
   ['eve on that plan with no older transcripts to list', { ...nov19pro, older: 0 }, [
     ['counts the lister as no merge', st => ((recorded(st).ledger || {}).merge || {})['5-hour limit']?.units === st.started.filter(s => s.label.startsWith('merge ')).length],
     ['starts work in each of the three 5-hour windows left before the reset', st => workWindows(st).size === 3],
+    noHits,
+  ]],
+  ['eve on that plan with the 5-hour limit 40% used at the start', { ...nov19pro, five: 40 }, [
+    ['holds the merge until the 20:50 reset', st => (st.started.find(s => s.label === 'merge tier 1') || {}).at >= Date.parse('2026-11-19T18:50:00Z')],
+    ['checks what it merged and writes the script of every proposal it kept', (st, r) => everyScript(r)],
+    ['writes its report', (st, r) => Boolean(r.report)],
+    noHits,
+  ]],
+  ['a night run with no room for a merge', { ...wed, five: 20, week: 30, sessions: 20, history: [dearMerge] }, [
+    ['starts no merge', st => !st.labels.merge],
+    ['names the merge in the skipped work', st => block(st, 'Skipped work').some(s => s.label === 'merge tier 1' && s.reason === 'no room left under the 5-hour limit')],
+    ['carries its ten findings over as unchecked proposals', (st, r) => r.unchecked === 10 && (st.prompts['backlog items add-unchecked-1.jsonl'] || '').split("<<'EOF'\n").pop().split('\nEOF')[0].split('\n').filter(l => /^2026-10-14-n\d+$/.test(JSON.parse(l).key)).length === 10],
+    ['writes its report', (st, r) => Boolean(r.report)],
     noHits,
   ]],
   ['eve on that plan a week later, the ledger of the first run half of what the work costs', { ...nov19pro, five: 0, fiveReset: '2026-11-26T12:00:00Z', weekReset: '2026-11-27T05:00:00Z', now: '2026-11-26T14:30:00Z', since: '2026-11-19T13:56:00Z', history: [proLedger(0.5)] }, [

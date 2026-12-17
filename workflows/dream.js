@@ -1101,8 +1101,8 @@ function fits(t, card = usage, expected = true, batch = 1) {
     need += outsideRunning * estimate('merge', w.label)
     // A check the run stopped waiting for runs on and spends.
     need += abandoned * estimate('verify', w.label)
-    // The report keeps no room for anything after it, so it counts half again where an agent can fail, and no weekly limit holds it back.
-    const blocked = t.kind === 'report' ? five && OVERRUN * need > free
+    // The report keeps no room for anything after it, so it counts half again where an agent can fail, and no weekly limit holds it back. A merge counts the same way there, since the checks after it ask for their own room.
+    const blocked = t.kind === 'report' || (five && t.kind === 'merge') ? five && OVERRUN * need > free
       : five && (spreading || SAFETY * need > room) ? !fitsSpread(t, w, reserve, need, need - (batch - 1) * t.units * estimate(t.kind, w.label), free, free - room)
       : SAFETY * need > room
     if (blocked) {
@@ -1124,6 +1124,9 @@ function drop(t, reason) {
   markSource(t.source, false)
   t.resolve(SKIP(reason))
 }
+
+const emptiedAt = reopens => ({ ...usage, windows: usage.windows.map(w => /hour/i.test(w.label) ? { ...w, percentUsed: 0, resetsAt: new Date(reopens + FIVE_HOURS).toISOString() } : w) })
+const noRoom = byFive => byFive ? 'no room left under the 5-hour limit' : MODE === 'eve' ? 'no usage left above the margin and the reserve for tomorrow' : `no usage left above the ${MARGIN}-point weekly margin`
 
 function pump() {
   queue.sort((a, b) => a.rank - b.rank || a.seq - b.seq)
@@ -1150,7 +1153,7 @@ function pump() {
       const reopens = byFive ? Date.parse(blockedBy.resetsAt) : NaN
       // Work waits for the reset only when it can still finish before the mode stops starting work and a pool of it fits the emptied window with its reserves, or with them in the windows after that one on a plan too small for that; when the reserves alone block it, dropping it lets the checks they keep room for start now.
       const waits = WAITS_FOR_FIVE && earlyWakes < 3 && reopens > lastNowMs && !timeStop(t.kind, reopens)
-      const emptied = waits && { ...usage, windows: usage.windows.map(w => /hour/i.test(w.label) ? { ...w, percentUsed: 0, resetsAt: new Date(reopens + FIVE_HOURS).toISOString() } : w) }
+      const emptied = waits && emptiedAt(reopens)
       if (waits && fits(t, emptied, true, poolOf(t))) {
         log(`The 5-hour limit is full until ${localTime(reopens)}, so ${queue.length} pieces of work wait for its reset`)
         measure(reopens)
@@ -1169,7 +1172,7 @@ function pump() {
       }
       queue.shift()
       if (byFive) fiveBlockedReset = reopens
-      drop(t, byFive ? 'no room left under the 5-hour limit' : MODE === 'eve' ? 'no usage left above the margin and the reserve for tomorrow' : `no usage left above the ${MARGIN}-point weekly margin`)
+      drop(t, noRoom(byFive))
       continue
     }
     queue.shift()
@@ -1238,6 +1241,7 @@ function measure(until) {
   measuring = takeReading(until).then(() => {
     measuring = null
     stalled = false
+    if (mergeHeld) mergeHeld()
     pump()
   })
 }
@@ -1254,9 +1258,41 @@ function submit(t) {
   })
 }
 
+// A merge starts only with room for it, since an agent that reaches the 5-hour limit fails and its tier's findings go with it. It waits for the work in flight to be read and then, as work in the pool does, for the 5-hour reset, and each reading asks for it again before the pool gets its turn. One merge asks at a time, since each waits for the backlog check and the merge before it. The promise gives null once the merge counts as running, or why it cannot start.
+let mergeHeld = null
+function mergeRoom() {
+  const t = { kind: 'merge', units: 1, slots: 1, rank: 0, reserve: { report: 1 } }
+  return new Promise(resolve => {
+    const end = stop => {
+      mergeHeld = null
+      if (!stop) outsideRunning++
+      resolve(stop)
+    }
+    mergeHeld = () => {
+      if (fits(t)) return end(null)
+      if (measuring || inFlight.length || outsideRunning) {
+        stalled = true
+        return
+      }
+      if (completionsSinceRead) return measure()
+      const byFive = /hour/i.test(blockedBy.label)
+      const reopens = byFive ? Date.parse(blockedBy.resetsAt) : NaN
+      if (WAITS_FOR_FIVE && earlyWakes < 3 && reopens > lastNowMs && !timeStop(t.kind, reopens) && fits(t, emptiedAt(reopens))) {
+        log(`The 5-hour limit is full until ${localTime(reopens)}, so a merge and the steps after it wait for its reset`)
+        return measure(reopens)
+      }
+      if (byFive) fiveBlockedReset = reopens
+      end(noRoom(byFive))
+    }
+    mergeHeld()
+  })
+}
+
 // Merges and listings run outside the pool, since every later step waits on them. A step given no kind is no unit of work: the limits are read as it ends, so the work that finishes next is not measured with what its cheap agents cost. Not while a merge still runs, whose cost would go to that reading if it ended during it.
 async function outside(kind, run) {
-  outsideRunning++
+  const stop = kind && await mergeRoom()
+  if (stop) return SKIP(stop)
+  if (!kind) outsideRunning++
   try {
     return await run()
   } finally {
@@ -1922,7 +1958,8 @@ ${JSON.stringify(backlog.open.map(i => ({ key: i.key, title: i.title, target: i.
 ${GROUND}`, { label: 'backlog check', phase: 'Recent', schema: BACKLOG_CHECK }))
   : Promise.resolve(null)
 ).then(r => {
-  checks = r || checks
+  if (r && r.skipped) skippedWork.push({ label: 'backlog check', source: 'backlog', tier: 1, reason: r.reason })
+  else checks = r || checks
   // A step on a pull request that no check reached is taken as still waiting, so a failed check never calls its pull request closed.
   const statusOf = i => checks.items.find(c => c.key === i.key) || { status: i.waitsOn ? 'waiting' : 'open', note: '' }
   const kept = i => ['open', 'waiting'].includes(statusOf(i).status)
@@ -2034,7 +2071,13 @@ async function mergeTier(n, outs) {
   }
   const findings = done.flatMap(o => o.result.findings.map(f => ({ ...f, source: o.task.source })))
   const known = carriedUnchecked.concat(merged.proposals).map(p => ({ id: p.id, title: p.title }))
-  const m = await mergeFindings(findings, known, TIER_PHASE[n], `merge tier ${n}`, TIER_PREFIX[n])
+  let m = await mergeFindings(findings, known, TIER_PHASE[n], `merge tier ${n}`, TIER_PREFIX[n])
+  // Findings no merge had room for go on as proposals left unchecked, which the backlog keeps for the next run to check first.
+  if (m.skipped) {
+    skippedWork.push({ label: `merge tier ${n}`, source: 'merge', tier: n, reason: m.reason })
+    unchecked.push(...findings.map((f, i) => ({ ...f, id: `${TIER_PREFIX[n]}${i + 1}`, sources: [f.source], why: `the merge of its tier was skipped, ${m.reason}` })))
+    m = { proposals: [], updates: [], dropped: [] }
+  }
   merged.proposals.push(...m.proposals)
   merged.updates.push(...m.updates)
   merged.dropped.push(...m.dropped)
