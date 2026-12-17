@@ -498,9 +498,10 @@ GitHub.
   takes, one line if need be, for About and Languages to show without scrolling at 1440x730.
 - A GitHub release, a pre-release included, goes out from a repository of the user's own only for a
   build the user calls stable, or when they ask for a release in their own words. No reply offers
-  one for a build still being tested: its source is a commit on the default branch, and another
-  computer that is to try it gets the built file directly, such as on a USB stick or in a synced
-  folder.
+  one for a build still being tested: its source is a commit on the default branch. Another
+  computer with Claude Code that is to try it fetches the build from a folder in the repository that
+  holds the built file beside the install steps, so the user types one line there that names those
+  steps. The user carries a file by hand only to a computer that cannot fetch it.
 - The user's own software, every repository of theirs and a store listing alike, takes
   AGPL-3.0-or-later for its code, in `LICENSE`, and CC BY-SA 4.0 for the rest, such as the README,
   docs and images, in `LICENSE-PROSE`, unless the user names another licence. Both files sit at the
