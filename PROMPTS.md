@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## prompt-inbox: start Mac prompt files from any prompt
+## Start the dream run's report steps only with room for them
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**9.** (answer to: shall I add the same room check before the report's agents?) Quoted under [ee55003](https://github.com/zululima/setup/commit/ee55003f47c18b34acb0aab2ab6389a9f3cdaf94).
+
+**10.** (answer to: shall the subagent run on Fable 5.2 at high effort or on Opus 5.5 at xhigh effort?) Quoted under [ee55003](https://github.com/zululima/setup/commit/ee55003f47c18b34acb0aab2ab6389a9f3cdaf94).
+
+**11.** Quoted under [ee55003](https://github.com/zululima/setup/commit/ee55003f47c18b34acb0aab2ab6389a9f3cdaf94).
+
+## prompt-inbox: start Mac prompt files from any prompt
+
+2026-12-17, commit [7467e44](https://github.com/zululima/setup/commit/7467e449eafcd3a9f1bda68b2257fbb77a33396f), model claude-opus-5-5, effort xhigh.
 
 **7.**
 > move this to mac

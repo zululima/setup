@@ -135,6 +135,13 @@ const scenarios = [
     ['writes its report', (st, r) => Boolean(r.report)],
     noHits,
   ]],
+  ['a night run on the small plan that fills the 5-hour limit before its report', { ...nov19pro, five: 70, costScale: 5, args: { mode: 'night' } }, [
+    ['starts no agent for the run id, the backlog, the report or the run record', st => !st.labels.run && !st.labels.backlog && !st.labels.write && !st.labels.report && !st.labels.record],
+    ['hands the session the three backlog steps with its four unchecked findings', (st, r) => r.unchecked === 4 && /Carry out their 3 steps yourself now/.test(r.forTheSession) && [1, 2, 3, 4].every(n => r.forTheSession.includes(`\n{"key":"2026-11-19-n${n}",`)) && r.forTheSession.includes('\n2. Merge it: jq --slurpfile p ')],
+    ['and a plain report the script built, to write to the report file', (st, r) => r.report === '~/.claude/dream/2026-11-19.md' && r.forTheSession.includes("cat > ~/.claude/dream/2026-11-19.md <<'EOF'\n# Dream run 2026-11-19\n") && /\n- 4 left unchecked, the merge of its tier was skipped, no room left under the 5-hour limit; they carry over/.test(r.forTheSession)],
+    ['and the lines that record the run', (st, r) => /for the agent that records it/.test(r.forTheSession) && r.forTheSession.includes('"runId":"2026-11-19","machine":"mac","mode":"night"') && r.forTheSession.includes("cat >> ~/.claude/dream/weekly-usage.jsonl <<'EOF'")],
+    noHits,
+  ]],
   ['eve on that plan a week later, the ledger of the first run half of what the work costs', { ...nov19pro, five: 0, fiveReset: '2026-11-26T12:00:00Z', weekReset: '2026-11-27T05:00:00Z', now: '2026-11-26T14:30:00Z', since: '2026-11-19T13:56:00Z', history: [proLedger(0.5)] }, [
     ['waits for a 5-hour reset', st => waited(st)],
     ['starts work in three 5-hour windows', st => workWindows(st).size === 3],

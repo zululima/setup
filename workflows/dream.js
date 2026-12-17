@@ -1079,8 +1079,8 @@ function fitsSpread(t, w, reserve, need, one, free, held) {
   return true
 }
 
-// With expected false, the checks that tiers not yet merged are expected to need are left out, to tell work that only they block. A batch above 1 asks whether that many such pieces fit with what they keep room for.
-function fits(t, card = usage, expected = true, batch = 1) {
+// With expected false, the checks that tiers not yet merged are expected to need are left out, to tell work that only they block. A batch above 1 asks whether that many such pieces fit with what they keep room for. An overrun of 1 counts a report at its estimate alone.
+function fits(t, card = usage, expected = true, batch = 1, overrun = OVERRUN) {
   if (!card) return true
   const reserve = { ...t.reserve }
   reserve.verify = (reserve.verify || 0) + (expected ? unmergedVerifyNeed(t.rank) : 0)
@@ -1102,7 +1102,7 @@ function fits(t, card = usage, expected = true, batch = 1) {
     // A check the run stopped waiting for runs on and spends.
     need += abandoned * estimate('verify', w.label)
     // The report keeps no room for anything after it, so it counts half again where an agent can fail, and no weekly limit holds it back. A merge counts the same way there, since the checks after it ask for their own room.
-    const blocked = t.kind === 'report' || (five && t.kind === 'merge') ? five && OVERRUN * need > free
+    const blocked = t.kind === 'report' || (five && t.kind === 'merge') ? five && overrun * need > free
       : five && (spreading || SAFETY * need > room) ? !fitsSpread(t, w, reserve, need, need - (batch - 1) * t.units * estimate(t.kind, w.label), free, free - room)
       : SAFETY * need > room
     if (blocked) {
@@ -1159,8 +1159,8 @@ function pump() {
         measure(reopens)
         return
       }
-      // The report is written whatever the limits say.
-      if (t.must) {
+      // A report that cannot wait starts in the room the work before it kept, its estimate alone. With less its agent would fail at the limit, so it is dropped and the script writes a plain report itself.
+      if (t.must && fits(t, usage, true, 1, 1)) {
         queue.shift()
         start(t)
         continue
@@ -1302,6 +1302,22 @@ async function outside(kind, run) {
       completionsSinceRead++
     }
     settle(!kind && !outsideRunning)
+  }
+}
+
+// The cheap agents that close a run are measured in no ledger, so each counts as a tenth of a report. They start only with that much room under the 5-hour limit, where an agent that reaches it fails and the ones after it too, and wait for its reset where the report would. The promise gives null with room for that many, or why there is none: their steps then go to the session that started the run.
+const CHEAP = 0.1
+async function cheapRoom(agents) {
+  for (;;) {
+    while (measuring) await measuring
+    const five = usage && usage.windows.find(w => /hour/i.test(w.label))
+    if (!five) return null
+    const cost = agents * CHEAP * estimate('report', five.label)
+    if (cost <= 100 - five.percentUsed - FIVE_HOUR_MARGIN) return null
+    const reopens = Date.parse(five.resetsAt)
+    if (!WAITS_FOR_FIVE || earlyWakes >= 3 || !(reopens > lastNowMs) || timeStop('report', reopens) || cost > 100 - FIVE_HOUR_MARGIN) return noRoom(true)
+    log(`The 5-hour limit is full until ${localTime(reopens)}, so the steps that close the run wait for its reset`)
+    measure(reopens)
   }
 }
 
@@ -2349,7 +2365,7 @@ const recap = weeklyRecap()
 
 phase('Report')
 // Two machines can take one id inside the file sync's delay, and the sync then keeps one run.json: the run whose machine it does not name takes a new id before its first write under the old one.
-const heldId = await dreamAgent(`Check that this dream run still holds its id. Run this one command and return the one line it prints as runId, or an empty string when it prints nothing:
+const heldId = await cheapRoom(1) ? null : await dreamAgent(`Check that this dream run still holds its id. Run this one command and return the one line it prints as runId, or an empty string when it prints nothing:
 d=${OUT}; if jq -e --arg m '${MACHINE}' 'select(.machine == $m)' "$d/${scout.runId}/run.json" >/dev/null 2>&1; then echo '${scout.runId}'; else ${claimId(`'${String(scout.today).replace(/[^0-9-]/g, '')}'`)}; fi`, { label: 'run id', phase: 'Report', model: 'haiku', effort: 'low', schema: RUN_ID }).catch(() => null)
 if (heldId && isRunId(heldId.runId) && heldId.runId !== scout.runId) {
   log(`Another run holds the id ${scout.runId}, so this run writes its report, scripts and patch as ${heldId.runId}`)
@@ -2421,35 +2437,42 @@ for (const [name, list] of [['add-open', addOpen], ['add-unchecked', addUnchecke
   for (let i = 0; i < list.length; i += PATCH_CHUNK) patchParts.push({ file: `${PATCH_DIR}/${name}-${patchParts.length + 1}.jsonl`, items: list.slice(i, i + PATCH_CHUNK) })
 }
 const HEREDOC = 'with a quoted heredoc, so the shell changes nothing in it'
-const startedPatch = await dreamAgent(`Expand ~, then empty and create the folder ${PATCH_DIR}, create the empty files add-open-0.jsonl and add-unchecked-0.jsonl in it, and write two more files into it ${HEREDOC}:
+const PATCH_PROMPT = `Expand ~, then empty and create the folder ${PATCH_DIR}, create the empty files add-open-0.jsonl and add-unchecked-0.jsonl in it, and write two more files into it ${HEREDOC}:
 cat > ${PATCH_DIR}/patch.json <<'EOF'
 ${JSON.stringify(patch)}
 EOF
 cat > ${PATCH_DIR}/merge.jq <<'EOF'
 ${MERGE_JQ}
 EOF
-Check patch.json with jq empty and return ok true when it parses.`, { label: 'backlog patch', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
-const writePart = (file, items) => dreamAgent(`Write ${file} (expand ~) ${HEREDOC}, one JSON object per line, exactly as given:
+Check patch.json with jq empty and return ok true when it parses.`
+const partPrompt = (file, items) => `Write ${file} (expand ~) ${HEREDOC}, one JSON object per line, exactly as given:
 cat > ${file} <<'EOF'
 ${items.map(i => JSON.stringify(i)).join('\n')}
 EOF
-Check that jq -c . ${file} prints ${items.length} lines, and return ok true when it does.`, { label: `backlog items ${file.split('/').pop()}`, phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
-const partsWritten = await parallel(patchParts.map(part => () => writePart(part.file, part.items)))
+Check that jq -c . ${file} prints ${items.length} lines, and return ok true when it does.`
+const writePart = (file, items) => dreamAgent(partPrompt(file, items), { label: `backlog items ${file.split('/').pop()}`, phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
+const noBacklogRoom = await cheapRoom(2 + patchParts.length)
+const startedPatch = noBacklogRoom ? null : await dreamAgent(PATCH_PROMPT, { label: 'backlog patch', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
+const partsWritten = noBacklogRoom ? [] : await parallel(patchParts.map(part => () => writePart(part.file, part.items)))
 // A hook can refuse a part for what one proposal's text says, so a part not written goes again a proposal at a time, and only the refused ones stay out of the backlog.
-const failedParts = patchParts.filter((part, n) => !(partsWritten[n] && partsWritten[n].ok))
+const failedParts = noBacklogRoom ? [] : patchParts.filter((part, n) => !(partsWritten[n] && partsWritten[n].ok))
 const retried = await parallel(failedParts.flatMap(part => part.items.map((item, i) => () =>
   writePart(part.file.replace(/\.jsonl$/, `-${i + 1}.jsonl`), [item]).then(r => r && r.ok ? null : { key: item.key, title: item.title, list: /add-open/.test(part.file) ? 'open' : 'unchecked', file: part.file.replace(/\.jsonl$/, `-${i + 1}.jsonl`).split('/').pop() }))))
 const unwritten = retried.filter(Boolean)
 if (unwritten.length) log(`${unwritten.length} proposals could not be written to ${PATCH_DIR}: ${unwritten.map(u => u.title).join('; ')}`)
 const patchReady = Boolean(startedPatch && startedPatch.ok)
-const savedBacklog = patchReady ? await dreamAgent(`Merge a dream run's changes into its backlog with jq. Expand ~ in every path.
+const MERGE_PROMPT = `Merge a dream run's changes into its backlog with jq. Expand ~ in every path.
 ${failedParts.length ? `0. Remove the parts that were written again a proposal at a time, so none is merged twice: rm -f ${failedParts.map(p => p.file).join(' ')}
 ` : ''}1. Build the full patch: jq --slurpfile o <(cat ${PATCH_DIR}/add-open-*.jsonl 2>/dev/null | jq -s .) --slurpfile u <(cat ${PATCH_DIR}/add-unchecked-*.jsonl 2>/dev/null | jq -s .) '. + {addOpen: $o[0], addUnchecked: $u[0]}' ${PATCH_DIR}/patch.json > ${PATCH_DIR}/full.json
 2. ${backlogValid ? `Merge it: jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq ${BACKLOG_FILE} > ${backlogTarget}.tmp when ${BACKLOG_FILE} exists, else echo '{}' | jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq > ${backlogTarget}.tmp.` : `${BACKLOG_FILE} could not be read, so leave it alone: echo '{}' | jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq > ${backlogTarget}.tmp.`}
-3. Check ${backlogTarget}.tmp with jq empty, move it to ${backlogTarget}, and print the counts with jq '{open: (.open | length), closed: (.closed | length), unchecked: (.unchecked | length)}' ${backlogTarget}. Return ok true when the moved file parses.`, { label: 'write backlog', phase: 'Report', model: 'haiku', effort: 'low', schema: OK }) : null
+3. Check ${backlogTarget}.tmp with jq empty, move it to ${backlogTarget}, and print the counts with jq '{open: (.open | length), closed: (.closed | length), unchecked: (.unchecked | length)}' ${backlogTarget}. Return ok true when the moved file parses.`
+const savedBacklog = patchReady ? await dreamAgent(MERGE_PROMPT, { label: 'write backlog', phase: 'Report', model: 'haiku', effort: 'low', schema: OK }) : null
 const backlogSaved = Boolean(savedBacklog && savedBacklog.ok)
-if (!backlogSaved) log(`Could not write ${backlogTarget}, the patch stays in ${PATCH_DIR}`)
-const UNWRITTEN_NOTE = !backlogSaved
+if (!backlogSaved) log(noBacklogRoom ? `With ${noBacklogRoom}, writing ${backlogTarget} is left to the session that started the run` : `Could not write ${backlogTarget}, the patch stays in ${PATCH_DIR}`)
+// With no room for the agents that write the backlog, the session that started the run gets their prompts and carries them out, so no finding stays in the script alone.
+const UNWRITTEN_NOTE = noBacklogRoom
+  ? ` This run had ${noBacklogRoom} for the agents that write ${backlogTarget}, so none of its changes is in that file yet. Carry out their ${2 + patchParts.length} steps yourself now, in this order, and say so in the reply:\n${[PATCH_PROMPT, ...patchParts.map(part => partPrompt(part.file, part.items)), MERGE_PROMPT].join('\n')}\n`
+  : !backlogSaved
   ? ` This run could not write ${backlogTarget}: its changes wait in ${PATCH_DIR}. Say so in the reply, with that folder.`
   : unwritten.length
   ? ` A hook refused writing ${unwritten.length} of this run's proposals to the backlog, so they are not in ${backlogTarget}: ${unwritten.map(u => `${u.key} (${u.title}) for .${u.list}`).join('; ')}. Add each now without its text in any command, since that text is what the hook refused: in the run's transcript folder, the Transcript dir the Workflow tool printed when it launched the run, find the agent whose .meta.json names its file (${unwritten.map(u => u.file).join(', ')}), take the line between <<'EOF' and EOF of that agent's first prompt with jq -r and awk into a file in ~/.claude/drafts/dream/, check that the line's key is the one above, and append it with jq --slurpfile to that list of ${backlogTarget}, then check with jq empty and move the result over the backlog. Say in the reply which proposals were added this way.`
@@ -2526,8 +2549,8 @@ const pace = Number.isFinite(perHour) ? {
   fitsAtThatPace: Number.isFinite(cutoffMs) ? (perHour * (cutoffMs - nowMs)) / 3600000 >= weeklyTarget - weeklyCard.percentUsed : null,
 } : null
 
-// The report waits for a 5-hour reset the run can still use when the window has no room for it, and is written whatever the limits say when there is none.
-const report = await submit({ rank: 0, tier: 0, kind: 'report', label: 'report', source: 'report', must: true, run: () => dreamAgent(`Write the report of a dream run for the user as Markdown to ${OUT}/${scout.runId}.md (expand ~, create the directory). This is the one file this step writes. The proposals' scripts are already in ${SCRIPTS_DIR}/.
+// The report waits for a 5-hour reset the run can still use when the window has no room for it. When there is none, it starts with room for its estimate alone and is skipped with less.
+const written = await submit({ rank: 0, tier: 0, kind: 'report', label: 'report', source: 'report', must: true, run: () => dreamAgent(`Write the report of a dream run for the user as Markdown to ${OUT}/${scout.runId}.md (expand ~, create the directory). This is the one file this step writes. The proposals' scripts are already in ${SCRIPTS_DIR}/.
 
 The user reads the report only in the chat, where the dream review shows all of it, so it has to read well there and stay short: at most about 2,500 characters, which the sections added after it bring to about 4,000, no scripts, no <details> blocks, nothing said twice, and no section that would only say there is nothing to report. Read the Prose section of ~/.claude/CLAUDE.md and the files in ~/.claude/rules/ first, and follow them. The file needs no "Prompt feedback" section.
 
@@ -2596,6 +2619,30 @@ ${coverage.join('\n')}
 
 Return the path of the report and a summary of at most five lines.
 ${GROUND}`, { label: 'report', phase: 'Report', schema: REPORT }) })
+// A skipped report is one the script builds from what it holds, without an agent's wording, and the session that started the run writes it to the report's file.
+const section = (head, lines) => lines.length ? ['', `## ${head}`, ...lines] : []
+const grouped = (list, why) => Object.entries(list.reduce((by, x) => ({ ...by, [why(x)]: (by[why(x)] || []).concat(x.title) }), {}))
+const plainReport = written && written.skipped ? [
+  `# Dream run ${scout.runId}`,
+  '',
+  `The run had ${written.reason} for the agent that writes its report, so the workflow's script built this one from what the run held.`,
+  ...section('Next time', habits.map(p => `- ${p.title}: ${p.proposal}`)),
+  ...section('Before Monday', (briefDone ? [briefResult.brief] : []).concat(prReport.flatMap(r => [`- ${r.url} ${r.title}`, ...r.findings.filter(f => f.status !== 'refuted').map(f => `  - ${f.status}, ${f.file}:${f.line}: ${f.summary} Fix: ${f.fix}`)]))),
+  ...section('Changes to the setup', ordered.map(i => `- ${i.pid} (${i.impact}) ${i.title}`)),
+  ...section('Closed since the last run', closedNow.map(c => `- ${c.title}: ${c.reason}`)),
+  ...section('Left out', [
+    ...grouped(merged.dropped, d => d.reason).map(([why, titles]) => `- ${titles.length} dropped while merging, ${why}: ${titles.join('; ')}`),
+    ...grouped(rejected, r => r.reason).map(([why, titles]) => `- ${titles.length} rejected in verification, ${why}: ${titles.join('; ')}`),
+    ...grouped(unchecked, p => p.why).map(([why, titles]) => `- ${titles.length} left unchecked, ${why}; they carry over and are checked first in the next run: ${titles.join('; ')}`),
+    ...grouped(skippedWork, w => w.reason).map(([why, all]) => `- ${all.length} pieces of work skipped, ${why}`),
+  ]),
+  ...section('Coverage', [`- ${scout.since} to ${scout.now}, a ${MODE} run, Claude Code ${scout.installedVersion}${pendingOut ? `, ${pendingOut} transcripts carried over to the next run` : ''}`]),
+  ...section('Usage', startUsage ? [`- At the start: ${showUsage(startUsage)}`, `- At the end: ${usage ? showUsage(usage) : 'not readable'}`] : []),
+].join('\n') : ''
+const report = plainReport ? { path: `${OUT}/${scout.runId}.md`, summary: `The run had ${written.reason} for its report agent, so its script built a plain report.` } : written
+const REPORT_NOTE = plainReport
+  ? `This run had ${written.reason} for the agent that writes its report, so the script built a plain one. Write it to ${report.path} now, expanding ~ and creating the directory, ${HEREDOC}, and say in the reply that the script wrote it:\ncat > ${report.path} <<'EOF'\n${plainReport}\nEOF\n`
+  : report ? `The report file is ${report.path}.` : 'The report agent returned nothing: say so and list the open proposals below.'
 while (measuring) await measuring
 if (usage && completionsSinceRead) await takeReading()
 
@@ -2642,7 +2689,7 @@ const weekLine = endWeekly ? {
 } : null
 const scriptFiles = {}
 for (const s of steps) if (s.key && s.file) scriptFiles[s.key] = s.file
-const saved = await dreamAgent(`Append one line to ${HISTORY_FILE}${weekLine ? ` and one line to ${WEEKS_FILE}` : ''}. Expand ~, create the directory if it is missing, and write each line with a quoted heredoc so the shell changes nothing in it:
+const RECORD_PROMPT = `Append one line to ${HISTORY_FILE}${weekLine ? ` and one line to ${WEEKS_FILE}` : ''}. Expand ~, create the directory if it is missing, and write each line with a quoted heredoc so the shell changes nothing in it:
 ${READS_TRANSCRIPTS ? `cat >> ${HISTORY_FILE} <<'EOF'` : `carried=$(${LAST_PENDING}); jq -c --argjson p "\${carried:-[]}" '.pending = $p' >> ${HISTORY_FILE} <<'EOF'`}
 ${JSON.stringify(entry)}
 EOF
@@ -2651,9 +2698,12 @@ ${JSON.stringify(weekLine)}
 EOF
 ` : ''}Then check with tail -n 1 that each file ends with exactly its line${READS_TRANSCRIPTS ? '' : `, the history file's with the pending list of ${carriedCount} transcripts that jq added to it`}. Then remove this run's marker when the file still holds it, with this one command:
 jq -e 'select(.machine == "${MACHINE}" and .started == "${STARTED}")' ${MARKER_FILE} >/dev/null 2>&1 && rm -f ${MARKER_FILE}; echo done
-${Object.keys(scriptFiles).length && backlogSaved ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, check that with jq empty and move it over ${backlogTarget}. ` : ''}Return ok true when all of it worked.`, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
+${Object.keys(scriptFiles).length && backlogSaved ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, check that with jq empty and move it over ${backlogTarget}. ` : ''}Return ok true when all of it worked.`
+const noRecordRoom = await cheapRoom(1)
+const saved = noRecordRoom ? null : await dreamAgent(RECORD_PROMPT, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
 const recorded = Boolean(saved && saved.ok)
-if (!recorded) log(`Could not record this run in ${HISTORY_FILE}`)
+if (!recorded) log(noRecordRoom ? `With ${noRecordRoom}, recording this run in ${HISTORY_FILE} is left to the session that started it` : `Could not record this run in ${HISTORY_FILE}`)
+const RECORD_NOTE = noRecordRoom ? ` This run had ${noRecordRoom} for the agent that records it, so carry out its step yourself now:\n${RECORD_PROMPT}\n` : ''
 
 const WEEK_MS = 7 * 86400000
 const WEEKS = MODE === 'final' && Number.isFinite(weeklyResetMs) ? weekly(new Date(weeklyResetMs - 2 * WEEK_MS).toISOString(), new Date(weeklyResetMs - WEEK_MS).toISOString()) : ''
@@ -2671,13 +2721,12 @@ const againAfter = weeklyLeft <= 3 ? ''
 const stoppedBy = skippedWork.length
   ? Object.entries(skipReasons).map(([r, n]) => `${n} pieces of work skipped as ${r}`).join('; ') + againAfter
   : 'it ran out of work, with everything due done'
-const NO_REPORT = 'The report agent returned nothing: say so and list the open proposals below.'
 const STOP = `Then read ${USAGE_CARD}, and add to the end of the report file a section headed Where the run stopped: a table of the 5-hour limit and the weekly limit for all models at the start of the run, at its end and now, with this ${MODE} run's weekly target of ${weeklyTarget}%, and one line on why the run stopped where it did: ${stoppedBy}. When the weekly limit now sits below that target, add in plain words how many weekly points lapse at the reset and at what local time, why the run left them, such as that it had no work left or that the 5-hour limit stopped it, and whether a run started once the 5-hour window reopens can still spend them before the reset.`
 // The run's reply carries only the usage it spent: the report, its figures and the steps wait for dream review.
 const POINTS = `${MODE === 'final' ? 'Then' : `Then read ${USAGE_CARD}, and`} show in the chat only how many percentage points of the plan limits the run used: a table with a row per limit and the columns at the start of the run, from verification.start of this result, now, and points used, now minus the start, or "reset during the run" for a limit whose resetsAt moved since the start. Then say in one line that ${steps.length ? `${steps.length} proposals and the report wait` : 'the report waits'} for dream review. The review runs in a new session, never in this one: it shows the report and reads the backlog from their files, while this session would send its whole context again with each request. Starting it is this session's step, never one handed to the user. On the M5 Air, end the reply with a next-step box question whether this session starts the dream review in a new session on Opus 5.5 at xhigh, its first button the yes, which Cmd+Enter presses, and on the yes call start_session with initiation "user_asked", context "fresh", cwd ~/Projects/setup and the prompt "dream review", opened as the models skill says. On the CachyOS desktop, whose replies keep work out while a report can hold it, write ~/Misc/claude-prompts/mac/dream-review.md in this turn, its first line "model: opus effort: xhigh", then a line saying to run in ~/Projects/setup, then "dream review", and say in one line that the next gm on the Mac starts it, as ~/.claude/on-demand/other-machine.md says. Nothing else of the run goes in the chat: not the report, its other figures, why the run stopped or the evals, which the review shows or runs.`
 
 return {
-  forTheSession: `${RESETS_NOTE}${report ? `The report file is ${report.path}.` : NO_REPORT}${UNWRITTEN_NOTE} ${MODE === 'final' ? `${SPENT} ${WEEKS} ${STOP}` : ENERGY} ${POINTS}`,
+  forTheSession: `${RESETS_NOTE}${REPORT_NOTE}${UNWRITTEN_NOTE}${RECORD_NOTE} ${MODE === 'final' ? `${SPENT} ${WEEKS} ${STOP}` : ENERGY} ${POINTS}`,
   report: report ? report.path : null,
   scripts: SCRIPTS_DIR,
   verification: { weeklyTarget, stoppedBy, start: startUsage ? startUsage.windows : null, end: usage ? usage.windows : null },
