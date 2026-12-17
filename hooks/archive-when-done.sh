@@ -130,8 +130,9 @@ next job's session with nothing else left, asks nothing: when every call of the 
 without an error, call archive_session with self now, as the turn's last call, and write nothing \
 more. When something is still left with no step or answer of the user's after it, such as an open \
 PR or an error of the hand-over, name it in a last message instead, without calling wrap_up again. \
-A step the user takes once a wait ends, such as a test after a scheduled run, is a step the user \
-takes, below. When it waits on someone else and the user is \
+A step the user can take only once a run the session can watch has ended, such as a test after a \
+scheduled run, is asked about after it: start a background wait on that run now, name it and when \
+the question will come in a last message, and call wrap_up no more this turn. When it waits on someone else and the user is \
 to say when that wait is over, such as a memo to be posted, call wrap_up again now asking whether \
 it is over, its first button the user's word that it is, such as Memo is up, which Cmd+Enter \
 presses, then end the message by asking it too. Work of the session's own that needs \

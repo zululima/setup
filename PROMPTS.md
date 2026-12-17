@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-when-done: ask Done for a user step after a wait
+## next-step box: ask about a step only after the run it waits on
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> maybe you should put a bg task that only asks me that after 1215?
+
+## archive-when-done: ask Done for a user step after a wait
+
+2026-12-17, commit [851fae3](https://github.com/zululima/setup/commit/851fae35755ea0da16d466d17d5c34dea5c8be33), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > no cmd enter
