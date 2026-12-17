@@ -167,10 +167,11 @@
   away, [`code-signing.md`](../on-demand/code-signing.md) for the certificate my tools are signed
   with, [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
   [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
-  [`downloads.md`](../on-demand/downloads.md) for downloads, which run without asking and name the
-  network they ran over, [`estimates.md`](../on-demand/estimates.md) for estimates of my own work,
-  [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training run through a queue,
-  which the session that queued it waits for as a background task,
+  [`dream-backlog.md`](../on-demand/dream-backlog.md) for the count of dream proposals that wait for
+  my answer, [`downloads.md`](../on-demand/downloads.md) for downloads, which run without asking and
+  name the network they ran over, [`estimates.md`](../on-demand/estimates.md) for estimates of my
+  own work, [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training run through a
+  queue, which the session that queued it waits for as a background task,
   [`finnish-terms.md`](../on-demand/finnish-terms.md), my glossary of Finnish words for terms from
   English, [`heavy-local-work.md`](../on-demand/heavy-local-work.md) for model work on my Mac, which
   runs lid open or shut and says how much memory and time it takes,

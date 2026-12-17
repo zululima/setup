@@ -263,6 +263,7 @@ mirrored=(
   on-demand/device-specs.md
   on-demand/downloads.md
   on-demand/drafts.md
+  on-demand/dream-backlog.md
   on-demand/estimates.md
   on-demand/fine-tune-queue.md
   on-demand/finnish-terms.md

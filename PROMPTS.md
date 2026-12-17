@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Copy long texts to paste by a command, not in the reply
+## Name the dream proposals that wait for an answer in dream replies
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**9.** (answer to: shall I add the same room check before the report's agents?)
+> Yes, fix it
+
+Reply: The brief for the report's room check is written, and nothing is changed yet. The 5-hour limit is on pace for 151% at its 12:10 reset, so the subagent waits for your pick of model.
+
+**10.** (answer to: shall the subagent run on Fable 5.2 at high effort or on Opus 5.5 at xhigh effort?)
+> Fable 5.2 high
+
+Reply: A subagent on Fable 5.2 at high effort is adding the room check before the report phase, due around 07:50. Nothing is changed or committed yet; I check its simulation and variant runs before committing.
+
+**11.**
+> you should tell me how many dream proposals still left for me to
+> accept/decline. also start dreaming once youre done with that fable
+> thingy or whenver you need my input more next
+
+## Copy long texts to paste by a command, not in the reply
+
+2026-12-17, commit [ccc3886](https://github.com/zululima/setup/commit/ccc38869e7a399bd20ca44a44c1e3dba2889538b), model claude-opus-5-5, effort xhigh.
 
 **32.**
 > [an answer about a game test left out] also pls dont throw up big
