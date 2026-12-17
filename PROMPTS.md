@@ -6,9 +6,36 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: retry the usage card and ignore another account's limits
+## restarts: watch working sessions instead of asking if they finished
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about switching Claude plans left out]
+
+**2.**
+> [an ask about moving data between accounts left out]
+
+**3.**
+> [an ask about moving desktop sessions to another login left out]
+
+**4.**
+> [a pick of how to move them left out]
+
+**5.**
+> [an ask about where the move script lives left out]
+
+**6.** (answer to: are the steps done, and shall I copy the other 18 open sessions?)
+> Done, copy the rest
+
+Reply: All 19 open sessions are in your personal login's session list. The 18 others will show after the app restarts, which waits until the four working sessions finish.
+
+**7.** (answer to: have the four working sessions finished?)
+> lol shouldnt you know that
+
+## dream: retry the usage card and ignore another account's limits
+
+2026-12-17, commit [61fe1d4](https://github.com/zululima/setup/commit/61fe1d43e999e74626d477f526e361f07cb6b76a), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > dream here too. idc if the work is double just start working. a lot

@@ -90,6 +90,9 @@
   step they cover.
 - [`stack-held-by-peer.sh`](../hooks/stack-held-by-peer.sh): stops one Claude window from stopping
   Docker containers that another window is using.
+- [`sessions-idle-wait.sh`](../hooks/sessions-idle-wait.sh): waits until the Claude desktop sessions
+  that are working have ended their turns, so Claude asks you to restart or quit the app only then,
+  instead of asking you whether they have finished.
 - [`honeytokens.sh`](../hooks/honeytokens.sh): stops a session or subagent that reads a fake secret,
   after Anthropic's [honeytokens](https://www.anthropic.com/research/honeytokens). Run it once with
   `plant` to put a fake AWS key, SSH key and GitHub token where no task reads, each around a random

@@ -12,10 +12,14 @@ trigger: prompt :: restart|reboot|shut ?down|log ?out|uudelleenk|sammuta|sammutu
   `list_sessions` and counts each row whose `state` is `working` or whose `isRunning` is true,
   background work included, and on Linux also each to-do session that `tmux ls` lists. When
   one is in progress, the reply names each with its link, says what the restart would settle or fix
-  and that it waits for them, and asks nothing about a restart, in its text or its next-step box. A
-  later reply of the session that finds none in progress asks it then, and when a restart the user
-  makes anyway, such as the one the `gm` skill runs, settles the same thing, the reply says
-  so in place of the ask.
+  and that it waits for them, and asks nothing about a restart, in its text or its next-step box,
+  nor whether those sessions have finished, which `list_sessions` shows. In that turn the session
+  starts `~/.claude/hooks/sessions-idle-wait.sh` with their ids in the background, named as
+  `~/.claude/on-demand/background-runs.md` says, and ends the turn on it. The turn that the wait's
+  end starts reads `list_sessions` again: one that finds none in progress asks about the restart
+  then, and one that finds some starts the wait again for them. When a restart the user makes
+  anyway, such as the one the `gm` skill runs, settles the same thing, the reply says so in place of
+  the ask.
 - Claude's reading: a shutdown, a logout and a quit of the Claude app end running sessions as a
   restart does, so a suggestion of one takes the same check. A session that waits for the user,
   `needs_input`, or is idle, is not in progress.

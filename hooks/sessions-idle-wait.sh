@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+# Waits until each Claude desktop session named by its local_ id has ended its
+# turn, so that a restart, a logout or a quit of the app cuts none of them. The
+# app writes lastTurnEdgeAt into a session's record when a turn starts or ends
+# and lastActivityAt while it works, so a session counts as idle once the two
+# lie within 2 seconds of each other on two reads 30 seconds apart. The record
+# is flushed with a lag, so list_sessions stays the check before the restart:
+# this only says when to make it. Exits 0 once all are idle, 2 after 4 hours.
+
+set -u
+[ $# -gt 0 ] || { echo "usage: sessions-idle-wait.sh local_<id>..." >&2; exit 64; }
+
+record() {
+  ls -t "$HOME/Library/Application Support/Claude/claude-code-sessions"/*/*/"$1.json" \
+    "$HOME/.config/Claude/claude-code-sessions"/*/*/"$1.json" 2>/dev/null | head -1
+}
+
+state() {
+  jq -r 'if .isArchived == true then "archived"
+    elif ((.lastActivityAt // 0) - (.lastTurnEdgeAt // 0)) < 2000
+    then "idle \(.lastTurnEdgeAt)" else "working" end' "$(record "$1")"
+}
+
+ids=("$@")
+for id in "${ids[@]}"; do
+  [ -n "$(record "$id")" ] || { echo "no record for $id" >&2; exit 66; }
+done
+
+prev=()
+for ((n = 1; n <= 480; n++)); do
+  all=1
+  line=""
+  for i in "${!ids[@]}"; do
+    s=$(state "${ids[$i]}")
+    case $s in
+      idle*) [ "${prev[$i]:-}" = "$s" ] || all=0 ;;
+      archived) ;;
+      *) all=0 ;;
+    esac
+    prev[$i]=$s
+    line+=" ${ids[$i]:6:8}=${s%% *}"
+  done
+  echo "$(date '+%H:%M:%S')$line"
+  [ $all = 1 ] && { echo "all idle"; exit 0; }
+  sleep 30
+done
+echo "still working after 4 hours"
+exit 2
