@@ -38,6 +38,10 @@ reaches a running one through the hook that the `mirror` skill describes.
   never in the same batch of tool calls, and its command first checks the file's subject, as in
   `[ "$(head -1 <file>)" = '<subject>' ] && git add <paths> && git commit -F <file>`. A write that
   failed leaves the previous commit's message in the file, and the commit would take it.
+- A message found wrong in a commit the session pushed is fixed in the same turn without asking:
+  the commit is rewritten with its message file, checked as above, and pushed with
+  `git push --force-with-lease=<branch>:<old hash>`, which refuses the push when anyone pushed
+  after it. The reply names the old hash and the new one.
 - A file that likely holds a secret, such as `.env`, `credentials.json` or
   `.claude/settings.local.json`, stays out of every commit. When the user asks to commit one, the
   reply warns that it may hold a secret and asks before the commit.
