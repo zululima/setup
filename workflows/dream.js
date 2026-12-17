@@ -132,6 +132,7 @@ Ground rules for this run:
 - Never copy a secret, token or password into your output, even when a transcript contains one.
 - Never search the whole disk or home folder, such as find / or find ~, or mdfind without -onlyin: macOS asks the user about every protected folder such a search touches, and the command waits for the answer. Search ~/.claude, ~/Projects and the paths this prompt names.
 - The Claude Code build this session runs on is "$CLAUDE_CODE_EXECPATH", quoted since the path has spaces. A claude on PATH is a separate install that can be another version, so never report its version as the installed one. To check that a setting, hook field or tool exists in this build, run LC_ALL=C grep -ao <name> "$CLAUDE_CODE_EXECPATH".
+- Work in as few turns as you can: every turn resends all you have read, so put independent reads, greps and fetches in one turn, read each file once in the parts you need, and do not read a part again while it is still in your context.
 - Refer to files with ~ paths.`
 
 const EVIDENCE = {
