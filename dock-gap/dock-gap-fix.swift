@@ -1,13 +1,15 @@
-// Works around a macOS 27.2.1 bug: with the Dock set to hide automatically, WindowManager can keep
+// Works around a macOS 27 bug: with the Dock set to hide automatically, the window server can keep
 // the Dock's space reserved after the Dock has hidden, so maximized windows stop that far above the
 // screen's edge. Restarts of the Dock and WindowManager clear it only some of the time, often after
-// several; a change of the Dock's size, set and put back, cleared it within a second after three
-// rounds of restarts had not. Every 5 s this reads the Dock's rectangle from the window server, and
-// when auto-hide is on and the rectangle has kept a size for two readings in a row, it nudges the
-// Dock's size, puts it back and sets auto-hide on again. If the space is still held it restarts the
-// Dock, waits, and restarts WindowManager if it is still held then, logging each step; launchd
-// starts both again. After three rounds of restarts that leave it stuck it only nudges until the
-// space clears. The LaunchAgent that install.sh writes runs it at login and keeps it running.
+// several, and a change of the Dock's size or edge can leave it held for hours. Every 5 s this
+// reads the Dock's rectangle from the window server, and when auto-hide is on and the rectangle has
+// kept a size for two readings in a row, it sets that rectangle to zero height at the screen's
+// edge, as the Dock itself does when it hides, and restarts the Dock, at most once a minute, so
+// WindowManager and running apps take the new height too. If the space is still held it nudges
+// the Dock's size, puts it back and sets auto-hide on again, then restarts the Dock, waits, and
+// restarts WindowManager if it is still held then, logging each step; launchd starts both again.
+// After three rounds of restarts that leave it stuck it only resets and nudges until the space
+// clears. The LaunchAgent that install.sh writes runs it at login and keeps it running.
 //
 // Once the space clears, maximized windows can stay short, Claude's every time and Slack's on
 // 2026-12-02, so it grows each window whose bottom edge sits where the reserved space began. That
@@ -15,8 +17,8 @@
 // while it runs did not reach it; install.sh says how a rebuild keeps it.
 //
 // Both reads are private functions. When one is missing after a macOS update it logs that and exits
-// 0, which stops the agent until install.sh runs again. The nudge's three are private too, and
-// without them it goes straight to the restarts.
+// 0, which stops the agent until install.sh runs again. The reset's two and the nudge's three are
+// private too, and without them it skips that step.
 
 import AppKit
 import ApplicationServices
@@ -42,6 +44,10 @@ typealias AutoHideEnabled = @convention(c) () -> Bool
 typealias TileSize = @convention(c) () -> Float
 typealias SetTileSize = @convention(c) (Float) -> Void
 typealias SetAutoHide = @convention(c) (Bool) -> Void
+typealias DockRectAndEdge = @convention(c) (
+  Int32, UnsafeMutablePointer<CGRect>, UnsafeMutablePointer<Int32>, UnsafeMutablePointer<Int32>
+) -> Int32
+typealias SetDockRectAndEdge = @convention(c) (Int32, CGRect, Int32, Int32) -> Int32
 
 let skyLight = "/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight"
 let appServices = "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
@@ -55,6 +61,8 @@ else {
 let tileSize = symbol(appServices, "CoreDockGetTileSize", as: TileSize.self)
 let setTileSize = symbol(appServices, "CoreDockSetTileSize", as: SetTileSize.self)
 let setAutoHide = symbol(appServices, "CoreDockSetAutoHideEnabled", as: SetAutoHide.self)
+let dockRectAndEdge = symbol(skyLight, "SLSGetDockRectWithOrientation", as: DockRectAndEdge.self)
+let setDockRectAndEdge = symbol(skyLight, "SLSSetDockRectWithOrientation", as: SetDockRectAndEdge.self)
 
 #if FORCE_STUCK
 let interval: UInt32 = 1
@@ -90,6 +98,21 @@ func reservedDockSpace() -> CGRect? {
   let (error, rect) = readDockRect()
   guard error == 0, rect.width > 1, rect.height > 1 else { return nil }
   return rect
+}
+
+let bottomEdge: Int32 = 2
+
+func resetDockRect() -> Bool {
+  guard let dockRectAndEdge, let setDockRectAndEdge else { return false }
+  var rect = CGRect.zero
+  var reason: Int32 = 0
+  var edge: Int32 = 0
+  guard dockRectAndEdge(connection, &rect, &reason, &edge) == 0, edge == bottomEdge, rect.height > 1
+  else { return false }
+  let hidden = CGRect(x: rect.minX, y: rect.maxY, width: rect.width, height: 0)
+  guard setDockRectAndEdge(connection, hidden, reason, edge) == 0 else { return false }
+  sleep(1)
+  return reservedDockSpace() == nil
 }
 
 func nudgeDockSize() -> Bool {
@@ -149,15 +172,23 @@ func growShortWindows(reservedHeight: CGFloat) {
       var full = CGSize(width: short.width, height: screen.maxY - short.minY)
       guard let value = AXValueCreate(.cgSize, &full) else { continue }
       let result = AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, value)
-      log(result == .success
-        ? "grew \(name)'s window from \(Int(short.height)) to \(Int(full.height)) points"
-        : "could not grow \(name)'s window, AX error \(result.rawValue)")
+      guard result == .success else {
+        log("could not grow \(name)'s window, AX error \(result.rawValue)")
+        continue
+      }
+      // An app whose screen size is stale reports success and keeps the short height.
+      usleep(300_000)
+      let height = frame(of: window)?.height ?? short.height
+      log(height > full.height - 2
+        ? "grew \(name)'s window from \(Int(short.height)) to \(Int(height)) points"
+        : "could not grow \(name)'s window, it stayed at \(Int(height)) points")
     }
   }
 }
 
 var stuckReadings = 0
 var restartsLeftStuck = 0
+var lastRestartAfterReset = Date.distantPast
 var heldReadings = 0
 var heldHeight: CGFloat = 0
 let first = readDockRect()
@@ -193,13 +224,22 @@ while true {
   guard stuckReadings >= readingsBeforeRestart else { continue }
   stuckReadings = 0
   let size = "\(Int(reserved.width))x\(Int(reserved.height))"
+  if Date().timeIntervalSince(lastRestartAfterReset) > 60, resetDockRect() {
+    // Until the Dock restarts, WindowManager and running apps keep the old height and clamp
+    // windows to it.
+    log("hidden Dock reserved \(size) points, a reset of its rectangle cleared it, restarting the Dock")
+    restart("Dock")
+    lastRestartAfterReset = Date()
+    sleep(3)
+    continue
+  }
   if nudgeDockSize() {
     log("hidden Dock reserved \(size) points, a nudge of its size cleared it")
     continue
   }
   guard restartsLeftStuck < restartsBeforeGivingUp else { continue }
   restartsLeftStuck += 1
-  log("hidden Dock still reserves \(size) points after a nudge of its size, restarting the Dock")
+  log("hidden Dock still reserves \(size) points after a reset and a nudge, restarting the Dock")
   restart("Dock")
   sleep(dockSettleSeconds)
   if autoHideEnabled(), let still = reservedDockSpace() {
@@ -207,6 +247,6 @@ while true {
     restart("WindowManager")
   }
   if restartsLeftStuck == restartsBeforeGivingUp {
-    log("\(restartsBeforeGivingUp) rounds of restarts in a row, only nudging until the space clears")
+    log("\(restartsBeforeGivingUp) rounds of restarts in a row, only resetting and nudging until the space clears")
   }
 }

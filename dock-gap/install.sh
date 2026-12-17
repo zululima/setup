@@ -2,8 +2,9 @@
 
 # Builds dock-gap-fix.swift and runs it as a LaunchAgent at login, so a hidden Dock whose space
 # macOS keeps reserved, leaving maximized windows short of the screen's bottom edge, gets cleared by
-# nudging the Dock's size and, when that is not enough, restarting the Dock and then WindowManager,
-# without anyone noticing. It logs each step to ~/Library/Logs/dock-gap-fix.log. Mac only; needs swiftc from Xcode or its command line tools.
+# setting the window server's Dock rectangle to zero height and restarting the Dock and, when that is
+# not enough, nudging the Dock's size and restarting the Dock and then WindowManager, without anyone
+# noticing. It logs each step to ~/Library/Logs/dock-gap-fix.log. Mac only; needs swiftc from Xcode or its command line tools.
 # Run it again after changing the Swift file or after a macOS update stopped the agent.
 #
 # Growing Claude's short window back needs Accessibility permission, which macOS ties to the
