@@ -34,6 +34,10 @@ reaches a running one through the hook that the `mirror` skill describes.
   sign-off to them, and once the file holds it, `-s` adds no second one.
 - A `git commit` runs only through `&&` after its `git add`, so an add that fails, such as on a path
   a move took away, commits nothing.
+- A commit that reads its message from a file runs only after the write of that file has returned,
+  never in the same batch of tool calls, and its command first checks the file's subject, as in
+  `[ "$(head -1 <file>)" = '<subject>' ] && git add <paths> && git commit -F <file>`. A write that
+  failed leaves the previous commit's message in the file, and the commit would take it.
 - A file that likely holds a secret, such as `.env`, `credentials.json` or
   `.claude/settings.local.json`, stays out of every commit. When the user asks to commit one, the
   reply warns that it may hold a secret and asks before the commit.
