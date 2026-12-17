@@ -20,3 +20,7 @@ trigger: tool :: ^mcp__terminal__(open_terminal_tab|run_in_terminal|list_termina
   file of the same shape, since the user cannot rerun a sudo step cheaply. Under `set -o pipefail`
   a pipeline that `head` cuts short ends the script with code 141, as the writer before it gets
   SIGPIPE: such a line turns pipefail off in its own subshell.
+- A sudo prompt starts as the first tool call after the user's yes to it, and `show_pane` with its
+  tab follows at once. When that call says no window shows the session, the user is in another
+  session and reads the reply only later, after sudo has given up, so the session stops the prompt
+  with `stop_terminal_tab` before its reply and asks again whether the user is ready for it.

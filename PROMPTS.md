@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## what-you-get: embed the dream demo video
+## terminal-tabs: re-ask for a sudo prompt that no window shows
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I take only the telemetry switch off, with the sudo prompt in a Terminal tab?)
+> Yes, drop telemetry
+
+Reply: The sudo password prompt is waiting in this session's Terminal tab telemetry sudo. The app says this session isn't open in any window, so I couldn't bring that tab to the front for you.
+
+**3.**
+> It timed out
+
+## what-you-get: embed the dream demo video
+
+2026-12-17, commit [c87273a](https://github.com/zululima/setup/commit/c87273a238c13df808ffe1d1f60f93815c600a1c), model claude-opus-5-5, effort xhigh.
 
 **9.**
 > [a shared AI library] on their own is not probably enough. we should
