@@ -103,8 +103,8 @@ boot, updates the Flatpaks and builds AUR updates from git clones. Its entry in
 
 What the vetting covers, by arch-autoupdate's rules or by hand:
 
-- Arch news and CachyOS news since the last full upgrade in `/var/log/pacman.log`, not only the
-  unread items.
+- Arch news, and CachyOS news while `pacman.conf` has a CachyOS repo, since the last full upgrade
+  in `/var/log/pacman.log`, not only the unread items.
 - The whole `checkupdates` list: kernel and NVIDIA driver and modules moving together, mesa,
   glibc, systemd, the bootloader, Plasma and Qt, and soname or major version bumps such as python,
   icu, boost or openssl.
@@ -148,16 +148,24 @@ removals picked go into the script of The run below.
   not own: the skills under `~/.claude` import lxml, yaml and typing_extensions, so python-lxml,
   python-yaml and python-typing_extensions stay. Such a package is kept or marked with
   `pacman -D --asexplicit` in the same step.
+- A removal runs each package's `pre_remove` and `post_remove`, which no dry run on a throwaway
+  database runs or shows, so before the script is written, read every removed package's
+  `/var/lib/pacman/local/<name>-<version>/install`. A scriptlet that deletes data or config, such as
+  one running `snapper delete-config`, which deletes every snapshot of that config, keeps its
+  package out of the plain removal: the script removes it alone with `--noscriptlet`, does by hand
+  the steps of the scriptlet worth keeping, such as stopping a timer, and checks after the
+  transaction that the snapshot taken before it is still in `snapper list` before a reply calls it
+  a way back.
 - What a setup in `~/.claude/machine-setups.md` or `~/.claude/CLAUDE.md` relies on stays, such as
   google-chrome (AUR) for Claude in Chrome and libreoffice-still for PDF conversion, as does the
-  base system: kernels, firmware, drivers, CachyOS settings and Plasma.
+  base system: kernels, firmware, drivers and Plasma.
 - A package whose icon or `.desktop` file the desktop's own settings name is in use, whatever its
   launch count: grep `~/.config` for the name of each icon it owns under `/usr/share/icons` and
   `/usr/share/pixmaps` and for each `.desktop` file it ships, which covers the panel's menu button,
   pinned launchers and Kickoff favourites. On 2026-11-11 the cleanup removed cachyos-hello, unused
   by its launch count, and the menu button on every panel lost its icon `org.cachyos.hello` and
   showed a blank page. Such a package stays, or its step first repoints the setting, as the menu
-  icon now points at `/usr/share/icons/cachyos.svg` from cachyos-settings.
+  icon now points at `/usr/share/pixmaps/archlinux-logo.svg` from filesystem.
 - A package the user says to keep goes into the list below with the date, and no later reply asks
   about it again.
 

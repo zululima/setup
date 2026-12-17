@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## terminal-tabs: re-ask for a sudo prompt that no window shows
+## cachyos: read removal scriptlets before removing a package
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> wait so i actually still have some remainders of cachyos? just switch
+> everything to regular arch
+
+Reply: Yes. 38 installed packages still came only from CachyOS's repos, plus a CachyOS build of pahole. They include both CachyOS kernels with their NVIDIA modules, cachyos-settings and about 20 other cachyos-* packages, CachyOS's Proton and Wine builds, its shell themes, and claude-desktop. The move...
+
+**6.** (answer to: ready for the sudo prompt in a Terminal tab?)
+> Yes, start it
+
+## terminal-tabs: re-ask for a sudo prompt that no window shows
+
+2026-12-17, commit [2d85074](https://github.com/zululima/setup/commit/2d850740bb2ecb172feff8e223d82183d6c89957), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I take only the telemetry switch off, with the sudo prompt in a Terminal tab?)
 > Yes, drop telemetry
