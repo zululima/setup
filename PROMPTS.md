@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: copy ~/.gitconfig into the scripts step's sandbox
+## archive-when-done: ask Done for a user step after a wait
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> no cmd enter
+
+## dream: copy ~/.gitconfig into the scripts step's sandbox
+
+2026-12-17, commit [1d3ea12](https://github.com/zululima/setup/commit/1d3ea1206effa5d1097fb16590f603aa1a6341cf), model claude-opus-5-5, effort xhigh.
 
 **7.** (answer to: are the claude.ai docs switches off, and shall I add the    sandbox git identity fix?)
 > Done, add it

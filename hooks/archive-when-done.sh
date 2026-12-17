@@ -128,8 +128,10 @@ rather than the app's archive action, which Cmd+Enter presses, and Not yet as it
 the message by asking it too. A spawner, a session that handed its task to another or started the \
 next job's session with nothing else left, asks nothing: when every call of the hand-over returned \
 without an error, call archive_session with self now, as the turn's last call, and write nothing \
-more. When something is still left, such as an open PR or an error of the hand-over, name it in a \
-last message instead, without calling wrap_up again. When it waits on someone else and the user is \
+more. When something is still left with no step or answer of the user's after it, such as an open \
+PR or an error of the hand-over, name it in a last message instead, without calling wrap_up again. \
+A step the user takes once a wait ends, such as a test after a scheduled run, is a step the user \
+takes, below. When it waits on someone else and the user is \
 to say when that wait is over, such as a memo to be posted, call wrap_up again now asking whether \
 it is over, its first button the user's word that it is, such as Memo is up, which Cmd+Enter \
 presses, then end the message by asking it too. Work of the session's own that needs \
