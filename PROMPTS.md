@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Point the cachyos skill at arch-autoupdate in ai-arch
+## cachyos: menu button now uses Kickoff's default icon
 
 2026-12-17, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> are you sure arch logo is the one thats supposed to be in start menu
+> bar? also cachyos wallpeper change that to probably kde right?
+
+## Point the cachyos skill at arch-autoupdate in ai-arch
+
+2026-12-17, commit [36f8831](https://github.com/zululima/setup/commit/36f8831791f7a15fbd02a51ca9ae505a1acd3fff), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

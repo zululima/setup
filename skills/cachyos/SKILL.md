@@ -165,7 +165,7 @@ removals picked go into the script of The run below.
   pinned launchers and Kickoff favourites. On 2026-11-11 the cleanup removed cachyos-hello, unused
   by its launch count, and the menu button on every panel lost its icon `org.cachyos.hello` and
   showed a blank page. Such a package stays, or its step first repoints the setting, as the menu
-  icon now points at `/usr/share/pixmaps/archlinux-logo.svg` from filesystem.
+  icon now uses Kickoff's default `start-here-kde-symbolic` from breeze-icons.
 - A package can set the desktop's look with no file of the user's naming it: a file in `/etc/xdg`,
   a folder that a script in `/etc/xdg/plasma-workspace/env` adds to `XDG_CONFIG_DIRS`, or a global
   theme whose `contents/defaults` Plasma copies into `~/.config/kdedefaults`. Before such a package
