@@ -223,8 +223,9 @@ LaunchAgents in `~/Library/LaunchAgents` start these at login:
   ```
 
 - Syncthing, as a Homebrew service.
-- The [energy sampler](../energy/install.sh) and the [lock listener](../presence/install.sh) from
-  this repository, which [what you get](what-you-get.md) explains.
+- The [energy sampler](../energy/install.sh), the [lock listener](../presence/install.sh) and the
+  [security news fetcher](../security-news/install.sh) from this repository, which [what you
+  get](what-you-get.md) explains.
 - A helper Claude wrote for Qobuz, which ignores the pause macOS sends when I take my AirPods out
   and lets a press on an AirPod open Apple Music. The helper pauses Qobuz then, and makes the press
   play and pause Qobuz. It has its own repository,

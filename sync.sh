@@ -256,6 +256,7 @@ mirrored=(
   hooks/sync-conflicts.sh
   hooks/delete-sync-conflict.sh
   hooks/prompt-inbox.sh
+  hooks/security-news.sh
   hooks/plan-limits.sh
   hooks/verify-gate.sh
   hooks/ask-recall.sh
@@ -345,6 +346,7 @@ mirrored=(
   energy/install.sh
   energy/energy-sampler.swift
   energy/report.py
+  security-news/install.sh
   overload/install.sh
   overload/overload.swift
   overload/Info.plist

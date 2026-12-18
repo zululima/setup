@@ -676,6 +676,66 @@ const suites = [
     ]
   }],
 
+  ['security-news.sh', run => {
+    const state = path.join(home, 'security-news')
+    const env = { SECURITY_NEWS_STATE: state, PROJECTS_DIR: path.join(home, 'no-checkouts'), https_proxy: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9' }
+    const say = prompt => run({ hook_event_name: 'UserPromptSubmit', session_id: 'sn1', prompt }, { args: ['--hook'], env })
+    const now = Math.floor(Date.now() / 1000)
+    const item = (id, rt, rank, text, age = 3600) => [id, now - age, rt, id.startsWith('hn:') ? 'hn' : 'advisory', rank, text, `https://example.com/${id}`].join('\t')
+    const items = (...rows) => write(path.join(state, 'items.tsv'), rows.join('\n') + '\n')
+    const seen = (...ids) => write(path.join(state, 'seen'), ids.map(i => i + '\n').join(''))
+    return [
+      ['says nothing at a typed prompt before anything is fetched', () => {
+        write(path.join(state, 'fetched'), '')
+        return quiet(say('hi'))
+      }],
+      ['shows an advisory not shown yet, with what the checkouts declare', () => {
+        write(path.join(state, 'runtimes.tsv'), 'node\t24\tapp-a\nnode\t22\tapp-b\nphp\t8.3\tapp-b\n')
+        items(item('node:a', 'node', '-', 'Node fixes JSON.parse'), item('php:old', 'php', 'high', 'Old PHP fix'))
+        seen('php:old')
+        const c = context(say('fix the build'))
+        return c.includes('- node advisory: Node fixes JSON.parse https://example.com/node:a') && c.includes('- node: ') && c.includes('24 in app-a') && !c.includes('Old PHP fix') && !c.includes('- php: ')
+      }],
+      ['shows it only once', () => quiet(say('and the tests'))],
+      ['skips a task notification, a peer session\'s message and an opening prompt from another session', () => {
+        items(item('node:b', 'node', 'critical', 'Second Node fix'))
+        return [
+          '<task-notification>\n<summary>done</summary>\n</task-notification>',
+          '<cross-session-message from="local_x">\nlook at this\n</cross-session-message>',
+          'Background (from the session that started this one): build the thing',
+          `<system-reminder>\n${'Some context. '.repeat(20)}\n</system-reminder>`,
+        ].every(p => quiet(say(p))) && context(say('next')).includes('Second Node fix')
+      }],
+      ['shows a typed prompt behind the app\'s system-reminder block', () => {
+        items(item('node:c', 'node', 'high', 'Third Node fix'))
+        return context(say(`<system-reminder>\nThe user opened a file.\n</system-reminder>\n\nhello`)).includes('Third Node fix')
+      }],
+      ['leaves out an item older than 7 days', () => {
+        items(item('node:d', 'node', 'high', 'Ancient fix', 8 * 86400))
+        return quiet(say('hi'))
+      }],
+      ['lists the three worst advisories of a runtime and counts the rest', () => {
+        items(...['low', 'critical', 'medium', 'high', 'medium'].map((r, i) => item(`php:${i}`, 'php', r, `PHP fix ${r} ${i}`)))
+        const c = context(say('hi'))
+        return c.includes('PHP fix critical 1') && c.includes('PHP fix high 3') && !c.includes('PHP fix low 0') && c.includes('- and 2 more php advisories (1 medium, 1 low)') && c.indexOf('critical 1') < c.indexOf('high 3')
+      }],
+      ['names a Hacker News story and a feed the last fetch could not read', () => {
+        items(item('hn:1', 'node', '49', 'Node.js JSON.parse vulnerability'))
+        write(path.join(state, 'failed'), 'php-src\n')
+        const c = context(say('hi'))
+        fs.rmSync(path.join(state, 'failed'))
+        return c.includes('- Hacker News, 49 points, names node: Node.js JSON.parse vulnerability') && c.includes('Feeds the last fetch could not read: php-src')
+      }],
+      ['starts a fetch in the background once the last one is over 30 minutes old', () => {
+        const fetched = path.join(state, 'fetched'), old = now - 3600
+        fs.utimesSync(fetched, old, old)
+        const r = say('hi')
+        for (let i = 0; i < 40 && fs.statSync(fetched).mtimeMs / 1000 < now; i++) sleep(500)
+        return quiet(r) && fs.statSync(fetched).mtimeMs / 1000 >= now && fs.readFileSync(path.join(state, 'failed'), 'utf8').trim() !== '' && !fs.existsSync(path.join(state, 'lock'))
+      }],
+    ]
+  }],
+
   ['git-fetch-prune.sh', run => {
     const origin = path.join(home, 'fetch-origin.git'), other = path.join(home, 'fetch-other'), work = path.join(home, 'fetch-work')
     const env = { CLAUDE_PROJECT_DIR: work }

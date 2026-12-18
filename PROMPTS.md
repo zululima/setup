@@ -6,9 +6,32 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## settings: turn on the sandbox's file confinement
+## Show security news at the next typed prompt
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> [an ask about a downstream project left out] also we should probably
+> fetch news like these in my gm so i can react within 24h. where
+> should we fetch news like this? hacker news 720h best and just
+> hackernews default didnt include that story
+
+Reply: [a reply about a downstream project left out]
+
+**3.** (answer to: which sources should gm read?)
+> Runtime feeds plus HN
+
+Reply: From your next gm on, the Next list opens with a security line whenever an advisory touches something you run. gm runs a new script over its date range (since the last gm). The script reads which runtimes your recently active checkouts use, then checks three sources:
+
+**4.**
+> wait holdup did you just eat again my input? i just said in this
+> convo mid prcoessing that doing it each prompt with more
+> fetch/subscribe would be probably a better idea regardless of the
+> prompt
+
+## settings: turn on the sandbox's file confinement
+
+2026-12-18, commit [f9c6e5a](https://github.com/zululima/setup/commit/f9c6e5ab62fcdca58807a9db08143ef162b10083), model claude-opus-5-5, effort xhigh.
 
 **14.** (answer to: should I turn on the sandbox's file confinement?)
 > yes
@@ -13764,6 +13787,7 @@ Stop, add it to dotclaude?)
 - gn: good night, the end-of-day routine skill
 - GPU: graphics processing unit
 - h1: HTML heading level 1
+- HN: Hacker News
 - HTML: HyperText Markup Language
 - i.e.: id est, that is
 - i.e.: that is

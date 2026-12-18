@@ -260,6 +260,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/security-news.sh\" --hook",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
             "timeout": 10
           }

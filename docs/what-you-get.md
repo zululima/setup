@@ -363,6 +363,24 @@
   ```zsh
   ~/.claude/energy/install.sh
   ```
+- [`security-news`](../security-news/install.sh): security news for the runtimes your checkouts use,
+  at the first prompt you type after it comes out. [`security-news.sh`](../hooks/security-news.sh)
+  reads which runtimes the checkouts under `~/Projects` with a commit of yours in the last 30 days
+  declare, in their Dockerfiles, `.nvmrc`, `composer.json`, `Cargo.toml` and the like, and fetches
+  only those runtimes' own feeds: Node's vulnerability feed, the GitHub security advisories of PHP
+  and Rust, and nginx's advisory page. It adds the Hacker News stories of 20 points or more whose
+  title names a runtime in use and a security word, since a security release can stay under the cut
+  of the front page and the best list, as Node's JSON.parse fix of December 2026 did at 49 points.
+  As a `UserPromptSubmit` hook it hands each new item, once per computer, to the next prompt you
+  type, with the version each checkout declares, and tells Claude to name it after its answer
+  whatever the prompt is about. A task notification, a message from another session and an opening
+  prompt another session wrote get nothing, and the first fetch on a computer counts all it finds as
+  shown. `security-news.sh <YYYY-MM-DD>` prints all of it since that day. This fetches every 15
+  minutes, as a LaunchAgent on a Mac and a systemd user timer on Linux, and without it the hook
+  fetches in the background once the last fetch is over 30 minutes old:
+  ```zsh
+  ~/.claude/security-news/install.sh
+  ```
 - [`work-awake.sh`](../hooks/work-awake.sh): keeps a Mac's display on while Claude works, so you can
   close the lid without the screen locking. With sleep turned off (`sudo pmset -a disablesleep 1`) a
   Mac keeps running with the lid shut, but macOS locks the screen as the display turns off, and a
