@@ -123,7 +123,7 @@ case "$event" in
     watched="$(published | CMD="$command" LC_ALL=C awk -F '\t' -v scope="$scope" -v target="$target" -v checkout="$checkout" '
       function named(path,   base) { base = path; sub(/.*\//, "", base); return index(ENVIRON["CMD"], path) || index(ENVIRON["CMD"], base) }
       scope == "target" { if (target == $2 || target == checkout "/" $1) print $1 "\t" target; next }
-      scope == "all" || named($1) || (scope == "reflow" && $1 ~ /^((CLAUDE|README)\.md|skills\/pull-requests\/SKILL\.md|docs\/[^\/]*\.md)$/)
+      scope == "all" || named($1) || (scope == "reflow" && $1 ~ /^((CLAUDE|README)\.md|skills\/pull-requests\/[^\/]*\.md|docs\/[^\/]*\.md)$/)
     ' | while IFS=$'\t' read -r path file; do
       [ ! -f "$file" ] || printf '%s\t%s\n' "$path" "$file"
     done)"

@@ -1824,6 +1824,12 @@ esac`)
           () => write(readme, `${fs.readFileSync(readme, 'utf8')}\nChanged elsewhere.\n`), 'PostToolUseFailure')
         return ok && recorded('oh9').length === 0 && settled()
       }],
+      ['records what reflow.sh rewrapped in a file of the pull-requests skill beside SKILL.md', () => {
+        const steps = write(path.join(config, 'skills/pull-requests/steps.md'), '# Steps\n')
+        sh(`cd ${q(checkout)} && printf 'mirrored=(\\n  CLAUDE.md\\n  skills/pull-requests/steps.md\\n)\\n' > sync.sh && mkdir -p skills/pull-requests && cp ${q(steps)} skills/pull-requests/steps.md && git add -A && git commit -q -m steps`)
+        const ok = around(call('Bash', { command: '~/Projects/setup/reflow.sh' }, 'toolu_o14', 'oh10'), () => write(steps, '# Steps\n\nRewrapped.\n'))
+        return ok && paths('oh10') === 'skills/pull-requests/steps.md' && settled()
+      }],
     ]
   }],
 
