@@ -2073,6 +2073,60 @@ esac`)
     ]
   }],
 
+  ['project-memory.sh', run => {
+    const projects = path.join(home, 'Projects'), elsewhere = path.join(home, 'scratch')
+    const key = p => path.join(projects, p).replace(/[^A-Za-z0-9]/g, '-')
+    const indexOf = p => path.join(config, 'projects', key(p), 'memory/MEMORY.md')
+    for (const p of ['shop', 'setup', 'big', 'bare']) fs.mkdirSync(path.join(projects, p), { recursive: true })
+    write(indexOf('shop'), '- [Stack](stack.md): start the stack with make up\n')
+    write(indexOf('setup'), '- [Dream simulation](dream-simulation.md): run test/dream-sim after a dream.js edit\n')
+    write(indexOf('big'), `- [Long](long.md): ${'x'.repeat(9700)}\n`)
+    write(path.join(projects, 'setup/sync.sh'), 'mirrored=(\n  CLAUDE.md\n  workflows/dream.js\n)\n')
+    const log = id => path.join(config, 'projects', 'scratch', `${id}.jsonl`)
+    const started = (id, records = [], cwd = elsewhere) => jsonl(log(id), [{ type: 'user', cwd }, ...records])
+    const call = (id, tool_name, tool_input, cwd = elsewhere) => run({ hook_event_name: 'PreToolUse', tool_name, tool_input, cwd, session_id: id, transcript_path: log(id) })
+    const read = (id, file) => call(id, 'Read', { file_path: file })
+    const edit = (id, file) => call(id, 'Edit', { file_path: file, old_string: 'a', new_string: 'b' })
+    const reason = r => output(r).hookSpecificOutput?.permissionDecisionReason || ''
+    const shop = path.join(projects, 'shop/app.js')
+    return [
+      ['adds the index of a project to the first read of its files', () => { started('pm1'); return context(read('pm1', shop)).includes('make up') }],
+      ['adds it once per session', () => quiet(read('pm1', shop))],
+      ['refuses the first edit in a project once with its index, then lets it through', () => {
+        started('pm2')
+        const r = edit('pm2', shop)
+        return decision(r) === 'deny' && reason(r).includes('make up') && quiet(edit('pm2', shop))
+      }],
+      ['reads a project from a command that names it with a tilde', () => { started('pm3'); return context(call('pm3', 'Bash', { command: 'git -C ~/Projects/shop status' })).includes('make up') }],
+      ['reads a project from $HOME in a command', () => { started('pm4'); return context(call('pm4', 'Bash', { command: 'ls "$HOME/Projects/shop/src"' })).includes('make up') }],
+      ['reads a project from the folder a command runs in', () => { started('pm5'); return context(call('pm5', 'Bash', { command: 'make test' }, path.join(projects, 'shop/src'))).includes('make up') }],
+      ['counts an edit of a file under ~/.claude that sync.sh mirrors as the setup project', () => {
+        started('pm6')
+        return reason(edit('pm6', path.join(config, 'workflows/dream.js'))).includes('test/dream-sim')
+      }],
+      ['leaves an edit of a file under ~/.claude that sync.sh does not mirror alone', () => { started('pm7'); return quiet(edit('pm7', path.join(config, 'drafts/plan/notes.txt'))) }],
+      ['leaves the project the session started in alone', () => { started('pm8', [], path.join(projects, 'shop')); return quiet(edit('pm8', shop)) }],
+      ['skips an index the transcript read since the last compaction', () => {
+        started('pm9', [uses('Read', { file_path: indexOf('shop') })])
+        return quiet(read('pm9', shop))
+      }],
+      ['gives the index again after a compaction', () => {
+        started('pm10')
+        const first = context(read('pm10', shop))
+        started('pm10', [uses('Read', { file_path: indexOf('shop') }), { type: 'system', subtype: 'compact_boundary' }])
+        run({ hook_event_name: 'SessionStart', source: 'compact', session_id: 'pm10', transcript_path: log('pm10') })
+        return first.includes('make up') && context(read('pm10', shop)).includes('make up')
+      }],
+      ['names an index past 9,600 characters to read instead', () => {
+        started('pm11')
+        const c = context(read('pm11', path.join(projects, 'big/notes.md')))
+        return c.includes('Too long to show here') && c.includes(key('big')) && !c.includes('x'.repeat(100))
+      }],
+      ['leaves a project with no memory index alone', () => { started('pm12'); return quiet(read('pm12', path.join(projects, 'bare/notes.md'))) }],
+      ['leaves a call that names no project alone', () => { started('pm13'); return quiet(call('pm13', 'Bash', { command: 'ls ~/Downloads' })) }],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]

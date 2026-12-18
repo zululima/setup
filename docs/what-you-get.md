@@ -208,6 +208,11 @@
   [`microphone.md`](../on-demand/microphone.md) for my microphones, which come on only once I say
   yes, [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux desktop that
   share `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working hours.
+- [`project-memory.sh`](../hooks/project-memory.sh): a session loads the memory of the folder it
+  started in alone, so when one started elsewhere first reads, runs a command in or edits a project
+  under `~/Projects`, this hook gives it that project's memory index, once per session and again
+  after a compaction. A first edit waits until it is read. An edit of a file this repository mirrors
+  counts as work on this repository.
 - [`rules/causes.md`](../rules/causes.md): before Claude names the cause of a change, such as a
   battery drain or an error that started on some day, it compares the same measure at a time without
   the change, tests which of several changes does it, and calls a cause that no log or file shows a
