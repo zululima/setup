@@ -239,6 +239,7 @@ mirrored=(
   hooks/stop-prose-lint.sh
   hooks/no-slow-binary-grep.sh
   hooks/zsh-colon-modifier.sh
+  hooks/dream-sim-gate.sh
   hooks/own-hunks.sh
   hooks/own-edits-committed.sh
   hooks/push-only-when-locked.sh
@@ -1146,6 +1147,20 @@ if [ -f claude-md-budget.txt ]; then
     case " ${public_paths[*]+${public_paths[*]}} " in
       *" . "* | *" CLAUDE.md "* | *" ./CLAUDE.md "* | *" rules"* | *" ./rules"*) failed=1 ;;
     esac
+  fi
+fi
+
+if [ -n "$message_file" ] && [ -f test/dream-sim/checks.mjs ] && [ -f "$source_dir/workflows/dream.js" ] \
+  && command -v node >/dev/null 2>&1; then
+  dream_named=0
+  for dream_path in workflows/dream.js test/dream-sim/*; do
+    if names "$dream_path"; then dream_named=1; fi
+  done
+  if [ "$dream_named" -eq 1 ] && ! dream_sim="$(node test/dream-sim/checks.mjs "$source_dir/workflows/dream.js" 2>&1)"; then
+    printf 'sync: the dream simulation fails on %s:\n' "$source_dir/workflows/dream.js" >&2
+    printf '%s\n' "$dream_sim" | grep -E '^[[:space:]]*FAIL' >&2 || printf '%s\n' "$dream_sim" | tail -n 5 | cut -c1-300 >&2
+    echo "sync: --commit refuses workflows/dream.js and test/dream-sim/ until its checks pass" >&2
+    failed=1
   fi
 fi
 

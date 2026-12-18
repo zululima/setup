@@ -43,6 +43,11 @@
 - [`zsh-colon-modifier.sh`](../hooks/zsh-colon-modifier.sh): stops a command that puts a colon right
   after an unbraced variable, as in `$ref:src/app.php`, where the Bash tool runs zsh, which reads
   the colon and the letter after it as a modifier, and shows the braced form.
+- [`dream-sim-gate.sh`](../hooks/dream-sim-gate.sh): runs the dream simulation in
+  [`test/dream-sim`](../test/dream-sim/) on a copy of `dream.js` that Claude starts by its path, and
+  stops the run while one of its checks fails, with each failing check. A run started by the name
+  dream, as the timers start it, goes through. `sync.sh --commit` holds back a commit of
+  `workflows/dream.js` or `test/dream-sim/` on the same checks.
 - [`no-git-checkout.sh`](../hooks/no-git-checkout.sh): stops Claude from using `git checkout`, which
   can overwrite files by mistake, and names the `git switch` or `git restore` command instead.
 - [`commit-message-width.sh`](../hooks/commit-message-width.sh): stops a commit whose message has a

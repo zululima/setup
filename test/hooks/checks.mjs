@@ -2396,6 +2396,24 @@ esac`)
   }],
 
 
+  ['dream-sim-gate.sh', run => {
+    const checks = path.join(home, 'sim', 'checks.mjs')
+    write(checks, "import fs from 'node:fs'\nif (fs.readFileSync(process.argv[2], 'utf8').includes('broken')) { console.log('  PASS: reads the limits\\n  FAIL: waits for the reset'); process.exit(1) }\nconsole.log('all checks passed')\n")
+    write(path.join(home, 'good', 'dream.js'), 'export default 1\n')
+    write(path.join(home, 'bad', 'dream.js'), 'export default "broken"\n')
+    const start = input => run({ tool_name: 'Workflow', tool_input: input, cwd: home }, { env: { DREAM_SIM_CHECKS: checks } })
+    return [
+      ['refuses a dream.js whose simulation fails, with each failing check', () => {
+        const r = start({ scriptPath: path.join(home, 'bad', 'dream.js') })
+        return refused(r) && r.err.includes('FAIL: waits for the reset') && !r.err.includes('PASS')
+      }],
+      ['reads a relative path against the cwd', () => refused(start({ scriptPath: 'bad/dream.js' }))],
+      ['lets a dream.js through whose simulation passes', () => quiet(start({ scriptPath: path.join(home, 'good', 'dream.js') }))],
+      ['lets a run by name through unchecked', () => quiet(start({ name: 'dream' }))],
+      ['lets another workflow script through', () => { write(path.join(home, 'bad', 'other.js'), 'broken\n'); return quiet(start({ scriptPath: path.join(home, 'bad', 'other.js') })) }],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]

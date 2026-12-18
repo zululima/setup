@@ -314,6 +314,25 @@ const suites = [
     ]
   }],
 
+  ['sync.sh --commit and the dream simulation', () => {
+    const s = scene(), dream = path.join(s.config, 'workflows/dream.js'), good = read(dream)
+    const commit = () => sync(s, ['--commit', write(path.join(home, 'message'), MESSAGE), 'workflows/dream.js'])
+    return [
+      ['refuses workflows/dream.js while a check fails on it, with each failing check', () => {
+        const old = git(s, 'rev-parse HEAD', s.remote)
+        write(dream, good.replace('const OVERRUN = 1.5', 'const OVERRUN = 9'))
+        const r = commit()
+        return r.code !== 0 && r.err.includes('the dream simulation fails on') && /^\s*FAIL: /m.test(r.err) &&
+          git(s, 'rev-parse HEAD', s.remote) === old
+      }],
+      ['commits it once the checks pass', () => {
+        write(dream, `${good}// A line a session added.\n`)
+        const r = commit()
+        return r.code === 0 && git(s, 'show HEAD:workflows/dream.js', s.remote).endsWith('// A line a session added.')
+      }],
+    ]
+  }],
+
   ['a mirror in a clone that hooks/share-memories.sh commits in too', () => {
     // A scene whose checkout lists a folder of a second clone in sync-mirrors.txt, as the shared library is.
     const mirrored = () => {
