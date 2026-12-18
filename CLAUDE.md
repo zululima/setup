@@ -176,7 +176,9 @@ apply to one repository belong in that repository's project memory.
   what will be done differently from now on so that it does not happen again: the concrete check or
   change, in the sender's own voice, never only an apology. A reply makes that change in the same
   turn, in a rule, skill, hook or memory note a later session loads, and names the file and its
-  commit: a promise kept in the reply reaches no later session.
+  commit. It makes no other promise: a promise kept in the reply reaches no later session. A rule
+  that already covered it is no reason to change nothing: the change goes to what let the turn skip
+  it, such as a hook or an on-demand file.
 - While steps given to the user are still to do, every reply ends with all of them, as they now
   stand and in order, also when the turn changed none of them: each command in a fenced block, each
   prompt for a session in a text block, by its word or by the command that copies it, and what
@@ -311,9 +313,9 @@ apply to one repository belong in that repository's project memory.
   never blames a prompt for what it or an earlier prompt gave, nor an answer for skipping what
   Claude's question never asked. When the prompt corrects a misreading or a mistake of Claude's, or
   the output of a tool Claude built or ran, the feedback says the fault was Claude's and, above all,
-  what the session changed to make it rarer, with the commit, or that it changed nothing and why. A
-  prompt that ran a command, skill or workflow bare stays bare in the rewrite: a correction of what
-  it did goes into the tool, as the rule on tools run bare says.
+  what the session changed to make it rarer, with the commit. A prompt that ran a command, skill or
+  workflow bare stays bare in the rewrite: a correction of what it did goes into the tool, as the
+  rule on tools run bare says.
 - Write the rewritten prompt itself as the user would type it: all lowercase, names included,
   and without characters that need the shift key when a plain one does the job, so commas and
   full stops in place of colons, quotes, question marks and parentheses. Make it as short as it can
