@@ -222,6 +222,7 @@ mirrored=(
   hooks/prompts-md.sh
   hooks/prompts-md-current.sh
   hooks/cd-fall-through.sh
+  hooks/no-foreground-ci-wait.sh
   hooks/slack-user-search-own-workspace.sh
   hooks/detach-started-session.sh
   hooks/no-session-cards.sh

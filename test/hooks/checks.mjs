@@ -201,6 +201,36 @@ const suites = [
     ['ignores a cd inside quotes', () => quiet(run(bash("echo 'cd /nonexistent-dir; ls'")))],
   ]],
 
+  ['no-foreground-ci-wait.sh', run => {
+    const background = (id, command, result) => [
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'Bash', input: { command, run_in_background: true } }] } },
+      { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content: result }] } },
+    ]
+    const transcript = jsonl(path.join(home, 'ci-wait.jsonl'), [
+      ...background('t1', 'gh run watch 12 --exit-status > /tmp/s/watch-e2e.log 2>&1', 'Command running in background with ID: b1.'),
+      ...background('t2', 'gh run watch 13 --exit-status; echo exit=$?', 'Command running in background with ID: beryhgorp. Output is being written to: /tmp/s1/tasks/beryhgorp.output.'),
+      ...background('t3', 'npm run e2e > /tmp/s/e2e.log 2>&1', 'Command running in background with ID: b3. Output is being written to: /tmp/s1/tasks/b3.output.'),
+    ])
+    const wait = (command, extra = {}) => ({ ...bash(command), tool_input: { command, timeout: 600000, ...extra }, transcript_path: transcript })
+    return [
+      ['refuses a gh run watch in the foreground', () => refused(run(bash('gh run watch 12 --exit-status --interval 30 > w.log 2>&1; echo exit=$?')))],
+      ['refuses gh pr checks --watch at a short timeout', () => refused(run(wait('gh pr checks 12 --watch', { timeout: 30000 })))],
+      ['names the one background watch for CI', () => run(bash('gh run watch 12')).err.includes('gh run watch <id> --exit-status')],
+      ['lets gh run watch through in the background', () => quiet(run(wait('gh run watch 12 --exit-status > w.log 2>&1', { run_in_background: true })))],
+      ['refuses a gh run view loop', () => refused(run(wait('for i in $(seq 1 18); do gh run view 12 --json status --jq .status | grep -q completed && break; sleep 30; done')))],
+      ['refuses a gh run list loop with /bin/sleep', () => refused(run(wait("until gh run list --limit 1 --json status --jq '.[0].status' | grep -q completed; do /bin/sleep 20; done")))],
+      ['refuses a check-runs API loop', () => refused(run(wait('while :; do gh api repos/o/r/commits/abc/check-runs --jq .total_count; sleep 15; done')))],
+      ['lets a short retry for a new run id through', () => quiet(run(wait('for i in 1 2 3; do gh run list --limit 1 --json databaseId && break; sleep 5; done', { timeout: 60000 })))],
+      ['refuses a loop on the file a background watch writes to', () => refused(run(wait("S=/tmp/s; for i in $(seq 1 56); do grep -q '^e2e-run=' $S/watch-e2e.log && break; sleep 10; done")))],
+      ['refuses a loop on the watch task file through a variable', () => refused(run(wait(`F=/tmp/s1/tasks/beryhgorp.output; n=0; until grep -q '^exit=' "$F" || [ $n -ge 112 ]; do n=$((n+1)); /bin/sleep 5; done`)))],
+      ['refuses that loop in a Monitor', () => refused(run({ ...wait("until grep -q '^exit' /tmp/s/watch-e2e.log; do sleep 5; done"), tool_input: { command: "until grep -q '^exit' /tmp/s/watch-e2e.log; do sleep 5; done", timeout_ms: 1300000 } }))],
+      ['lets a loop on a job that watches no CI through', () => quiet(run(wait("until grep -q passed /tmp/s/e2e.log /tmp/s1/tasks/b3.output; do sleep 10; done")))],
+      ['lets a loop on a server through', () => quiet(run(wait('until curl -s localhost:3000 >/dev/null; do sleep 1; done')))],
+      ['lets a sleep before a loop over repositories through', () => quiet(run(wait('sleep 20; for r in a b; do gh run list --repo o/$r --limit 3; done')))],
+      ['ignores the watch words inside quotes', () => quiet(run(bash(`git commit -m 'wait with gh run watch' && echo "until gh run view; do sleep 5; done"`)))],
+    ]
+  }],
+
   ['no-slow-binary-grep.sh', run => [
     ['refuses grep -a with a window before the name', () => refused(run(bash(`B=./claude; grep -a -o '.\\{600\\}NAME.\\{600\\}' "$B" | head -3`)))],
     ['refuses /usr/bin/grep -E with a {0,n} window', () => refused(run(bash(`LC_ALL=C /usr/bin/grep -a -o -E '.{0,120}Some label' ./claude | head -2`)))],
