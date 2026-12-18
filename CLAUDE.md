@@ -360,9 +360,8 @@ apply to one repository belong in that repository's project memory.
 - The Bash tool runs zsh, as the user's terminal does. A block in `~/.zshrc` sets `nonomatch`,
   `noequals` and `shwordsplit` for the tool alone, so a glob, a leading `=` and an unquoted variable
   act as in bash. The rest still differs: write `${var}` before a colon, as in `${ref}:src/app.php`,
-  since zsh reads `$ref:s` as a modifier; call `/usr/bin/log`, since `log` is a builtin; never name
-  a variable `path`, which zsh ties to `PATH`; and macOS has no `timeout` command, so a wait uses
-  the tool's own timeout or a loop with a count. A command given to the user runs without that
+  since zsh reads `$ref:s` as a modifier; call `/usr/bin/log`, since `log` is a builtin; and never
+  name a variable `path`, which zsh ties to `PATH`. A command given to the user runs without that
   block, so it quotes a glob that is an argument and loops over an array, never over a string.
 - A command given to the user works when pasted into a new terminal, which starts in `~`. Every file
   it names has its full `~` path, and a command that runs inside a checkout uses the tool's
