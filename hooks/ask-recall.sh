@@ -4,13 +4,14 @@
 # PreToolUse hook on the desktop app's wrap_up it reads the question in its
 # ask field, and as a Stop hook the question that ends the closing message.
 # It takes only questions that ask a fact, such as which, where or do you
-# have, never a go-ahead or whether a step is done. It runs the recall skill's
-# search over typed prompts, memory notes, meeting notes and background files,
-# and when a hit comes close in meaning it sends the turn back with the hits
-# to read, once a question and once a prompt, so a question they do not answer
-# goes through the second time. The phrase lists are a heuristic. Without the
-# index or Ollama the search has no meaning scores, and every question goes
-# through.
+# have, never a go-ahead, a choice between options or with should or shall,
+# what the user means, what they did that day or at a clock time, or whether a
+# step is done. It runs the recall skill's search over typed prompts, memory
+# notes, meeting notes and background files, and when a hit comes close in
+# meaning it sends the turn back with the hits to read, once a question and
+# once a prompt, so a question they do not answer goes through the second
+# time. The phrase lists are a heuristic. Without the index or Ollama the
+# search has no meaning scores, and every question goes through.
 # ASK_RECALL_SEARCH replaces the search command and ASK_RECALL_MIN the score.
 
 set -u
@@ -45,9 +46,10 @@ case "$question" in ????????????*\?) ;; *) exit 0 ;; esac
 
 lower="$(printf '%s' "$question" | tr '[:upper:]' '[:lower:]')"
 fact='^((also|and|but|so|then),? )?(what|which|where|who|whom|whose|when|how|why|do you (have|use|own|know|keep|still|run|work|need|remember)|does your|mikä|mitkä|mitä|missä|mihin|mistä|milloin|miten|millä|kuka|ketkä|kenen|kumpi|kumman|montako|paljonko|käytätkö|onko sinulla)\b'
-choice='\b(shall|should|may|can) (i|we)\b|\b(do|would) you (want|like|prefer)\b|\b(first|next|now|instead|later|today)\?$|\b(done|finished|ready|valmis|valmiit|tehty)\?$|\bor not\?$'
+choice='\b(shall|should)\b|\b(may|can) (i|we)\b|\b(do|would) you (want|like|prefer)\b|\b(do|did) you mean\b|\btarkoita|\([a-e]\)|(^|[[:space:]:])[a-e]\)[[:space:]]|\ba, b\b|\ba (or|vai) b\b|\b(first|next|now|instead|later|today)\?$|\b(done|finished|ready|valmis|valmiit|tehty)\?$|\bor not\?$'
+today='\bdid you\b.*\b(or|vai) [^?]{1,40}\?$|\b([01]?[0-9]|2[0-3]):[0-5][0-9]\b|\bklo [0-9]{1,2}\b'
 printf '%s' "$lower" | grep -qE "$fact" || exit 0
-printf '%s' "$lower" | grep -qE "$choice" && exit 0
+printf '%s' "$lower" | grep -qE "$choice|$today" && exit 0
 
 config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/claude-ask-recall"

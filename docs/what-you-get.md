@@ -80,8 +80,10 @@
   test on, it searches your earlier prompts, memory notes, meeting notes and background files with
   `skills/recall`, and when one comes close in meaning it sends Claude back once to read it, so you
   are not asked what you already said. It reads the question in the desktop app's next-step box or
-  at the end of the closing message, leaves go-ahead questions and questions about a step you take
-  alone, and lets the same question through the second time.
+  at the end of the closing message, leaves alone go-ahead questions, choices between options or
+  with should or shall, questions on what you mean, questions about a step you take and questions
+  about what you did that day, such as one naming a clock time, and lets the same question through
+  the second time.
 - [`models-reread.sh`](../hooks/models-reread.sh): before Claude asks in the desktop app's next-step
   box which model and effort to start work on, it checks that the turn has read the `models` skill's
   file, and otherwise sends Claude back to read it. A copy of the skill loaded earlier in the

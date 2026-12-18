@@ -78,6 +78,23 @@ const suites = [
         return quiet(run(box('Which one should I build next?', 'a4'), env(0.8))) && quiet(run(box('Have you signed in to Slack?', 'a4'), env(0.8))) && !fs.existsSync(searched)
       }],
       ['lets a question through when no hit comes close', () => quiet(run(box('Where do you keep the recordings?', 'a5'), env(0.5)))],
+      ['lets a choice between options through without searching', () => {
+        fs.rmSync(searched, { force: true })
+        const asks = ['How should the demo videos be hosted?', 'Which way should the meeting audio go?', 'Where shall the app come: second (a), third (b), or last (c)?', 'Mihin aineisto menee, a, b vai c?']
+        return asks.every(ask => quiet(run(box(ask, 'a7'), env(0.8)))) && !fs.existsSync(searched)
+      }],
+      ['lets a question on what the user means through without searching', () => {
+        fs.rmSync(searched, { force: true })
+        const asks = ['Which weekly do you mean?', 'Mitä tarkoitat viikkopalaverilla?']
+        return asks.every(ask => quiet(run(box(ask, 'a7'), env(0.8)))) && !fs.existsSync(searched)
+      }],
+      ['lets a question on what the user did that day through without searching', () => {
+        fs.rmSync(searched, { force: true })
+        const asks = ['When the headphones came on at 16:53, was the volume fine?', 'Mitä tapahtui klo 16.53?', 'Which account did you turn the switches off on, personal or work?']
+        return asks.every(ask => quiet(run(box(ask, 'a7'), env(0.8)))) && !fs.existsSync(searched)
+      }],
+      ['still sends back a fact question that names its likely answers', () => refused(run(box('Which phone do you test on, the Pixel or the iPhone?', 'a8'), env(0.8)))],
+      ['still sends back a fact question that holds a version number', () => refused(run(box('Which Python do you have, 3.12?', 'a9'), env(0.8)))],
       ['sends back a closing message that ends with a fact question, past its Prompt feedback', () =>
         refused(run(closing('Built the hook.\n\nWhich exam are you preparing for?\n\n## Prompt feedback\n\nWhat did the prompt miss?'), env(0.8)))],
       ['lets a closing message through on its second stop', () => quiet(run({ ...closing('Which exam are you preparing for?', 'a6'), stop_hook_active: true }, env(0.8)))],
