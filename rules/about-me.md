@@ -46,8 +46,9 @@
   `profile.md` named no other Mac, while sessions on both machines had planned a cluster of Mac
   Studio M5 Ultras the day before. Claude's reading: before a reply rests on "my" setup, device,
   plan or project that the background files do not name, the session runs a `recall` search for
-  it and lists `~/.claude/drafts` for a `handoff.md`, which hold what sessions on either machine
-  found, and builds on what it finds. Claude's own correction, 2026-12-14: a reply told the user
+  it and lists `~/.claude/drafts` and `~/.claude/archive` for a `handoff.md`, which hold what
+  sessions on either machine found, and builds on what it finds. Claude's own correction,
+  2026-12-14: a reply told the user
   that gifski would add speckle and bytes to a flat animated GIF of theirs, from gifski's README
   alone; run on that GIF's frames it made 399 KB against the current 507 KB with no speckle seen.
   A reply that ranks or rules out tools for a file of the user's, such as encoders for an image,

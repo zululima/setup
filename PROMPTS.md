@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## about-me: no option moves work off the personal Claude account
+## about-me: look for handoff notes in ~/.claude/archive too
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> how to get verified so i can get rid of the 5h limit. ive been a user
+> for a long time now
+
+Reply: You can't apply for it. Anthropic verifies Ultra accounts automatically, using "factors like your account and payment history". The temporary 5-hour limit goes away by itself once that happens, and the article says "there's nothing you need to do"...
+
+**2.** (answer to: shall I archive this session?)
+> Yes, archive it
+
+## about-me: no option moves work off the personal Claude account
+
+2026-12-18, commit [fd2c14c](https://github.com/zululima/setup/commit/fd2c14c3a5ec23e347491debd16e52ca534b9bb2), model claude-opus-5-5, effort xhigh.
 
 **12.**
 > only after reufsals. also we should build some mechanism that stops
