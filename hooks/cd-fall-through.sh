@@ -4,10 +4,12 @@
 # a ; or a line break still runs when a cd before it fails, inside a subshell
 # too. That part then runs in the start directory, which in a shared checkout
 # holds another session's branch. A cd guarded with || exit or || return, a
-# plain cd after set -e, and a cd into a directory that exists already go
-# through. The cd target and plain assignments are read as the shell reads a
-# word, backslashes and quotes included, assignments are resolved in the
-# target, and heredoc bodies are not looked at. The parsing is a heuristic.
+# plain cd after set -e, and a cd into a directory that exists already, or that
+# a mkdir -p of the same path earlier in its && chain creates inside a writable
+# directory, go through. The cd target and plain assignments are read as the
+# shell reads a word, backslashes and quotes included, assignments are resolved
+# in the target, and heredoc bodies are not looked at. The parsing is a
+# heuristic.
 
 set -u
 
@@ -39,7 +41,41 @@ targets="$(printf '%s' "$cmd" | awk '
       if (c == " " || c == "\t") break
       r = r c
     }
+    wlen = i - 1
     return r
+  }
+  function resolve(t,   name) {
+    for (name in vars) {
+      if (index(vars[name], "$" name)) continue
+      gsub("\\$\\{" name "\\}", vars[name], t)
+      while (match(t, "\\$" name "([^A-Za-z0-9_]|$)"))
+        t = substr(t, 1, RSTART - 1) vars[name] substr(t, RSTART + 1 + length(name))
+    }
+    if (length(t) > 1) sub(/\/+$/, "", t)
+    return t
+  }
+  function made(at, target,   x, j, p, chain, ochain, start, k, piece, rest, w, parents, hit) {
+    x = substr(S0, 1, at)
+    if (x !~ /&&$/) return 0
+    gsub(/&&/, "\002\002", x)
+    p = 0
+    for (j = length(x); j > 0; j--) if (index(";&|()", substr(x, j, 1))) { p = j; break }
+    chain = substr(x, p + 1); ochain = substr(o, p + 1, at - p); start = 1
+    while ((k = index(substr(chain, start), "\002\002")) > 0) {
+      piece = substr(chain, start, k - 1); rest = substr(ochain, start, k - 1)
+      start += k + 1
+      if (!match(piece, /^[ \t]*((then|do|else|\{)[ \t]+)?mkdir[ \t]+/)) continue
+      rest = substr(rest, RLENGTH + 1); parents = 0; hit = 0
+      while (1) {
+        sub(/^[ \t]+/, "", rest)
+        if (rest == "") break
+        w = word(rest); rest = substr(rest, wlen + 1)
+        if (w ~ /^-[a-zA-Z]*p/ || w == "--parents") parents = 1
+        else if (w !~ /^-/ && resolve(w) == target) hit = 1
+      }
+      if (parents && hit) return 1
+    }
+    return 0
   }
   BEGIN { RS = "\001" }
   {
@@ -63,6 +99,7 @@ targets="$(printf '%s' "$cmd" | awk '
     }
     s = ns s; o = no o
     gsub(/\n/, ";", s)
+    S0 = s
     t = s; base = 0
     while (match(t, /(^|[;&|(])[ \t]*(export[ \t]+)?[A-Za-z_][A-Za-z0-9_]*=("[^"`]*"|\047[^\047]*\047|[^ \t;&|()"`\047]+)/)) {
       a = substr(t, RSTART, RLENGTH)
@@ -79,10 +116,15 @@ targets="$(printf '%s' "$cmd" | awk '
     before = ""; base = 0
     while (match(s, /(^|[;&|(])[ \t]*((then|do|else|\{)[ \t]+)?cd[ \t]+[^;&|)]*/)) {
       target = substr(s, RSTART, RLENGTH)
+      at = base + RSTART
       raw = substr(o, base + RSTART, RLENGTH)
       base += RSTART + RLENGTH - 1
       before = before substr(s, 1, RSTART - 1)
       s = substr(s, RSTART + RLENGTH)
+      while (gsub(/\$\(/, "&", target) > gsub(/\)/, "&", target) && match(s, /^\)[^;&|)]*/)) {
+        target = target substr(s, 1, RLENGTH); raw = raw substr(o, base + 1, RLENGTH)
+        base += RLENGTH; s = substr(s, RLENGTH + 1)
+      }
       r = s
       guarded = 0
       while (match(r, /^(&&|\|\||\|)[^;&|)]*/)) {
@@ -93,20 +135,16 @@ targets="$(printf '%s' "$cmd" | awk '
       if (guarded || r !~ /^;[ \t;]*[^ \t;)]/) continue
       if (r ~ /^;[ \t;]*(done|fi|esac|then|else|elif|do|\})([ \t;)]|$)/) continue
       match(target, /^[;&|(]?[ \t]*((then|do|else|\{)[ \t]+)?cd[ \t]+(-[LPe@]+[ \t]+)*/)
-      target = word(substr(raw, RLENGTH + 1))
-      for (name in vars) {
-        if (index(vars[name], "$" name)) continue
-        gsub("\\$\\{" name "\\}", vars[name], target)
-        while (match(target, "\\$" name "([^A-Za-z0-9_]|$)"))
-          target = substr(target, 1, RSTART - 1) vars[name] substr(target, RSTART + 1 + length(name))
-      }
-      print (target == "" ? "." : target)
+      target = resolve(word(substr(raw, RLENGTH + 1)))
+      print (made(at, target) ? "p" : "-") "\t" (target == "" ? "." : target)
     }
   }')"
 [ -n "$targets" ] || exit 0
 
 risky=""
 while IFS= read -r t; do
+  made="${t%%$'\t'*}"
+  t="${t#*$'\t'}"
   d="${t//\$\{HOME\}/$HOME}"
   d="${d//\$HOME/$HOME}"
   case "$d" in
@@ -118,7 +156,13 @@ while IFS= read -r t; do
     /*) ;;
     *) d="${cwd:-$PWD}/$d" ;;
   esac
-  [ -d "$d" ] || { risky="$t"; break; }
+  [ -d "$d" ] && continue
+  if [ "$made" = p ]; then
+    up="$d"
+    while [ ! -e "$up" ]; do up="$(dirname "$up")"; done
+    [ -d "$up" ] && [ -w "$up" ] && continue
+  fi
+  risky="$t"; break
 done <<EOF
 $targets
 EOF

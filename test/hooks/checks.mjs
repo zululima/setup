@@ -245,6 +245,12 @@ const suites = [
     ['lets && at the end of a line through', () => quiet(run(bash('cd /nonexistent-dir &&\n  ls')))],
     ['still refuses a call after a function defined in the && chain', () => refused(run(bash('cd /nonexistent-dir &&\nf() { ls; pwd; }\nf')))],
     ['lets a cd at the end of a loop body through', () => quiet(run(bash('for d in /nonexistent-a /nonexistent-b; do cd $d; done')))],
+    ['lets a cd through that a mkdir -p in its && chain makes', () => quiet(run(bash('mkdir -p made/a && cd made/a && ls; pwd')))],
+    ['reads that mkdir -p through a variable set in the command', () => quiet(run(bash('D=made/b; mkdir -p $D && cd $D && ls; pwd')))],
+    ['still refuses a mkdir -p that a ; parts from the cd', () => refused(run(bash('mkdir -p made/c; cd made/c; ls')))],
+    ['still refuses a mkdir without -p', () => refused(run(bash('mkdir made/d && cd made/d; ls')))],
+    ['still refuses a mkdir -p under a folder it cannot write', () => refused(run(bash('mkdir -p /nonexistent-dir/sub && cd /nonexistent-dir/sub; ls')))],
+    ['refuses a cd into an unquoted command substitution', () => refused(run(bash('cd $(pwd)/nonexistent-dir; ls')))],
   ]],
 
   ['no-foreground-ci-wait.sh', run => {
