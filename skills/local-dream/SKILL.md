@@ -15,7 +15,11 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   `~/.claude/dream/local/lapsed.jsonl` unchecked. Training goes first: while a job waits or runs
   in the queue of `fine-tune-queue`, `~/.local/share/fine-tune/queue`, and that queue's launchd job
   is loaded, the worker finishes the transcript in hand, unloads the model and waits, Whisper
-  included, and reads on once the queue is empty. The worker builds nothing and changes no file
+  included, and reads on once the queue is empty. The user goes first as well: while a key, click
+  or trackpad touch came in the last `LOCAL_DREAM_IDLE_MINUTES` (10) minutes, the worker ends the
+  reading or transcription in hand within 5 seconds, unloads the model and waits, and reads on
+  once that many minutes pass with none. The screen lock does not decide it, since a display that
+  something keeps awake never locks. The worker builds nothing and changes no file
   outside `~/.claude/dream/local` and `~/.claude/state/local-dream`.
 - The worker and an Ollama server of its own, on port 11435 with Ollama's cloud features off, run
   inside the macOS sandbox profile `no-internet.sb`, which refuses every connection but those to

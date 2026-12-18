@@ -25,8 +25,10 @@
 #   local-dream.sh once <transcript> [viewpoint]  read one transcript now
 #
 # LOCAL_DREAM_MODEL, LOCAL_DREAM_CTX (tokens), LOCAL_DREAM_NEED_GB (free
-# memory a cold start waits for) and LOCAL_DREAM_BACKLOG (findings kept waiting
-# for a dream run, past which the weakest lapse) override the defaults below.
+# memory a cold start waits for), LOCAL_DREAM_BACKLOG (findings kept waiting
+# for a dream run, past which the weakest lapse) and LOCAL_DREAM_IDLE_MINUTES
+# (minutes with no key, click or touch after which the user counts as away)
+# override the defaults below.
 
 set -u
 
@@ -35,6 +37,7 @@ ctx="${LOCAL_DREAM_CTX:-16384}"
 need_gb="${LOCAL_DREAM_NEED_GB:-15}"
 # Five dream runs at 12 findings each.
 backlog_max="${LOCAL_DREAM_BACKLOG:-60}"
+idle_minutes="${LOCAL_DREAM_IDLE_MINUTES:-10}"
 # A port of its own: the server on Ollama's default port is started outside
 # the sandbox by other tools.
 port=11435
@@ -91,6 +94,31 @@ held() {
 
 nap() { held sleep "$1"; }
 
+# Waits for $child as held does, but ends it once the user is at the Mac.
+await_child() {
+  local n=0
+  while alive "$child"; do
+    if [ $((n % 5)) = 0 ] && user_here; then
+      kill "$child" 2> /dev/null
+      wait "$child" 2> /dev/null
+      child=
+      return 1
+    fi
+    n=$((n + 1))
+    sleep 1
+  done
+  wait "$child"
+  local code=$?
+  child=
+  return "$code"
+}
+
+yielding() {
+  "$@" &
+  child=$!
+  await_child
+}
+
 set_job() {
   jq -n --arg job "$1" --arg detail "${2:-}" --arg at "$(now)" \
     '{job: $job, detail: $detail, at: $at}' > "$state/job.json"
@@ -104,6 +132,15 @@ power_ok() {
   [ "$(cat "$base/battery" 2> /dev/null)" = run ] && return 0
   on_battery && return 1
   return 0
+}
+
+# The screen never locks while something keeps the display awake, so input
+# decides. A reading by once goes on regardless.
+user_here() {
+  [ "${once:-0}" = 1 ] && return 1
+  local idle
+  idle="$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ { print int($NF / 1000000000); exit }')"
+  [ -n "$idle" ] && [ "$idle" -lt $((idle_minutes * 60)) ]
 }
 
 # A job in fine-tune-queue's queue goes first. Its file stays there until the
@@ -180,10 +217,13 @@ job_litteroi() {
   child=$!
   peak_of "$child" "$peak" &
   local code=0
-  wait "$child" || code=$?
-  child=
+  await_child || code=$?
   if [ "$code" -ne 0 ] && ! power_ok; then
     log 'litteroi: stopped, on battery'
+    return 0
+  fi
+  if [ "$code" -ne 0 ] && user_here; then
+    log 'litteroi: stopped, the Mac is in use'
     return 0
   fi
   jq -n -c --arg at "$(now)" --arg machine "$host" --argjson n "$n" \
@@ -234,7 +274,7 @@ ask() {
       messages: [{role: "system", content: $sys}, {role: "user", content: $text}]}
      + if ($model | startswith("gpt-oss")) then {think: "medium"} else {} end' > "$tmp/request.json"
   rm -f "$tmp/response.json"
-  held curl -s -m 1200 "$api/api/chat" -d @"$tmp/request.json" -o "$tmp/response.json" || return 1
+  yielding curl -s -m 1200 "$api/api/chat" -d @"$tmp/request.json" -o "$tmp/response.json" || return 1
   curl -s -m 2 "$api/api/ps" | jq -r '[.models[].size] | max // empty' > "$state/model-bytes.new" 2> /dev/null \
     && [ -s "$state/model-bytes.new" ] && mv "$state/model-bytes.new" "$state/model-bytes"
   jq -e -r '.message.content' "$tmp/response.json" > "$tmp/answer.json" 2> /dev/null || return 1
@@ -267,6 +307,7 @@ read_one() {
   for c in "$tmp"/chunks/*; do
     [ -e "$state/on" ] || [ "${once:-0}" = 1 ] || return 1
     [ "${once:-0}" = 1 ] || power_ok || return 1
+    user_here && return 1
     set_job transcripts "$vp: ${path/#$HOME/~} part $(basename "$c") of $(ls "$tmp/chunks" | wc -l | tr -d ' ')"
     ask "$c" "$vp" "$path" || failed=1
   done
@@ -299,6 +340,7 @@ job_transcripts() {
     [ -e "$state/on" ] || return 0
     power_ok || return 0
     training_waits && return 0
+    user_here && return 0
     [ -f "$path" ] || continue
     if read_one "$path" "$vp"; then
       printf '%s\t%s\t%s\t%s\n' "$vp" "$size" "$path" "$(now)" >> "$out/read.tsv"
@@ -306,6 +348,7 @@ job_transcripts() {
       [ "$(backlog)" -gt "$backlog_max" ] && (cmd_lapse "$backlog_max" > /dev/null)
     else
       power_ok || return 0
+      user_here && return 0
       log "no readable answer: $vp $path"
       [ -e "$state/on" ] && nap 60
     fi
@@ -395,6 +438,13 @@ cmd_worker() {
       unload
       away release dream
       nap 60
+      continue
+    fi
+    if user_here; then
+      set_job waiting 'while the Mac is in use'
+      unload
+      away release dream
+      nap 30
       continue
     fi
     job_litteroi

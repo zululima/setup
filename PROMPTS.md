@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## verify-gate: run verify on the Node that nvm picks for the tree
+## local-dream: pause while the Mac is in use
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> when im using the pc you should stop local dreaming since im doing
+> work
+
+## verify-gate: run verify on the Node that nvm picks for the tree
+
+2026-12-18, commit [0df5b5b](https://github.com/zululima/setup/commit/0df5b5bb44087a92a2cc49942c9d8cfa22f2323e), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

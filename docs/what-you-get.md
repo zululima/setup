@@ -502,9 +502,10 @@
   your own computer in Ollama reads your Claude Code transcripts for the corrections you made and
   for wasted work, and Whisper transcribes the meetings still waiting. It runs inside a macOS
   sandbox that refuses every connection but those to the machine itself, so it needs no network and
-  can reach none. You say dream to start it and wake up to stop it. What it finds are claims for a
-  dream run to check, up to 12 a run, since a small model gets many wrong. It does nothing until you
-  install Ollama and pull `gpt-oss:20b`.
+  can reach none. You say dream to start it and wake up to stop it, and it pauses within seconds
+  whenever you touch the keyboard or trackpad, going on once you have left them alone for 10
+  minutes. What it finds are claims for a dream run to check, up to 12 a run, since a small model
+  gets many wrong. It does nothing until you install Ollama and pull `gpt-oss:20b`.
 - [`skills/local-review`](../skills/local-review/SKILL.md): a model running on your own computer in
   Ollama reviews your branch in the background while you review it yourself, so it costs none of
   your Claude plan and the code stays on your machine. It reads every changed file once from each of
