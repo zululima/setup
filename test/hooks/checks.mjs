@@ -2465,7 +2465,7 @@ esac`)
     return [
       ['asks before a private key is read on Opus 5.5 and suggests Sonnet 5.5', () => {
         const r = reason(key('g1', 'toolu_1'))
-        return r.includes('a private key or certificate (head -1 ~/Downloads/AuthKey_X.p8)') && r.includes('pick Sonnet 5.5 in the model menu') && r.includes('Opus 5.5')
+        return r.includes('a private key or certificate (head -1 ~/Downloads/AuthKey_X.p8)') && r.includes('deny it: this session then switches to Sonnet 5.5 once its turn ends') && r.includes('Opus 5.5')
       }],
       ['asks before the keychain is dumped', () => asks(call('Bash', { command: 'security dump-keychain | grep -c svce' }, { session_id: 'g2' }))],
       ['asks before a DRM stub is read', () => asks(call('Bash', { command: 'grep -n SteamStub Main.cs' }, { session_id: 'g3' }))],

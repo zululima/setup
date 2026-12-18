@@ -89,7 +89,7 @@ case "$kind" in
   image) what="a firmware or disk image" ;;
 esac
 [ "${#target}" -gt 80 ] && target="${target:0:77}..."
-jq -n --arg reason "This call reads $what ($target). The cyber safeguards of $name can stop a session for that. To take this step on Sonnet 5.5, deny it, pick Sonnet 5.5 in the model menu, the model's name under the message box (or /model in a terminal), and send your message again. To take it here on $name, allow it, and this session asks no more about $what." \
-  --arg context "safeguard-step-ask.sh put this call to the user: it reads $what, which the cyber safeguards of $name can stop the session for. If the user denied it, they may be moving the session to Sonnet 5.5, as the models skill says: wait for their next message rather than reaching the same read another way." \
+jq -n --arg reason "This call reads $what ($target). The cyber safeguards of $name can stop a session for that. To take this step on Sonnet 5.5, deny it: this session then switches to Sonnet 5.5 once its turn ends and goes on there at your next message. To take it here on $name, allow it, and this session asks no more about $what." \
+  --arg context "safeguard-step-ask.sh put this call to the user: it reads $what, which the cyber safeguards of $name can stop the session for. If the user denied it, that is their yes to the move to Sonnet 5.5 that the models skill gives: call the usage mod's switch_model tool, mcp__usage__switch_model, with the model claude-sonnet-5-5 and no session, then end the turn with a next-step box that asks whether to go on with the step on Sonnet 5.5, Go on first. Do not reach the same read another way." \
   '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $reason, additionalContext: $context}}'
 exit 0

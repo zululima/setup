@@ -77,8 +77,9 @@ description: Which Claude model and effort each kind of work runs on, when a tas
 - A task runs in the session it is typed in, on that session's model and effort, with no question
   and no session started for it: handing a task on costs a second context and the turns that
   arrange it, more than a cheaper model saves, as What a session costs shows. The one move is up.
-  A session cannot switch its own model or effort, so at a prompt that starts software that is
-  hard or open, research across many web sources or chart reading, each more than a few tool
+  A session that switches its own model or effort, with the usage mod's `switch_model`, gets the
+  new one only once its turn ends, after the task it was for, so at a prompt that starts software
+  that is hard or open, research across many web sources or chart reading, each more than a few tool
   calls, it reads them with `get_session` and `self`. In a session on a cheaper model than Fable
   5.2, such a task goes to a new session on its row, after a question when the pace is `tight`, as
   Stepping down says: started as above, with `context` "fork" so it holds this conversation, and
@@ -141,14 +142,16 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   5.5, the one move to a cheaper model this skill makes, since a flag stops the work on any budget.
 - Before a step that reads how a device or program guards itself, such as its certificates, keys,
   remote access settings, licence or bypass checks, or how it makes serial numbers or keys, a
-  session on Opus 5.5 or Fable 5.2 stops and suggests moving to Sonnet 5.5. A session cannot
-  switch its own model, so the reply asks the user to pick Sonnet 5.5 in the model menu, the
-  model's name under the message box, and the next-step box asks whether they did, with Done first
-  and a second button that goes on here on the current model. The `PreToolUse` hook
+  session on Opus 5.5 or Fable 5.2 stops and suggests moving to Sonnet 5.5: the next-step box asks
+  whether it switches, with the yes first and a second button that goes on here on the current
+  model. On the yes the session calls the usage mod's `switch_model` tool,
+  `mcp__usage__switch_model`, with the model `claude-sonnet-5-5` and no session, which switches it
+  once that turn ends, and ends the turn there with a next-step box that asks whether to go on with
+  the step on Sonnet 5.5, Go on first. The `PreToolUse` hook
   `~/.claude/hooks/safeguard-step-ask.sh` puts such a Bash, Read or Grep call to the user first,
   with that suggestion, when it reads a private key or certificate, the keychain's secrets, a
-  licence, serial or DRM check, or a firmware or disk image, and asks no more about that kind in
-  the session once the user let one such call run.
+  licence, serial or DRM check, or a firmware or disk image. A deny is the yes to the move, and an
+  allow runs the call here and asks no more about that kind in the session.
 - A session that a flag stopped cannot reply. The `UserPromptSubmit` hook
   `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first prompt sent to it after the block
   with a notice, and lets the next prompt through. The notice suggests picking Sonnet 5.5 in the
