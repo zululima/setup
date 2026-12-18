@@ -640,6 +640,11 @@
           },
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/stop-done-first-button.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/usage-log.sh\"",
             "timeout": 60,
             "async": true

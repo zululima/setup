@@ -228,6 +228,10 @@
   first button, or, when it only handed its task to another session, archive itself without a
   closing reply. When a step of yours is still left, it makes Claude ask in the next-step box
   whether it is done, with Done as the first button.
+- [`stop-done-first-button.sh`](../hooks/stop-done-first-button.sh): when Claude's steps for you end
+  with a reply to give about something it does next, after steps you carry out by hand, makes the
+  next-step box's first button say Done together with its recommended reply, such as "Done, request
+  the review", so one Cmd+Enter ends your steps and gives the go.
 - [`detach-started-session.sh`](../hooks/detach-started-session.sh): when Claude starts another
   session, reminds it to move that session to the top of the sidebar instead of under its own, and
   to archive itself right after when handing the task on was all it had left.

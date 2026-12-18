@@ -217,6 +217,7 @@ mirrored=(
   hooks/one-draft-pr-per-repo.sh
   hooks/prompt-feedback-box.sh
   hooks/archive-when-done.sh
+  hooks/stop-done-first-button.sh
   hooks/no-meta-prompts.sh
   hooks/abbreviations-listed.sh
   hooks/prompts-md.sh

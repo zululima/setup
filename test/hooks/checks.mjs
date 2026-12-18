@@ -1416,6 +1416,48 @@ esac`)
     ]
   }],
 
+  ['stop-done-first-button.sh', run => {
+    const t = path.join(home, 'done-first.jsonl')
+    const box = (ask, label) => uses('mcp__ccd_turn__wrap_up', { recap: 'r', ask, actions: [{ label }, { label: 'Not yet' }] })
+    const stop = (last, active = false) => ({ hook_event_name: 'Stop', transcript_path: t, stop_hook_active: active, last_assistant_message: last })
+    const steps = '1. Post the reply in the thread.\n2. Reply "yes, go ahead" or "not yet" to whether I request the review.'
+    return [
+      ['sends back hand steps and a reply whose first button gives the go without Done', () => {
+        jsonl(t, [human('check it'), box('Shall I request the review?', 'Yes, go ahead')])
+        const r = run(stop(steps))
+        return refused(r) && r.err.includes('"Yes, go ahead"') && r.err.includes('Done together with')
+      }],
+      ['lets a first button through that starts with Done', () => {
+        jsonl(t, [human('check it'), box('Posted it, and shall I request the review?', 'Done, request the review')])
+        return quiet(run(stop(steps)))
+      }],
+      ['lets steps through that hold the reply alone', () => {
+        jsonl(t, [human('check it'), box('Shall I request the review?', 'Yes, go ahead')])
+        return quiet(run(stop('1. Reply whether I request the review.')))
+      }],
+      ['lets a box through that asks whether a wait on someone else is over', () => {
+        jsonl(t, [human('check it'), box('Has the host set the address?', 'Address is set')])
+        return quiet(run(stop(steps)))
+      }],
+      ['sends back a Finnish reply step', () => {
+        jsonl(t, [human('tarkista'), box('Pyydänkö katselmoinnin?', 'Kyllä, pyydä')])
+        return refused(run(stop('1. Lähetä vastaus ketjuun.\n2. Vastaa, pyydänkö katselmoinnin.')))
+      }],
+      ['lets a gm session through', () => {
+        jsonl(t, [human('gm'), uses('Skill', { skill: 'gm' }), box('Shall I start issue 3?', 'Yes, start it')])
+        return quiet(run(stop(steps)))
+      }],
+      ['reads only the box of the current turn', () => {
+        jsonl(t, [human('check it'), box('Shall I request the review?', 'Yes, go ahead'), says(steps), human('and now')])
+        return quiet(run(stop(steps)))
+      }],
+      ['lets the second stop of a turn through', () => {
+        jsonl(t, [human('check it'), box('Shall I request the review?', 'Yes, go ahead')])
+        return quiet(run(stop(steps, true)))
+      }],
+    ]
+  }],
+
   ['stop-unreachable-claim.sh', run => {
     const t = path.join(home, 'unreachable.jsonl')
     const browser = { type: 'attachment', attachment: { type: 'deferred_tools', names: ['mcp__claude-in-chrome__navigate'] } }
