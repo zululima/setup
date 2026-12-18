@@ -76,10 +76,17 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   it where it goes, such as an expense app's web page, leaving the user only the sign-in and the yes
   to submit. When the site has not issued the file yet, the reply says so with the address of the
   page that will hold it, and the fetch stays the session's step, never one handed to the user.
+- Slack is read in Chrome only at an `https://app.slack.com/client/<team id>/<channel id>` address,
+  which loads the web client in the tab and nothing else. A workspace link, such as
+  `https://<workspace>.slack.com/archives/<channel id>` or `/messages/<channel id>`, opens a
+  redirect page that switches the user's Slack app to that channel while they work there, so no
+  session or subagent loads one, a message's permalink included: it reads the team id from an
+  earlier `app.slack.com/client` address or the page's own code, and opens the thread from the
+  channel in the web client.
 - A file that a member of another organisation posted in a shared channel, such as a Slack Connect
   channel, lives in that organisation's workspace, which the connector's token cannot reach, so the
   retry fails too and file search does not list it. Open such a file where the user is signed in:
-  the message's permalink in Chrome, the option to open it in the browser, then the app's own
+  the message in the web client at its `app.slack.com/client` address, then the app's own
   viewer, read page by page from zoomed screenshots, since the viewer's frame blocks scripts.
 - A reply calls a file unreadable only after both routes fail, and says how many tries each took.
 - While the user is in a call in a Chrome tab, such as Google Meet, no session opens, loads or

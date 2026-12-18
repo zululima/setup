@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cd-fall-through: read a cd target as the shell reads a word
+## chrome: read Slack only at app.slack.com/client addresses
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.** (answer to: should a helper draft the post on Opus 5.5 at xhigh    effort, or at high effort?)
+> Opus 5.5 xhigh
+
+Reply: I've started a helper on Opus 5.5 at xhigh, as you picked, to draft your next #findings post. It shows in the tasks pane as "no estimate: findings post draft". It reads #findings in Chrome to find your last post. Then it gathers what you've built or found out since, from your sessions, commits...
+
+**8.**
+> bro dont make my slack hop to findings or any other channel
+
+## cd-fall-through: read a cd target as the shell reads a word
+
+2026-12-18, commit [2580670](https://github.com/zululima/setup/commit/2580670b149bbe737794d59850f2dee83d4253d2), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 
