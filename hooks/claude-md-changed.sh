@@ -3,7 +3,8 @@
 # Claude Code hook for SessionStart, UserPromptSubmit, and PreToolUse and
 # PostToolUse on Bash, Edit, Write and MultiEdit.
 # A session reads CLAUDE.md and the pull-requests, commit-messages and models
-# skills once, so an edit made from another session while it runs stays
+# skills once, the pull-requests skill's SKILL.md and the five files beside it
+# alike, so an edit made from another session while it runs stays
 # invisible to it. This keeps a copy of each file per session and, once one
 # differs from its copy, adds the diff to the next prompt or to the next
 # command that depends on it: a commit or pull request command for CLAUDE.md
@@ -58,7 +59,10 @@ dir="${TMPDIR:-/tmp}/claude-md-snapshots"
 mkdir -p "$dir" 2>/dev/null || exit 0
 
 files=("$config/CLAUDE.md" "$config/skills/pull-requests/SKILL.md" "$config/skills/commit-messages/SKILL.md" "$config/skills/models/SKILL.md")
+pr_parts=(issues steps review pictures repository)
+for part in "${pr_parts[@]}"; do files+=("$config/skills/pull-requests/$part.md"); done
 suffixes=("" ".pull-requests" ".commit-messages" ".models")
+for part in "${pr_parts[@]}"; do suffixes+=(".pull-requests-$part"); done
 installs="$HOME/Projects/setup/.git/sync-installed.log"
 
 # Succeeds when an earlier prompt or call showed only part of a diff.
@@ -179,7 +183,7 @@ check() {
   cmp -s "$file" "$snapshot" && { rm -f "$snapshot.rest"; return 0; }
   case "$file" in
     "${files[0]}") context_only_diff "$snapshot" "$file" || stops=true ;;
-    "${files[1]}") [ "$merge" = true ] && stops=true ;;
+    "$config"/skills/pull-requests/*) [ "$merge" = true ] && stops=true ;;
     *) stops=true ;;
   esac
   lead="$name changed since this session last saw it. The diff below is $in_force"
@@ -208,6 +212,9 @@ check "~/.claude/CLAUDE.md" "${files[0]}" "${suffixes[0]}" "$guarded"
 check "~/.claude/skills/pull-requests/SKILL.md" "${files[1]}" "${suffixes[1]}" "$pr"
 check "~/.claude/skills/commit-messages/SKILL.md" "${files[2]}" "${suffixes[2]}" "$guarded"
 check "~/.claude/skills/models/SKILL.md" "${files[3]}" "${suffixes[3]}" false
+for i in "${!pr_parts[@]}"; do
+  check "~/.claude/skills/pull-requests/${pr_parts[$i]}.md" "${files[$((i + 4))]}" "${suffixes[$((i + 4))]}" "$pr"
+done
 [ -n "$notes" ] || exit 0
 
 if [ "$event" = PreToolUse ] && [ "$block" = true ]; then

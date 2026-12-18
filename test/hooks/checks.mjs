@@ -364,6 +364,17 @@ const suites = [
         const r = run(event('UserPromptSubmit', { session_id: 'md2' }))
         return r.code === 0 && context(r).includes('+- verify') && r.err === ''
       }],
+      ['adds an edit of a file beside the skill to the next gh pr edit and blocks a merge once for it', () => {
+        const steps = path.join(config, 'skills/pull-requests/steps.md')
+        write(steps, '- step\n'); run(event('SessionStart', { session_id: 'md5' }))
+        write(steps, '- step\n- block\n')
+        const edit = { ...prEdit, session_id: 'md5' }, merge = { ...edit, tool_input: { command: 'gh pr merge 7 --squash' } }
+        const r = run(edit)
+        write(steps, '- step\n- block\n- merge\n')
+        const m = run(merge)
+        return r.code === 0 && context(r).includes('pull-requests/steps.md changed') && context(r).includes('+- block')
+          && refused(m) && m.err.includes('+- merge') && quiet(run(merge))
+      }],
       ['blocks the next commit once after an edit of the commit-messages skill', () => {
         const rules = path.join(config, 'skills/commit-messages/SKILL.md')
         write(rules, '- subject\n'); run(event('SessionStart', { session_id: 'md4' }))
