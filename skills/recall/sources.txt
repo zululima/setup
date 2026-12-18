@@ -4,6 +4,7 @@ meeting ~/Litteroi/*/muistio.md
 meeting ~/Litteroi/*/korjattu.md
 note ~/.claude/about-me/*.md
 note ~/.claude/machine-setups.md
+note ~/.claude/machine-setups/*.md
 note ~/.claude/family-and-car.md
 note ~/.claude/dream/*.md
 note ~/.claude/drafts/**/handoff.md

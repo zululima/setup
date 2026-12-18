@@ -129,7 +129,8 @@ named_by_open_session() {
 rewrite_notes() {
   local old=$1 new=$2 f
   for f in "$HOME"/.claude/projects/*/memory/*.md "$HOME"/.claude/rules/*.md "$HOME"/.claude/about-me/*.md \
-    "$HOME"/.claude/*.md "$HOME"/Misc/claude-prompts/{mac,pending,started}/*.md; do
+    "$HOME"/.claude/machine-setups/*.md "$HOME"/.claude/*.md \
+    "$HOME"/Misc/claude-prompts/{mac,pending,started}/*.md; do
     [ -f "$f" ] && [ "$f" != "$HOME/.claude/CLAUDE.md" ] || continue
     grep -qF -e "~/${old#"$HOME"/}" -e "$old" "$f" || continue
     cp "$f" "$work/note"
