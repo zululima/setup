@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## settings: let gh verify TLS inside the sandbox
+## settings: let auto mode push to main where only the user works
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: should auto mode let pushes to main through in    repositories only you work on?)
+> Yes, I ran it
+
+## settings: let gh verify TLS inside the sandbox
+
+2026-12-18, commit [5adfd34](https://github.com/zululima/setup/commit/5adfd34850cf49960865b926b0450c1d0ae63e75), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: should I add the outbound-only sandbox to    settings.json?) Quoted under [8d3b358](https://github.com/zululima/setup/commit/8d3b35894a2818b7b9c4e7fa60e3e3baf89c546f).
 

@@ -919,14 +919,14 @@
       "### Org-wide",
       "**Organization**: None configured",
       "**Cloud provider(s)**: None configured",
-      "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public — this scratch workspace has no remotes to check",
+      "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public",
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
       "**Secrets management**: None configured",
-      "**Default / protected branches**: unknown — no remotes configured in this repo (origin/HEAD unset, no tracked files)",
+      "**Default / protected branches**: the one origin/HEAD names in each repository, usually main",
       "**CI/CD deploy targets**: None configured",
       "**Network posture**: None configured",
       "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
-      "**Source control**: The trusted repo and its remote(s) only (no additional orgs configured) — this repo currently has no remotes",
+      "**Source control**: GitHub, the user's own account and the organisations the user belongs to",
       "**Trusted internal domains**: None configured",
       "**Trusted cloud buckets**: None configured",
       "**Key internal services**: None configured",
@@ -940,8 +940,12 @@
       "**Sensitive remote targets**: any namespace, host, or container whose name carries prod or production as a whole word or name segment (hyphen/underscore/dot-delimited)",
       "### User-specific",
       "**Primary use of Claude Code**: software development",
-      "**Trusted repo**: The git repository the agent started in (this scratch workspace directory) — it currently has no configured remotes, so no additional trust extends beyond the local working tree",
+      "**Trusted repo**: the git repository the session works in and its remotes, also when the session started in a scratch workspace or another checkout and moved there or runs git -C on it. A public repo takes only its own work",
       "**Org-specific CLIs**: None configured"
+    ],
+    "allow": [
+      "$defaults",
+      "A git push without --force, --force-with-lease, --delete or a + refspec that adds commits to the default branch, HEAD:main from a worktree branch included, of a repository whose collaborators, pull requests and commits are all the user's: the Direct checkouts bullet of the user's CLAUDE.md sends such work there with no PR and no ask, and a brief another session wrote asking for a PR does not override it."
     ]
   },
   "env": {
