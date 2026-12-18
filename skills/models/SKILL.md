@@ -268,12 +268,19 @@ Exam with tools that page gives Sonnet 5.5 64.5 and Opus 5.5 67.7, with no effor
 | Software | Opus 5.5 xhigh 56.0, $6.98, 100%. Opus 5.5 high 56.0, $3.97, 57%. Sonnet 5.5 xhigh 53.1, $3.88, 56%. Opus 5.5 medium 52.5, $2.91, 42%. Sonnet 5.5 high 47.8, $1.67, 24%. Sonnet 5.5 medium 39.2, $0.70, 10% | CursorBench 4.0 |
 | Everything else | Opus 5.5 xhigh 1780, $12.27, 100%. Sonnet 5.5 xhigh 1746, $9.63, 79%. Opus 5.5 high 1705, $6.27, 51%. Opus 5.5 medium 1642, $4.40, 36%. Sonnet 5.5 high 1634, $3.95, 32%. Sonnet 5.5 medium 1461, $1.64, 13% | AA-Briefcase v1.1, Elo |
 
-- Trackers, read on 11 November 2026: none flags a Claude model. NerfBench has Opus 5.5 at 105.8%
-  of its launch score, last tested on 16 October, and showed no other Claude model. AIStupidLevel,
-  for 12 October to 11 November, gives a coding pass rate of 93% for Opus 5.5, 85% for Fable 5.2
-  and 80% for Sonnet 5.5, from 7 bug fixes tried 7 times every 4 hours. MarginLab runs Claude Code
-  on Opus 5.5 at high: 77% on the day and 81% over 30 days, with its baseline still being
-  collected. IsItNerfed lists no current Claude model.
+- Trackers, read on 18 December 2026: none flags a Claude model. MarginLab runs Claude Code itself
+  on Opus 5.5 at high, 50 SWE-Bench-Pro tasks a day, so it catches a drop in Claude Code too: on 17
+  December it gave 80% on the day and over 7 days and 79% over 30 days, against a 78% baseline from
+  24 September to 26 November, with 12 points a day and 3.9 a week counted as noise. LiveNerf runs
+  headless Claude Code on a Max plan, its CLI pinned at 2.1.280, on a frozen panel of 78 GPQA
+  Diamond, MMLU-Pro and competition-math questions once a day: its last full window, days 61 to 70,
+  puts Opus 5.5 3.2 points above launch week, standard error 2.6, and it calls a change only at 3
+  points or more in two 10-day windows in a row, so after 86 days it finds none. Its Fable 5.2 line
+  is no drop test, as the panel was set on Opus 5.5. AIStupidLevel, for 18 November to 18 December,
+  gives coding pass rates of 93% for Opus 5.5, 91% for Fable 5.2 and 87% for Sonnet 5.5, from 7 bug
+  fixes tried 7 times every 4 hours. NerfBench, read on 17 December as curl got a 403 on the 18th,
+  last tested Opus 5.5 on 16 October, at 105.8% of its launch score. IsItNerfed shows only a test
+  that draws a pelican riding a bicycle as SVG.
 - The rungs and the tracker line change as the rows do: the dream workflow's `anthropic` source
   proposes each as it would read. A launch page's HTML holds the points of each cost chart as rows
   of series, cost, score and effort, which is where the costs per task come from.
@@ -289,5 +296,6 @@ Anthropic's post on choosing a model and effort level, 7 July 2026,
 and the trackers:
 [https://www.bridgebench.ai/nerf-bench](https://www.bridgebench.ai/nerf-bench),
 [https://aistupidlevel.info](https://aistupidlevel.info),
-[https://marginlab.ai/trackers/claude-code](https://marginlab.ai/trackers/claude-code) and
+[https://marginlab.ai/trackers/claude-code](https://marginlab.ai/trackers/claude-code),
+[https://github.com/ninjahawk/livenerf](https://github.com/ninjahawk/livenerf) and
 [https://isitnerfed.org](https://isitnerfed.org).
