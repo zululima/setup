@@ -2493,6 +2493,7 @@ suites.push(['on-demand.sh', run => {
     ['stays quiet at the start of a session elsewhere', () => quiet(run(start('d2', path.join(home, 'project'))))],
     ['adds a rule with a prompt that names its word', () => context(run(prompt('d3', 'build a widget'))).includes('Widget rule text.')],
     ['adds it once per session', () => quiet(run(prompt('d3', 'another widget')))],
+    ['fires no prompt trigger on a task notification, and does on the next prompt', () => quiet(run(prompt('d16', '<task-notification> <output-file>/tmp/widget.output</output-file> <summary>Build a widget</summary> </task-notification>'))) && context(run(prompt('d16', 'build a widget'))).includes('Widget rule text.')],
     ['leaves the word inside another word alone', () => quiet(run(prompt('d4', 'widgets and gadgetwidget')))],
     ['counts whole words for a word trigger', () => quiet(run(prompt('d5', 'alphabet beta'))) && context(run(prompt('d6', 'alpha, beta'))).includes('Count rule text.')],
     ['holds a matching tool call once', () => decision(run(bash('frobnicate --all'))) === 'deny'],

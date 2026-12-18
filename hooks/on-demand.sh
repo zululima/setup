@@ -23,6 +23,9 @@
 # named for Claude to read instead. At a start other than after a compaction,
 # such a file waits for the first prompt's hook, which comes before Claude
 # acts, unless it is too long to fit even alone.
+#
+# A task notification comes in as a prompt but fires no prompt trigger: no one
+# typed its tags, the path of its output file or the result it relays.
 
 set -u
 
@@ -57,6 +60,7 @@ case "$event" in
   UserPromptSubmit)
     kinds="prompt prompt-words"
     subject="$(field .prompt)"
+    case "$subject" in '<task-notification>'*) kinds="" ;; esac
     ;;
   PreToolUse)
     kinds="tool"
