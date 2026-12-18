@@ -989,10 +989,10 @@
   "includeGitInstructions": false,
   "sandbox": {
     "enabled": true,
-    "filesystem": {
-      "disabled": true
-    },
     "excludedCommands": [
+      "git *",
+      "gh *",
+      "ssh *",
       "docker *",
       "systemctl *",
       "ollama *",

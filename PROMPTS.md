@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## lid-sleep: black a listed screen at once, and never lock
+## settings: turn on the sandbox's file confinement
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**14.** (answer to: should I turn on the sandbox's file confinement?)
+> yes
+
+## lid-sleep: black a listed screen at once, and never lock
+
+2026-12-18, commit [d0a49ef](https://github.com/zululima/setup/commit/d0a49ef49c0ce6ebbd63dc1950dacff97a32dfe2), model claude-opus-5-5, effort xhigh.
 
 **2.** Quoted under [ba3b56e](https://github.com/zululima/setup/commit/ba3b56e2997214853c2416ec19dd1c148d875521).
 
