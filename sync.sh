@@ -370,6 +370,11 @@ mirrored=(
   skills/commit-messages/SKILL.md
   skills/mirror/SKILL.md
   skills/pull-requests/SKILL.md
+  skills/pull-requests/issues.md
+  skills/pull-requests/steps.md
+  skills/pull-requests/review.md
+  skills/pull-requests/pictures.md
+  skills/pull-requests/repository.md
   skills/pull-requests/pane-upload.sh
   skills/slack-draft/SKILL.md
   skills/slack-draft/copy-rich.sh
@@ -1071,7 +1076,7 @@ for path in "${mirrored[@]}"; do
   done
 done
 long_files=()
-for path in CLAUDE.md README.md docs/*.md skills/pull-requests/SKILL.md; do
+for path in CLAUDE.md README.md docs/*.md skills/pull-requests/*.md; do
   copy="$(check_copy "$path")"
   [ -z "$copy" ] || long_files+=("$copy")
 done

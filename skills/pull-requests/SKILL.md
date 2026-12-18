@@ -9,22 +9,25 @@ These procedures sit beside the Pull requests rules in `~/.claude/CLAUDE.md`, wh
 drafts only, one draft PR per issue and every other change on one already open, and never post on
 GitHub.
 
-## Starting on an issue
+## Steps with a file of their own
 
-- A session that starts on an issue reporting wrong behaviour shows the bug before it changes any
-  code, on the base branch its branch starts from: a test that fails on the behaviour the issue
-  names, not on a missing import or function, where the repository has tests that can reach it, and
-  otherwise the fewest steps on the running stack or in Claude in Chrome, with a screenshot or the
-  output that shows the wrong behaviour. The fix lands with that test, which then passes. The reply
-  that reports the fix names the test and the failure it gave before the fix, or gives the steps and
-  the picture, which the PR body shows as the state before the fix.
-- When the bug does not show with the issue's steps on the repository's seed data, once the issue's
-  comments and the sources the project's memory lists for it have been read, the session writes no
-  fix: a fix for a bug nobody has shown cannot be checked. Its reply says what it ran and what it
-  saw, and the next-step box asks the user what the issue needs.
-- An issue that asks for something new has no bug to show first: the before pictures of the screens
-  it changes, taken on the base branch before the first code change as Screenshots and recordings
-  says, show where it starts from.
+Read the file beside this one before its step, unless this session read it since its last
+compaction:
+
+- `issues.md`, Starting on an issue and Issues: before work on an issue, and before opening one or
+  changing its body or assignees.
+- `steps.md`, the rest of How to verify and Sites in more than one language: before writing, giving,
+  running or checking test steps, and before a PR on a site served in more than one language is
+  handed over or pushed to.
+- `review.md`, Reviewing a PR and Merging: before reviewing or merging a PR, or offering to or
+  listing its merge as a step.
+- `pictures.md`, Screenshots and recordings: before the reply that opens a PR, or reports a push to
+  one, that changes what a page shows, and before capturing a picture or recording a video.
+- `repository.md`, The repository: before creating, forking, renaming or publishing a repository of
+  the user's, changing its settings, licences, banner or layout, or making a release.
+
+A new rule for one of these steps goes into its file, which keeps this one under 19,000 characters,
+below the 20,000 a compaction gives back whole.
 
 ## Opening
 
@@ -69,17 +72,6 @@ GitHub.
   every build ships, such as a locale or an app name, is followed through each build variant and
   distribution channel the repository defines, such as staging and production or a store bundle and
   a direct download, and each must show it.
-- A PR on a site served in more than one language, and its staging link, are handed over only after
-  a drift report over the whole built site that compares every language version with the source one,
-  run again after each push that changes what a language version serves. The report lists each page
-  one locale builds and another lacks, each internal link to a path the build did not produce, each
-  menu, footer and social link one locale has and another lacks, and each visible text, `alt`,
-  `aria-label`, `title` and JSON-LD value still in the source language, text the content system
-  supplies, such as job titles, included. A difference the request settles is fixed before the
-  handover, and one it does not is asked. One the PR keeps on purpose, such as a title the content
-  system holds only in the source language, is named once in the reply, with what the report could
-  not check, so the user does not find it on staging. A subagent that does the work runs the same
-  report over the whole site and hands it back with its diff.
 - Never add `Co-Authored-By: Claude`, "Generated with Claude Code", or any Claude or Anthropic
   attribution to commits, PR bodies, or issues. The `attribution` setting also enforces this.
 - GitHub notifies the owner of any `@name` in a PR, an issue or a comment, a review the user pastes
@@ -195,96 +187,28 @@ GitHub.
   changed, in which commit, and that the thread is resolved, so the user can still answer it or open
   it again.
 - After a commit that answers review threads, read the PR body against each thread. A fix that
-  changes what a page shows makes the PR's video due again, offered as Screenshots and recordings
-  says, and the summary sentence and the list are rewritten when they no longer cover the PR. A fix
-  nothing on screen shows needs no new video.
+  changes what a page shows makes the PR's video due again, offered as Screenshots and recordings in
+  `pictures.md` says, and the summary sentence and the list are rewritten when they no longer cover
+  the PR. A fix nothing on screen shows needs no new video.
 
 ## How to verify
 
 - A PR of the user's, in every repository, carries no test steps, since a reviewer's Claude Code
   works them out from the issue, the diff and the repository's agent instructions and docs. The
   template's section on verifying the change, where it has one, holds only the video of a PR that
-  changes what a page shows, as Screenshots and recordings says, and a discovery made while building
-  it that no such source gives, such as a data state the seed lacks or a backend quirk the check
-  runs into, in a sentence or two, never as a step. They stand where the section stood, without its
-  heading and the comment under it, since a heading is too large for a sentence or two. A PR with
-  neither leaves the section out. The session works out the steps and runs them itself, and the user
-  checks the PR from its video, with no review page. The rest of this section holds for those steps,
-  for steps given in chat and for checking the steps of a PR another author opened.
-- Test steps for a change under review, the ones the session runs or gives in chat, end with the
-  last check. No step switches the checkout back to the branch it was on before: the next review's
-  checkout replaces the branch anyway, and where to go next is the reader's call. Automated checks
-  come first, the verify command and then end to end, and the manual pass comes last, unless the
-  user says otherwise: a failing spec shows before the slow part, and end to end never follows the
-  manual steps.
-- The automated part is two command steps, each one fenced block joined with `&&`, since each
-  is a sequence that should stop at its first failure. The first, run in a tab of its own, fetches,
-  switches to the branch, updates the submodules and starts the stack. A stack that has to be built
-  before it starts, such as a static site's, builds in that first step too, joined to the start with
-  `&&`, so one command gets the app up and no step builds alone. The second, in another tab, runs
-  whatever the stack needs after a switch (a cache clear, a build), the verify command and the end
-  to end run. Both run in a subshell that opens with `cd` into the checkout, as in `(cd
-  ~/Projects/<repo> && git fetch --all --prune && ...)`, since the reader pastes them into a new
-  terminal, which starts in `~`. The manual steps follow them.
-- The reader of a verify step is at a terminal and pastes, so a step without its block sends them to
-  look the command up.
-- A command step needs nothing the session left on the machine, such as a container volume of
-  installed packages or a build it ran, since a cleanup can remove it before the reader runs the
-  step: the step installs or builds what is missing itself. A step that starts a server publishes it
-  on the same port inside and outside its container, so the address the output prints is the one the
-  reader opens, and no step tells the reader to ignore an address the terminal prints.
-- A session that works in a worktree of its own detaches it from the PR's branch, with `git switch
-  --detach` there, before the reply that hands over the steps or the PR: git refuses to switch the
-  reader's checkout to a branch another worktree holds, so the first step fails.
-- A command step that runs for minutes, such as the second, ends after its subshell with a
-  notification that says how the run went and brings the reader's terminal to the front when
-  clicked, so the reader can work elsewhere meanwhile: `(...) && m=passed || m=failed;
-  terminal-notifier -title 'PR <n>' -message "verify and e2e $m" -activate com.apple.Terminal ||
-  printf '\a'`. The `&&` and `||` let it fire on a failure too, the id is Terminal.app's unless the
-  reader uses another terminal, and the bell stands in where `terminal-notifier` is missing.
-- A command step that checks something prints `ok` itself when all is as it should be, and otherwise
-  what is wrong, such as the names found or the status it got, and the step's text says that it ends
-  with `ok`. The reader compares no output by eye: no list of names against one in the step, no
-  status code, and no last line of a tool such as `docker build`, which differs between versions and
-  machines. A check that is a command's exit status ends with `&& echo ok`, a search for what should
-  be gone with `|| echo ok`, and a single value is turned by the command itself, as in `| sed
-  's/^404$/ok/'`. The long step's notification is that word for it.
-- Manual steps follow the screen. Before writing one, open the component or the running page and
-  take the order of fields and clicks from it, so a dialog that shows type, then name, then
-  company is filled in that order and never in the order the step's purpose brings them to mind.
-  Items a step names from a list on screen, such as the rows a search leaves, come in the order the
-  screen lists them. Every control is named by the label the reader sees, in bold, in the locale the
-  app renders (the catalog's `msgstr`, or the `msgid` when that is empty), never by what it does for
-  the flow: click **Add item**, search for `C` and click its card, not "pick an item"; the row's
-  **Delete**, not "remove it". A verb alone never stands for a control. When a label is on more than
-  one control, say which: the row's, the dialog's, the bottom bar's. One action per sentence,
-  followed by what the reader should now see, and two actions that each trigger the same thing get a
-  sentence each, never "both ask too". The same action on several controls of one kind in a row,
-  such as the days of a week picker, is one action with one verb: click **Mon**, **Tue** and
-  **Wed**, never a sentence or a verb for each. Test data the reader creates gets the shortest name
-  that works, a, b, c or 1, 2, 3, never a prefix such as the PR's number, unless a screenshot or
-  recording of that step shows other data: then the step has the reader type and pick exactly what
-  the picture shows, so the screen matches the picture. A step that searches by name says what to
-  type and uses the shortest string the seed data does not contain, checked with a search in the
-  grid first. A value the reader types that is hard to keep in mind, such as a number sequence, an
-  ID or a long name, goes in a `text` block of its own under the sentence that types it, so the
-  reader copies it with one click, while a short word such as `a`, `herv` or `company1` stays
-  inline. Every value the reader types stands in inline code wherever a step names it, so it reads
-  as data to enter and never as a word of the sentence: type `a` in **Name**. Bold stays for the
-  labels on screen alone. Every action the reader takes is written down, also the ones that feel
-  obvious: copy the address before pasting it, open the new tab before pasting into it, log in again
-  after logging out. A step never relies on something the reader has not been told to do. A step
-  that opens a page gives its full local address, such as `http://localhost:3000/items`, in a `text`
-  block of its own under the step, never the page's name alone and never inline, so the reader
-  copies it in one click instead of hunting through the navigation. Steps run in the order their
-  data needs, deletions last. A step that uses a seeded record says it comes from the seed and what
-  to type to find it. Where the screen shows a stand-in, such as placeholder data, a mock or an
-  unwired part, or a part that ignores the step's input, the step says so. A limitation found while
-  building goes into its step, not only into the reply.
+  changes what a page shows, as Screenshots and recordings in `pictures.md` says, and a discovery
+  made while building it that no such source gives, such as a data state the seed lacks or a backend
+  quirk the check runs into, in a sentence or two, never as a step. They stand where the section
+  stood, without its heading and the comment under it, since a heading is too large for a sentence
+  or two. A PR with neither leaves the section out. The session works out the steps and runs them
+  itself, and the user checks the PR from its video, with no review page. The rest of How to verify,
+  in `steps.md`, holds for those steps, for steps given in chat and for checking the steps of a PR
+  another author opened.
 - No session builds a review page, for a PR of the user's or in a review of another author's. The
-  user checks a PR of their own from its narrated video, made as Screenshots and recordings says.
-  The reply of the session that opens a PR, or pushes a commit that changes what a reviewer would
-  check, gives the checks it ran with their results, and no step list and no page address.
+  user checks a PR of their own from its narrated video, made as Screenshots and recordings in
+  `pictures.md` says. The reply of the session that opens a PR, or pushes a commit that changes what
+  a reviewer would check, gives the checks it ran with their results, and no step list and no page
+  address.
 - The PR body, its steps and everything else an agent reads or works from are in English, since
   models work best in English, unless the repository's agent instructions give the PR description
   another language: then the summary, the list of changes and the notes under them are in that
@@ -295,244 +219,3 @@ GitHub.
   project memory note on who reviews which PRs. The reply that opens the PR, or the first one after
   its checks pass, also asks whether the session marks it ready and requests that person's review,
   also when the issue keeps work outside the PR.
-
-## Reviewing a PR
-
-- A check or review the user asks for on a PR whose author is the user, such as of its links or its
-  pages, ends with the fixes the session would recommend committed and pushed to that PR's branch in
-  the same turn, and the reply lists each fix with its commit, so a no costs one revert. A prompt
-  that asks a question, for thoughts, a yes or no or a why, or says to change nothing yet, gets an
-  answer only. A fix the request, the code or a source cannot settle, such as a choice between two
-  layouts, is asked as under Running things in `~/.claude/CLAUDE.md`, and a step beyond the branch,
-  such as a merge or a change outside the repository, stays a proposal. A review of a PR another
-  author opened, on a branch the user cannot push to, stays findings for that author, as this
-  section says, and no session pushes to that author's branch, a fix it has made and tested
-  included: the fix goes into the finding as the change the review would make, for the author to
-  commit. Where the user can push to the PR's branch, as `.permissions.push` from `gh api
-  repos/<owner>/<repo>` shows for a branch in the base repository, or `maintainerCanModify` with
-  that permission on the base shows for a fork, or where the repository's project memory says its
-  reviewers fix findings themselves rather than send them back, the review commits each fix on the
-  PR's branch in the checkout in the same turn and tests it, and its next-step box asks whether the
-  session pushes them to the author's branch. No reply there tells the user to pass the findings to
-  the author.
-- A PR review switches the checkout to the PR's branch and leaves it there, runs the two command
-  steps above itself, and checks the PR's manual steps against the screen, or where its body holds
-  none, the steps it works out as How to verify says. "Here" or "only" in a review prompt limits
-  where the reply goes, never what runs. Right after the switch it binds the PR under review with
-  `bind_pr`, and before each reply it reads `get_status` from the `ccd_pr` tools and unbinds with
-  `unbind_pr` any other PR it reports, so the sidebar row shows the PR under review: the app keeps a
-  PR the session inherited from the checkout or from the session that started it, such as the
-  previous review's.
-- The steps stay with the session: it runs them itself, the manual ones replayed by a script against
-  the screen, and the user goes through none of them by hand. The reply gives the results first,
-  each a few words on what ran on which head with what count, such as manual steps replayed by a
-  script, 119 of 119 on abc1234, with any check that failed or did not run named first, then the
-  findings, each fixed one with its commit, and no step list. Where the review ends with a review to
-  paste, as below, the findings stand only there. It ends with the PR's page on GitHub, as a link
-  whose text is the whole address.
-- Once no finding of a review of a PR another author opened is left open, the reply asks in its
-  next-step box whether the session approves and merges it, naming any PR the merge waits on, such
-  as the one that holds its base branch, unless the PR's reviews or comments name someone else to
-  merge it, as Merging says. Approving and merging are never listed as the user's steps: the session
-  takes both on the yes, the approval with no comment unless the session fixed findings on the PR's
-  branch, as the bullets below say.
-- A review of a PR another author opened, on a branch the user cannot push to, ends with the review
-  the user posts on GitHub, in one fenced `text` block whose fence has four backticks, so the blocks
-  inside it stay whole. It is in the user's voice there, lowercase and terse, with code, paths,
-  commands and quotes keeping their case. It opens with the line `Model: <id>, effort: <level>`,
-  from `get_session` with `self`, and the line `commit reviewed: <full hash>`, then gives each
-  finding with its severity, what goes wrong, its reproduction with each command in a fenced block,
-  and its fix, and ends with the prompt for the author's setup that the next bullet describes. The
-  reply lists posting it among the user's steps, and the later approval carries no comment.
-- A review with findings on a PR another author opened gives a prompt for that author's own agent
-  setup, fixed findings included, after one line that asks the author to paste it into their agent.
-  It opens with "Add these rules to your agent setup, where the rules load in every session", naming
-  Claude Code or the author's other harness in place of "agent" where the PR body, its commits or
-  the project memory shows which one, never with "my": it goes out under the user's name, where a
-  first person reads as the user's own setup, and any other text for someone else posted under the
-  user's name speaks of that person's things as theirs the same way. It tells their agent to add,
-  generalised past the case, the rule or check that would have caught each finding before the PR
-  opened, each with the case that prompted it, and to commit it where their setup is kept, named
-  where a source shows it.
-- A review whose findings the session fixed on the PR's branch approves with that prompt as its
-  comment, so the author pastes it and their setup learns from the review: the line that asks the
-  author to paste it, then the prompt in a fenced `text` block. The user's yes to approve and merge
-  covers the comment, so the session posts it with the approval and asks nothing more about it.
-  Right before the approval it reads the PR's comments again, and when the user has posted the
-  prompt there themself, it approves with no comment. While `~/.claude/hooks/no-github-posts.sh`
-  refuses it, the session approves with no comment and merges, and the reply says so first, then
-  gives the PR's address and the comment in a `text` block for the user to post there as a comment.
-- Where the PR's steps fall short, the session works out the missing ones, the two command steps
-  when the PR lacks them and a step for a change the PR's steps skip, in the standing form above,
-  from the screen, and runs them too. Open every picture of the PR at full size before checking its
-  step against the screen.
-- Before a PR is opened and in every review, check it against what people asked to change on the
-  repository's PRs of the last 30 days, leaving out bots and Copilot's reviews. `gh pr list
-  --state all --search 'updated:>=<date>' --json number,url,reviews` gives the review bodies, and
-  `gh api --paginate 'repos/<owner>/<repo>/pulls/comments?since=<date>'` and the same with
-  `issues/comments` give the inline and conversation comments. A correction counts wherever it
-  applies to what the PR changes, also one made about another page, such as where a back link lands
-  or how a field looks. Before opening, fix each miss on the branch. In a review each miss is a
-  finding that quotes the comment and links it, and the reply's results carry the check, with how
-  many corrections applied and how many of those the PR follows. A correction about the How to
-  verify section is left out of a review, as the last bullet says.
-- Each finding carries its severity, high, medium or low. Every finding that is not low gets the
-  shortest reproduction that shows it, so the reviewer can send the author back to fix it before
-  reviewing anything by hand: from the stack running the PR's branch on its seed data, the fewest
-  numbered steps that bring the bug out, then what happens, what should happen instead and, when the
-  review found it, the code that causes it, as GitHub markdown in a fenced block under the finding,
-  in the reply. The reproduction is run here as written before it goes in. A bug nothing on screen
-  can show, such as a race or a path no click reaches, says so in its finding.
-- A review says nothing about the PR's How to verify section in the reply: no finding and no command
-  steps or step text written for the PR's body. Where those steps fall short, the steps the session
-  works out above cover it without comment, and the review to paste, or the reproductions where
-  there is none, stay the one thing in the reply written for the author.
-- A reply that suggests the next PR review, such as once the PR before it is merged, suggests it in
-  a session of its own, never as more work in this session: a next-step box question, as the models
-  skill says, and on the user's yes a `start_session` call with the whole brief. Before it suggests
-  one, it reads `list_sessions`: a PR whose review a session already holds, running or not, is never
-  suggested, and a session still running a review in the same repository holds its one stack, so the
-  reply then suggests no review at all and names that session instead. A next PR named in the
-  session's brief is checked the same way, since the brief predates the sessions started since.
-- A review or comment on a PR that a session drafts over more than one turn is read against the PR
-  again in the turn that hands over its final text: the PR's state, its title and each point the
-  text calls open, since the author may have pushed, fixed or merged in the meantime. A point fixed
-  since is dropped, and a PR merged since gets a comment in place of a review that asks for changes.
-
-## Merging
-
-- Whoever a PR's reviews or comments name to merge it merges it. Before a session merges a PR,
-  offers to, asks whether it approves and merges one or lists its merge as anyone's step, it reads
-  every review body and comment on the PR, not only the review states. When one names someone else,
-  such as a review that tells the author to fix and merge when happy, the session neither merges the
-  PR nor offers to, and names that person as the one the merge waits on.
-- Delete the head branch of every PR a session merges, on GitHub and in the local checkout: `gh pr
-  merge` gets `--delete-branch`. A local branch the merge leaves behind, such as when it ran with
-  `--repo` outside the checkout, goes with `git branch -D` once the PR shows as merged, and the
-  reply names its last hash, so `git branch <name> <hash>` brings it back.
-- A check a repository runs before a merge on the branch with the default branch merged in, on a PR
-  another author opened, runs on a local merge commit that is never pushed, since no session pushes
-  to that author's branch. GitHub's squash merge lands the same tree when it reports no conflict.
-
-## Screenshots and recordings
-
-- A PR of the user's that changes what a web page shows gets a narrated video of the change, a draft
-  PR too, made with the installed skill that records story videos, as its `SKILL.md` says. The
-  session records it, a first time or again, only once the user has pressed the first button of a
-  next-step box question that offers that recording, the one Cmd+Enter presses, and never as a step
-  of other work: the turn that opens the PR, and each turn after a push that changes what the video
-  shows, offers it there. It gets no before and after pairs, and the PR body holds no picture but
-  the video. A manual step given in chat gets a screenshot of the state it describes, so the reader
-  sees what should happen before acting. Where no such skill is installed, or the change shows only
-  where it cannot record, such as in a phone app, a recording comes only where motion is the point,
-  or where the change is visual and the repository asks for one, in its pull request template or in
-  the agent instructions it keeps in context (`AGENTS.md`, `CLAUDE.md`). A repository may keep such
-  asks out of the template so the body carries only what a reviewer reads, and they bind as much
-  there.
-- Capture them from the local stack on fixture data with a scratch Playwright script in the
-  scratchpad, on the repository's Playwright install, never a config change in the repository: one
-  PNG per manual step given in chat, named after the step. A recording without the video skill is a
-  WebM made with `slowMo` of about 400 ms on the browser launch and a pause of two or three seconds
-  at every state a step describes, since a Playwright run at full speed is too fast to follow.
-  Fixture data is what the project's own start command leaves, so capture on a stack that no end to
-  end run has touched since its last clean start: specs add records the reader's stack lacks.
-- The video has one chapter per acceptance criterion of the issue the PR closes, or per screen the
-  PR changes where the issue lists none, is narrated in the language of the PR body, and is recorded
-  on the same freshly started stack as the screenshots. The app's UI skill, which signs in and moves
-  around, goes in `~/.claude/drafts/<repository>-ui/` for every PR of that repository, and each PR's
-  storyboard and video in that PR's drafts folder, never in the repository: both import the video
-  skill's code, whose licence need not match the repository's. Before the upload the skill's own
-  review shows no error, and its keyframes are opened with Read and checked as a picture is. With no
-  transcription model, nothing checked the narration by ear, and the reply that hands over the PR
-  says so.
-- Each PNG holds only the part of the screen its step is about, such as the open dialog or the list
-  the step changes, taken with `locator.screenshot()` or a `clip`, so it stays legible at the size a
-  reply shows it. The window around that part, a dimmed backdrop, empty margins and parts the step
-  does not mention are left out. A picture already taken whole is cropped to that part with `sips
-  -c` and `--cropOffset` before it is uploaded.
-- Open every picture with Read before it is uploaded or goes into a reply, and check that it shows
-  the state its step describes and nothing a freshly started stack would not show.
-- Whenever a video exists for a PR and shows what it changes, upload it to the PR in the same turn
-  it is made, without asking first: a reply never ends with one waiting for a go. The pictures stay
-  local. Upload the video through GitHub's own editor in Chrome, where the user is signed in: drop
-  the files into the PR's comment box, copy the markdown GitHub puts there, and clear the box
-  without posting. Run `~/.claude/skills/pull-requests/pane-upload.sh -C
-  <checkout> push
-  <file>...`. It pushes the files on a throwaway branch and prints the JavaScript to run with
-  Claude in Chrome's `javascript_tool` on the PR's page, which returns the markdown and clears the
-  box, then `pane-upload.sh clean <branch>` deletes the branch. An error from the JavaScript is
-  never worked around: a Chrome signed out of GitHub waits for the user to sign in, and text already
-  in the box is the user's and stays.
-- In the body, the video follows a sentence of its own as a bare attachment URL in a paragraph of
-  its own, with a blank line before and after it: GitHub renders that as a player, and a URL on the
-  line under text, or a `[name](url)` link, as a link. Under the player stands a line of its own
-  that downloads the video, the word Download, the file's name, a colon and the same attachment URL
-  as a link whose text is the whole address, as in `Download video-fi.mp4: [<URL>](<URL>)`: GitHub's
-  player offers no download, and in a private repository the address it plays expires minutes after
-  the page loads, while the attachment URL stays valid for everyone with access. In steps given
-  elsewhere, each picture goes at the start of the step it shows, never on the line with the number:
-  that line holds the number and one short clause naming what the picture shows, the picture follows
-  on its own line under it, indented to the step, and the step's text comes after the picture. Write
-  the body back with `gh pr edit`.
-- Offer the video again, as the first bullet of this section says, after every push that changes
-  what it shows, the way the prompts block is refreshed, so no reviewer judges a stale picture, and
-  put the new recording's URL in place of the old one.
-
-## Issues
-
-- A GitHub issue the session opens, in any repository, is first filled in on that repository's
-  new-issue page in Claude in Chrome: the title and every field of its form or template, with
-  nothing submitted. The tab stays open on it, and the reply names that tab and the account the page
-  is signed in as, read from the page. The issue is created only on the user's go after that, with
-  the page's own submit button, so what goes out is what the user saw.
-- An issue the session opens carries the prompts behind it, as a PR body does: a
-  `<details><summary>Prompts behind this issue</summary>` block at the end of the body, below the
-  fields of the repository's issue form or template, built and redacted as the prompts block of a PR
-  body is. A later prompt about the issue, such as one that changes its body or its assignees, is
-  added to the block in the same turn, with the body read and written back as a PR body's is. An
-  issue someone else opened keeps the body they wrote.
-
-## The repository
-
-- A repository a session creates for the user gets the visibility the user named. When they named
-  none, the next-step box asks public or private before `gh repo create`, and says so when the owner
-  is an organisation whose `members_can_change_repo_visibility`, as `gh api orgs/<org>` gives it, is
-  false: there only an owner can change it later.
-- A repository a session creates, forks or renames for the user takes a name with no capital
-  letters, its words joined by dashes as in the user's own repositories, such as
-  `steam-shader-tray`. A fork takes such a name in place of its parent's, with `gh repo fork
-  --fork-name <name>`. Files inside keep the names their tools and readers expect, such as
-  `README.md` and `LICENSE`.
-- The user's own repositories on GitHub turn off Releases, Packages and Deployments in the About
-  dialog in Claude in Chrome, each one the repository has none of, and carry a few short topics, a
-  word each where one does, that fit one line of the sidebar. The description is as short as it
-  takes, one line if need be, for About and Languages to show without scrolling at 1440x730.
-- A GitHub release, a pre-release included, goes out from a repository of the user's own only for a
-  build the user calls stable, or when they ask for a release in their own words. No reply offers
-  one for a build still being tested: its source is a commit on the default branch. Another
-  computer with Claude Code that is to try it fetches the build from a folder in the repository that
-  holds the built file beside the install steps, so the user types one line there that names those
-  steps. The user carries a file by hand only to a computer that cannot fetch it.
-- The user's own software, every repository of theirs and a store listing alike, takes
-  AGPL-3.0-or-later for its code, in `LICENSE`, and CC BY-SA 4.0 for the rest, such as the README,
-  docs and images, in `LICENSE-PROSE`, unless the user names another licence. Both files sit at the
-  repository's root, where GitHub finds each and lists both licences beside the README; under `src/`
-  it finds only `LICENSE`.
-- A public repository of the user's own gets a social preview image in its settings, uploaded in
-  Claude in Chrome, since GitHub's own card for a link to it shows the owner's avatar: a 1280x640
-  card, the size GitHub's docs recommend, of the repository's name and description, with no artwork
-  the user holds no rights to. Its README opens with a banner of the same design, wider and shorter,
-  about 1280x400 and drawn at twice that, since a 2:1 picture at the README's width pushes its text
-  down by about 430 pixels. Both images and what draws them sit under `src/assets/`.
-- A repository of the user's own ships no install or uninstall script, since people install and
-  remove it by asking a coding agent such as Claude Code. Its `src/installing.md` says, for people
-  and agents alike, what it puts where, what it changes and how each part comes out again, with no
-  step list written for an agent, and one line of the README points there. What the page describes
-  is done here before it is written.
-- A public repository of the user's own that a session starts or publishes keeps everything in
-  `src/`, its sources, build files, resources, the README's pictures, `.gitignore`, build output and
-  local keys alike, and its root holds only `README.md`, the licences and `.github/`, which GitHub
-  reads only from there. Each path and command in the README names the files under `src/` and is run
-  as written before the push. A private repository, and a customer's or an employer's, keeps the
-  layout its tool or team uses. A fork the user keeps as a project of their own, rather than for
-  pull requests to its parent, is such a repository of their own, in this bullet and those above.

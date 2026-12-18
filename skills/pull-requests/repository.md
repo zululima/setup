@@ -1,0 +1,48 @@
+# The repository
+
+Part of the `pull-requests` skill, whose `SKILL.md` says before which step to read this file.
+
+## The repository
+
+- A repository a session creates for the user gets the visibility the user named. When they named
+  none, the next-step box asks public or private before `gh repo create`, and says so when the owner
+  is an organisation whose `members_can_change_repo_visibility`, as `gh api orgs/<org>` gives it, is
+  false: there only an owner can change it later.
+- A repository a session creates, forks or renames for the user takes a name with no capital
+  letters, its words joined by dashes as in the user's own repositories, such as
+  `steam-shader-tray`. A fork takes such a name in place of its parent's, with `gh repo fork
+  --fork-name <name>`. Files inside keep the names their tools and readers expect, such as
+  `README.md` and `LICENSE`.
+- The user's own repositories on GitHub turn off Releases, Packages and Deployments in the About
+  dialog in Claude in Chrome, each one the repository has none of, and carry a few short topics, a
+  word each where one does, that fit one line of the sidebar. The description is as short as it
+  takes, one line if need be, for About and Languages to show without scrolling at 1440x730.
+- A GitHub release, a pre-release included, goes out from a repository of the user's own only for a
+  build the user calls stable, or when they ask for a release in their own words. No reply offers
+  one for a build still being tested: its source is a commit on the default branch. Another computer
+  with Claude Code that is to try it fetches the build from a folder in the repository that holds
+  the built file beside the install steps, so the user types one line there that names those steps.
+  The user carries a file by hand only to a computer that cannot fetch it.
+- The user's own software, every repository of theirs and a store listing alike, takes
+  AGPL-3.0-or-later for its code, in `LICENSE`, and CC BY-SA 4.0 for the rest, such as the README,
+  docs and images, in `LICENSE-PROSE`, unless the user names another licence. Both files sit at the
+  repository's root, where GitHub finds each and lists both licences beside the README; under `src/`
+  it finds only `LICENSE`.
+- A public repository of the user's own gets a social preview image in its settings, uploaded in
+  Claude in Chrome, since GitHub's own card for a link to it shows the owner's avatar: a 1280x640
+  card, the size GitHub's docs recommend, of the repository's name and description, with no artwork
+  the user holds no rights to. Its README opens with a banner of the same design, wider and shorter,
+  about 1280x400 and drawn at twice that, since a 2:1 picture at the README's width pushes its text
+  down by about 430 pixels. Both images and what draws them sit under `src/assets/`.
+- A repository of the user's own ships no install or uninstall script, since people install and
+  remove it by asking a coding agent such as Claude Code. Its `src/installing.md` says, for people
+  and agents alike, what it puts where, what it changes and how each part comes out again, with no
+  step list written for an agent, and one line of the README points there. What the page describes
+  is done here before it is written.
+- A public repository of the user's own that a session starts or publishes keeps everything in
+  `src/`, its sources, build files, resources, the README's pictures, `.gitignore`, build output and
+  local keys alike, and its root holds only `README.md`, the licences and `.github/`, which GitHub
+  reads only from there. Each path and command in the README names the files under `src/` and is run
+  as written before the push. A private repository, and a customer's or an employer's, keeps the
+  layout its tool or team uses. A fork the user keeps as a project of their own, rather than for
+  pull requests to its parent, is such a repository of their own, in this bullet and those above.

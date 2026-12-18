@@ -1,0 +1,121 @@
+# Reviews and merges
+
+Part of the `pull-requests` skill, whose `SKILL.md` says before which step to read this file.
+
+## Reviewing a PR
+
+- A check or review the user asks for on a PR whose author is the user, such as of its links or its
+  pages, ends with the fixes the session would recommend committed and pushed to that PR's branch in
+  the same turn, and the reply lists each fix with its commit, so a no costs one revert. A prompt
+  that asks a question, for thoughts, a yes or no or a why, or says to change nothing yet, gets an
+  answer only. A fix the request, the code or a source cannot settle, such as a choice between two
+  layouts, is asked as under Running things in `~/.claude/CLAUDE.md`, and a step beyond the branch,
+  such as a merge or a change outside the repository, stays a proposal. A review of a PR another
+  author opened, on a branch the user cannot push to, stays findings for that author, as this
+  section says, and no session pushes to that author's branch, a fix it has made and tested
+  included: the fix goes into the finding as the change the review would make, for the author to
+  commit. Where the user can push to the PR's branch, as `.permissions.push` from `gh api
+  repos/<owner>/<repo>` shows for a branch in the base repository, or `maintainerCanModify` with
+  that permission on the base shows for a fork, or where the repository's project memory says its
+  reviewers fix findings themselves rather than send them back, the review commits each fix on the
+  PR's branch in the checkout in the same turn and tests it, and its next-step box asks whether the
+  session pushes them to the author's branch. No reply there tells the user to pass the findings to
+  the author.
+- A PR review switches the checkout to the PR's branch and leaves it there, runs the two command
+  steps of `steps.md` itself, and checks the PR's manual steps against the screen, or where its body
+  holds none, the steps it works out as How to verify in `steps.md` says. "Here" or "only" in a
+  review prompt limits where the reply goes, never what runs. Right after the switch it binds the PR
+  under review with `bind_pr`, and before each reply it reads `get_status` from the `ccd_pr` tools
+  and unbinds with `unbind_pr` any other PR it reports, so the sidebar row shows the PR under
+  review: the app keeps a PR the session inherited from the checkout or from the session that
+  started it, such as the previous review's.
+- The steps stay with the session: it runs them itself, the manual ones replayed by a script against
+  the screen, and the user goes through none of them by hand. The reply gives the results first,
+  each a few words on what ran on which head with what count, such as manual steps replayed by a
+  script, 119 of 119 on abc1234, with any check that failed or did not run named first, then the
+  findings, each fixed one with its commit, and no step list. Where the review ends with a review to
+  paste, as below, the findings stand only there. It ends with the PR's page on GitHub, as a link
+  whose text is the whole address.
+- Once no finding of a review of a PR another author opened is left open, the reply asks in its
+  next-step box whether the session approves and merges it, naming any PR the merge waits on, such
+  as the one that holds its base branch, unless the PR's reviews or comments name someone else to
+  merge it, as Merging says. Approving and merging are never listed as the user's steps: the session
+  takes both on the yes, the approval with no comment unless the session fixed findings on the PR's
+  branch, as the bullets below say.
+- A review of a PR another author opened, on a branch the user cannot push to, ends with the review
+  the user posts on GitHub, in one fenced `text` block whose fence has four backticks, so the blocks
+  inside it stay whole. It is in the user's voice there, lowercase and terse, with code, paths,
+  commands and quotes keeping their case. It opens with the line `Model: <id>, effort: <level>`,
+  from `get_session` with `self`, and the line `commit reviewed: <full hash>`, then gives each
+  finding with its severity, what goes wrong, its reproduction with each command in a fenced block,
+  and its fix, and ends with the prompt for the author's setup that the next bullet describes. The
+  reply lists posting it among the user's steps, and the later approval carries no comment.
+- A review with findings on a PR another author opened gives a prompt for that author's own agent
+  setup, fixed findings included, after one line that asks the author to paste it into their agent.
+  It opens with "Add these rules to your agent setup, where the rules load in every session", naming
+  Claude Code or the author's other harness in place of "agent" where the PR body, its commits or
+  the project memory shows which one, never with "my": it goes out under the user's name, where a
+  first person reads as the user's own setup, and any other text for someone else posted under the
+  user's name speaks of that person's things as theirs the same way. It tells their agent to add,
+  generalised past the case, the rule or check that would have caught each finding before the PR
+  opened, each with the case that prompted it, and to commit it where their setup is kept, named
+  where a source shows it.
+- A review whose findings the session fixed on the PR's branch approves with that prompt as its
+  comment, so the author pastes it and their setup learns from the review: the line that asks the
+  author to paste it, then the prompt in a fenced `text` block. The user's yes to approve and merge
+  covers the comment, so the session posts it with the approval and asks nothing more about it.
+  Right before the approval it reads the PR's comments again, and when the user has posted the
+  prompt there themself, it approves with no comment. While `~/.claude/hooks/no-github-posts.sh`
+  refuses it, the session approves with no comment and merges, and the reply says so first, then
+  gives the PR's address and the comment in a `text` block for the user to post there as a comment.
+- Where the PR's steps fall short, the session works out the missing ones, the two command steps
+  when the PR lacks them and a step for a change the PR's steps skip, in the standing form of
+  `steps.md`, from the screen, and runs them too. Open every picture of the PR at full size before
+  checking its step against the screen.
+- Before a PR is opened and in every review, check it against what people asked to change on the
+  repository's PRs of the last 30 days, leaving out bots and Copilot's reviews. `gh pr list --state
+  all --search 'updated:>=<date>' --json number,url,reviews` gives the review bodies, and `gh api
+  --paginate 'repos/<owner>/<repo>/pulls/comments?since=<date>'` and the same with `issues/comments`
+  give the inline and conversation comments. A correction counts wherever it applies to what the PR
+  changes, also one made about another page, such as where a back link lands or how a field looks.
+  Before opening, fix each miss on the branch. In a review each miss is a finding that quotes the
+  comment and links it, and the reply's results carry the check, with how many corrections applied
+  and how many of those the PR follows. A correction about the How to verify section is left out of
+  a review, as the last bullet says.
+- Each finding carries its severity, high, medium or low. Every finding that is not low gets the
+  shortest reproduction that shows it, so the reviewer can send the author back to fix it before
+  reviewing anything by hand: from the stack running the PR's branch on its seed data, the fewest
+  numbered steps that bring the bug out, then what happens, what should happen instead and, when the
+  review found it, the code that causes it, as GitHub markdown in a fenced block under the finding,
+  in the reply. The reproduction is run here as written before it goes in. A bug nothing on screen
+  can show, such as a race or a path no click reaches, says so in its finding.
+- A review says nothing about the PR's How to verify section in the reply: no finding and no command
+  steps or step text written for the PR's body. Where those steps fall short, the steps the session
+  works out above cover it without comment, and the review to paste, or the reproductions where
+  there is none, stay the one thing in the reply written for the author.
+- A reply that suggests the next PR review, such as once the PR before it is merged, suggests it in
+  a session of its own, never as more work in this session: a next-step box question, as the models
+  skill says, and on the user's yes a `start_session` call with the whole brief. Before it suggests
+  one, it reads `list_sessions`: a PR whose review a session already holds, running or not, is never
+  suggested, and a session still running a review in the same repository holds its one stack, so the
+  reply then suggests no review at all and names that session instead. A next PR named in the
+  session's brief is checked the same way, since the brief predates the sessions started since.
+- A review or comment on a PR that a session drafts over more than one turn is read against the PR
+  again in the turn that hands over its final text: the PR's state, its title and each point the
+  text calls open, since the author may have pushed, fixed or merged in the meantime. A point fixed
+  since is dropped, and a PR merged since gets a comment in place of a review that asks for changes.
+
+## Merging
+
+- Whoever a PR's reviews or comments name to merge it merges it. Before a session merges a PR,
+  offers to, asks whether it approves and merges one or lists its merge as anyone's step, it reads
+  every review body and comment on the PR, not only the review states. When one names someone else,
+  such as a review that tells the author to fix and merge when happy, the session neither merges the
+  PR nor offers to, and names that person as the one the merge waits on.
+- Delete the head branch of every PR a session merges, on GitHub and in the local checkout: `gh pr
+  merge` gets `--delete-branch`. A local branch the merge leaves behind, such as when it ran with
+  `--repo` outside the checkout, goes with `git branch -D` once the PR shows as merged, and the
+  reply names its last hash, so `git branch <name> <hash>` brings it back.
+- A check a repository runs before a merge on the branch with the default branch merged in, on a PR
+  another author opened, runs on a local merge commit that is never pushed, since no session pushes
+  to that author's branch. GitHub's squash merge lands the same tree when it reports no conflict.

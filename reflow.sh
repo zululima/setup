@@ -22,7 +22,7 @@ checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ "$#" -eq 0 ]; then
   set -- "$checkout/README.md" "$checkout"/docs/*.md
-  for path in CLAUDE.md skills/pull-requests/SKILL.md; do
+  for path in CLAUDE.md skills/pull-requests/{SKILL,issues,steps,review,pictures,repository}.md; do
     set -- "$@" "$source_dir/$path" "$checkout/$path"
   done
 fi
