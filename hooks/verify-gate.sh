@@ -27,8 +27,9 @@
 # CLAUDE_VERIFY_GATE_TRIES failures in a row, 3 unless set, the turn ends too.
 # So does a turn that a prompt started, not a Stop hook, when the command fails
 # with the error lines an earlier turn of the session was sent back for. Each
-# tells the user in a system message. Exit 127, a command missing from the
-# hook's PATH, never sends a turn back.
+# tells the user in a system message. Exit 127, or a log that shows a command
+# not found, such as a tool missing from the hook's PATH or from an empty
+# node_modules, never sends a turn back.
 #
 # Before the command runs, the files the session changed are compared with the
 # HEAD it first found on the tree's current branch, so its commits count too,
@@ -403,8 +404,8 @@ while IFS= read -r top; do
   if [ "$code" -eq 0 ]; then
     : >"$state/pass/$fp"; rm -f "$last" "$state/sent/$key"; continue
   fi
-  if [ "$code" -eq 127 ]; then
-    note+="Verify gate: \`$cmd\` could not run in $top (exit 127, a command not found). Log: $log"$'\n'
+  if [ "$code" -eq 127 ] || grep -qE ': command not found(: |$)|exited with 127|\] Error 127' "$log"; then
+    note+="Verify gate: \`$cmd\` could not run in $top (exit $code, a command not found). Log: $log"$'\n'
     continue
   fi
   sig=$({ grep -iE 'error|fail|not found' "$log" || tail -n 5 "$log"; } | sed 's/[0-9][0-9]*/N/g' | LC_ALL=C sort -u)

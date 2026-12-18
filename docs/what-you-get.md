@@ -72,16 +72,17 @@
   reads the command from `git config claude.verify`, a `verify` script in `package.json` or a
   `verify` target in the `Makefile`, runs it only after Claude changed files there, and gives up
   after three tries, when Claude ends the turn again without a change, or when a later turn fails
-  with the same errors. Before it runs the command, it checks whether Claude weakened the check
-  instead of fixing the code: a changed verify script or a script it runs, a changed test, lint or
-  type checker config, a deleted test file, fewer tests, a changed assertion, an added skip, `.only`
-  or suppression comment, or a rewritten snapshot, counting what Claude wrote and leaving out what a
-  merge or a branch switch brought in. It sends the turn back once with the list, so the reply says
-  why each one was needed. The command runs on the Node version the repository's `.nvmrc` names, or
-  nvm's default without one, whatever Node comes first on Claude Code's own PATH. It waits for the
-  next turn, and says so, while a running container bind-mounts the repository, such as a local
-  stack that is starting or that end-to-end tests read, since a verify command's code generation can
-  rewrite files under it.
+  with the same errors. When the command cannot run in that checkout, such as for a tool whose
+  package is not installed there, it tells you instead. Before it runs the command, it checks
+  whether Claude weakened the check instead of fixing the code: a changed verify script or a script
+  it runs, a changed test, lint or type checker config, a deleted test file, fewer tests, a changed
+  assertion, an added skip, `.only` or suppression comment, or a rewritten snapshot, counting what
+  Claude wrote and leaving out what a merge or a branch switch brought in. It sends the turn back
+  once with the list, so the reply says why each one was needed. The command runs on the Node
+  version the repository's `.nvmrc` names, or nvm's default without one, whatever Node comes first
+  on Claude Code's own PATH. It waits for the next turn, and says so, while a running container
+  bind-mounts the repository, such as a local stack that is starting or that end-to-end tests read,
+  since a verify command's code generation can rewrite files under it.
 - [`ask-recall.sh`](../hooks/ask-recall.sh): before Claude asks you a fact, such as which phone you
   test on, it searches your earlier prompts, memory notes, meeting notes and background files with
   `skills/recall`, and when one comes close in meaning it sends Claude back once to read it, so you

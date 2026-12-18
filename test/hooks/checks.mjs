@@ -1902,6 +1902,16 @@ esac`)
         verify('no-such-verify-command-here'); change('nine'); edit('g4')
         return noted(stop('g4'), 'exit 127')
       }],
+      ['never sends a turn back when the log says a tool deep in the verify script was not found', () => {
+        verify(`echo run >>${runs}; echo 'sh: panda: command not found' >&2; echo '"generate" exited with 127'; exit 1`)
+        change('nine and a half'); edit('g18')
+        return noted(stop('g18'), 'exit 1, a command not found')
+      }],
+      ['still sends back a failure whose log names a file not found', () => {
+        verify(`echo run >>${runs}; echo 'Error: config file not found' >&2; exit 1`)
+        change('nine and three quarters'); edit('g19')
+        return blocked(stop('g19'))
+      }],
       ['leaves a tree alone when claude.verify is off', () => { verify('off'); change('ten'); edit('g5'); return quiet(stop('g5')) }],
       ['leaves a tree with no verify command alone', () => {
         sh(`git -C ${q(repo)} config --unset claude.verify`); change('eleven'); edit('g6')
