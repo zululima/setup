@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## commit-messages: name the hook that checks each commit's sign-off
+## Name the hook that brings a project's memory index to a session
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**17.** (answer to: should I start the helper for the rule text on opus 5.5     xhigh?) Quoted under [4e599ac](https://github.com/zululima/setup/commit/4e599ac5fb844a12a462a74a5fb97e7c727a6a7e).
+
+## commit-messages: name the hook that checks each commit's sign-off
+
+2026-12-18, commit [b8fb4b2](https://github.com/zululima/setup/commit/b8fb4b27a20d745fd9eba34853be80f557100453), model claude-opus-5-5, effort xhigh.
 
 **17.** (answer to: should I start the helper for the rule text on opus 5.5     xhigh?) Quoted under [4e599ac](https://github.com/zululima/setup/commit/4e599ac5fb844a12a462a74a5fb97e7c727a6a7e).
 

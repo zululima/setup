@@ -14,7 +14,7 @@ trigger: tool :: ^mcp__ccd_directory__ :: . :: context
   Only what changes how a session acts goes there. Background facts, such as devices or family,
   go in a file outside it that a line there names, read when a request needs them.
   The reply says where it went. When the topic is a local project, read its checkout's
-  `CLAUDE.md` and its `MEMORY.md` first.
+  `CLAUDE.md` first, which brings its `MEMORY.md` through `~/.claude/hooks/project-memory.sh`.
 - A No folder session asked to start a repository or another project meant to last creates
   `~/Projects/<name>` itself, named exactly as the user wrote it, with `mkdir` and no `-p` so a
   folder that already exists stops it, then moves there with `change_directory` before writing

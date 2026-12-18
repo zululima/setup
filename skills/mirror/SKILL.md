@@ -331,6 +331,13 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   `.github/dco.yml` or whose contributing guide or workflows name a DCO, the Developer Certificate
   of Origin, `Signed-off-by` or `--signoff`, and anywhere else a commit that carries one of the
   three. It backs the sign-off rule in the `commit-messages` skill.
+- A `PreToolUse` hook, `~/.claude/hooks/project-memory.sh`, gives a session the `MEMORY.md` of a
+  project under `~/Projects` other than the one it started in, at its first call that names a path
+  there or runs inside one: a read or a command gets it as context, and the first edit is refused
+  once with it as the reason. An edit of a file under `~/.claude` that `sync.sh` mirrors counts as
+  the setup project. It comes once per session and project, and again after a compaction or a clear
+  unless the transcript read it since. It backs the first rule of Memory hygiene in
+  `~/.claude/CLAUDE.md`.
 - The `PreToolUse` hook `~/.claude/hooks/no-github-posts.sh` refuses a GitHub post that no prompt
   asked for and gave every word of, apart from an approval with no comment. It backs the rule in
   `~/.claude/CLAUDE.md` that never posts on GitHub.

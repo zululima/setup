@@ -653,9 +653,8 @@ apply to one repository belong in that repository's project memory.
 ## Memory hygiene
 
 - Memory is per start directory. When a rule should hold everywhere, put it in this file, not in
-  memory. When starting in a parent folder like `~/Projects` or with No folder, read the memory of
-  the project you end up working in before its first edit, under
-  `~/.claude/projects/-Users-<user>-Projects-<project>/memory/MEMORY.md`.
+  memory. The hook `~/.claude/hooks/project-memory.sh` adds the `MEMORY.md` of a project under
+  `~/Projects` that a session started elsewhere works in, at the first call that names its files.
 - A rule that matters only around one tool, command, kind of prompt or kind of session goes into a
   file of `~/.claude/on-demand/`, not into this file or `~/.claude/rules/`, which load into every
   session. The file's frontmatter names its triggers, and the hook `~/.claude/hooks/on-demand.sh`
