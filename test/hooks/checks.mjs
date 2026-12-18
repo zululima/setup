@@ -1940,6 +1940,8 @@ suites.push(['skills-lost.sh', run => {
     ...Array(150).fill(line), '## Second', ...Array(100).fill(line), '## Third', line].join('\n'))
   write(path.join(config, 'skills/small/SKILL.md'), '---\nname: small\n---\n\n# Small\n')
   const back = (...names) => ({ type: 'attachment', attachment: { type: 'invoked_skills', skills: names.map(name => ({ name })) } })
+  const told = (...names) => ({ type: 'attachment', attachment: { type: 'invoked_skills', skills: [], skillsToReload: names, reloadTexts: names.map(() => 'text') } })
+  const at = (record, minutesAgo) => ({ ...record, timestamp: new Date(Date.now() - minutesAgo * 60_000).toISOString() })
   const loaded = (skill, minutesAgo) => ({ ...uses('Skill', { skill }), timestamp: new Date(Date.now() - minutesAgo * 60_000).toISOString() })
   // The session's process started an hour ago, so a skill loaded two hours ago predates the restart.
   const compact = (id, records, source = 'compact') => run(
@@ -1957,6 +1959,13 @@ suites.push(['skills-lost.sh', run => {
       return said.includes('big was left out whole') && !said.includes('small')
     }],
     ['takes a skill the last compaction gave back as back', () => context(compact('k5', [back('big'), loaded('big', 120)])).includes('big came back cut')],
+    ['says nothing when the compaction names its cut skills to load again', () => quiet(compact('k6', [at(back('small', 'big'), 1), at(told('big'), 1), loaded('big', 120)]))],
+    ['reads every attachment of the last compaction, not only the last one', () => quiet(compact('k7', [at(back('small'), 1), at(told(), 1), loaded('small', 120)]))],
+    ['leaves a skill Claude Code names to load again to it', () => quiet(compact('k8', [at(told('big'), 1), loaded('big', 120)]))],
+    ['takes no attachment of an earlier compaction as back', () => {
+      const said = context(compact('k9', [at(back('small'), 2), at(told('big'), 2), at(back('big'), 1), loaded('small', 120)]))
+      return said.includes('small was left out whole') && said.includes('big came back cut')
+    }],
   ]
 }])
 

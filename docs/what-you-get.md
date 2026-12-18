@@ -89,9 +89,10 @@
   one the first button takes.
 - [`skills-lost.sh`](../hooks/skills-lost.sh): when Claude Code compacts a long session, it gives
   back each skill the session loaded cut to its first 20,000 characters, and leaves out one loaded
-  since the compaction before if the session restarted in between. This tells Claude which sections
-  it lost and the line to read them from, or which skills to load again, so it reads them before a
-  step they cover.
+  since the compaction before if the session restarted in between. Some builds then tell Claude
+  which skills to load again. For every other skill, this tells Claude which sections it lost and
+  the line to read them from, or that it has to load the skill again, so it reads them before a step
+  they cover.
 - [`stack-held-by-peer.sh`](../hooks/stack-held-by-peer.sh): stops one Claude window from stopping
   Docker containers that another window is using.
 - [`sessions-idle-wait.sh`](../hooks/sessions-idle-wait.sh): waits until the Claude desktop sessions

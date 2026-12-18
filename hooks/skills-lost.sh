@@ -4,8 +4,10 @@
 # back each skill the session loaded cut to its first 20,000 characters, and
 # leaves out whole a skill loaded since the compaction before when the
 # session's process started again in between, since a resume restores only the
-# skills that compaction gave back. Neither tells the session what it lost.
-# This names each skill left out, and for each skill of ~/.claude/skills or the
+# skills that compaction gave back. Some builds then write a second
+# invoked_skills attachment whose skillsToReload names the skills Claude Code
+# tells the session to load again, and those are left to it. This names each
+# other skill left out, and for each skill of ~/.claude/skills or the
 # project's .claude/skills over that size the sections past the cut and the
 # line to read them from, worked out from the file each time. Nothing lost, or
 # jq missing, adds nothing.
@@ -39,14 +41,18 @@ case "$elapsed" in "" | *[^0-9]*) started=0 ;; *) started=$(($(date +%s) - elaps
 
 skills="$(grep -E '"name":"Skill"|"invoked_skills"' "$transcript" |
   jq -rs --argjson started "$started" '
-  ([.[] | select(.type == "attachment" and .attachment.type == "invoked_skills")]
-    | last | [.attachment.skills[]?.name]) as $back
+  [.[] | select(.type == "attachment" and .attachment.type == "invoked_skills")] as $all
+  | ($all | last | .timestamp) as $at
+  | [$all[] | select(.timestamp == $at) | .attachment] as $latest
+  | [$latest[].skillsToReload[]? | select(type == "string")] as $told
+  | ([$latest[].skills[]?.name] + $told) as $back
   | [.[] | select(.type == "assistant")
      | ((.timestamp // "") | sub("\\.[0-9]+Z$"; "Z") | (try fromdateiso8601 catch 0)) as $t
      | .message.content[]? | select(.type == "tool_use" and .name == "Skill")
      | {name: .input.skill, t: $t} | select(.name | type == "string")] as $loaded
   | ($back + [$loaded[].name]) | unique[] | . as $n
-  | if ($back | index($n)) or any($loaded[]; .name == $n and .t >= $started)
+  | if ($told | index($n)) then empty
+    elif ($back | index($n)) or any($loaded[]; .name == $n and .t >= $started)
     then "back\t\($n)" else "out\t\($n)" end' 2>/dev/null)"
 [ -n "$skills" ] || exit 0
 
