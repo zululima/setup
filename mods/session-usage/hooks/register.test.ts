@@ -916,6 +916,24 @@ test('refuses a session start whose title is longer than the sidebar shows', asy
   expect(started).toEqual(['IS 293 Laitteet-etusivu, työpöytäversio', 'undefined'])
 })
 
+test('names the longest title the sidebar shows in each tool that takes one', async ($, on) => {
+  on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
+  on('fs.read', ($, e) =>
+    e.path === '/me/Library/Application Support/Claude/config.json'
+      ? { value: JSON.stringify({ bootFrameLayout: { sidebarWidth: 329 } }) }
+      : { deny: 'missing' },
+  )
+  on('tool.describe', ($, e) => ({ description: e.description }))
+  const provider = { plugin: 'engine', tier: 'core' } as const
+  const describe = (tool: string) => $.tool.describe({ tool, description: 'Does a thing.', provider })
+
+  for (const tool of ['mcp__ccd_session_mgmt__set_session_title', 'mcp__ccd_session__start_session', 'mcp__ccd_session__hand_off_to_session'])
+    expect((await describe(tool)).description).toBe(
+      'Does a thing.\n\nA session title on this machine holds at most 27 characters, the emoji and minutes not counted.',
+    )
+  expect((await describe('Bash')).description).toBe('Does a thing.')
+})
+
 test('refuses a title that another session title holds, or that holds one', async ($, on) => {
   const asked: string[] = []
   mock.clock(on, { now: NOW })

@@ -765,4 +765,14 @@ export const register: Register = on => {
       const long = typeof e.title === 'string' ? await tooLong($, e.title) : undefined
       return long ? { deny: long } : next(e)
     })
+
+  // Each tool that takes a title names the most this machine's sidebar shows,
+  // so no session learns it from a refusal. The engine asks again after each
+  // compaction, which reads the width anew.
+  for (const tool of ['mcp__ccd_session_mgmt__set_session_title', 'mcp__ccd_session__start_session', 'mcp__ccd_session__hand_off_to_session'])
+    on('tool.describe', { tool }, async ($, e, next) => {
+      const described = await next(e)
+      const limit = `A session title on this machine holds at most ${await mostTitle($)} characters, the emoji and minutes not counted.`
+      return { ...described, description: `${described.description}\n\n${limit}` }
+    })
 }
