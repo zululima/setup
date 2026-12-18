@@ -652,7 +652,209 @@ const markTasks = async ($: EngineInterface, isShown: boolean) => {
   }
 }
 
+// The model switch: /switch, and Claude's switch_model, change a session's model
+// and effort once the turn it is in ends. The request waits in
+// model-switch/<transcript id>.json, which the sync carries to the other
+// machine, until that session's mod finds it idle or at a turn's start or end.
+// In the desktop app the switch goes through the app's own session tools,
+// which keep its model menu right; elsewhere through /model and /effort.
+type Switch = { model?: string; effort?: string; by?: string; writtenAt?: number }
+type Parsed =
+  | { kind: 'show' }
+  | { kind: 'cancel' }
+  | { kind: 'error'; text: string }
+  | { kind: 'switch'; wanted: Switch }
+
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
+const EFFORT_WORDS: Record<string, string> = { med: 'medium', extra: 'xhigh', 'extra-high': 'xhigh', extrahigh: 'xhigh' }
+const APP_SESSIONS = 'ccd_session_mgmt'
+const SWITCH_TOOL = 'mcp__usage__switch_model'
+const SWITCH_TICK = 10_000
+const SWITCH_USAGE = '/switch opus xhigh, /switch sonnet, /switch high, or /switch cancel. Bare, it shows what waits.'
+let switching = Promise.resolve()
+
+const switchPath = async ($: EngineInterface, id?: string) => {
+  const dir = await configDir($)
+  return dir === undefined ? undefined : `${dir}/model-switch/${id ?? (await $.session.id())}.json`
+}
+
+const readSwitch = async ($: EngineInterface, path: string): Promise<Switch | undefined> => {
+  try {
+    const wanted = JSON.parse(await $.fs.read(path)) as Switch
+    return wanted.model || wanted.effort ? wanted : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const parseSwitch = (args: string): Parsed => {
+  const tokens = args.toLowerCase().split(/[\s,]+/).filter(Boolean)
+  if (tokens.length === 0) return { kind: 'show' }
+  if (tokens.some(t => ['cancel', 'off', 'none', 'clear'].includes(t))) return { kind: 'cancel' }
+  const wanted: Switch = {}
+  for (const t of tokens) {
+    const effort = EFFORTS.includes(t) ? t : EFFORT_WORDS[t]
+    if (effort) {
+      if (wanted.effort) return { kind: 'error', text: `Two efforts: ${wanted.effort} and ${effort}. ${SWITCH_USAGE}` }
+      wanted.effort = effort
+    } else if (/^[a-z][a-z0-9.\-[\]]*$/.test(t)) {
+      if (wanted.model) return { kind: 'error', text: `Two models: ${wanted.model} and ${t}. ${SWITCH_USAGE}` }
+      wanted.model = t
+    } else return { kind: 'error', text: `${t} is no model or effort. ${SWITCH_USAGE}` }
+  }
+
+  return { kind: 'switch', wanted }
+}
+
+const modelName = (model: string) => {
+  const [family = model, ...version] = model.replace(/^claude-/, '').split('-')
+  return `${family.charAt(0).toUpperCase()}${family.slice(1)}${version.length > 0 ? ` ${version.join('.')}` : ''}`
+}
+
+const describeSwitch = ({ model, effort }: Switch) =>
+  [model && modelName(model), effort && `${effort} effort`].filter(Boolean).join(' at ')
+
+const said = (result: { content: readonly { type: string; text?: string }[]; isError?: boolean }) =>
+  result.content.map(block => (block.type === 'text' ? (block.text ?? '') : '')).join(' ').trim()
+
+const failed = (error: unknown) => ({ content: [{ type: 'text', text: String(error) }], isError: true })
+
+// The app takes only the ids its model menu lists, and names them when it
+// refuses one, so an alias such as opus goes to the newest id that holds it.
+const newest = (ids: string[]) =>
+  [...ids].sort((a, b) => b.localeCompare(a, undefined, { numeric: true })).find(id => !id.includes('[')) ?? ids[0]
+
+const appModel = async ($: EngineInterface, model: string) => {
+  const first = await $.mcp.call(APP_SESSIONS, 'set_session_model', { session_id: 'self', model }).catch(failed)
+  if (first.isError !== true || model.startsWith('claude-')) return first
+  const ids = [...new Set(said(first).match(/claude-[a-z0-9-]+(\[[a-z0-9]+\])?/g) ?? [])].filter(id => id.includes(model))
+  const id = newest(ids)
+
+  return id ? $.mcp.call(APP_SESSIONS, 'set_session_model', { session_id: 'self', model: id }).catch(failed) : first
+}
+
+const runCommand = async ($: EngineInterface, command: string, args: string) => {
+  try {
+    return (await $.command.run({ command, args })).text?.trim() || `/${command} ${args} ran.`
+  } catch (error) {
+    return `/${command} ${args} failed: ${String(error)}`
+  }
+}
+
+const applySwitch = async ($: EngineInterface, path: string, wanted: Switch) => {
+  await $.fs.remove(path).catch(() => undefined)
+  const isApp = await $.mcp.call(APP_SESSIONS, 'get_session', { session_id: 'self' }).then(
+    r => r.isError !== true,
+    () => false,
+  )
+  const answers: string[] = []
+  if (wanted.model) answers.push(isApp ? said(await appModel($, wanted.model)) : await runCommand($, 'model', wanted.model))
+  if (wanted.effort)
+    answers.push(
+      isApp
+        ? said(await $.mcp.call(APP_SESSIONS, 'set_session_effort', { session_id: 'self', effort: wanted.effort }).catch(failed))
+        : await runCommand($, 'effort', wanted.effort),
+    )
+  const answer = answers.filter(Boolean).join(' ') || `Switched to ${describeSwitch(wanted)}.`
+  await $.fs
+    .write(path.replace(/\/([^/]+)$/, '/done/$1'), `${JSON.stringify({ ...wanted, appliedAt: await $.clock.now(), answer })}\n`)
+    .catch(() => undefined)
+  $.ui.toast(answer)
+
+  return answer
+}
+
+const checkSwitch = ($: EngineInterface) => {
+  const checked = switching.then(async () => {
+    const path = await switchPath($)
+    const wanted = path === undefined ? undefined : await readSwitch($, path)
+    return path && wanted ? applySwitch($, path, wanted) : undefined
+  })
+  switching = checked.then(
+    () => undefined,
+    () => undefined,
+  )
+
+  return checked.catch(() => undefined)
+}
+
+const queueSwitch = async ($: EngineInterface, wanted: Switch, by: string, id?: string) => {
+  const path = await switchPath($, id)
+  if (path === undefined) return 'No config folder to keep the switch in.'
+  const waiting = await readSwitch($, path)
+  const merged = { ...waiting, ...wanted, by, writtenAt: await $.clock.now() }
+  await $.fs.write(path, `${JSON.stringify(merged)}\n`)
+  if (id !== undefined && id !== (await $.session.id()))
+    return `${describeSwitch(merged)} waits for session ${id}: it switches once its turn in flight ends, or within ${SWITCH_TICK / 1000} seconds while idle.`
+  if (isBusy) return `${describeSwitch(merged)} from the next prompt on, once this turn ends. /switch cancel takes it back.`
+
+  return (await checkSwitch($)) ?? `${describeSwitch(merged)} waits.`
+}
+
+const startSwitch = async ($: EngineInterface) => {
+  await $.command
+    .register({
+      name: 'switch',
+      description: 'Switch model and effort once this turn ends',
+      argumentHint: '[model] [effort] | cancel',
+      immediate: true,
+    })
+    .catch(() => undefined)
+  await $.tool
+    .register({
+      name: 'switch_model',
+      description:
+        "Switches a Claude Code session's model, effort or both once the turn it is in ends, so that turn finishes on the model it started on and the next prompt runs on the new one. An idle session switches within 10 seconds. Leave session out for this session. For another session, on this machine or the user's other one, give its transcript id: the name of its .jsonl file under ~/.claude/projects, which the sync carries between the machines. Call it only when the user asked for the switch.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          model: {
+            type: 'string',
+            description: 'An alias the model menu takes, such as fable, opus, sonnet or haiku, or a full id such as claude-opus-5-5',
+          },
+          effort: { type: 'string', enum: EFFORTS },
+          session: { type: 'string', description: "Another session's transcript id; left out, this session" },
+        },
+      },
+      isDeferred: true,
+      searchHint: 'switch model effort after turn end session',
+    })
+    .catch(() => undefined)
+  if (!isBusy) void checkSwitch($)
+  $.clock.every(SWITCH_TICK, () => {
+    if (!isBusy) void checkSwitch($)
+  })
+}
+
 export const register: Register = on => {
+  on('command.run', { command: 'switch' }, async ($, e) => {
+    const parsed = parseSwitch(e.args)
+    const path = await switchPath($)
+    if (parsed.kind === 'error') return { text: parsed.text }
+    if (parsed.kind === 'show') {
+      const waiting = path === undefined ? undefined : await readSwitch($, path)
+      return { text: waiting ? `${describeSwitch(waiting)} waits for this turn to end. ${SWITCH_USAGE}` : SWITCH_USAGE }
+    }
+    if (parsed.kind === 'cancel') {
+      if (path !== undefined) await $.fs.remove(path).catch(() => undefined)
+      return { text: 'No switch waits now.' }
+    }
+
+    return { text: await queueSwitch($, parsed.wanted, 'command') }
+  })
+
+  on('tool.run', { tool: SWITCH_TOOL }, async ($, e) => {
+    const input = e as unknown as { model?: unknown; effort?: unknown; session?: unknown }
+    const model = typeof input.model === 'string' && input.model.trim() ? input.model.trim().toLowerCase() : undefined
+    const effort = typeof input.effort === 'string' && EFFORTS.includes(input.effort) ? input.effort : undefined
+    const session = typeof input.session === 'string' && input.session.trim() ? input.session.trim() : undefined
+    if (!model && !effort) return { result: `Give a model, an effort or both. Efforts: ${EFFORTS.join(', ')}.` }
+    if (session !== undefined && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(session))
+      return { result: `${session} is no transcript id: give the name of its .jsonl file under ~/.claude/projects.` }
+
+    return { result: await queueSwitch($, { model, effort }, 'tool', session).catch(error => `No switch: ${String(error)}`) }
+  })
+
   on('tool.call', { tool: 'mcp__ccd_view__show_pane' }, async ($, e, next) => {
     const shown = await next(e)
     if (e.pane === 'tasks') {
@@ -681,6 +883,7 @@ export const register: Register = on => {
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
+    await startSwitch($)
     startedAt = await processStart($)
     await hasNews($)
     await readOthers($)
@@ -695,8 +898,11 @@ export const register: Register = on => {
     return started
   })
 
+  // A switch that waited while the session was idle applies before the turn's
+  // first request, which the turn start holds for a few seconds.
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
+      await Promise.race([checkSwitch($), $.clock.sleep(2_500)]).catch(() => undefined)
       isBusy = true
       await clearWaiting($)
       await signal($)
@@ -710,6 +916,7 @@ export const register: Register = on => {
     const completed = await next(e)
     if (e.agentId === undefined) {
       isBusy = false
+      void checkSwitch($)
       await measure($)
       await show($)
       void retitle($)

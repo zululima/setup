@@ -238,6 +238,18 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   by hand. It refuses a rename to a title longer than the sidebar shows less 4 for the
   minutes, `floor((width - 112) / 7) - 4` characters and never under 16, from
   `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user drags per machine.
+- The mod switches a session's model and effort once the turn it is in ends, so that turn finishes
+  on the model it started on. `/switch opus xhigh`, typed in any session even while it works, or
+  Claude's `switch_model` tool, `mcp__usage__switch_model`, writes the request to
+  `~/.claude/model-switch/<transcript id>.json`. That session's own mod applies it when its turn
+  ends, before its next turn's first request, or within 10 seconds while it is idle, through the
+  app's `set_session_model` and `set_session_effort` with `self` in the desktop app, which keeps
+  the app's model menu right, and through `/model` and `/effort` elsewhere. An alias the app
+  refuses goes to the newest id its refusal names that holds the alias. The file sync carries the
+  request to the other machine, so a session there is switched by its transcript id, the name of
+  its `.jsonl` under `~/.claude/projects`, and what the app answered lands in
+  `~/.claude/model-switch/done/`. A switch wakes no session: the new model writes the context
+  again at the next prompt.
 - The desktop app cuts the line at about 40 characters, so it stays within that with the cache
   first, and no hook adds it to the transcript as a notice.
 - The mod and its scripts run on macOS and on Linux alike. The app keeps its session records in
