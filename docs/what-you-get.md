@@ -368,6 +368,12 @@
   while any is, and lets go about 40 seconds after the last one finishes, or once no marked session
   or its agents have written to their transcripts for 15 minutes, since a display held on with the
   lid shut uses more battery. It does nothing while sleep is on. Mac only.
+- [`login-path.sh`](../hooks/login-path.sh): the desktop app starts Claude Code with the `PATH` of
+  your login shell, and when reading it fails it falls back to a fixed list of folders, which leaves
+  out what your `~/.zshrc` adds and puts the oldest nvm Node first, so a tool such as a project's
+  CLI is not found. At the start of a session with that list, the hook reads the `PATH` of a login
+  shell and hands it to the session's Bash commands through the env file Claude Code gives
+  `SessionStart` hooks, and tells Claude when even the login shell gives none. Mac only.
 - [`lid-sleep`](../lid-sleep/lid-sleep.sh): for a Mac with sleep turned off. A LaunchAgent runs it
   every 60 seconds: with the lid shut and no external display it turns the display off, and while
   `work-awake.sh` holds the display on for a working session, or my hotspot watcher runs, it dims

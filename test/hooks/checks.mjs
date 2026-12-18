@@ -2291,6 +2291,29 @@ esac`)
     ]
   }],
 
+  ['login-path.sh', run => {
+    const mark = '/System/Cryptexes/App/usr/bin', bin = path.join(home, 'login-path-stubs'), envFile = path.join(home, 'login-path.env')
+    const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755) }
+    stub('uname', 'echo Darwin')
+    stub('login-shell', `echo Welcome; echo "login-path:/opt/my tools/bin:${mark}:/usr/bin"`)
+    stub('bare-shell', 'echo "login-path:/usr/bin:/bin"')
+    const fallback = [bin, ...process.env.PATH.split(':').filter(p => p !== mark)].join(':')
+    const start = (shell, env = {}) => {
+      fs.rmSync(envFile, { force: true })
+      return run({ hook_event_name: 'SessionStart', session_id: 's1', source: 'startup' }, { env: { PATH: fallback, CLAUDE_ENV_FILE: envFile, LOGIN_PATH_SHELL: path.join(bin, shell), ...env } })
+    }
+    const exported = () => fs.existsSync(envFile) ? sh(`. ${q(envFile)} && printf %s "$PATH"`) : null
+    return [
+      ['writes the login PATH into the env file of a session that started with the fallback PATH', () => quiet(start('login-shell')) && exported() === `/opt/my tools/bin:${mark}:/usr/bin`],
+      ['leaves a session alone whose PATH came from a login shell', () => quiet(start('login-shell', { PATH: `${mark}:${fallback}` })) && exported() === null],
+      ['tells Claude when the login shell gives no better PATH', () => {
+        const r = start('bare-shell')
+        return context(r).includes('fallback PATH') && exported() === null
+      }],
+      ['does nothing without an env file', () => quiet(start('login-shell', { CLAUDE_ENV_FILE: '' })) && exported() === null],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]
