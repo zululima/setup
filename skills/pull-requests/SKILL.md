@@ -69,6 +69,17 @@ GitHub.
   every build ships, such as a locale or an app name, is followed through each build variant and
   distribution channel the repository defines, such as staging and production or a store bundle and
   a direct download, and each must show it.
+- A PR on a site served in more than one language, and its staging link, are handed over only after
+  a drift report over the whole built site that compares every language version with the source one,
+  run again after each push that changes what a language version serves. The report lists each page
+  one locale builds and another lacks, each internal link to a path the build did not produce, each
+  menu, footer and social link one locale has and another lacks, and each visible text, `alt`,
+  `aria-label`, `title` and JSON-LD value still in the source language, text the content system
+  supplies, such as job titles, included. A difference the request settles is fixed before the
+  handover, and one it does not is asked. One the PR keeps on purpose, such as a title the content
+  system holds only in the source language, is named once in the reply, with what the report could
+  not check, so the user does not find it on staging. A subagent that does the work runs the same
+  report over the whole site and hands it back with its diff.
 - Never add `Co-Authored-By: Claude`, "Generated with Claude Code", or any Claude or Anthropic
   attribution to commits, PR bodies, or issues. The `attribution` setting also enforces this.
 - GitHub notifies the owner of any `@name` in a PR, an issue or a comment, a review the user pastes
