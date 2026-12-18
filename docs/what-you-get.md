@@ -153,6 +153,7 @@
   session the first time that happens, or holds a tool call once when the rule has to come before
   it. The files here: [`app-automation.md`](../on-demand/app-automation.md),
   [`background-runs.md`](../on-demand/background-runs.md),
+  [`connector-files.md`](../on-demand/connector-files.md),
   [`connectors.md`](../on-demand/connectors.md), [`data-checks.md`](../on-demand/data-checks.md),
   [`device-specs.md`](../on-demand/device-specs.md), [`forms.md`](../on-demand/forms.md),
   [`games.md`](../on-demand/games.md), [`in-place-edits.md`](../on-demand/in-place-edits.md),

@@ -661,9 +661,6 @@ apply to one repository belong in that repository's project memory.
   blocked or hands a step of it to the user, grep the project's memory directory for the task's
   words, such as upload, login or screenshot, and try each recipe it finds. A tool that has failed
   to connect twice is not tried a third time in that turn: look for another route.
-- A file a connector cannot open gets one retry of the same call, then is opened in Chrome as the
-  `chrome` skill says. When the file will be read again, ask the user for a copy in the project
-  instead.
 - A setup a session leaves on the user's machines, such as a tool installed to keep, a login
   service, a synced folder or a pulled model, is a background fact whatever folder the session
   started in. It goes into the file for background facts in the same turn, dated and with what is

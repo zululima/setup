@@ -259,6 +259,7 @@ mirrored=(
   on-demand/away-mode.md
   on-demand/background-runs.md
   on-demand/code-signing.md
+  on-demand/connector-files.md
   on-demand/connectors.md
   on-demand/cv-review.md
   on-demand/data-checks.md
