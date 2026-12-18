@@ -147,8 +147,12 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   and a second button that goes on here on the current model.
 - A session that a flag stopped cannot reply. The `UserPromptSubmit` hook
   `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first prompt sent to it after the block
-  with a notice that suggests picking Sonnet 5.5 in the model menu, and lets the next prompt
-  through. When the user shows another session such a block, by a screenshot of the card or in
+  with a notice, and lets the next prompt through. The notice suggests picking Sonnet 5.5 in the
+  model menu for a `cyber` or `cryptanalysis` flag: the move was tried on cyber flags, and
+  Anthropic's note on the cryptanalysis safeguards names no Sonnet model. For a flag of any other
+  category, such as `frontier_llm`, or of none, it calls the move untried and names, as the other
+  route, a new session whose first prompt says what the work is for. When the user shows another
+  session such a block, by a screenshot of the card or in
   words, that session offers in its next-step box to move
   the stopped one to Sonnet 5.5, and on yes calls `set_session_model` on it and sends it, with
   `send_message`, the task to go on from what it found. The stopped session's transcript holds the

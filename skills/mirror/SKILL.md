@@ -325,8 +325,8 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   `~/.claude/CLAUDE.md` on index lines.
 - The `UserPromptSubmit` hook `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first prompt
   sent to a session whose last reply a safeguards flag stopped, with a notice that suggests Sonnet
-  5.5, and lets the next prompt through. It backs the rule on safeguard flags in the `models`
-  skill.
+  5.5 for a cyber or cryptanalysis flag and a new session for another category, and lets the next
+  prompt through. It backs the rule on safeguard flags in the `models` skill.
 
 ## Identity and contents
 
