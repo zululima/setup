@@ -40,6 +40,9 @@
 - [`no-slow-binary-grep.sh`](../hooks/no-slow-binary-grep.sh): stops a search inside a large program
   file, such as Claude Code itself, that would run for minutes, and shows Claude a way that takes
   under a second.
+- [`zsh-colon-modifier.sh`](../hooks/zsh-colon-modifier.sh): stops a command that puts a colon right
+  after an unbraced variable, as in `$ref:src/app.php`, where the Bash tool runs zsh, which reads
+  the colon and the letter after it as a modifier, and shows the braced form.
 - [`no-git-checkout.sh`](../hooks/no-git-checkout.sh): stops Claude from using `git checkout`, which
   can overwrite files by mistake, and names the `git switch` or `git restore` command instead.
 - [`commit-message-width.sh`](../hooks/commit-message-width.sh): stops a commit whose message has a

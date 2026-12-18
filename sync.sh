@@ -238,6 +238,7 @@ mirrored=(
   hooks/stop-links-whole.sh
   hooks/stop-prose-lint.sh
   hooks/no-slow-binary-grep.sh
+  hooks/zsh-colon-modifier.sh
   hooks/own-hunks.sh
   hooks/own-edits-committed.sh
   hooks/push-only-when-locked.sh

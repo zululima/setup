@@ -2322,6 +2322,20 @@ esac`)
     ]
   }],
 
+  ['zsh-colon-modifier.sh', run => {
+    const call = (command, shell = '/bin/zsh') => run(bash(command), { env: { SHELL: shell } })
+    return [
+      ['refuses an unbraced variable before :c', () => refused(call('f=$(git show $t2:client/src/x.po)'))],
+      ['refuses it inside double quotes', () => refused(call('git show "$S:src/a.php" | head'))],
+      ['shows the braced form', () => call('git show $t2:client/src/x.po').err.includes('${t2}:client/src/x.po')],
+      ['lets a braced name through', () => quiet(call('git show ${t2}:client/src/x.po'))],
+      ['lets a colon before a slash, a digit or a variable through', () => quiet(call('PATH=$PATH:/usr/local/bin; echo $host:8080 $a:$b'))],
+      ['ignores single quotes, a backslash and heredoc bodies', () => quiet(call("echo '$x:c' \\$z:h && cat <<EOF\n$y:t\nEOF"))],
+      ['lets it through where the Bash tool runs bash', () => quiet(call('git show $t2:client/x', '/bin/bash'))],
+    ]
+  }],
+
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]
