@@ -418,7 +418,7 @@ while samples == 0 || written < samples {
       joules = Double(proc.energy &- before.energy) / 1e9
       cpu = seconds(proc.cpu &- before.cpu)
       gpu = Double(proc.gpu &- min(before.gpu, proc.gpu)) / 1e9
-      childGain[pid] = seconds(proc.child &- before.child)
+      childGain[pid] = seconds(proc.child &- min(before.child, proc.child))
     } else if proc.start > previousTicks {
       joules = Double(proc.energy) / 1e9
       cpu = seconds(proc.cpu)
