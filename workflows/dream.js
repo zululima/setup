@@ -423,7 +423,7 @@ let watching = false
 const PRE_USAGE = { ...USAGE, required: [...USAGE.required, 'utcOffset', 'machine', 'running', 'historyLines', 'weekLines', 'resetsRecord'], properties: { ...USAGE.properties, utcOffset: { type: 'string' }, machine: { type: 'string' }, running: { type: 'string', description: 'The line the marker command printed, or an empty string' }, historyLines: { type: 'array', items: { type: 'string' } }, weekLines: { type: 'array', items: { type: 'string' } }, resetsRecord: { type: 'string' } } }
 
 // The harness puts the prompt of the session that started the run above every agent's task as the user's request, and an agent once took a spawner's prompt about prompt files for its own job.
-const STEP = 'This task is one step of the dream run that the request relayed above started, itself or through a prompt file it names. The session that started the run carries out the rest of that request, such as reading, reporting on and moving prompt files, so do only the task below and return its result.'
+const STEP = 'This task is one step of the dream run that the request relayed above started, itself or through a prompt file it names. The session that started the run carries out the rest of that request, such as reading, reporting on and moving prompt files, so do only the task below and return its result. A hook can refuse a call once and ask for it again: the refused call did nothing, so make it again as the hook says before checking or returning anything.'
 let WORK_NOTE = ''
 const dreamAgent = (prompt, opts = {}) => {
   const run = agent(`${STEP}\n\n${prompt}${WORK_NOTE}`, { agentType: 'dream-worker', ...opts })
@@ -2447,6 +2447,9 @@ for (const [name, list] of [['add-open', addOpen], ['add-unchecked', addUnchecke
   for (let i = 0; i < list.length; i += PATCH_CHUNK) patchParts.push({ file: `${PATCH_DIR}/${name}-${patchParts.length + 1}.jsonl`, items: list.slice(i, i + PATCH_CHUNK) })
 }
 const HEREDOC = 'with a quoted heredoc, so the shell changes nothing in it'
+// jq empty passes an empty file, and a merge whose patch was never written once moved one over the backlog. Merging and recording script paths only move and add items, so a new backlog never holds fewer.
+const backlogHolds = (file, old) => `jq -e '[.open, .closed, .unchecked] | all(type == "array")' ${file} > /dev/null && { [ ! -e ${old} ] || [ "$(jq '[.open, .closed, .unchecked] | map(length) | add' ${file})" -ge "$(jq '[.open, .closed, .unchecked] | map(length) | add' ${old})" ]; }`
+const moveIfHolds = (file, old) => `move it over ${old} only when ${backlogHolds(file, old)} exits 0, and otherwise delete ${file}, leave ${old} as it is and say so`
 const PATCH_PROMPT = `Expand ~, then empty and create the folder ${PATCH_DIR}, create the empty files add-open-0.jsonl and add-unchecked-0.jsonl in it, and write two more files into it ${HEREDOC}:
 cat > ${PATCH_DIR}/patch.json <<'EOF'
 ${JSON.stringify(patch)}
@@ -2454,7 +2457,7 @@ EOF
 cat > ${PATCH_DIR}/merge.jq <<'EOF'
 ${MERGE_JQ}
 EOF
-Check patch.json with jq empty and return ok true when it parses.`
+Check both with jq -e .updated ${PATCH_DIR}/patch.json and test -s ${PATCH_DIR}/merge.jq, and return ok true only when both pass.`
 const partPrompt = (file, items) => `Write ${file} (expand ~) ${HEREDOC}, one JSON object per line, exactly as given:
 cat > ${file} <<'EOF'
 ${items.map(i => JSON.stringify(i)).join('\n')}
@@ -2473,9 +2476,9 @@ if (unwritten.length) log(`${unwritten.length} proposals could not be written to
 const patchReady = Boolean(startedPatch && startedPatch.ok)
 const MERGE_PROMPT = `Merge a dream run's changes into its backlog with jq. Expand ~ in every path.
 ${failedParts.length ? `0. Remove the parts that were written again a proposal at a time, so none is merged twice: rm -f ${failedParts.map(p => p.file).join(' ')}
-` : ''}1. Build the full patch: jq --slurpfile o <(cat ${PATCH_DIR}/add-open-*.jsonl 2>/dev/null | jq -s .) --slurpfile u <(cat ${PATCH_DIR}/add-unchecked-*.jsonl 2>/dev/null | jq -s .) '. + {addOpen: $o[0], addUnchecked: $u[0]}' ${PATCH_DIR}/patch.json > ${PATCH_DIR}/full.json
+` : ''}1. Build the full patch, and return ok false at once when this fails: test -s ${PATCH_DIR}/patch.json && test -s ${PATCH_DIR}/merge.jq && jq --slurpfile o <(cat ${PATCH_DIR}/add-open-*.jsonl 2>/dev/null | jq -s .) --slurpfile u <(cat ${PATCH_DIR}/add-unchecked-*.jsonl 2>/dev/null | jq -s .) '. + {addOpen: $o[0], addUnchecked: $u[0]}' ${PATCH_DIR}/patch.json > ${PATCH_DIR}/full.json
 2. ${backlogValid ? `Merge it: jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq ${BACKLOG_FILE} > ${backlogTarget}.tmp when ${BACKLOG_FILE} exists, else echo '{}' | jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq > ${backlogTarget}.tmp.` : `${BACKLOG_FILE} could not be read, so leave it alone: echo '{}' | jq --slurpfile p ${PATCH_DIR}/full.json -f ${PATCH_DIR}/merge.jq > ${backlogTarget}.tmp.`}
-3. Check ${backlogTarget}.tmp with jq empty, move it to ${backlogTarget}, and print the counts with jq '{open: (.open | length), closed: (.closed | length), unchecked: (.unchecked | length)}' ${backlogTarget}. Return ok true when the moved file parses.`
+3. ${backlogValid ? `Copy ${BACKLOG_FILE} to ${PATCH_DIR}/backlog-before.json when it exists, then ` : ''}${moveIfHolds(`${backlogTarget}.tmp`, backlogTarget)}, and print the counts with jq '{open: (.open | length), closed: (.closed | length), unchecked: (.unchecked | length)}' ${backlogTarget}. Return ok true only when the file was moved.`
 const savedBacklog = patchReady ? await dreamAgent(MERGE_PROMPT, { label: 'write backlog', phase: 'Report', model: 'haiku', effort: 'low', schema: OK }) : null
 const backlogSaved = Boolean(savedBacklog && savedBacklog.ok)
 if (!backlogSaved) log(noBacklogRoom ? `With ${noBacklogRoom}, writing ${backlogTarget} is left to the session that started the run` : `Could not write ${backlogTarget}, the patch stays in ${PATCH_DIR}`)
@@ -2485,7 +2488,7 @@ const UNWRITTEN_NOTE = noBacklogRoom
   : !backlogSaved
   ? ` This run could not write ${backlogTarget}: its changes wait in ${PATCH_DIR}. Say so in the reply, with that folder.`
   : unwritten.length
-  ? ` A hook refused writing ${unwritten.length} of this run's proposals to the backlog, so they are not in ${backlogTarget}: ${unwritten.map(u => `${u.key} (${u.title}) for .${u.list}`).join('; ')}. Add each now without its text in any command, since that text is what the hook refused: in the run's transcript folder, the Transcript dir the Workflow tool printed when it launched the run, find the agent whose .meta.json names its file (${unwritten.map(u => u.file).join(', ')}), take the line between <<'EOF' and EOF of that agent's first prompt with jq -r and awk into a file in ~/.claude/drafts/dream/, check that the line's key is the one above, and append it with jq --slurpfile to that list of ${backlogTarget}, then check with jq empty and move the result over the backlog. Say in the reply which proposals were added this way.`
+  ? ` A hook refused writing ${unwritten.length} of this run's proposals to the backlog, so they are not in ${backlogTarget}: ${unwritten.map(u => `${u.key} (${u.title}) for .${u.list}`).join('; ')}. Add each now without its text in any command, since that text is what the hook refused: in the run's transcript folder, the Transcript dir the Workflow tool printed when it launched the run, find the agent whose .meta.json names its file (${unwritten.map(u => u.file).join(', ')}), take the line between <<'EOF' and EOF of that agent's first prompt with jq -r and awk into a file in ~/.claude/drafts/dream/, check that the line's key is the one above, and append it with jq --slurpfile to that list of ${backlogTarget} into ${backlogTarget}.tmp, then ${moveIfHolds(`${backlogTarget}.tmp`, backlogTarget)}. Say in the reply which proposals were added this way.`
   : ''
 
 const IMPACT_ORDER = { high: 0, medium: 1, low: 2 }
@@ -2708,7 +2711,7 @@ ${JSON.stringify(weekLine)}
 EOF
 ` : ''}Then check with tail -n 1 that each file ends with exactly its line${READS_TRANSCRIPTS ? '' : `, the history file's with the pending list of ${carriedCount} transcripts that jq added to it`}. Then remove this run's marker when the file still holds it, with this one command:
 jq -e 'select(.machine == "${MACHINE}" and .started == "${STARTED}")' ${MARKER_FILE} >/dev/null 2>&1 && rm -f ${MARKER_FILE}; echo done
-${Object.keys(scriptFiles).length && backlogSaved ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, check that with jq empty and move it over ${backlogTarget}. ` : ''}Return ok true when all of it worked.`
+${Object.keys(scriptFiles).length && backlogSaved ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, then ${moveIfHolds(`${backlogTarget}.tmp`, backlogTarget)}. ` : ''}Return ok true when all of it worked.`
 const noRecordRoom = await cheapRoom(1)
 const saved = noRecordRoom ? null : await dreamAgent(RECORD_PROMPT, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
 const recorded = Boolean(saved && saved.ok)

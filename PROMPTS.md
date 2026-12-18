@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: pause while the Mac is in use
+## dream: never move an empty or smaller backlog over the old one
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** Quoted under [5f20bc4](https://github.com/zululima/setup/commit/5f20bc4cd84bdbc01a3de78a2d331d35c149ca3d).
+
+## local-dream: pause while the Mac is in use
+
+2026-12-18, commit [5f20bc4](https://github.com/zululima/setup/commit/5f20bc4cd84bdbc01a3de78a2d331d35c149ca3d), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > when im using the pc you should stop local dreaming since im doing

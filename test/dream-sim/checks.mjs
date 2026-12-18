@@ -375,6 +375,7 @@ const scenarios = [
     ['tells the session and the report that the changes wait in the patch folder', (st, r) => r.forTheSession.includes('This run could not write ~/.claude/dream/backlog.json: its changes wait in ~/.claude/dream/2026-10-14-patch') && block(st, 'Not written to the backlog').backlogWritten === false],
   ]],
   ['nothing refused', { ...wed, week: 30, sessions: 20 }, [
+    ['merges only a patch that was written and moves only a backlog that keeps its lists and items', st => { const p = st.prompts['write backlog'] || ''; return /jq -e \.updated ~\/\.claude\/dream\/2026-10-14-patch\/patch\.json/.test(st.prompts['backlog patch'] || '') && p.includes('test -s ~/.claude/dream/2026-10-14-patch/patch.json && test -s ~/.claude/dream/2026-10-14-patch/merge.jq && jq') && p.includes(`jq -e '[.open, .closed, .unchecked] | all(type == "array")' ~/.claude/dream/backlog.json.tmp`) && p.includes('-ge "$(jq') && p.includes('backlog-before.json') && !/jq empty/.test(p) }],
     ['writes no proposal again and adds no note', (st, r) => !st.started.some(s => /^backlog items add-\w+-\d+-\d+\.jsonl$/.test(s.label)) && !/A hook refused|could not write/.test(r.forTheSession) && JSON.stringify(block(st, 'Not written to the backlog')) === '{"backlogWritten":true,"proposals":[]}'],
   ]],
   ['battery', { ...wed, week: 30, sessions: 4, args: { only: ['battery'] } }, [

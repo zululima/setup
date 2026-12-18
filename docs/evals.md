@@ -13,7 +13,7 @@ node ~/Projects/setup/test/evals.mjs
 | --- | --- | --- |
 | [Hook tests](../test/hooks/checks.mjs) | every hook, fed the input Claude Code sends it | 550 of 556 pass |
 | [Sync tests](../test/sync/checks.mjs) | what `sync.sh` pulls and copies between two computers, against a throwaway remote | 35 of 35 pass |
-| [Dream simulation](../test/dream-sim/checks.mjs) | how `/dream` spends usage and when it stops | 276 of 276 pass |
+| [Dream simulation](../test/dream-sim/checks.mjs) | how `/dream` spends usage and when it stops | 277 of 277 pass |
 | [Usage mod tests](../mods/session-usage/hooks/register.test.ts) | the line under the prompt box | 24 of 24 pass |
 
 How often Claude kept rules from [`CLAUDE.md`](../CLAUDE.md) from 2026-12-10 to 2026-12-17, in 164 of my own sessions and the commits of the 5 repositories they worked in, counted by [`test/rules/adherence.mjs`](../test/rules/adherence.mjs):
