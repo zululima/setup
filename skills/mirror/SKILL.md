@@ -349,6 +349,12 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   outside single quotes and heredoc bodies, where the Bash tool runs zsh, and shows the braced form
   `${ref}:src`. It takes the place of a clause in the zsh rule of Running things in
   `~/.claude/CLAUDE.md`.
+- A `PreToolUse` hook, `~/.claude/hooks/dream-sim-gate.sh`, runs `test/dream-sim/checks.mjs` of the
+  checkout on a `dream.js` that a Workflow call starts by its path and refuses the run while a check
+  fails, and `sync.sh --commit` refuses a commit naming `workflows/dream.js` or a file of
+  `test/dream-sim/` while a check fails on `~/.claude/workflows/dream.js`. A run started by the name
+  dream, as the timers start it, passes unchecked. Both back the rule in Running things of
+  `~/.claude/CLAUDE.md` to run the verify command after meaningful edits.
 - The `PreToolUse` hook `~/.claude/hooks/no-github-posts.sh` refuses a GitHub post that no prompt
   asked for and gave every word of, apart from an approval with no comment. It backs the rule in
   `~/.claude/CLAUDE.md` that never posts on GitHub.
