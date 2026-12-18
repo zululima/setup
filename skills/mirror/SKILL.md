@@ -237,7 +237,9 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   job's file, and never for a session it started, after a rename too, unless the user set the title
   by hand. It refuses a rename to a title longer than the sidebar shows less 4 for the
   minutes, `floor((width - 112) / 7) - 4` characters and never under 16, from
-  `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user drags per machine.
+  `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user drags per machine, and
+  ends the descriptions of `set_session_title`, `start_session` and `hand_off_to_session` with that
+  number, read again after each compaction.
 - The mod switches a session's model and effort once the turn it is in ends, so that turn finishes
   on the model it started on. `/switch opus xhigh`, typed in any session even while it works, or
   Claude's `switch_model` tool, `mcp__usage__switch_model`, writes the request to
