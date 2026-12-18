@@ -6,6 +6,11 @@ import os from 'node:os'
 import path from 'node:path'
 
 const ROOT = new URL('../..', import.meta.url).pathname
+// The sandbox commits under the git identity configured outside it, read at run time so that no file of the checkout names it.
+const gitConfig = key => (spawnSync('git', ['config', '--global', ['user', key].join('.')], { encoding: 'utf8' }).stdout || '').trim()
+const [gitName, gitEmail] = [gitConfig('name'), gitConfig('email')]
+if (!gitName || !gitEmail) { console.error('Set a git user name and email with git config --global first: the sandbox commits under them.'); process.exit(1) }
+const ownWord = gitName.split(/\s+/)[0]
 const HOOKS = path.resolve(process.argv[2] || path.join(ROOT, 'hooks'))
 const USAGE_SH = path.join(ROOT, 'mods/session-usage/usage.sh')
 const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hook-checks-')))
@@ -23,7 +28,7 @@ const jsonl = (file, records) => write(file, records.map(r => JSON.stringify(r))
 const q = s => `'${s.replace(/'/g, `'\\''`)}'`
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
 fs.mkdirSync(ENV.TMPDIR, { recursive: true })
-write(path.join(home, '.gitconfig'), `[user]\n\tname = Test\n\temail = ${address('test')}\n[init]\n\tdefaultBranch = main\n[protocol "file"]\n\tallow = always\n[commit]\n\tgpgsign = false\n`)
+write(path.join(home, '.gitconfig'), `[user]\n\tname = ${gitName}\n\temail = ${gitEmail}\n[init]\n\tdefaultBranch = main\n[protocol "file"]\n\tallow = always\n[commit]\n\tgpgsign = false\n`)
 
 function sh(cmd, cwd = home) {
   const r = spawnSync('bash', ['-c', cmd], { cwd, env: ENV, encoding: 'utf8' })
@@ -1243,7 +1248,7 @@ const suites = [
   }],
 
   ['no-own-email-in-requests.sh', run => {
-    const own = address('test')
+    const own = gitEmail
     // The hook refuses an edit that names the setting or variable an address comes from, so these are put together too.
     const gitKey = ['user', 'email'].join('.')
     const envKey = ['CLAUDE', 'CODE', 'USER', 'EMAIL'].join('_')
@@ -1262,11 +1267,11 @@ const suites = [
       ['lets a mailto link in a page through', () => quiet(run(tool('Write', { file_path: path.join(home, 'x.html'), content: `<a href="mailto:${own}">mail</a>\n` })))],
       ['lets the address through where it reaches no website', () => quiet(run(bash(`git log --author=${own}`)))],
       ['lets another person\'s address through', () => quiet(run(bash(`curl -A "tool (${address('someone')})" https://api.example.org`)))],
-      ['refuses the git name in a User-Agent, written in a script too', () => refusedFor(run(bash('curl -s -A "test-plan/1.0" https://api.example.org')), 'a User-Agent')
-        && refusedFor(run(tool('Write', { file_path: path.join(home, 'x.py'), content: "headers = {'User-Agent': 'tool/1.0 (Test)'}\n" })), 'a User-Agent')],
-      ['refuses the git name in a From header', () => refusedFor(run(bash("curl -H 'From: Test' https://api.example.org")), 'a From header')],
-      ['lets the name through outside a header', () => quiet(run(bash(`curl -A "tool/1.0" -o ${path.join(home, 'test', 'out.json')} https://api.example.org/test`)))
-        && quiet(run(tool('Write', { file_path: path.join(home, 'x.txt'), content: 'From: Test\nTo: someone\n' })))],
+      ['refuses the git name in a User-Agent, written in a script too', () => refusedFor(run(bash(`curl -s -A "${ownWord.toLowerCase()}-plan/1.0" https://api.example.org`)), 'a User-Agent')
+        && refusedFor(run(tool('Write', { file_path: path.join(home, 'x.py'), content: `headers = {'User-Agent': 'tool/1.0 (${ownWord})'}\n` })), 'a User-Agent')],
+      ['refuses the git name in a From header', () => refusedFor(run(bash(`curl -H 'From: ${ownWord}' https://api.example.org`)), 'a From header')],
+      ['lets the name through outside a header', () => quiet(run(bash(`curl -A "tool/1.0" -o ${path.join(home, ownWord.toLowerCase(), 'out.json')} https://api.example.org/${ownWord.toLowerCase()}`)))
+        && quiet(run(tool('Write', { file_path: path.join(home, 'x.txt'), content: `From: ${ownWord}\nTo: someone\n` })))],
       ['takes names from own-names.txt', () => {
         const names = write(path.join(config, 'own-names.txt'), '# team\nExample Team\n')
         const r = refusedFor(run(bash('curl -A "tool/1.0 (Example Team)" https://api.example.org')), 'a User-Agent')
@@ -2050,7 +2055,7 @@ esac`)
     sh(`git init -q ${q(asks)} && git init -q ${q(plain)}`)
     write(path.join(asks, 'CONTRIBUTING.md'), 'Sign each commit off:\n\n    git commit --signoff\n')
     write(path.join(plain, '.github/workflows/ci.yml'), 'jobs:\n  test:\n    strategy: { matrix: { ShardCount: [1, 2] } }\n')
-    const own = `Signed-off-by: Test <${address('test')}>`
+    const own = `Signed-off-by: ${gitName} <${gitEmail}>`
     const commit = (text, command) => { write(message, text); return run(bash(command)) }
     return [
       ['refuses a commit with no sign-off where the contributing guide asks for one', () => {

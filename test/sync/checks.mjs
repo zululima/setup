@@ -8,6 +8,10 @@ import os from 'node:os'
 import path from 'node:path'
 
 const ROOT = new URL('../..', import.meta.url).pathname
+// The sandbox commits under the git identity configured outside it, read at run time so that no file of the checkout names it.
+const gitConfig = key => (spawnSync('git', ['config', '--global', ['user', key].join('.')], { encoding: 'utf8' }).stdout || '').trim()
+const [gitName, gitEmail] = [gitConfig('name'), gitConfig('email')]
+if (!gitName || !gitEmail) { console.error('Set a git user name and email with git config --global first: the sandbox commits under them.'); process.exit(1) }
 const SYNC = path.resolve(process.argv[2] || path.join(ROOT, 'sync.sh'))
 const FILE = 'CLAUDE.md'
 const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sync-checks-')))
@@ -23,9 +27,8 @@ function sh(cmd, cwd = home) {
   return r.stdout.trim()
 }
 
-// The identity is put together at run time, so the scan of sync.sh finds it in no file of the checkout.
 fs.mkdirSync(ENV.TMPDIR, { recursive: true })
-write(path.join(home, '.gitconfig'), `[user]\n\tname = ${['Qzvx', 'Wjkq'].join(' ')}\n\temail = ${['qzvx', ['wjkq', 'invalid'].join('.')].join('@')}\n[init]\n\tdefaultBranch = main\n[protocol "file"]\n\tallow = always\n[commit]\n\tgpgsign = false\n`)
+write(path.join(home, '.gitconfig'), `[user]\n\tname = ${gitName}\n\temail = ${gitEmail}\n[init]\n\tdefaultBranch = main\n[protocol "file"]\n\tallow = always\n[commit]\n\tgpgsign = false\n`)
 write(path.join(bin, 'gh'), '#!/bin/sh\nexit 0\n')
 fs.chmodSync(path.join(bin, 'gh'), 0o755)
 
