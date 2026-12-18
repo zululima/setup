@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add on-demand rule: connectors follow the app's current login
+## verify-gate: run verify on the Node that nvm picks for the tree
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+## Add on-demand rule: connectors follow the app's current login
+
+2026-12-18, commit [5c61d92](https://github.com/zululima/setup/commit/5c61d92de765dba350c82f245834da778ed03b65), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [pasted: an address]

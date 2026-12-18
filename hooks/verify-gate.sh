@@ -11,6 +11,14 @@
 # script, else `make verify` when the Makefile has a verify target. A tree with
 # none is left alone.
 #
+# The command runs on the Node that nvm picks in the tree: the version the
+# nearest .nvmrc names, else nvm's default. Claude Code's own PATH can list
+# every installed version oldest first. A version .nvmrc names that nvm has not
+# installed skips the run. So does a running container with a bind mount in the
+# tree, such as a local stack that is starting or that end-to-end tests read,
+# since the command's code generation rewrites files under it. Both skips tell
+# the user in a system message, and the next stop tries again.
+#
 # A pass is kept per fingerprint of HEAD, the diff against it, the untracked
 # files and the command, so an unchanged tree is not run again, also when
 # another session or Claude's own Bash run of the same command passed it. A
@@ -67,6 +75,35 @@ verify_cmd() {
   elif [ -f "$1/Makefile" ] && grep -qE '^verify:' "$1/Makefile"; then
     printf 'make verify'
   fi
+}
+
+# The bin directory of nvm's Node for the tree, empty without nvm. Fails when
+# the version wanted is not installed.
+node_bin() {
+  local nvm="${NVM_DIR:-$HOME/.nvm}/nvm.sh" want=default d=$1 node
+  [ -s "$nvm" ] || return 0
+  while :; do
+    [ -f "$d/.nvmrc" ] && { want=""; break; }
+    [ "$d" = / ] && break
+    d=$(dirname "$d")
+  done
+  node=$(cd "$1" && bash -c '. "$1" --no-use >/dev/null 2>&1 && nvm which $2' _ "$nvm" "$want" 2>/dev/null | tail -n 1)
+  case $node in
+    /*/node) printf '%s' "${node%/node}" ;;
+    *) [ "$want" = default ] || return 1 ;;
+  esac
+}
+
+# The first running container that bind-mounts a path in the tree.
+mounted_by() {
+  local ids name src
+  command -v docker >/dev/null 2>&1 && command -v perl >/dev/null 2>&1 || return 1
+  ids=$(perl -e 'alarm 10; exec @ARGV' docker ps -q 2>/dev/null) && [ -n "$ids" ] || return 1
+  perl -e 'alarm 10; exec @ARGV' docker inspect --format \
+    '{{$n := .Name}}{{range .Mounts}}{{if eq .Type "bind"}}{{$n}}{{"\t"}}{{.Source}}{{"\n"}}{{end}}{{end}}' \
+    $ids 2>/dev/null | while IFS=$'\t' read -r name src; do
+    case $src in "$1" | "$1"/*) printf '%s\n' "${name#/}"; break ;; esac
+  done | grep .
 }
 
 fingerprint() {
@@ -319,8 +356,16 @@ while IFS= read -r top; do
     note+="Verify gate: \`$cmd\` still fails in $top, and the turn ended without a change since. Log: $log"$'\n'
     rm -f "$last"; { [ -z "$lock" ] || rmdir "$lock" 2>/dev/null; }; continue
   fi
+  if ! bin=$(node_bin "$top"); then
+    note+="Verify gate: skipped \`$cmd\` in $top, since nvm has not installed the Node version its .nvmrc names."$'\n'
+    keep+="$top"$'\n'; { [ -z "$lock" ] || rmdir "$lock" 2>/dev/null; }; continue
+  fi
+  if by=$(mounted_by "$top"); then
+    note+="Verify gate: skipped \`$cmd\` in $top while the running container $by bind-mounts files there."$'\n'
+    keep+="$top"$'\n'; { [ -z "$lock" ] || rmdir "$lock" 2>/dev/null; }; continue
+  fi
 
-  (cd "$top" && bash -c "$cmd") >"$log" 2>&1 </dev/null
+  (cd "$top" && PATH="${bin:+$bin:}$PATH" bash -c "$cmd") >"$log" 2>&1 </dev/null
   code=$?
   fp=$(fingerprint "$top" "$cmd")
   { [ -z "$lock" ] || rmdir "$lock" 2>/dev/null; }

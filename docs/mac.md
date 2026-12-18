@@ -133,6 +133,17 @@ if [[ -n $CLAUDECODE ]]; then
 fi
 ```
 
+A session the Claude app starts right after it launches can get every nvm version on its PATH,
+oldest first, and nvm keeps the first one it finds. So the shell the app's Claude Code runs uses
+nvm's default, as a new terminal does, and a `claude` started in a terminal keeps that terminal's
+`nvm use`:
+
+```zsh
+if [[ $CLAUDE_CODE_ENTRYPOINT == claude-desktop ]] && (( $+functions[nvm] )); then
+  nvm use --silent default >/dev/null
+fi
+```
+
 A long run that `long_command_notify` lists, such as a project's end to end tests, ends with a macOS
 notification once it took a minute or more, unless Ctrl+C stopped it or the command posts its own.
 Every other command stays quiet. A click on the notification brings back the app the shell runs in.
