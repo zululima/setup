@@ -884,6 +884,7 @@
     "schedule": "name-only",
     "run": "name-only",
     "claude-approvals": "name-only",
+    "eval-builder": "name-only",
     "artifact-capabilities": "name-only",
     "artifact-design": "name-only",
     "artifact-diagramming": "name-only",
