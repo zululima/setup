@@ -1382,6 +1382,40 @@ esac`)
     ]
   }],
 
+  ['stop-prose-lint.sh', run => {
+    const stop = (last, extra = {}) => ({ session_id: 's1', stop_hook_active: false, last_assistant_message: last, ...extra })
+    const box = (recap, prompt = 'gm') => jsonl(path.join(home, 'prose-lint.jsonl'), [
+      { type: 'user', message: { content: [{ type: 'text', text: 'earlier' }] } },
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'w0', name: 'mcp__ccd_turn__wrap_up', input: { recap: 'Old \u2014 box.', ask: 'Done?' } }] } },
+      { type: 'user', message: { content: prompt } },
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'w1', name: 'mcp__ccd_turn__wrap_up', input: { recap, ask: 'Shall I push it?' } }] } },
+      { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'w1', content: 'ok' }] } },
+    ])
+    return [
+      ['sends back a company form and an en dash', () => {
+        const r = run(stop('Acme Works Oy pays 10\u201312 hours.'))
+        return refused(r) && r.err.includes('company form: Acme Works Oy') && r.err.includes('character:')
+      }],
+      ['sends back a Finnish yes word as the first word', () => refused(run(stop('Kyllä, luku laski.')))],
+      ['sends back a pointer to an earlier reply', () => {
+        const r = run(stop('Linkit ovat edellisessä vastauksessa, ja steps from my last reply still hold.'))
+        return refused(r) && r.err.includes('pointer:')
+      }],
+      ['checks the recap of this turn\'s box only', () => {
+        const r = run(stop('Done.', { transcript_path: box('Pushed \u2192 main.') }))
+        return refused(r) && r.err.includes('Pushed') && !r.err.includes('Old')
+      }],
+      ['lets a turn through whose box and reply are plain', () => quiet(run(stop('Done.', { transcript_path: box('Pushed to main.') })))],
+      ['skips code, quotes, block quotes, tables and business IDs', () => quiet(run(stop([
+        'Run `echo \u2014`.', '', '```bash', 'echo "\u2026"', '```', '', '> Kyllä \u2014 quoted', '', 'He wrote "Esimerkki Oy \u2018x\u2019".',
+        '', '| Name | Form |', '| --- | --- |', '| Esimerkki Oy | Oy |', '', 'Esimerkki Media Oy, 1234567-8.',
+        '', '```text', 'Acme Works Oy', '```',
+      ].join('\n'))))],
+      ['checks the characters inside a text block', () => refused(run(stop('Paste:\n\n```text\nGo \u2192 Settings\n```')))],
+      ['lets the second stop of a turn through', () => quiet(run(stop('Kyllä \u2014 Acme Works Oy.', { stop_hook_active: true })))],
+    ]
+  }],
+
   ['stop-unreachable-claim.sh', run => {
     const t = path.join(home, 'unreachable.jsonl')
     const browser = { type: 'attachment', attachment: { type: 'deferred_tools', names: ['mcp__claude-in-chrome__navigate'] } }
