@@ -1,6 +1,6 @@
 ---
 name: mirror
-description: How the public mirror of ~/.claude in ~/Projects/setup works: sync.sh, commits and mirrors. Load at a prompt that says mirror or dotclaude, before changing CLAUDE.md, settings.json, a hook, skill, mod, workflow, command or agent under ~/.claude or anything in ~/Projects/setup, and on a new machine.
+description: How the public mirror of ~/.claude in ~/Projects/setup works: sync.sh, commits and mirrors. Load at a prompt that says mirror or dotclaude, before changing CLAUDE.md, settings.json, a rule file, on-demand file, hook, skill, mod, workflow, command or agent under ~/.claude or anything in ~/Projects/setup, and on a new machine.
 ---
 
 # Public configuration repository

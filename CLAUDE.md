@@ -645,9 +645,10 @@ apply to one repository belong in that repository's project memory.
 
 ## Public configuration repository
 
-- The parts of `~/.claude` that help other people learn this workflow are mirrored in a public git
-  repository, the setup repository, checked out at `~/Projects/setup`, and the `mirror` skill says
-  how.
+- Every setup file under `~/.claude`, `rules/` and `on-demand/` included, is published in the public
+  setup repository, checked out at `~/Projects/setup`, less what the `mirror` skill keeps private.
+  An edit of one is committed and pushed with `sync.sh --commit` in the turn that makes it, as that
+  skill says.
 
 ## Memory hygiene
 
