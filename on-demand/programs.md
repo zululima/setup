@@ -58,4 +58,6 @@ are in `~/.claude/about-me/programs.md`, a private file.
   writes for the user to keep, such as a service, a command-line tool, a helper on a device or a
   script a project's docs tell people to run, is written in Rust or another compiled, statically
   typed language, and a step that only runs other tools may be shell; one-liners and commands a
-  session runs once are no such program.
+  session runs once are no such program. Any other script file left for the user to run, on this
+  machine or on another from a USB stick, is shell, never Python: "never give me python scripts when
+  doing thing on shell. give me shell script" [2026-10-12].
