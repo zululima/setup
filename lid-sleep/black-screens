@@ -1,0 +1,3 @@
+# Displays that lid-sleep.sh keeps black while the lid is shut: one vendor:model per line, as
+# ~/bin/display-black lists them, then the display's name.
+30ae:61af LEN P27h-10

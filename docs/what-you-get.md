@@ -328,9 +328,13 @@
   every 60 seconds: with the lid shut and no external display it turns the display off, and while
   `work-awake.sh` holds the display on for a working session, or my hotspot watcher runs, it dims
   the display within 2 seconds of the lid shutting and brings the brightness back as the lid opens.
-  While dimmed it removes the presence marker, so Claude's pushes reach the phone. It runs
-  `~/bin/display-brightness`, a helper outside this repository, and logs to
-  `~/Library/Logs/lid-sleep.log`. Mac only, with no installer yet.
+  While dimmed it removes the presence marker, so Claude's pushes reach the phone. A screen listed
+  in [`black-screens`](../lid-sleep/black-screens) shows nothing with the lid shut, for a desk where
+  you open the lid to work: with no session working the displays go to sleep, and while one works
+  [`display-black`](../lid-sleep/display-black.swift) sets that screen's gamma to zero, so it is
+  black but the Mac stays unlocked, until the lid opens. It runs `~/bin/display-brightness`, a
+  helper outside this repository, and logs to `~/Library/Logs/lid-sleep.log`. Mac only, with no
+  installer yet.
 - [`overload`](../overload/install.sh): a menu bar app for the Mac. One item shows the battery: the
   percentage over a bar as full as it, yellow at 20% and red at 10%. The other stays hidden until
   something needs a look, then shows one symbol for the first that applies: the CPU, memory

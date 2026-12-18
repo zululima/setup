@@ -325,6 +325,8 @@ mirrored=(
   presence/lock-listener.swift
   presence/lock-listener-kde.sh
   lid-sleep/lid-sleep.sh
+  lid-sleep/display-black.swift
+  lid-sleep/black-screens
   energy/install.sh
   energy/energy-sampler.swift
   energy/report.py
