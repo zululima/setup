@@ -523,4 +523,5 @@ GitHub.
   local keys alike, and its root holds only `README.md`, the licences and `.github/`, which GitHub
   reads only from there. Each path and command in the README names the files under `src/` and is run
   as written before the push. A private repository, and a customer's or an employer's, keeps the
-  layout its tool or team uses.
+  layout its tool or team uses. A fork the user keeps as a project of their own, rather than for
+  pull requests to its parent, is such a repository of their own, in this bullet and those above.

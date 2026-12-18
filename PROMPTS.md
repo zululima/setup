@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Hold a fork kept as an own project to the repository layout
+
+2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**54.**
+> [an ask about a typed install line left out] wtffffff this is a
+> fork and on top of that doesnt follow my github repo conventions.
+> [questions about a disc and the session's model left out]
+
 ## Add infra as code term, recent pace in estimates
 
-2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-18, commit [eb6236b](https://github.com/zululima/setup/commit/eb6236b348820afce857edccd8f9ab9e1cd57161), model claude-opus-5-5, effort xhigh.
 
 **1.** [an ask about a work offer left out]
 
