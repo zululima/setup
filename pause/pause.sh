@@ -2,10 +2,9 @@
 
 # Frees the CPU and memory at once, as when a call starts while work runs, and
 # puts it all back after. Run as pause, it freezes build and test processes with
-# their children, pauses every running Docker container, stops the local review
-# runs and holds new ones off, which unloads their model, and unloads any other
-# model Ollama holds. Run as resume, it undoes what the pauses since the last
-# resume did and nothing else. Claude sessions, the apps on screen and the
+# their children, pauses every running Docker container and unloads every model
+# Ollama holds. Run as resume, it undoes what the pauses since the last resume
+# did and nothing else. Claude sessions, the apps on screen and the
 # system are left alone. Command names listed one per line in more-names beside
 # this script, which stays local, are frozen too. install.sh puts both names on
 # the PATH.
@@ -16,8 +15,6 @@ set -u
 PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 state="$HOME/.claude/state/pause"
 file="$state/$(hostname -s)"
-review="$HOME/.claude/skills/local-review/local-review.sh"
-runs="$HOME/.claude/state/local-review/runs"
 tools='vite|webpack|tsc|jest|vitest|playwright|eslint|next|nuxt|esbuild|rollup|npm-run-all|run-p|run-s|xcodebuild|XCBBuildService|swift-build|swift-frontend|swift-driver|swiftc|clang|ld|cargo|rustc|gradle|gradlew|ffmpeg|yt-dlp|whisper|whisper-cli|composer|phpunit|pytest'
 managers='npm|pnpm|yarn|bun'
 runners='node|bun|deno|python[0-9.]*|php|ruby|java|sh|bash|zsh'
@@ -27,14 +24,6 @@ more="$HOME/.claude/pause/more-names"
 started() { ps -o lstart= -p "$1" 2> /dev/null | tr -s ' ' | sed 's/^ //; s/ $//'; }
 
 reverse() { tail -r "$1" 2> /dev/null || tac "$1"; }
-
-busy_review_repos() {
-  local d pid
-  for d in "$runs"/*/; do
-    pid="$(jq -r '.pid // empty' "$d/status.json" 2> /dev/null)"
-    [ -n "$pid" ] && kill -0 "$pid" 2> /dev/null && jq -r '.repo // empty' "$d/status.json"
-  done
-}
 
 # Processes of this user that run one of the tools, as the program or as the
 # script a runner such as node runs, and all their children, parents first,
@@ -101,20 +90,6 @@ do_pause() {
     done
   fi
 
-  if [ -f "$review" ]; then
-    if [ ! -e "$HOME/.claude/state/local-review/off" ]; then
-      bash "$review" off > /dev/null && echo "review-on" >> "$file"
-    fi
-    busy_review_repos | while IFS= read -r repo; do
-      echo "review $repo" >> "$file"
-      echo "stopped local review in $repo"
-    done
-    for _ in 1 2 3 4 5; do
-      [ -n "$(busy_review_repos)" ] || break
-      (cd / && bash "$review" stop > /dev/null)
-    done
-  fi
-
   if command -v ollama > /dev/null && curl -s -m 2 http://127.0.0.1:11434/api/version > /dev/null; then
     for m in $(curl -s -m 5 http://127.0.0.1:11434/api/ps | jq -r '.models[]?.name'); do
       ollama stop "$m" > /dev/null 2>&1 && echo "unloaded model $m"
@@ -140,11 +115,6 @@ do_resume() {
     [ "$(started "$a")" = "$b" ] && kill -CONT "$a" 2> /dev/null &&
       echo "resumed $a $(basename "$(ps -o comm= -p "$a")")"
   done
-
-  grep -qx review-on "$file" && bash "$review" on > /dev/null && echo "local reviews on"
-  while read -r kind a; do
-    [ "$kind" = review ] && [ -d "$a" ] && bash "$review" start "$a" | tail -n 1
-  done < "$file"
 
   rm -f "$file"
 }

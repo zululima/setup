@@ -445,11 +445,11 @@
   ```
 - [`pause`](../pause/pause.sh): two terminal commands for when the CPU or memory runs out all at
   once, such as when a call starts while builds, containers and a local model run. `pause` freezes
-  build and test processes with their children, pauses every running Docker container, stops the
-  local review runs, holds new ones off and unloads every model Ollama holds, then prints the free
-  memory and what is still busy. `resume` undoes only what the pauses since the last resume did. A
-  frozen test may time out once it runs again. The `overload` menu runs both too. Command names
-  listed one per line in [`~/.claude/pause/more-names`](../pause/more-names) are frozen too.
+  build and test processes with their children, pauses every running Docker container and unloads
+  every model Ollama holds, then prints the free memory and what is still busy. `resume` undoes only
+  what the pauses since the last resume did. A frozen test may time out once it runs again. The
+  `overload` menu runs both too. Command names listed one per line in
+  [`~/.claude/pause/more-names`](../pause/more-names) are frozen too.
   [`install.sh`](../pause/install.sh) links both names into `~/.local/bin`:
   ```zsh
   ~/.claude/pause/install.sh
@@ -610,16 +610,6 @@
   whenever you touch the keyboard or trackpad, going on once you have left them alone for 10
   minutes. What it finds are claims for a dream run to check, up to 12 a run, since a small model
   gets many wrong. It does nothing until you install Ollama and pull `gpt-oss:20b`.
-- [`skills/local-review`](../skills/local-review/SKILL.md): a model running on your own computer in
-  Ollama reviews your branch in the background while you review it yourself, so it costs none of
-  your Claude plan and the code stays on your machine. It reads every changed file once from each of
-  six viewpoints, from correctness and security to how the file fits the rest of the pull request,
-  and stops after the last one. [`local-review-start.sh`](../hooks/local-review-start.sh) starts it
-  when Claude opens or pushes a pull request or checks one out to review it, and when Claude hands
-  that pull request over it waits for the run in the background and then checks what the model
-  found, without asking you. Claude keeps only the findings the code shows, since a small model gets
-  many wrong. It does nothing until you install Ollama and pull `gpt-oss:20b`, which needs about 15
-  GB of free memory.
 - [`skills/recall`](../skills/recall/SKILL.md): one search over what your earlier Claude Code
   sessions said, your memory notes and your meeting notes, by keywords, by meaning and by regex, so
   Claude looks there before it asks you something it was told before. The index stays on your

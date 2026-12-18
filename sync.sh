@@ -254,7 +254,6 @@ mirrored=(
   hooks/work-awake.sh
   hooks/login-path.sh
   hooks/usage-waiting.sh
-  hooks/local-review-start.sh
   hooks/sync-conflicts.sh
   hooks/delete-sync-conflict.sh
   hooks/prompt-inbox.sh
@@ -412,8 +411,6 @@ mirrored=(
   skills/local-dream/SKILL.md
   skills/local-dream/local-dream.sh
   skills/local-dream/no-internet.sb
-  skills/local-review/SKILL.md
-  skills/local-review/local-review.sh
   skills/recall/SKILL.md
   skills/recall/recall.py
   skills/recall/sources.txt

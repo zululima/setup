@@ -868,11 +868,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.claude/hooks/local-review-start.sh\"",
-            "timeout": 30
-          },
-          {
-            "type": "command",
             "command": "\"$HOME/.claude/hooks/comment-density.sh\"",
             "timeout": 30
           }
@@ -1056,7 +1051,6 @@
       "systemctl *",
       "ollama *",
       "python3 ~/.claude/skills/recall/recall.py *",
-      "~/.claude/skills/local-review/local-review.sh *",
       "~/.claude/skills/local-dream/local-dream.sh *"
     ],
     "network": {

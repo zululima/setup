@@ -2520,47 +2520,6 @@ esac`)
     ]
   }],
 
-  ['local-review-start.sh', run => {
-    const repo = path.join(home, 'review/repo'), fake = path.join(home, 'fake-review'), calls = path.join(home, 'review-calls')
-    const tool = (file, body) => fs.chmodSync(write(file, `#!/bin/sh\n${body}\n`), 0o755)
-    tool(path.join(config, 'skills/local-review/local-review.sh'), `printf '%s\\n' "$*" >> ${q(calls)}\necho "\${FAKE_REVIEW-started: on feature at 1a2b3c4}"\nexit "\${FAKE_REVIEW_EXIT:-0}"`)
-    tool(path.join(fake, 'gh'), 'echo "${FAKE_PR_STATE-OPEN}"')
-    sh(`git init -q ${q(repo)} && git -C ${q(repo)} commit -q --allow-empty -m one && git -C ${q(repo)} switch -q -c feature`)
-    // What the hook says after the command, and the folder it started a review for, if any.
-    const after = (command, env = {}, cwd = repo) => {
-      fs.rmSync(calls, { force: true })
-      const r = run({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command }, cwd, session_id: 's1' },
-        { env: { PATH: `${fake}:${process.env.PATH}`, GIT_CEILING_DIRECTORIES: home, ...env } })
-      const started = fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().replace(/^start --auto /, '') : ''
-      return { ...r, started, said: context(r) }
-    }
-    const silent = r => quiet(r) && r.started === ''
-    return [
-      ['starts a review after a push and hands over the question', () => {
-        const r = after('git push -u origin feature')
-        return r.started === repo && r.said.startsWith('A local review on feature at 1a2b3c4:')
-          && r.said.includes('asks in the next-step box whether to stop it')
-      }],
-      ['starts one after gh pr create and gh pr checkout', () => after('gh pr create --draft --fill').started === repo && after('gh pr checkout 12').started === repo],
-      ['takes the repository from git -C', () => after(`git -C ${repo} push`, {}, home).started === repo],
-      ['expands ~ in that folder', () => after('git -C ~/review/repo push', {}, home).started === repo],
-      ['takes it from the first cd', () => after('cd review/repo && git push', {}, home).started === repo],
-      ['starts one after a switch onto a branch with an open pull request', () => after('git switch feature').started === repo],
-      ['starts none after a switch onto a branch without one', () => silent(after('git switch feature', { FAKE_PR_STATE: '' })) && silent(after('git switch feature', { FAKE_PR_STATE: 'MERGED' }))],
-      ['says nothing when local-review skips the branch', () => {
-        const r = after('git push', { FAKE_REVIEW: 'skipped: the default branch' })
-        return quiet(r) && r.started === repo
-      }],
-      ['says nothing when local-review fails', () => quiet(after('git push', { FAKE_REVIEW_EXIT: '1' }))],
-      ['starts none outside a repository', () => silent(after('git push', {}, path.join(home, 'review')))],
-      ['starts none after another command', () => silent(after('git status && git log -1'))],
-      ['starts none after a switch that leaves no branch checked out', () => {
-        sh(`git -C ${q(repo)} switch -q --detach`)
-        return silent(after('git switch --detach feature'))
-      }],
-    ]
-  }],
-
   ['chrome-tabs-lost.sh', run => {
     const fake = path.join(home, 'fake-chrome-ps')
     const tool = (name, body) => fs.chmodSync(write(path.join(fake, name), `#!/bin/sh\n${body}\n`), 0o755)
