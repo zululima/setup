@@ -104,10 +104,6 @@
     "claude-opus-5": {
       "autoCompactWindow": "auto"
     },
-    "claude-fable-5-2": {
-      "effortLevel": "high",
-      "autoCompactWindow": "auto"
-    },
     "claude-opus-5-5": {
       "effortLevel": "xhigh",
       "autoCompactWindow": "auto"
@@ -119,8 +115,8 @@
       "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {
-      "effortLevel": "high",
-      "autoCompactWindow": "auto"
+      "autoCompactWindow": "auto",
+      "effortLevel": "high"
     },
     "claude-sonnet-5": {
       "autoCompactWindow": "auto"
@@ -557,6 +553,26 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/zsh-colon-modifier.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "^Workflow$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/dream-sim-gate.sh\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
         "matcher": "^PushNotification$",
         "hooks": [
           {
@@ -665,6 +681,16 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "^(Bash|Read|Grep)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/safeguard-step-ask.sh\"",
             "timeout": 10
           }
         ]
@@ -915,6 +941,29 @@
           }
         ]
       }
+    ],
+    "PermissionDenied": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/run-allowed-bare.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/run-allowed-bare.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "claudeMdExcludes": [
@@ -989,12 +1038,12 @@
     "schedule": "name-only",
     "run": "name-only",
     "claude-approvals": "name-only",
-    "eval-builder": "name-only",
     "artifact-capabilities": "name-only",
     "artifact-design": "name-only",
     "artifact-diagramming": "name-only",
     "share": "name-only",
-    "steal": "name-only"
+    "steal": "name-only",
+    "eval-builder": "name-only"
   },
   "includeGitInstructions": false,
   "sandbox": {
