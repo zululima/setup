@@ -747,29 +747,41 @@ const suites = [
     const t = path.join(home, 'feedback.jsonl')
     const box = actions => uses('mcp__ccd_turn__wrap_up', { recap: 'r', ask: 'Commit it?', actions })
     const stop = last => ({ hook_event_name: 'Stop', transcript_path: t, stop_hook_active: false, ...(last === undefined ? {} : { last_assistant_message: last }) })
-    const feedback = 'Fixed it.\n\n**Prompt feedback**\nIt was fine.'
+    const feedback = 'Fixed it.\n\nYour prompt was fine.'
     const notification = { type: 'user', origin: { kind: 'task-notification' }, message: { role: 'user', content: 'done' } }
     return [
-      ['sends back a turn whose last message has no Prompt feedback', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return refused(run(stop('Fixed it.'))) }],
-      ['lets the turn end once its last message has the section', () => { jsonl(t, [human('fix the bug'), says(feedback)]); return quiet(run(stop(feedback))) }],
-      ['sends it back when the section came before the box and a stub after it', () => {
+      ['sends back a turn whose last message ends with no feedback on the prompt', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return refused(run(stop('Fixed it.'))) }],
+      ['lets the turn end once its last message ends with feedback on the prompt', () => { jsonl(t, [human('fix the bug'), says(feedback)]); return quiet(run(stop(feedback))) }],
+      ['takes feedback in Finnish', () => { const last = 'Korjattu.\n\nKehote oli selkeä.'; jsonl(t, [human('korjaa bugi'), says(last)]); return quiet(run(stop(last))) }],
+      ['takes feedback whose only sign is the rewritten prompt', () => { const last = 'Turned it off.\n\n"Melee" could mean either machine. I picked this one.\n\nRewritten: "turn off melee music on the desktop"\n\nArchive this session?'; jsonl(t, [human('turn off melee music'), says(last)]); return quiet(run(stop(last))) }],
+      ['takes Finnish feedback whose only sign is the rewrite', () => { const last = 'Korjattu.\n\nKirjoitettuna uudelleen: "korjaa kirjautumisen bugi"'; jsonl(t, [human('korjaa bugi'), says(last)]); return quiet(run(stop(last))) }],
+      ['takes feedback before a closing question', () => { const last = 'Fixed it.\n\nYour prompt was fine.\n\nShall I commit it?'; jsonl(t, [human('fix the bug'), says(last)]); return quiet(run(stop(last))) }],
+      ['sends back a turn that names the prompt only far above its end', () => {
+        const last = 'Your prompt was fine.\n\nFixed it.\n\nThe tests pass.\n\nThe build is green.'
+        jsonl(t, [human('fix the bug'), says(last)]); return refused(run(stop(last)))
+      }],
+      ['sends back a turn that names the prompt only inside a code block', () => {
+        const last = 'Fixed it.\n\n```text\nthe prompt for the other machine\n```'
+        jsonl(t, [human('fix the bug'), says(last)]); return refused(run(stop(last)))
+      }],
+      ['sends it back when the feedback came before the box and a stub after it', () => {
         jsonl(t, [human('fix the bug'), says(feedback), box([]), toolResult('Shown in the next-step box.'), says('The full answer is above.')])
         return refused(run(stop('The full answer is above.')))
       }],
       ['sends back a turn that wrote nothing after the box', () => { jsonl(t, [human('fix the bug'), says(feedback), box([])]); return refused(run(stop(''))) }],
       ['reads the transcript when the input has no last message', () => { jsonl(t, [human('fix the bug'), says(feedback)]); return quiet(run(stop())) }],
-      ['still sends back a transcript turn without the section', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return refused(run(stop())) }],
+      ['still sends back a transcript turn without the feedback', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return refused(run(stop())) }],
       ['lets the second stop of a turn through', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return quiet(run({ ...stop('Fixed it.'), stop_hook_active: true })) }],
       ['sends back feedback that owns a mistake and then faults the correction', () => {
-        const last = "Fixed it.\n\n**Prompt feedback**\nThe mistake was mine. Your prompt didn't say which pane, and naming it would have saved that."
+        const last = "Fixed it.\n\nThe mistake was mine. Your prompt didn't say which pane, and naming it would have saved that."
         jsonl(t, [human('again with the sidepane'), says(last)]); return refused(run(stop(last)))
       }],
       ['lets feedback through that owns a mistake and says what changed', () => {
-        const last = 'Fixed it.\n\n**Prompt feedback**\nThe mistake was mine, and the rule now has a session check the pane first.'
+        const last = 'Fixed it.\n\nThe mistake was mine, and the rule now has a session check the pane first. Your prompt was fine.'
         jsonl(t, [human('again with the sidepane'), says(last)]); return quiet(run(stop(last)))
       }],
       ['lets feedback through that says what Claude did not say', () => {
-        const last = "Fixed it.\n\n**Prompt feedback**\nThe fault was mine: I approved and didn't say so first."
+        const last = "Fixed it.\n\nThe fault was mine: I approved and didn't say so first. Your prompt was fine."
         jsonl(t, [human('why no comment'), says(last)]); return quiet(run(stop(last)))
       }],
       ['lets a turn through that a reply button opened', () => {

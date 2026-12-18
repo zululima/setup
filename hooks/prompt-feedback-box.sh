@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 
-# Claude Code hook for the Prompt feedback section, run when a turn ends and
-# on every prompt. In a turn a typed prompt opened, it sends the turn back
-# once while the turn's last message has no Prompt feedback heading, so the
-# section ends the closing reply, which in the desktop app comes right after
-# the next-step box. On a prompt that repeats a reply button of the last box,
-# it tells Claude that it wrote those words itself, so the section is left out.
+# Claude Code hook for the feedback on the prompt, a few plain lines with no
+# heading that end each reply, run when a turn ends and on every prompt. In a
+# turn a typed prompt opened, it sends the turn back once while none of the
+# last three paragraphs of the turn's last message, code blocks left out, says
+# prompt or kehote, so the feedback ends the closing reply, which in the
+# desktop app comes right after the next-step box. On a prompt that repeats a
+# reply button of the last box, it tells Claude that it wrote those words
+# itself, so the feedback is left out.
 # The turn is read from the transcript, whose format Claude Code does not
 # document, so a change there makes this hook quietly pass. The last message
 # comes from last_assistant_message, since Claude Code writes the transcript
 # from a queue and may not have written that message yet; only when the input
 # lacks the field is the turn's last text read from the transcript.
 #
-# When the section says the fault was Claude's and then that the prompt did not
-# say something, or that saying it would have saved a step, it sends the turn
-# back once too, since that blames a correction for Claude's own mistake. Both
-# phrase lists are a heuristic.
+# When those paragraphs say the fault was Claude's and then that the prompt did
+# not say something, or that saying it would have saved a step, it sends the
+# turn back once too, since that blames a correction for Claude's own mistake.
+# These word lists are a heuristic.
 #
 # A prompt counts as typed unless it opens with the prompt spawner's fixed
 # first words, or it is at most five words and follows a closing message whose
@@ -43,7 +45,7 @@ if [ "$event" = UserPromptSubmit ]; then
     | any(.input.actions[]? | .label, .message | strings; trimmed == ($prompt | bare))
   ' >/dev/null 2>&1; then
     jq -n '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext:
-      "This prompt repeats a reply button of your last next-step box, words you wrote, so leave the Prompt feedback section out."}}'
+      "This prompt repeats a reply button of your last next-step box, words you wrote, so leave the feedback on the prompt out."}}'
     exit 0
   fi
   jq -Rn -e --arg prompt "$prompt" '
@@ -55,7 +57,7 @@ if [ "$event" = UserPromptSubmit ]; then
          | .isApiErrorMessage == true or (.message.content | text | test("\\?\\W*$")))
   ' "$transcript" >/dev/null 2>&1 || exit 0
   jq -n '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext:
-    "This prompt is at most five words after a reply that ended with a question, so it is likely a reply button the app drew from that question, words you wrote, whatever their case. If it answers that question, leave the Prompt feedback section out; a correction or a new ask still gets it."}}'
+    "This prompt is at most five words after a reply that ended with a question, so it is likely a reply button the app drew from that question, words you wrote, whatever their case. If it answers that question, leave the feedback on the prompt out; a correction or a new ask still gets it."}}'
   exit 0
 fi
 
@@ -64,21 +66,24 @@ fi
 last="$(printf '%s' "$input" | jq -c 'if has("last_assistant_message") then .last_assistant_message // "" else null end' 2>/dev/null)"
 [ -n "$last" ] || exit 0
 
-if printf '%s' "$last" | jq -e '
-  strings | select(test("prompt feedback"; "i")) | sub("^[\\s\\S]*prompt feedback"; ""; "i")
+ending='gsub("```[\\s\\S]*?```"; "") | [splits("\n\\s*\n") | select(test("\\S"))] | .[-3:] | join("\n\n")'
+about='test("\\bprompt|kehot|rewrit|uudelleen ?kirjoit|kirjoitettuna uudelleen"; "i")'
+if printf '%s' "$last" | jq -e "
+  strings | $ending | select($about)"'
   | test("(fault|mistake|misread(ing)?) was mine|my (fault|mistake|misread(ing)?)"; "i")
     and test("\\b(prompt|ask|question|message|it|you) (didn.t|did not) (say|name)|would have saved"; "i")
 ' >/dev/null 2>&1; then
-  echo "This Prompt feedback says the fault was yours, then that the prompt left something \
+  echo "This feedback on the prompt says the fault was yours, then that the prompt left something \
 out. The feedback never blames a prompt for what it or an earlier prompt gave, and a correction \
 names what you got wrong, so check the prompt and the session's earlier prompts for what you \
 called missing. Drop each remark on something they gave, with the rewrite built on it, and say \
 what the session changed to make the mistake rarer, with the commit, or that it changed nothing \
-and why. Write the section again as the turn's last message, without calling wrap_up again." >&2
+and why. Write the feedback again as plain lines with no heading at the end of the turn's last \
+message, without calling wrap_up again." >&2
   exit 2
 fi
 
-jq -Rn -e --arg box "$box" --argjson last "$last" '
+jq -Rn -e --arg box "$box" --argjson last "$last" "def ending: $ending;"'
   def text: if type == "string" then . else [.[]? | select(.type == "text") | .text] | join("\n") end;
   def trimmed: gsub("^\\s+|\\s+$"; "");
   def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | trimmed;
@@ -98,11 +103,12 @@ jq -Rn -e --arg box "$box" --argjson last "$last" '
          | not)
     and ($last // ([$lines[$turn:][] | select(.type == "assistant") | .message.content[]?
                     | select(.type == "text") | .text] | last // "")
-         | test("prompt feedback"; "i") | not)
+         | ending | '"$about"' | not)
 ' "$transcript" >/dev/null 2>&1 || exit 0
 
-echo "This turn answered a typed prompt and its last message has no Prompt feedback section. \
-Write the section now as the turn's last message, without calling wrap_up again. When the \
+echo "This turn answered a typed prompt and the end of its last message says nothing about that \
+prompt. Write a few plain lines of feedback on it now, with no heading or label, at the end of the \
+turn's last message, before any closing question, without calling wrap_up again. When the \
 closing reply after the next-step box only pointed back to text above it, or left out the \
 answer or the steps still to do, put those in that message first." >&2
 exit 2

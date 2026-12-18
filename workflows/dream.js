@@ -1568,15 +1568,15 @@ const tasks = []
 
 if (only.includes('transcripts')) {
   batches.forEach((batch, i) => tasks.push(transcriptTask(batch, `transcripts ${i + 1}/${batches.length}`, 'transcripts', 1, batch.some(s => Date.parse(s.from) < Date.parse(scout.since)) ? `${WINDOW} ${CARRIED}` : WINDOW)))
-  // The Prompt feedback sections and the prompts span every transcript, so one agent reads them instead of each reader of a batch.
+  // The feedback on the prompt that ends each reply, under a Prompt feedback heading until 2026-12-18 and with none since, and the prompts span every transcript, so one agent reads them instead of each reader of a batch.
   if (batches.length) tasks.push({
     source: 'transcripts',
     tier: 1,
     label: 'prompt feedback',
     sessions: [],
-    prompt: `Find what the user could change in how they prompt, from the "Prompt feedback" sections Claude wrote at the end of its replies and from the prompts themselves.
-1. Collect every Prompt feedback section since ${scout.lookbackFrom} in one pass, into one file in your scratch folder:
-${FIND_MAIN} -newermt ${scout.lookbackFrom} -exec jq -r 'select(.sessionId == (input_filename | split("/") | last | rtrimstr(".jsonl")) and .isSidechain != true and .type == "assistant" and (.timestamp // "") > "${scout.lookbackFrom}") | (.message.content | if type == "string" then . else (map(select(.type == "text") | .text) | join("\\n")) end) as $t | select($t | test("Prompt feedback")) | "\\(.timestamp) \\(input_filename)\\n\\($t | sub("(?s)^.*?Prompt feedback"; "Prompt feedback") | .[0:1500])\\n"' {} +
+    prompt: `Find what the user could change in how they prompt, from the feedback on the prompt that Claude wrote at the end of its replies and from the prompts themselves. That feedback stood under a "Prompt feedback" heading until 2026-12-18 and is a few plain closing lines with no heading since.
+1. Collect the closing lines of every reply since ${scout.lookbackFrom} that speak of the prompt, in one pass, into one file in your scratch folder:
+${FIND_MAIN} -newermt ${scout.lookbackFrom} -exec jq -r 'select(.sessionId == (input_filename | split("/") | last | rtrimstr(".jsonl")) and .isSidechain != true and .type == "assistant" and .message.stop_reason == "end_turn" and (.timestamp // "") > "${scout.lookbackFrom}") | (.message.content | if type == "string" then . else (map(select(.type == "text") | .text) | join("\\n")) end) as $t | ([$t | splits("\\n\\n")] | .[-3:] | join("\\n\\n")) as $e | select($e | test("prompt|kehot|rewrit|uudelleen ?kirjoit|kirjoitettuna uudelleen"; "i")) | "\\(.timestamp) \\(input_filename)\\n\\($e | .[-1500:])\\n"' {} +
 ${FIND_ONCE}
 2. ${PROMPT_LOG} Read the prompts of the same span from there.
 3. Group the sections into themes. A theme that recurs in two or more sessions, one of them inside the window from ${scout.since} to ${scout.now}, is a finding of kind "habit", with the prompts that show it and a rewrite as the sections write one. A theme the week before shows and the window no longer does is a habit the user has already changed, and no finding. A theme that comes from Claude misreading a rule rather than from the prompt is a finding on that rule instead.

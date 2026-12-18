@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Drop the Prompt feedback heading from replies
+
+2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> [a correction about a reply on reading an email left out]
+
+**4.**
+> [an ask about connecting a mail account left out]
+
+**5.**
+> in the future dont say prompt feedback just give the feedback at the
+> end normally
+
 ## away-mode: say when Chrome stays through a lid close
 
-2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-18, commit [a60d135](https://github.com/zululima/setup/commit/a60d1359f23c5e5cc1322d895b7728f825ade349), model claude-fable-5-2, effort high.
 
 **4.** (answer to: shall I make your next lid close put the apps away once, to test the hidden reopen?)
 > Yes, test it

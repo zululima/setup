@@ -87,7 +87,7 @@ fi
 if [ "$kind" = "plain line" ]; then
   echo "The closing message ends with no question and no background work is in flight. With no \
 wrap_up call, the message's last line is the next-step box: write the closing message again in \
-full, ending with its question alone on its last line, after Prompt feedback, where the app draws \
+full, ending with its question alone on its last line, after the prompt feedback, where the app draws \
 its buttons, and call wrap_up with it first where the session has that tool. When nothing is left \
 for the user or the session to do, its PRs merged, closed or left for others to merge or answer, \
 that question asks whether to archive \

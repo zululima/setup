@@ -20,7 +20,7 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 
 - A `mirror` ask is how the user asks for a rule change, alone or inside a prompt about other work,
   and so is one that names the setup repository or says dotclaude, its name until 2026-11-13. The
-  Prompt feedback section never calls it unclear or a second job, and a rewritten prompt keeps it.
+  feedback on the prompt never calls it unclear or a second job, and a rewritten prompt keeps it.
 - A rule in a mirrored file states what holds now. The incident behind it, its date and the wording
   it replaced go into the commit message, never into the file, and a changed rule is rewritten in
   place rather than followed by a note on what it used to say.
@@ -312,10 +312,11 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   asked for and gave every word of, apart from an approval with no comment. It backs the rule in
   `~/.claude/CLAUDE.md` that never posts on GitHub.
 - The `Stop` hook `~/.claude/hooks/prompt-feedback-box.sh` sends a turn back once when a typed
-  prompt opened it and its last message has no Prompt feedback section, or when the section says the
-  fault was Claude's and then that the prompt did not say something or that saying it would have
-  saved a step, and marks a prompt that repeats a button's words, or of at most five words in any
-  case after a reply that closed with a question. It backs the Prompt feedback rules of
+  prompt opened it and none of the last three paragraphs of its last message, code blocks left out,
+  speaks of the prompt or gives it rewritten, in English or Finnish, or when they say the fault
+  was Claude's and then that the prompt did not say something or that saying it would have saved
+  a step, and marks a prompt that repeats a button's words, or of at most five words in any case
+  after a reply that closed with a question. It backs the Prompt feedback rules of
   `~/.claude/CLAUDE.md`.
 - The `Stop` hook `usage-waiting.sh` sends back once a turn that ends with none in flight while the
   pane stays shown. It backs the rule in Running things of `~/.claude/CLAUDE.md` on the tasks pane.

@@ -15,7 +15,7 @@ const from = to - DAYS * 86400000
 const RULES = [
   { key: 'dashes', name: 'No long dashes in replies', unit: 'replies' },
   { key: 'plain', name: 'Plain quotes, arrows and dots in replies', unit: 'replies' },
-  { key: 'feedback', name: 'A Prompt feedback section after each typed prompt', unit: 'replies' },
+  { key: 'feedback', name: 'Feedback on the prompt at the end of each reply to a typed one', unit: 'replies' },
   { key: 'wrap', name: 'Commit message lines within 72 columns', unit: 'commits' },
   { key: 'attribution', name: 'No Claude attribution in commits', unit: 'commits' },
 ]
@@ -75,7 +75,8 @@ for (const file of transcripts) {
     const where = `${file} at ${new Date(t.at).toISOString()}`
     tally('dashes', !LONG_DASH.test(text), where)
     tally('plain', !TYPOGRAPHIC.test(text), where)
-    if (!t.button) tally('feedback', /prompt feedback/i.test(t.text.join('\n')), where)
+    const ending = prose(t.text[t.text.length - 1]).split(/\n\s*\n/).filter(p => /\S/.test(p)).slice(-3).join('\n\n')
+    if (!t.button) tally('feedback', /\bprompt|kehot|rewrit|uudelleen ?kirjoit|kirjoitettuna uudelleen/i.test(ending), where)
     if (t.cwd) cwds.add(t.cwd)
   }
 }

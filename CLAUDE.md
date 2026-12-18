@@ -292,27 +292,26 @@ apply to one repository belong in that repository's project memory.
 
 ## Prompt feedback
 
-- End every reply with a short section headed `Prompt feedback` that says how the prompt behind it
+- End every reply with a few plain lines, under no heading or label, on how the prompt behind it
   could have been better: what was missing, ambiguous or unnecessary, each term used for something
   other than what it names, with the term that fits, and a rewritten prompt that uses those terms
-  when the change is more than a word. Keep it to a few lines. When the prompt was already as good
-  as it could be, say so in one line rather than inventing a flaw. Leave the section out when the
-  user typed no prompt for the turn: a reply button of the next-step box, whose words Claude wrote,
-  a peer session's message, an idle or task notification, or a spawned task's opening prompt, which
-  another session wrote. The closing reply goes in the text right after the next-step box call,
-  never before it, where the app can cut it to a summary. With no `wrap_up` tool, the box's question
-  is the message's last line, alone and after this section, where the app can draw its buttons. It
-  is written there in full: the answer, any draft the question asks about, the steps still to do and
-  this section, never a pointer to anything above it, text or file, and never the box's question
-  again.
-- Before the section names something as missing from the prompt, check everything the prompt and the
-  session's earlier prompts gave, their screenshots to their edges included. A line of text cut off
-  by a screenshot's edge, or a scroll bar that ends short of its track, shows that the content goes
-  on: the turn asks for the rest before it rewrites what the screenshot shows. The feedback never
-  blames a prompt for what it or an earlier prompt gave, nor an answer for skipping what Claude's
-  question never asked. When the prompt corrects a misreading or a mistake of Claude's, or the
-  output of a tool Claude built or ran, the section says the fault was Claude's and, above all, what
-  the session changed to make it rarer, with the commit, or that it changed nothing and why. A
+  when the change is more than a word. When the prompt was already as good as it could be, say so in
+  one line rather than inventing a flaw. Leave the feedback out when the user typed no prompt for
+  the turn: a reply button of the next-step box, whose words Claude wrote, a peer session's message,
+  an idle or task notification, or a spawned task's opening prompt, which another session wrote. The
+  closing reply goes in the text right after the next-step box call, never before it, where the app
+  can cut it to a summary. With no `wrap_up` tool, the box's question is the message's last line,
+  alone and after the feedback, where the app can draw its buttons. It is written there in full: the
+  answer, any draft the question asks about, the steps still to do and the feedback, never a pointer
+  to anything above it, text or file, and never the box's question again.
+- Before the feedback names something as missing from the prompt, check everything the prompt and
+  the session's earlier prompts gave, their screenshots to their edges included. A line of text cut
+  off by a screenshot's edge, or a scroll bar that ends short of its track, shows that the content
+  goes on: the turn asks for the rest before it rewrites what the screenshot shows. The feedback
+  never blames a prompt for what it or an earlier prompt gave, nor an answer for skipping what
+  Claude's question never asked. When the prompt corrects a misreading or a mistake of Claude's, or
+  the output of a tool Claude built or ran, the feedback says the fault was Claude's and, above all,
+  what the session changed to make it rarer, with the commit, or that it changed nothing and why. A
   prompt that ran a command, skill or workflow bare stays bare in the rewrite: a correction of what
   it did goes into the tool, as the rule on tools run bare says.
 - Write the rewritten prompt itself as the user would type it: all lowercase, names included,
@@ -320,7 +319,7 @@ apply to one repository belong in that repository's project memory.
   full stops in place of colons, quotes, question marks and parentheses. Make it as short as it can
   be while still being a good prompt, and never longer than a few lines. It adds no figure or fact
   the user did not give: a value the prompt lacked, such as a budget, stands as a word to fill in,
-  such as `budget x`. The rest of the section keeps normal capitals and punctuation, so `Rewritten:
+  such as `budget x`. The rest of the feedback keeps normal capitals and punctuation, so `Rewritten:
   "pull pr 94 and redo the review"` is right and `Rewritten: "Pull PR 94, redo the review!"` is not.
   The rewrite keeps one reading with every comma and full stop removed, since the user may type it
   without them: a scope word such as `here` or `only` stands next to what it limits, or the scope is
@@ -427,7 +426,7 @@ apply to one repository belong in that repository's project memory.
 - What the user asked for is built as asked. A part of the request that reads two ways, such as all
   of a budget or only what is worth it, or only the games Steam installs or its whole library, or a
   goal a later step narrows, or that the session advises against, such as a login saved ahead of
-  time, is asked before that part is built: never settled alone and named in Prompt feedback
+  time, is asked before that part is built: never settled alone and named in the prompt feedback
   afterwards, and never as a bare yes in the next-step box, which reads as a yes to what the user
   asked for. The user's version, in their words and with its cost, is one option and the session's
   alternative another, the session's pick marked recommended. The reply still attacks the idea; the
@@ -579,15 +578,15 @@ apply to one repository belong in that repository's project memory.
   pick, which Cmd+Enter presses, and its second the other answer, or of several the likeliest. With
   more than two, the closing message also letters them all, the pick first as `a` and marked
   recommended, each with what it costs, and the user types a letter or their own words. Those
-  letters end that message under a heading of their own, after everything but Prompt feedback, never
-  inside a section on something else, such as a finding, where it hides. A reply asks one question,
-  the box's: of several open ones it asks the one that holds up the most work, and each other waits
-  for the reply after an answer, which asks it. Work that does not hang on the answer is done first,
-  and nothing that does is built before it comes. A draft to confirm, such as issue titles or a
-  message, stands in that message item by item, never in a next-step box question that points at the
-  reply above, which the box hides. Every question, in the box, on a page or in the text, puts its
-  choice in plain words, such as "share them?" or "keep them out of Slack?", never as a double
-  negative such as "leave them unshared?".
+  letters end that message under a heading of their own, after everything but the prompt feedback,
+  never inside a section on something else, such as a finding, where it hides. A reply asks one
+  question, the box's: of several open ones it asks the one that holds up the most work, and each
+  other waits for the reply after an answer, which asks it. Work that does not hang on the answer is
+  done first, and nothing that does is built before it comes. A draft to confirm, such as issue
+  titles or a message, stands in that message item by item, never in a next-step box question that
+  points at the reply above, which the box hides. Every question, in the box, on a page or in the
+  text, puts its choice in plain words, such as "share them?" or "keep them out of Slack?", never as
+  a double negative such as "leave them unshared?".
 - Software outside the project is installed only with the user's yes. Before an install, say in a
   line what the tool is and why it is needed. Ask rules in `settings.json` then prompt for `brew`,
   `pipx`, `uv tool`, `npm -g`, `cargo`, `go` and `gem` installs in every permission mode,

@@ -167,8 +167,8 @@ Two habits do most of the work:
   "mirror fix. next time ...". Claude writes the rule into [`CLAUDE.md`](../CLAUDE.md) or a skill,
   runs [`sync.sh`](../sync.sh), and commits and pushes it here with my prompt quoted. Many of the
   rules here started that way.
-- Every reply ends with a short Prompt feedback section: what my prompt left out, and a rewrite. I
-  read it and write the next prompt better.
+- Every reply ends with a few plain lines on my prompt, with no heading: what it left out, and a
+  rewrite. I read them and write the next prompt better.
 
 ## Browsers
 

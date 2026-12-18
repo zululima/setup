@@ -23,7 +23,7 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   itself instead. A spawner, a session that handed its task to another or started the next job's
   session with nothing else left in that sense, ends its turn with `archive_session` and `self`
   once `start_session`, `detach_session` and any send of the task returned without error, and
-  writes no closing reply, link or Prompt feedback, as its question named the model and effort. On
+  writes no closing reply, link or prompt feedback, as its question named the model and effort. On
   an error it stays and says so. Before the archive it calls `wrap_up` with a recap alone. A session that used `hand_off_to_session` to
   answer a new message is no spawner, since it answers. The brief of a session a spawner starts
   also gives the spawner's `local_` id and tells its session to call `archive_session` on it before
