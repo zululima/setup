@@ -262,14 +262,15 @@ func ordinaryWindows(of app: NSRunningApplication) -> [AXUIElement] {
 }
 
 // Fills the reopened app's windows once their frames hold still, and again if the app moves them back
-// within reopenKeepSeconds, at most reopenTries times.
+// within reopenKeepSeconds, at most reopenTries times. An app opened hidden, of which no window has
+// been seen yet, is looked at only once it shows: a hidden Firefox lists no window.
 func fillWhenSettled(_ app: NSRunningApplication) {
   let name = app.localizedName ?? app.bundleIdentifier ?? "pid \(app.processIdentifier)"
   guard AXIsProcessTrusted() else {
     log("\(name) opened again, no Accessibility permission to fill its windows")
     return
   }
-  let started = Date()
+  var started = Date()
   var lastFrames: [CGRect] = []
   var stableSince = Date()
   var filled = 0
@@ -280,6 +281,10 @@ func fillWhenSettled(_ app: NSRunningApplication) {
       log("\(name) opened again, \(outcome)")
     }
     if app.isTerminated { return timer.invalidate() }
+    if app.isHidden && lastFrames.isEmpty {
+      started = Date()
+      return
+    }
     let windows = ordinaryWindows(of: app)
     let frames = windows.compactMap { frame(of: $0) }
     guard Date().timeIntervalSince(started) < reopenGiveUpSeconds else {

@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## display-maximise: wait for a hidden app to show before filling
+
+2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**6.** (answer to: shall I make your next lid close put the apps away once more, to test that Chrome and Slack stay hidden?)
+> Yes, test it
+
+Reply: Away mode is on for one lid cycle. Your next lid close quits Firefox, Signal and Slack, and a background check reads each second after the reopen whether they stay hidden.
+
 ## Send a text to copy as its own Slack draft
 
-2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-18, commit [b78b80e](https://github.com/zululima/setup/commit/b78b80e81c3b788d2367d009562fa66e91b191e2), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > toi [a colleague's] prompti varmaan pitäis pistää copyable blokkiin.
