@@ -17,7 +17,8 @@
 # When those paragraphs say the fault was Claude's and then that the prompt did
 # not say something, or that saying it would have saved a step, it sends the
 # turn back once too, since that blames a correction for Claude's own mistake.
-# These word lists are a heuristic.
+# So it does when a paragraph of the message says the fault was Claude's and
+# that the session changed nothing. These word lists are a heuristic.
 #
 # A prompt counts as typed unless it opens with the prompt spawner's fixed
 # first words, or it is at most five words and follows a closing message whose
@@ -86,9 +87,22 @@ if printf '%s' "$last" | jq -e "
 out. The feedback never blames a prompt for what it or an earlier prompt gave, and a correction \
 names what you got wrong, so check the prompt and the session's earlier prompts for what you \
 called missing. Drop each remark on something they gave, with the rewrite built on it, and say \
-what the session changed to make the mistake rarer, with the commit, or that it changed nothing \
-and why. Write the feedback again as plain lines with no heading at the end of the turn's last \
-message, without calling wrap_up again." >&2
+what the session changed to make the mistake rarer, with the commit. Write the feedback again as \
+plain lines with no heading at the end of the turn's last message, without calling wrap_up \
+again." >&2
+  exit 2
+fi
+
+if printf '%s' "$last" | jq -e '
+  strings | gsub("```[\\s\\S]*?```"; "") | splits("\n\\s*\n")
+  | select(test("(fault|mistake|misread(ing)?) was mine|my (fault|mistake|misread(ing)?)"; "i")
+      and test("\\b(changed nothing|changed no rules?|made no changes?)\\b"; "i"))
+' >/dev/null 2>&1; then
+  echo "This reply says the fault was yours and that the session changed nothing. A rule that \
+already covered the mistake is no reason to change nothing, as ~/.claude/CLAUDE.md says: make the \
+change now in what let the turn skip that rule, such as a hook or an on-demand file, commit it, \
+and write the closing message again in full as the turn's last message, naming the file and its \
+commit, without calling wrap_up again." >&2
   exit 2
 fi
 

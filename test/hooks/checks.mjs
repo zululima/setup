@@ -817,6 +817,14 @@ const suites = [
         const last = 'Fixed it.\n\nThe mistake was mine, and the rule now has a session check the pane first. Your prompt was fine.'
         jsonl(t, [human('again with the sidepane'), says(last)]); return quiet(run(stop(last)))
       }],
+      ['sends back a reply that owns a mistake and changed nothing', () => {
+        const last = 'Fixed it.\n\nThe mistake was mine. The rule already covers it, so I changed no rule. Your prompt was fine.'
+        jsonl(t, [human('again with the sidepane'), says(last)]); const r = run(stop(last)); return refused(r) && r.err.includes('what let the turn skip that rule')
+      }],
+      ['no longer offers changing nothing when feedback blames the correction', () => {
+        const last = "Fixed it.\n\nThe mistake was mine. Your prompt didn't say which pane, and naming it would have saved that."
+        jsonl(t, [human('again with the sidepane'), says(last)]); return !run(stop(last)).err.includes('changed nothing')
+      }],
       ['lets feedback through that says what Claude did not say', () => {
         const last = "Fixed it.\n\nThe fault was mine: I approved and didn't say so first. Your prompt was fine."
         jsonl(t, [human('why no comment'), says(last)]); return quiet(run(stop(last)))
