@@ -1348,6 +1348,25 @@ esac`)
     ]
   }],
 
+  ['stop-links-whole.sh', run => {
+    const stop = (last, active = false) => ({ session_id: 's1', stop_hook_active: active, last_assistant_message: last })
+    const pr = 'https://github.com/o/r/pull/343'
+    return [
+      ['sends back a link whose text is a commit hash', () => {
+        const r = run(stop('Commit [2d85074](https://github.com/o/r/commit/2d85074) is in.'))
+        return refused(r) && r.err.includes('[2d85074]')
+      }],
+      ['sends back a PR named with no link', () => {
+        const r = run(stop('Landed with PR 343 and PR 296.'))
+        return refused(r) && r.err.includes('343') && r.err.includes('296')
+      }],
+      ['lets a PR through whose address the reply gives', () => quiet(run(stop(`PR 343 is [${pr}](${pr}), and PR 343 merged.`)))],
+      ['lets a source number, an image and a file link through', () => quiet(run(stop('It holds [1](https://example.org/a). ![shot](https://example.org/b.png) [notes.md](notes.md)')))],
+      ['skips code blocks, code spans and a draft label', () => quiet(run(stop('Run `gh pr view 12`.\n\n```\nPR 12\n```\n\nIssue 1 title: fix it')))],
+      ['lets the second stop of a turn through', () => quiet(run(stop('Landed with PR 343.', true)))],
+    ]
+  }],
+
   ['stop-unreachable-claim.sh', run => {
     const t = path.join(home, 'unreachable.jsonl')
     const browser = { type: 'attachment', attachment: { type: 'deferred_tools', names: ['mcp__claude-in-chrome__navigate'] } }

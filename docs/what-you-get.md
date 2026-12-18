@@ -213,6 +213,9 @@
   or the recap or question under it, calls someone he or she outside commands, quotes and links,
   unless you listed that person's pronouns, with where they come from, in
   `~/.claude/rules/pronouns.md`. Everyone else is they.
+- [`stop-links-whole.sh`](../hooks/stop-links-whole.sh): sends Claude back when its reply gives a
+  web link whose text is not the whole address, or names a pull request or issue by number without
+  linking it, so you always see where a click leads.
 - [`archive-when-done.sh`](../hooks/archive-when-done.sh): when Claude finishes with nothing left to
   ask or do, makes it ask in the next-step box whether to archive the session, with Archive as the
   first button, or, when it only handed its task to another session, archive itself without a

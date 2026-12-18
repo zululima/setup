@@ -229,6 +229,7 @@ mirrored=(
   hooks/no-foreground-wait.sh
   hooks/stop-unreachable-claim.sh
   hooks/stop-gendered-pronoun.sh
+  hooks/stop-links-whole.sh
   hooks/no-slow-binary-grep.sh
   hooks/own-hunks.sh
   hooks/push-only-when-locked.sh

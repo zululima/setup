@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+
+# Claude Code Stop hook. When the turn's closing message gives a web link
+# whose text is not its whole address, or names a pull request or issue by
+# number, as PR 12, pull request 12, issue 12 or IS 12, with no /pull/12 or
+# /issues/12 address in it, it sends the turn back once with each link and
+# number to fix. Fenced blocks, code spans and images are skipped, and so are
+# a source link whose text is its number, as [1], and a draft's label such as
+# Issue 1 title. It backs the link rule under Prose in CLAUDE.md.
+
+set -u
+
+command -v jq >/dev/null 2>&1 || exit 0
+input="$(cat 2>/dev/null)"
+[ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)" = false ] || exit 0
+last="$(printf '%s' "$input" | jq -r '.last_assistant_message // empty' 2>/dev/null)"
+[ -n "$last" ] || exit 0
+
+found="$(jq -rn --arg last "$last" '
+  def prose:
+    reduce split("\n")[] as $l ({out: [], fence: false};
+      if ($l | test("^\\s*(```|~~~)")) then .fence = (.fence | not)
+      elif .fence then .
+      else .out += [$l] end)
+    | .out | join("\n")
+    | gsub("(?<!\\[)`[^`\\n]+`(?!\\])"; " ");
+  ($last | prose) as $p
+  | [$p | scan("(?<!!)\\[([^\\[\\]\\n]*)\\]\\((https?://(?:[^()\\s]|\\([^()\\s]*\\))+)\\)")
+     | (.[0] | gsub("`"; "")) as $text | .[1] as $url
+     | select($text != $url and ($text | test("^[0-9]+$") | not))
+     | "- [\($text)](\($url)): make its text the address itself"]
+    | unique as $links
+  | [$p | scan("\\b(?:PRs?|[Pp]ull requests?|[Ii]ssues?|IS) #?[0-9]+(?:(?:,? and|,? or|,| ja| tai| &) #?[0-9]+)*(?![0-9]| (?:title|body)\\b)")
+     | scan("[0-9]+")
+     | select(. as $n | $p | test("/(pull|issues)/" + $n + "(?![0-9])") | not)]
+    | unique
+    | map("- PR or issue \(.): link it at its first mention, with the address gh pr view or gh issue view prints")
+    | . as $numbers
+  | ($links + $numbers)[:12] | join("\n")
+' 2>/dev/null)"
+[ -n "$found" ] || exit 0
+
+printf '%s\n%s\n%s\n' "This reply breaks the link rule under Prose in ~/.claude/CLAUDE.md: a web address the reader opens is a clickable link whose text is the whole address, as [https://example.com](https://example.com), and a pull request or issue the reply names is such a link at its first mention. Fix each of these:" "$found" "Then write the closing message again in full. A source link whose text is its number, as [1], stays. Where a number names no pull request or issue, such as a numbered finding, reword it instead." >&2
+exit 2

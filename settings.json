@@ -625,6 +625,11 @@
           },
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/stop-links-whole.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/archive-when-done.sh\"",
             "timeout": 10
           },
