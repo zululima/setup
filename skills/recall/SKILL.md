@@ -39,8 +39,11 @@ description: One local search over what earlier Claude Code sessions said, typed
   at the next run.
 - The hook `~/.claude/hooks/ask-recall.sh` runs this search on a question that asks the user a
   fact, in the next-step box or at the end of the closing message, and sends the turn back once
-  with the hits whose meaning score reaches 0.68. A hit it names is read with `show` before the
-  question goes out again, and a question the hits do not answer is asked as it was.
+  with the hits whose meaning score reaches 0.68. It leaves alone a choice, such as a question with
+  should or shall or with lettered options, a question on what the user means, and one on what
+  they did that day that ends in a short or choice or names a clock time. A hit it names is read
+  with `show` before the question goes out again, and a question the hits do not answer is asked as
+  it was.
 - Hits hold whatever the sessions held, customer data included. They stay in the session that
   searched: none goes into a request to an outside service, and a hit from one client's project
   is used only in work on that project.
