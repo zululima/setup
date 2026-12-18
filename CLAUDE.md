@@ -78,7 +78,8 @@ apply to one repository belong in that repository's project memory.
   --state all` lists them, and commits since its `created_at` are all the user's, history copied in
   from another repository aside. There, commit on its default branch and push there, with no branch
   and no PR.
-- No session asks which branch to use, `propose_branch` included.
+- No session asks which branch or PR a change goes to, or whether it goes straight to the default
+  branch, `propose_branch` included: the bullets above settle it.
 - A change for a branch that another live session works on goes to that session, never to a task
   chip and never through a switch of the checkout the two share: send it with SendMessage to the
   name ListAgents prints. A send counts only when it returns without an error. When it fails, the
