@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Name a screen's rows only from reading them
+
+2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.** (answer to: have you quit and reopened the Claude app?)
+> Done
+
+Reply: The restart worked: all 18 copied sessions are in the app under your personal login, and the oldest one's transcript opens. 4 of them show at the top of Recents and the other 14 sit behind its "Show 14 more" button. Nothing of the move is left to do.
+
+**9.**
+> so can i archive untitled ones?
+
+Reply: The 9 Untitled rows are finished to-do runs from the CachyOS desktop that synced over, not copies, and you can archive them. Once you have, I'll check that their 9 transcript files are still there, since the sync would carry a removal back to the desktop.
+
+**10.** (answer to: have you archived the 9 Untitled rows?)
+> Done
+
 ## display-maximise: wait for a hidden app to show before filling
 
-2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-18, commit [665dd16](https://github.com/zululima/setup/commit/665dd16fc38b34c7a91244f4d2295b52090f89f9), model claude-fable-5-2, effort high.
 
 **6.** (answer to: shall I make your next lid close put the apps away once more, to test that Chrome and Slack stay hidden?)
 > Yes, test it

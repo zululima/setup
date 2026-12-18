@@ -15,3 +15,8 @@ trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: contex
 - Such a script hands the front back to the app that `NSWorkspace.frontmostApplication` named when
   it started, and runs each step that brings an app forward and the steps that follow it in one
   call, since the user may be typing in another window meanwhile.
+- A reply names the items a screen shows, such as the rows behind a sidebar's "Show 14 more"
+  button, only from a reading of those items: the accessibility tree or a screenshot taken once the
+  list is expanded. A count that matches the items expected is no such reading, since rows the app
+  leaves out, such as old ones, and rows nobody expected, such as ones the app found on its own,
+  can cancel out.
