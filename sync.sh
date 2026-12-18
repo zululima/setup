@@ -205,6 +205,7 @@ mirrored=(
   hooks/no-secrets-in-commands.sh
   hooks/no-home-search.sh
   hooks/no-own-chrome.sh
+  hooks/no-built-in-browser-skill.sh
   hooks/prompt-log.sh
   hooks/memory-plain-characters.sh
   hooks/claude-md-memory-index.sh

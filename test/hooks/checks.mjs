@@ -49,6 +49,14 @@ const uses = (name, input) => ({ type: 'assistant', message: { content: [{ type:
 const toolResult = content => ({ type: 'user', message: { content: [{ type: 'tool_result', content }] } })
 
 const suites = [
+  ['no-built-in-browser-skill.sh', run => {
+    const load = skill => run({ hook_event_name: 'PreToolUse', tool_name: 'Skill', tool_input: { skill } })
+    return [
+      ['refuses the built-in browser pane skill', () => refused(load('anthropic-skills:built-in-browser'))],
+      ['lets the chrome skill load', () => quiet(load('chrome'))],
+      ['lets the Claude in Chrome skill load', () => quiet(load('anthropic-skills:chrome-browser'))],
+    ]
+  }],
   ['no-session-cards.sh', run => {
     const start = tool_input => run({ hook_event_name: 'PreToolUse', tool_name: 'mcp__ccd_session__start_session', tool_input })
     return [

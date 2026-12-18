@@ -28,6 +28,10 @@
 - [`no-own-chrome.sh`](../hooks/no-own-chrome.sh): stops Claude from starting a Chrome of its own,
   headless or with another profile, to turn a page into a PDF or an image, and sends it to Claude in
   Chrome in your own browser instead.
+- [`no-built-in-browser-skill.sh`](../hooks/no-built-in-browser-skill.sh): stops Claude from loading
+  the skill for the desktop app's built-in browser pane, which this setup keeps out of every
+  session, and sends it to the chrome skill, so browsing runs in Claude in Chrome in your own
+  browser.
 - [`cd-fall-through.sh`](../hooks/cd-fall-through.sh): stops a command from carrying on in the wrong
   folder when moving to the right one failed.
 - [`no-foreground-ci-wait.sh`](../hooks/no-foreground-ci-wait.sh): stops Claude from holding its
