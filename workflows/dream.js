@@ -59,7 +59,7 @@ const UPSTREAMS_FILE = '~/.claude/dream/upstreams.txt'
 const HISTORY_FILE = '~/.claude/dream/usage-history.jsonl'
 const WEEKS_FILE = '~/.claude/dream/weekly-usage.jsonl'
 const EVALS_FILE = '~/.claude/dream/evals-checkout.txt'
-// The limit resets on the calendar: the machine whose account they are, where to read them, the calendar, each grant's event and the day of the last check.
+// The limit resets on the calendar: the machine that checks them, where to read them, the calendar, each grant's event and the day of the last check.
 const RESETS_FILE = '~/.claude/dream/claude-resets.json'
 // One run goes at a time across the machines that share this folder: a run keeps its machine, id, start and last sign of life here, and while it waits for a 5-hour limit to reset, the time that wait ends, since the agent that waits gives no sign of life once that limit is full.
 const MARKER_FILE = '~/.claude/dream/running.json'
@@ -476,7 +476,7 @@ const walkText = (backlogFile, reportFile) => `test the script of every step aga
 const EVALS = `Then, when ${EVALS_FILE} exists, refresh the evals of the checkout it names: run node <checkout>/test/evals.mjs --write and show none of its lines in the reply. When git -C <checkout> status --porcelain docs/evals.md then lists the file, commit and push docs/evals.md alone with <checkout>/sync.sh --commit <message file> docs/evals.md, as the Public configuration repository section of ~/.claude/CLAUDE.md says.`
 
 const READ_RESETS = `cat ${RESETS_FILE} 2>/dev/null`
-// Each machine runs on an account of its own, and only a session with the user's browser can read the resets, so one machine checks, once a day.
+// Both machines' apps sign in to one account, and only a session with the user's browser can read the resets, so one machine checks, once a day.
 function resetsCheck(today, machine, recordText) {
   let rec = null
   try { rec = JSON.parse(recordText || '') } catch (e) { return '' }
