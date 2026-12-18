@@ -25,16 +25,21 @@
 # failure on a tree that has not changed since the last failure lets the turn
 # end, so a failure the session did not cause costs one round, and after
 # CLAUDE_VERIFY_GATE_TRIES failures in a row, 3 unless set, the turn ends too.
-# Both tell the user in a system message. Exit 127, a command missing from the
+# So does a turn that a prompt started, not a Stop hook, when the command fails
+# with the error lines an earlier turn of the session was sent back for. Each
+# tells the user in a system message. Exit 127, a command missing from the
 # hook's PATH, never sends a turn back.
 #
 # Before the command runs, the files the session changed are compared with the
-# HEAD it first found in the tree, so its commits count too. A changed verify
-# command or a script it runs, a changed test runner, linter or type checker
-# config, a deleted test file, fewer test cases, a changed assertion, an added
-# skip, only or suppression marker, or a rewritten snapshot sends the turn back
-# once with the list, so the reply says why the check had to change. A list
-# shown once lets the turn end.
+# HEAD it first found on the tree's current branch, so its commits count too,
+# less the lines and deletions that each merge since brought in from its other
+# parents. A Bash command that switches, checks out, merges, pulls, rebases,
+# resets or stashes adds none of the files it changed. A changed verify command
+# or a script it runs, a changed test runner, linter or type checker config, a
+# deleted test file, fewer test cases, a changed assertion, an added skip, only
+# or suppression marker, or a rewritten snapshot sends the turn back once with
+# the list, so the reply says why the check had to change. A list shown once
+# lets the turn end.
 
 set -u
 command -v jq >/dev/null 2>&1 || exit 0
@@ -43,13 +48,14 @@ command -v git >/dev/null 2>&1 || exit 0
 state="${XDG_STATE_HOME:-$HOME/.local/state}/claude-verify-gate"
 PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"
 tries_max="${CLAUDE_VERIFY_GATE_TRIES:-3}"
+moves='(^|[;&|(\n])\s*(git(\s+-[Cc]\s+\S+)*\s+(switch|checkout|merge|pull|rebase|reset|stash)|gh\s+pr\s+checkout)(\s|$)'
 input=$(cat)
 event=$(jq -r '.hook_event_name // ""' <<<"$input")
 session=$(jq -r '.session_id // ""' <<<"$input")
 [ -n "$session" ] || exit 0
 session=${session//\//_}
 mkdir -p "$state/edited" "$state/pass" "$state/last" "$state/logs" "$state/locks" \
-  "$state/base" "$state/files" "$state/seen" 2>/dev/null || exit 0
+  "$state/base" "$state/files" "$state/seen" "$state/sent" 2>/dev/null || exit 0
 
 toplevel_of() {
   local d=$1
@@ -121,8 +127,13 @@ fingerprint() {
 
 key_of() { printf '%s' "$1" | git hash-object --stdin; }
 
+branch_of() { git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null || git -C "$1" rev-parse HEAD 2>/dev/null; }
+
+base_file() { printf '%s/base/%s' "$state" "$(key_of "$session $1 $(branch_of "$1")")"; }
+
 note_base() {
-  local f="$state/base/$(key_of "$session $1")"
+  local f
+  f=$(base_file "$1")
   [ -f "$f" ] || printf '%s\n%s\n' "$(git -C "$1" rev-parse HEAD 2>/dev/null)" "$(verify_cmd "$1")" >"$f"
 }
 
@@ -201,17 +212,21 @@ function is_def(t) {
 }
 function short(s) { return length(s) > 100 ? substr(s, 1, 97) "..." : s }
 BEGIN { n = split(ENVIRON["WATCH"], w, "\n"); for (i = 1; i <= n; i++) if (w[i] != "") watch[w[i]] = 1 }
+$1 == "FS" { fst[$3] = $2; next }
+$1 == "F" { foreign[$2 SUBSEP substr($0, length($2) + 4)]++; next }
 $1 == "S" {
   p = $3
   if ($2 == "D") {
+    if (fst[p] == "D") next
     if (is_test(p)) print p ": test file deleted"
     else if (is_snap(p)) print p ": snapshot deleted"
     else if (is_config(p) || (p in watch)) print p ": deleted, and it shapes what the verify command checks"
   } else if (is_config(p) || (p in watch)) shape[p] = 1
-  else if (is_snap(p)) { if ($2 == "M") snap[p] = 0; else skip[p] = 1 }
+  else if (is_snap(p)) { if ($2 == "M") { snap[p] = 0; if (fst[p] == "M") fsnap[p] = 1 } else skip[p] = 1 }
   next
 }
 $1 == "L" {
+  k = $2 SUBSEP substr($0, length($2) + 4); if (foreign[k] > 0) { foreign[k]--; next }
   p = $2; t = substr($0, length(p) + 4); sign = substr(t, 1, 1); t = substr(t, 2)
   gsub(/^[ \t]+|[ \t]+$/, "", t)
   if (p in skip) next
@@ -241,7 +256,7 @@ END {
   }
   for (p in gone) if (gone[p] > came[p]) print p ": " gone[p] - came[p] " fewer test cases than before"
   for (p in more) print p ": " more[p] " more changed lines in a file that shapes the check"
-  for (p in snap) print p ": snapshot rewritten" (snap[p] ? ", " snap[p] " lines differ" : "")
+  for (p in snap) if (snap[p] || !(p in fsnap)) print p ": snapshot rewritten" (snap[p] ? ", " snap[p] " lines differ" : "")
 }
 '
 
@@ -249,10 +264,18 @@ END {
 guard() {
   local top=$1 key=$2 cmd=$3 base="" was="" f all files=()
   [ -s "$state/files/$key" ] || return 0
-  { IFS= read -r base; IFS= read -r was; } <"$state/base/$key" 2>/dev/null
+  local bf pairs p1 p mb rest
+  bf=$(base_file "$top")
+  if [ -f "$bf" ]; then { IFS= read -r base; IFS= read -r was; } <"$bf"; else base=HEAD was=$cmd; fi
   [ -n "$cmd$was" ] || return 0
   { [ -n "$base" ] && git -C "$top" merge-base --is-ancestor "$base" HEAD 2>/dev/null; } || base=HEAD
   while IFS= read -r f; do files+=("$f"); done <"$state/files/$key"
+  pairs=$(
+    git -C "$top" rev-list --merges --parents "$base..HEAD" 2>/dev/null | while read -r _ p1 rest; do
+      for p in $rest; do printf '%s %s\n' "$p1" "$p"; done
+    done
+    p=$(git -C "$top" rev-parse -q --verify MERGE_HEAD 2>/dev/null) && printf '%s %s\n' "$(git -C "$top" rev-parse HEAD)" "$p"
+  )
   export GIT_LITERAL_PATHSPECS=1
   all=$(
     [ "$cmd" = "$was" ] || printf 'the verify command was `%s` and is now `%s`\n' "${was:-none}" "${cmd:-none}"
@@ -260,6 +283,13 @@ guard() {
       case $f in (package.json|*/package.json) scripts_changed "$top" "$base" "$f" ;; esac
     done
     {
+      printf '%s\n' "$pairs" | while read -r p1 p; do
+        mb=$(git -C "$top" merge-base "$p1" "$p" 2>/dev/null) || continue
+        git -C "$top" -c core.quotePath=false diff --name-status --no-renames "$mb" "$p" -- "${files[@]}" |
+          awk '{ print "FS\t" $0 }'
+        git -C "$top" -c core.quotePath=false diff --no-color --no-ext-diff --no-renames -U0 "$mb" "$p" -- "${files[@]}" |
+          awk "$diff_lines" | sed 's/^L/F/'
+      done
       git -C "$top" -c core.quotePath=false diff --name-status --no-renames "$base" -- "${files[@]}" | sed 's/^/S	/'
       git -C "$top" ls-files --others --exclude-standard -z -- "${files[@]}" | while IFS= read -r -d '' f; do
         printf 'S\tA\t%s\n' "$f"
@@ -281,7 +311,7 @@ if [ "$event" != Stop ]; then
   tool=$(jq -r '.tool_name // ""' <<<"$input")
   cwd=$(jq -r '.cwd // ""' <<<"$input")
   if [ "$tool" = Bash ]; then
-    jq -r '.tool_response.bashEditDiff.changedFiles[]? // empty' <<<"$input"
+    jq -r --arg re "$moves" 'if ((.tool_input.command // "") | test($re)) then empty else (.tool_response.bashEditDiff.changedFiles[]? // empty) end' <<<"$input"
   else
     jq -r '.tool_input.file_path // .tool_input.notebook_path // empty' <<<"$input"
   fi | while IFS= read -r f; do
@@ -320,6 +350,7 @@ list="$state/edited/$session"
 [ -s "$list" ] || exit 0
 
 block="" guarded="" note="" keep=""
+active=$(jq -r '.stop_hook_active // false' <<<"$input")
 while IFS= read -r top; do
   [ -d "$top" ] || continue
   cmd=$(verify_cmd "$top")
@@ -370,11 +401,17 @@ while IFS= read -r top; do
   fp=$(fingerprint "$top" "$cmd")
   { [ -z "$lock" ] || rmdir "$lock" 2>/dev/null; }
   if [ "$code" -eq 0 ]; then
-    : >"$state/pass/$fp"; rm -f "$last"; continue
+    : >"$state/pass/$fp"; rm -f "$last" "$state/sent/$key"; continue
   fi
   if [ "$code" -eq 127 ]; then
     note+="Verify gate: \`$cmd\` could not run in $top (exit 127, a command not found). Log: $log"$'\n'
     continue
+  fi
+  sig=$({ grep -iE 'error|fail|not found' "$log" || tail -n 5 "$log"; } | sed 's/[0-9][0-9]*/N/g' | LC_ALL=C sort -u)
+  [ -z "$sig" ] || sig=$(printf '%s\n' "$sig" | git hash-object --stdin)
+  if [ -n "$sig" ] && [ "$active" = false ] && grep -qxF "$sig" "$state/sent/$key" 2>/dev/null; then
+    note+="Verify gate: \`$cmd\` fails in $top with the errors an earlier turn of this session was sent back for, so this turn was not. Log: $log"$'\n'
+    rm -f "$last"; continue
   fi
   tries=$((tries + 1))
   if [ "$tries" -gt "$tries_max" ]; then
@@ -382,6 +419,7 @@ while IFS= read -r top; do
     rm -f "$last"; continue
   fi
   printf '%s %s\n' "$fp" "$tries" >"$last"
+  [ -z "$sig" ] || printf '%s\n' "$sig" >>"$state/sent/$key"
   keep+="$top"$'\n'
   block+="\`$cmd\` failed in $top (exit $code, try $tries of $tries_max) after this session changed files there. Its last 40 lines, full log in $log:"$'\n'
   block+="$(tail -n 40 "$log")"$'\n\n'

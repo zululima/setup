@@ -1859,6 +1859,7 @@ esac`)
     const touch = (f, session) => run({ hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: f }, cwd: home, session_id: session })
     const edit = (session = 'g1') => touch(file, session)
     const spec = path.join(repo, 'app.test.js')
+    const side = path.join(home, 'gate-side'), sideSpec = path.join(side, 'app.test.js')
     const stop = (session = 'g1') => run({ hook_event_name: 'Stop', session_id: session, stop_hook_active: false, cwd: repo })
     const change = text => write(file, `${text}\n`)
     const verify = cmd => sh(`git -C ${q(repo)} config claude.verify ${q(cmd)}`)
@@ -1940,6 +1941,45 @@ esac`)
         const r = stop('g10')
         return blocked(r) && output(r).reason.includes('the script "test", which the verify command runs, was added')
           && !output(r).reason.includes('"dev"')
+      }],
+      ['leaves out a skip that a merge brought in from another branch', () => {
+        verify(`echo run >>${runs}; true`)
+        sh(`git -C ${q(repo)} add -A && git -C ${q(repo)} commit -qm base && git -C ${q(repo)} branch side`)
+        write(spec, `${fs.readFileSync(spec, 'utf8')}it('own', () => {})\n`); touch(spec, 'g11')
+        sh(`git -C ${q(repo)} commit -qam own && git -C ${q(repo)} worktree add -q ${q(side)} side`)
+        write(sideSpec, `it.skip('theirs', () => {})\n${fs.readFileSync(sideSpec, 'utf8')}`)
+        sh(`git -C ${q(side)} commit -qam theirs && git -C ${q(repo)} merge -q --no-edit side`)
+        return quiet(stop('g11'))
+      }],
+      ['still counts a skip the session added after that merge', () => {
+        write(spec, fs.readFileSync(spec, 'utf8').replace("it('own'", "it.skip('own'")); touch(spec, 'g11')
+        const r = stop('g11')
+        return blocked(r) && output(r).reason.includes("it.skip('own'") && !output(r).reason.includes('theirs')
+      }],
+      ['takes no files from a Bash command that merged another branch', () => {
+        sh(`git -C ${q(repo)} restore app.test.js && git -C ${q(side)} switch -qc side2`)
+        write(sideSpec, `it.only('more', () => {})\n${fs.readFileSync(sideSpec, 'utf8')}`)
+        sh(`git -C ${q(side)} commit -qam more && git -C ${q(repo)} merge -q --no-edit side2`)
+        const before = count()
+        run({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'git fetch -q && git merge -q --no-edit side2' }, tool_response: { bashEditDiff: { changedFiles: [spec] } }, cwd: repo, session_id: 'g12' })
+        return quiet(stop('g12')) && count() === before
+      }],
+      ['sends back the same errors once for a turn a prompt started, and again for a stop the gate sent back', () => {
+        verify(`echo run >>${runs}; echo "error TS2304: Cannot find name 'X'"; exit 1`)
+        change('fourteen'); edit('g14'); const first = stop('g14')
+        change('fifteen'); edit('g14'); const later = stop('g14')
+        change('sixteen'); edit('g14')
+        const again = run({ hook_event_name: 'Stop', session_id: 'g14', stop_hook_active: true, cwd: repo })
+        return blocked(first) && noted(later, 'an earlier turn') && blocked(again)
+      }],
+      ['leaves out the commits of a branch the session switched to', () => {
+        verify(`echo run >>${runs}; true`); change('nineteen'); edit('g17')
+        sh(`git -C ${q(repo)} commit -qam nineteen && git -C ${q(side)} switch -qc pr main`)
+        write(sideSpec, `it.skip('on the pr', () => {})\n${fs.readFileSync(sideSpec, 'utf8')}`)
+        sh(`git -C ${q(side)} commit -qam pr && git -C ${q(side)} switch -q side2 && git -C ${q(repo)} switch -q pr`)
+        run({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'git switch -q pr' }, cwd: repo, session_id: 'g17' })
+        write(spec, `${fs.readFileSync(spec, 'utf8')}it('after the switch', () => {})\n`); touch(spec, 'g17')
+        return quiet(stop('g17'))
       }],
     ]
   }],
