@@ -35,6 +35,8 @@ page, an interface string, meeting minutes or a reply:
   file, one bullet each.
 - Entries stand A to Z by the English term, one bullet each: the English term, the word to use, the
   words not to use, the source, and who set it and when.
+- Entries for Nostr, MLS and the White Noise app stand under the same two headings in
+  `~/.claude/on-demand/finnish-terms-nostr.md`, and a new one of that kind goes there.
 
 ## Use the Finnish word
 
@@ -62,27 +64,15 @@ page, an interface string, meeting minutes or a reply:
   https://tieteentermipankki.fi/wiki/Tietojenkäsittelytiede:alasvetovalikko, the entry of Tieteen
   termipankki for the English "drop-down menu"; the English Wikipedia's "Drop-down list" links to no
   Finnish article. Set by the dream's Finnish check, 2026-11-10.
-- inbox relay, inbox relays, in Nostr: saapuvien viestien rele, saapuvien viestien releet, where
-  only rele inflects, as in "saapuvien viestien releen". Not inbox-rele. Set by the user, 2026-11-17:
-  "T25: alt", which picked the Alternative "saapuvien viestien releet" on the White Noise review
-  page over the proposal "inbox-releet".
 - invest, invest in yourself: sijoittaa, as in "sijoitat itseesi". Not investoida. Set by the user,
   2026-11-19: "täälla sijoitat*", said about a stand slide that wrote "Täällä
   investoit itseesi".
-- key package, in MLS: avainpaketti, as in "avainpaketin" and "avainpaketit". Not key package or
-  keskusteluavain. Set by the user, 2026-11-17: "T26: avainpaketti", on the White Noise review page,
-  whose proposal kept "key package".
-- marmot, the animal in the names of White Noise's marmot emoji: murmeli, as in "Peukuttava
-  murmeli" and "Murmeli ja sydän". Not marmot. Set by the user, 2026-11-19: "leave the murmeli
-  hymiöt", after the second Finnish reviewer asked whether murmeli suits the emoji better. The
-  protocol stays Marmot, as its entry under the second heading says.
 - prompt, to an AI: kehote, as in "kehotteet" and "kehotteesi". Not prompti. Source:
   https://finto.fi/yso/fi/page/p40609, Finto's "kehotteet (tekoäly)" for the English "prompts
   (artificial intelligence)"; https://fi.wikipedia.org/wiki/Kehotesuunnittelu, the article the
   English "Prompt engineering" links to, uses the same word. The reply heading Prompt feedback,
   which a hook looks for, stays as it is, and the Finnish text under it says kehote, as in "Kehote
   oli selkeä". Set by the dream's Finnish check, 2026-11-10.
-- relay, in Nostr: rele, as in "releet" and "Nostr-releiden". Set by the user, 2026-10-25.
 - smart folder: älykäs kansio, as in "älykkäät kansiot". Not älykansio. Source: the Finnish macOS
   27 interface, which the White Noise review page quoted. Set by the user, 2026-11-17: "T70: älykäs
   kansio", replacing the proposal "älykansio".
@@ -107,19 +97,13 @@ page, an interface string, meeting minutes or a reply:
 - hook, in software: hook, inflected as "hookit" and "hookin". Not koukku. No source shows a Finnish
   word: the English Wikipedia's "Hooking" links to no Finnish article, Finto lists koukut only as
   the object, and Tieteen termipankki has no entry. Set by the dream's Finnish check, 2026-11-10.
-- Marmot, the messaging protocol: Marmot, as in "Marmot-protokolla". Not Murmeli. Set by the
-  White Noise maintainers on PR 1032, 2026-11-17: "we don't want to translate the app name to each
-  language. Or anything else that is a name", and the second Finnish reviewer, 2026-11-19:
-  "Murmeli protokollan nimenä ei toimi, mutta ehkä hymiöissä". The marmot emoji are the entry
-  marmot under the first heading.
+- infrastructure as code: infra as code, inflected as "infra as codeksi", as in "AWS-ympäristö
+  viedään infra as codeksi". Not "ympäristö kuvattuna koodina" or "kuvataan koodina". Set by the
+  user, 2026-12-18: "tarkastappa nuo slidet siellä sanotaan ympäristö kuvattuna koodina, joka on
+  varmaan infra as code. korjataa ai artifaktit", said about the slides of a sales offer.
 - placeholder, of a field: placeholder, inflected as "placeholderin". Not paikkamerkki or
   paikkamerkkiteksti. Set by the user, 2026-11-10: "paikkamerkki ei ole oikea suomennos. placeholder
   siihen", said about the Finnish review page of a work project's PR.
 - spinner, the loading indicator: spinner, inflected as "spinnerin". Not latausilmaisin. No source
   shows a Finnish word: the English Wikipedia's "Throbber" links to no Finnish article, and Finto
   and Tieteen termipankki list neither word. Set by the dream's Finnish check, 2026-11-10.
-- White Noise, the messaging app: White Noise, inflected as "White Noisen", "White Noisea",
-  "White Noiseen" and "White Noisessa", and "White Noise -sovellus" in a compound. Not Kohina.
-  Source for the forms: https://kielitoimistonohjepankki.fi/ohje/nimien-taivutus-vieraskieliset-nimet/
-  ("Baltimore : Baltimoren : Baltimorea : Baltimoreen", updated 16.9.2026). Set by the user,
-  2026-11-18: "no kohina but white noise instead", reversing "T6: Kohina" of 2026-11-17.

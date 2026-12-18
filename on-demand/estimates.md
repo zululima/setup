@@ -16,3 +16,7 @@ shouldnt be a 6h coding", said after a reply put four small changes at 5 to 6 ho
   `createdAt` from `gh pr view`. The reply names the sessions it measured, each with its time.
 - The waits the work holds, such as a review, a CI run or another team's change, stand apart from
   that time, each with whom it waits on, and are never added to it as work.
+- An estimate for an offer, a budget or a plan of the user's work, such as the hours a customer is
+  to buy each month, also counts the user's recent pace: the hours they logged and the pull requests
+  they merged per month, the latest month apart from the earlier ones, and whether they worked alone
+  or with others. The reply gives those counts beside the estimate.

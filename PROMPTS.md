@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Add infra as code term, recent pace in estimates
+
+2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [an ask about a work offer left out]
+
+**2.**
+> otitko nyt siis huomioon kuinka nopeasti ollaan saatu aikaiseksi
+> koodia nykyseltään tuossa tarjouksessa? ja etenkin kun mä olen
+> tehnyt yksin töitä? also tarkastappa nuo slidet siellä sanotaan
+> ympäristö kuvattuna koodina, joka on varmaan infra as code. korjataa
+> ai artifaktit [an ask to hand a colleague a fix left out]
+
 ## away-mode: a wait on a lid cycle names the hold it needs
 
-2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5 for prompt 1, claude-fable-5-2 for 2 to 3, effort xhigh for prompt 1, high for 2 to 3.
+2026-12-18, commit [57c1038](https://github.com/zululima/setup/commit/57c103808870a03a8ad7141bf6acd6b1ed6d423f), model claude-opus-5-5 for prompt 1, claude-fable-5-2 for 2 to 3, effort xhigh for prompt 1, high for 2 to 3.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

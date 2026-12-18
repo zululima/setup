@@ -181,8 +181,10 @@
   own work, [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training run through a
   queue, which the session that queued it waits for as a background task,
   [`finnish-terms.md`](../on-demand/finnish-terms.md), my glossary of Finnish words for terms from
-  English, [`heavy-local-work.md`](../on-demand/heavy-local-work.md) for model work on my Mac, which
-  runs lid open or shut and says how much memory and time it takes,
+  English, with its Nostr, MLS and White Noise entries in
+  [`finnish-terms-nostr.md`](../on-demand/finnish-terms-nostr.md),
+  [`heavy-local-work.md`](../on-demand/heavy-local-work.md) for model work on my Mac, which runs lid
+  open or shut and says how much memory and time it takes,
   [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures and shortcuts from [my
   iPhone](iphone.md), [`microphone.md`](../on-demand/microphone.md) for my microphones, which come
   on only once I say yes, [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the
