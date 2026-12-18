@@ -7,9 +7,10 @@ description: Which Claude model and effort each kind of work runs on, when a tas
 
 - Every piece of work a session starts runs on the model and effort of its task's row below, set
   through the starting tool's own fields: `model` and `effort` of the Agent tool, the `model` and
-  `effort` options of a workflow's `agent()` and `model` and `effort` of `start_session`. A task
-  that fits two rows takes the stronger one. This skill is the instruction the Agent tool's
-  `effort` field waits for.
+  `effort` options of a workflow's `agent()` and `model` and `effort` of `start_session`. The Agent
+  tool and `agent()` take the row's short name, such as `fable`, and `start_session` and
+  `set_session_model` its full id, such as `claude-fable-5-2`. A task that fits two rows takes the
+  stronger one. This skill is the instruction the Agent tool's `effort` field waits for.
 - `start_session` takes a model and effort only at or below the starting session's own. A session
   that needs another model or effort, both as its row gives them, starts with a prompt that asks it
   only to reply `ready` and run no tools, so its first turn costs next to nothing. It then gets
