@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Hold a fork kept as an own project to the repository layout
+## away-mode: say when Chrome stays through a lid close
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**4.** (answer to: shall I make your next lid close put the apps away once, to test the hidden reopen?)
+> Yes, test it
+
+Reply: Away mode is on for one lid cycle, checked just now. Your next lid close quits Firefox, Chrome and Slack, and opening the lid should bring them back hidden. A background check reads that and then switches the hold off.
+
+**5.**
+> lol what maybe dont close chrome if a session is working on a chrome
+> tab? once its done you can close chrome and open again if a session
+> needs it?
+
+## Hold a fork kept as an own project to the repository layout
+
+2026-12-18, commit [2c81037](https://github.com/zululima/setup/commit/2c81037d5aba0f572a50f0631961200757e64816), model claude-fable-5-2, effort high.
 
 **54.**
 > [an ask about a typed install line left out] wtffffff this is a
