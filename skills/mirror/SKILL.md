@@ -344,6 +344,11 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   `~/.claude/archive` whose names share a word of four or more letters with it, once per session and
   name, leaving out a word that more than ten folder names hold. It backs the rule in Running things
   of `~/.claude/CLAUDE.md` that a later session of the same work adds to the folders it left.
+- A `PreToolUse` hook, `~/.claude/hooks/zsh-colon-modifier.sh`, refuses a command that writes an
+  unbraced variable before a colon and a letter that zsh reads as a modifier, such as `$ref:src`,
+  outside single quotes and heredoc bodies, where the Bash tool runs zsh, and shows the braced form
+  `${ref}:src`. It takes the place of a clause in the zsh rule of Running things in
+  `~/.claude/CLAUDE.md`.
 - The `PreToolUse` hook `~/.claude/hooks/no-github-posts.sh` refuses a GitHub post that no prompt
   asked for and gave every word of, apart from an approval with no comment. It backs the rule in
   `~/.claude/CLAUDE.md` that never posts on GitHub.
