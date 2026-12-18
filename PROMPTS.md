@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## energy sampler: clamp a drop in a process's child CPU time to zero
+## about-me: no option moves work off the personal Claude account
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**12.**
+> only after reufsals. also we should build some mechanism that stops
+> the session before a security thing from anthropic comes and looks at
+> the code and trains their safety features with them
+
+Reply: The refusal-only reminder is now the hooks helper's next step. The reply also found that no hook can stop a session before Anthropic flags it, and offered checking the employer's plan first.
+
+**13.**
+> im on my personal ultra plan like we discussed already
+
+## energy sampler: clamp a drop in a process's child CPU time to zero
+
+2026-12-18, commit [a787166](https://github.com/zululima/setup/commit/a7871660a3def090186281a23ad0c9b8ada370e2), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

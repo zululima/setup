@@ -142,7 +142,9 @@
   Claude Code on both machines read and do work through the personal Claude account, "just let my
   personal account read everything" [2026-12-15], said about dream runs on the CachyOS desktop, and
   "no longer will i use the [employer's] one" [2026-12-17], said on the desktop about the Mac's
-  Claude login.
+  Claude login, and "im on my personal ultra plan like we discussed already" [2026-12-18], said
+  after a reply offered moving work back to that account to keep flagged code out of safety
+  training. Claude's reading: no option a reply gives moves work off the personal account.
 - Passwords go in Proton Pass: "i use proton pass everywhere. only 1pass for company things"
   [2026-11-28], said after a reply's steps had the CachyOS desktop's RustDesk password saved in
   1Password, which a note of 2026-11-22 had named for [a relative]'s RustDesk. Claude's reading: a step
