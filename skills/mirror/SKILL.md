@@ -338,6 +338,12 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   the setup project. It comes once per session and project, and again after a compaction or a clear
   unless the transcript read it since. It backs the first rule of Memory hygiene in
   `~/.claude/CLAUDE.md`.
+- A `PreToolUse` hook, `~/.claude/hooks/drafts-folder-reuse.sh`, refuses nothing: when a command or
+  a write names a folder under `~/.claude/drafts` or `~/Downloads` that does not exist yet, it adds
+  up to six folders of `~/Downloads`, `~/Archive`, `~/.claude/drafts`, `~/.claude/pages` and
+  `~/.claude/archive` whose names share a word of four or more letters with it, once per session and
+  name, leaving out a word that more than ten folder names hold. It backs the rule in Running things
+  of `~/.claude/CLAUDE.md` that a later session of the same work adds to the folders it left.
 - The `PreToolUse` hook `~/.claude/hooks/no-github-posts.sh` refuses a GitHub post that no prompt
   asked for and gave every word of, apart from an approval with no comment. It backs the rule in
   `~/.claude/CLAUDE.md` that never posts on GitHub.

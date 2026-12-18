@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name the hook that brings a project's memory index to a session
+## Name the hook that finds earlier folders of the same work
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**17.** (answer to: should I start the helper for the rule text on opus 5.5     xhigh?) Quoted under [4e599ac](https://github.com/zululima/setup/commit/4e599ac5fb844a12a462a74a5fb97e7c727a6a7e).
+
+## Name the hook that brings a project's memory index to a session
+
+2026-12-18, commit [fa67aec](https://github.com/zululima/setup/commit/fa67aecd07a877338a93171519cc8feddca58b40), model claude-opus-5-5, effort xhigh.
 
 **17.** (answer to: should I start the helper for the rule text on opus 5.5     xhigh?) Quoted under [4e599ac](https://github.com/zululima/setup/commit/4e599ac5fb844a12a462a74a5fb97e7c727a6a7e).
 
