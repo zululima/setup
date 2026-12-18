@@ -234,6 +234,14 @@ const suites = [
     ['lets a cd into a folder that exists through', () => quiet(run(bash('cd /tmp; ls')))],
     ['lets a cd with nothing after it through', () => quiet(run(bash('cd /nonexistent-dir')))],
     ['ignores a cd inside quotes', () => quiet(run(bash("echo 'cd /nonexistent-dir; ls'")))],
+    ['lets a backslash before a space through when the folder exists', () => (fs.mkdirSync(path.join(home, 'Library/Application Support/Claude'), { recursive: true }), true) && quiet(run(bash('cd ~/Library/Application\\ Support/Claude && ls -la; echo ---; ls')))],
+    ['lets a quoted part of a path through when the folder exists', () => (fs.mkdirSync(path.join(home, 'x/a b'), { recursive: true }), true) && quiet(run(bash("cd ~/x/'a b'; ls")))],
+    ['lets a double-quoted path with brackets through when the folder exists', () => (fs.mkdirSync(path.join(home, 'Films/Movie (2002) [1080p]'), { recursive: true }), true) && quiet(run(bash(`cd "${home}/Films/Movie (2002) [1080p]/"; ls`)))],
+    ['reads a backslash in an assignment as the shell does', () => (fs.mkdirSync(path.join(home, 'Library/Application Support'), { recursive: true }), true) && quiet(run(bash('D=~/Library/Application\\ Support; cd $D; ls')))],
+    ['still refuses a path with a backslash that does not exist', () => refused(run(bash('cd ~/Library/No\\ Such\\ Folder; ls')))],
+    ['lets && at the end of a line through', () => quiet(run(bash('cd /nonexistent-dir &&\n  ls')))],
+    ['still refuses a call after a function defined in the && chain', () => refused(run(bash('cd /nonexistent-dir &&\nf() { ls; pwd; }\nf')))],
+    ['lets a cd at the end of a loop body through', () => quiet(run(bash('for d in /nonexistent-a /nonexistent-b; do cd $d; done')))],
   ]],
 
   ['no-foreground-ci-wait.sh', run => {

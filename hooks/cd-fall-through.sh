@@ -5,8 +5,9 @@
 # too. That part then runs in the start directory, which in a shared checkout
 # holds another session's branch. A cd guarded with || exit or || return, a
 # plain cd after set -e, and a cd into a directory that exists already go
-# through. Plain assignments in the command are resolved in the cd target, and
-# heredoc bodies are not looked at. The parsing is a heuristic.
+# through. The cd target and plain assignments are read as the shell reads a
+# word, backslashes and quotes included, assignments are resolved in the
+# target, and heredoc bodies are not looked at. The parsing is a heuristic.
 
 set -u
 
@@ -22,33 +23,64 @@ cmd="${cmd%%<<*}"
 cmd="${cmd//\\$'\n'/ }"
 
 targets="$(printf '%s' "$cmd" | awk '
+  function word(w,   r, i, c, q, n) {
+    r = ""; q = ""; n = length(w)
+    for (i = 1; i <= n; i++) {
+      c = substr(w, i, 1)
+      if (q == "\047") { if (c == q) q = ""; else r = r c; continue }
+      if (q == "\"") {
+        if (c == q) q = ""
+        else if (c == "\\" && index("\"\\$`", substr(w, i + 1, 1))) r = r substr(w, ++i, 1)
+        else r = r c
+        continue
+      }
+      if (c == "\\") { r = r substr(w, ++i, 1); continue }
+      if (c == "\047" || c == "\"") { q = c; continue }
+      if (c == " " || c == "\t") break
+      r = r c
+    }
+    return r
+  }
   BEGIN { RS = "\001" }
   {
-    s = ""; q = ""; n = length($0)
+    s = ""; o = ""; q = ""; n = length($0)
     for (i = 1; i <= n; i++) {
       c = substr($0, i, 1)
-      if (q != "\047" && c == "\\") { s = s "__"; i++; continue }
+      if (q != "\047" && c == "\\") { s = s "__"; o = o c substr($0, ++i, 1); continue }
+      o = o c
       if (q == "" && (c == "\047" || c == "\"")) q = c
       else if (q != "" && c == q) q = ""
       else if (q != "" && index(";&|()\n", c)) c = "_"
       s = s c
     }
     gsub(/[<>]&|&>/, "__", s)
-    gsub(/(&&|\|\||\|)[ \t]*\n/, "& ", s)
+    gsub(/\(\)/, "__", s)
+    ns = ""; no = ""
+    while (match(s, /(&&|\|\||\|)[ \t]*\n/)) {
+      e = RSTART + RLENGTH - 1
+      ns = ns substr(s, 1, e - 1) " "; no = no substr(o, 1, e - 1) " "
+      s = substr(s, e + 1); o = substr(o, e + 1)
+    }
+    s = ns s; o = no o
     gsub(/\n/, ";", s)
-    t = s
+    t = s; base = 0
     while (match(t, /(^|[;&|(])[ \t]*(export[ \t]+)?[A-Za-z_][A-Za-z0-9_]*=("[^"`]*"|\047[^\047]*\047|[^ \t;&|()"`\047]+)/)) {
       a = substr(t, RSTART, RLENGTH)
+      v = substr(o, base + RSTART, RLENGTH)
+      base += RSTART + RLENGTH - 1
       t = substr(t, RSTART + RLENGTH)
-      sub(/^[;&|(]?[ \t]*(export[ \t]+)?/, "", a)
+      whole = t == "" || t ~ /^[ \t;&|)]/
+      match(a, /^[;&|(]?[ \t]*(export[ \t]+)?/)
+      a = substr(a, RLENGTH + 1); v = substr(v, RLENGTH + 1)
       k = index(a, "=")
-      v = substr(a, k + 1)
-      gsub(/["\047]/, "", v)
-      vars[substr(a, 1, k - 1)] = v
+      name = substr(a, 1, k - 1)
+      vars[name] = whole ? word(substr(v, k + 1)) : "$" name
     }
-    before = ""
+    before = ""; base = 0
     while (match(s, /(^|[;&|(])[ \t]*((then|do|else|\{)[ \t]+)?cd[ \t]+[^;&|)]*/)) {
       target = substr(s, RSTART, RLENGTH)
+      raw = substr(o, base + RSTART, RLENGTH)
+      base += RSTART + RLENGTH - 1
       before = before substr(s, 1, RSTART - 1)
       s = substr(s, RSTART + RLENGTH)
       r = s
@@ -60,13 +92,8 @@ targets="$(printf '%s' "$cmd" | awk '
       if (r == s && before ~ /set[ \t]+-[a-z]*e|errexit/) guarded = 1
       if (guarded || r !~ /^;[ \t;]*[^ \t;)]/) continue
       if (r ~ /^;[ \t;]*(done|fi|esac|then|else|elif|do|\})([ \t;)]|$)/) continue
-      sub(/^[;&|(]?[ \t]*((then|do|else|\{)[ \t]+)?cd[ \t]+/, "", target)
-      sub(/^(-[LPe@]+[ \t]+)+/, "", target)
-      qc = substr(target, 1, 1)
-      if (qc == "\"" || qc == "\047") {
-        k = index(substr(target, 2), qc)
-        if (k) target = substr(target, 1, k + 1)
-      } else sub(/[ \t].*/, "", target)
+      match(target, /^[;&|(]?[ \t]*((then|do|else|\{)[ \t]+)?cd[ \t]+(-[LPe@]+[ \t]+)*/)
+      target = word(substr(raw, RLENGTH + 1))
       for (name in vars) {
         if (index(vars[name], "$" name)) continue
         gsub("\\$\\{" name "\\}", vars[name], target)
@@ -85,8 +112,6 @@ while IFS= read -r t; do
   case "$d" in
     *'$'* | *'`'* | *'*'* | *'?'* | -) risky="$t"; break ;;
   esac
-  d="${d//\"/}"
-  d="${d//\'/}"
   case "$d" in
     "~") d="$HOME" ;;
     "~/"*) d="$HOME/${d#\~/}" ;;
