@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refuse an unbraced variable before a colon modifier under zsh
+## Check Finnish text before a tool call publishes it
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [27b102b](https://github.com/zululima/setup/commit/27b102be9389750bc51481b956fdba27e2348237).
+
+**2.** (answer to: shall I move the client containers to Node 24?)
+> [an ask about a downstream project and a question about the
+> morning routine's news sources left out]
+
+## Refuse an unbraced variable before a colon modifier under zsh
+
+2026-12-18, commit [3386048](https://github.com/zululima/setup/commit/3386048189b0b178f92731c18f7913cc4222dc87), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

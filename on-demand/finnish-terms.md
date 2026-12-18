@@ -23,6 +23,9 @@ page, an interface string, meeting minutes or a reply:
   somewhere: murupolku is in use too, and the entry still says linkkipolku. An everyday Finnish word
   that a general dictionary has, such as tiedosto, painike or selain, is no such term and needs no
   entry.
+- A Finnish text that a tool call publishes, such as a pull request title or body that `gh` sends,
+  is checked against these entries in the message before that call, each word rendered from an
+  English term named there: the check at the turn's end comes after the text is already out.
 - When the user says in a session that a Finnish word does not exist or is wrong, or names the word
   to use, the session writes or rewrites the entry in the same turn without asking, with their words
   and the date, and redoes its text under it. An entry the user set changes only on the user's
