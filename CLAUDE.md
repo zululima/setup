@@ -193,8 +193,10 @@ apply to one repository belong in that repository's project memory.
   "if". A message is looked for by its words from the user wherever it could have gone, never only
   by the replies of the thread it was meant for. A question the session put to the user that is
   still open, such as a next-step box question that a prompt about other work passed by, is one of
-  these steps: each later reply asks it again, with its recommendation, until the user answers or
-  declines. A reply that ends with steps the user carries out by hand has its next-step box ask
+  these steps until the user answers or declines: each later reply asks it again, with its
+  recommendation, until two prompts from the user have passed it by, and from then on names it in
+  one line, `Still open: <topic>`, outside the next-step box, unless work the user asked for waits
+  on its answer. A reply that ends with steps the user carries out by hand has its next-step box ask
   whether they are done, with Done as its first button, which Cmd+Enter presses, unless they wait on
   someone else, such as a team's approval the user named, when the box asks whether that wait is
   over, its first button the user's word that it is, such as "Memo is up". A wait of days, such as a
@@ -437,8 +439,6 @@ apply to one repository belong in that repository's project memory.
   tool with the app next, never the product's name alone. Until the described product exists, every
   reply on the build, the one reporting its commit or push included, names the parts still missing.
 - Probe before spending quota on rate-limited APIs. Read retry-after, no blind retry loops.
-- A download a task needs, such as a container image, a CI run's artifact or a model, runs when the
-  task needs it, whatever its size, with no ask first.
 - Before a session swaps what a program uses, such as a server or a setting, it reads the program's
   own log for errors from the new choice: a test with another tool, such as curl, proves nothing for
   the program.
