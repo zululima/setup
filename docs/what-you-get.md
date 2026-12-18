@@ -184,7 +184,8 @@
   own work, [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training run through a
   queue, which the session that queued it waits for as a background task,
   [`finnish-terms.md`](../on-demand/finnish-terms.md), my glossary of Finnish words for terms from
-  English, with its Nostr, MLS and White Noise entries in
+  English and of the terms that keep their English word, with the Finnish words in
+  [`finnish-words.md`](../on-demand/finnish-words.md) and its Nostr, MLS and White Noise entries in
   [`finnish-terms-nostr.md`](../on-demand/finnish-terms-nostr.md),
   [`heavy-local-work.md`](../on-demand/heavy-local-work.md) for model work on my Mac, which runs lid
   open or shut and says how much memory and time it takes,
@@ -554,25 +555,26 @@
   as a proposal to change or remove it. Type `/dream review` in a new session to read its report and
   go through the changes. When [`dream/evals-checkout.txt`](../dream/evals-checkout.txt) names a
   copy of this repository, the review also reruns the [evals](evals.md) and publishes their numbers.
-  When you keep a glossary at `~/.claude/on-demand/finnish-terms.md`, with a list headed "Use the
-  Finnish word" and one headed "Keep the English word", `/dream` also reads the Finnish your
-  sessions wrote and proposes entries for the terms from English it has none for: the Finnish
-  Wikipedia's article title or a term bank decides the word, and a term with neither keeps its
-  English one. Started with `unattended: true`, as a timer on a computer nobody sits at would, it
-  stops before it reads anything when it cannot see your limits. When two computers share
-  `~/.claude`, only one run goes at a time, and each run estimates from the earlier runs of its own
-  computer, since their plans may differ. [`dream/projects.sh`](../dream/projects.sh) lists each
-  computer's checkouts under `~/Projects` and `~/src` in `~/.claude/dream/projects/`, and a run
-  audits a project that only the other computer has checked out from a partial clone of its origin
-  under `~/.cache/claude-builds/dream/`. On a Mac, [`dream/mac-copies.sh`](../dream/mac-copies.sh)
-  copies the PowerLog rows, `pmset` logs and energy sampler files of the last days and the output of
-  `claude doctor` into `~/.claude/dream/mac/`, so a run on the other computer reads the Mac's
-  battery use and install from them and the Mac's next run starts where that reading ended. When one
-  of them signs in to an account that may not read work, list the others' host names in
-  `~/.claude/dream/work-hosts.txt`: there [`dream/work.sh`](../dream/work.sh) keeps out the
-  repositories of the owners on the `owners=` line of `~/.claude/shared-memories.conf`, their memory
-  and the sessions run on another computer or in their checkouts, and hands those sessions to the
-  next run on a computer that may read them. Once a week it also reads the feeds listed in
+  When you keep a glossary at `~/.claude/on-demand/finnish-terms.md`, with a list headed "Keep the
+  English word", and one headed "Use the Finnish word" in `finnish-words.md` beside it, `/dream`
+  also reads the Finnish your sessions wrote and proposes entries for the terms from English it has
+  none for: the Finnish Wikipedia's article title or a term bank decides the word, and a term with
+  neither keeps its English one. Started with `unattended: true`, as a timer on a computer nobody
+  sits at would, it stops before it reads anything when it cannot see your limits. When two
+  computers share `~/.claude`, only one run goes at a time, and each run estimates from the earlier
+  runs of its own computer, since their plans may differ.
+  [`dream/projects.sh`](../dream/projects.sh) lists each computer's checkouts under `~/Projects` and
+  `~/src` in `~/.claude/dream/projects/`, and a run audits a project that only the other computer
+  has checked out from a partial clone of its origin under `~/.cache/claude-builds/dream/`. On a
+  Mac, [`dream/mac-copies.sh`](../dream/mac-copies.sh) copies the PowerLog rows, `pmset` logs and
+  energy sampler files of the last days and the output of `claude doctor` into
+  `~/.claude/dream/mac/`, so a run on the other computer reads the Mac's battery use and install
+  from them and the Mac's next run starts where that reading ended. When one of them signs in to an
+  account that may not read work, list the others' host names in `~/.claude/dream/work-hosts.txt`:
+  there [`dream/work.sh`](../dream/work.sh) keeps out the repositories of the owners on the
+  `owners=` line of `~/.claude/shared-memories.conf`, their memory and the sessions run on another
+  computer or in their checkouts, and hands those sessions to the next run on a computer that may
+  read them. Once a week it also reads the feeds listed in
   [`dream/idea-feeds.txt`](../dream/idea-feeds.txt) for practical ideas from people who build with
   AI, and the repositories in [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth
   borrowing from.

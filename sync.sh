@@ -272,6 +272,7 @@ mirrored=(
   on-demand/fine-tune-queue.md
   on-demand/finnish-terms.md
   on-demand/finnish-terms-nostr.md
+  on-demand/finnish-words.md
   on-demand/forms.md
   on-demand/games.md
   on-demand/heavy-local-work.md

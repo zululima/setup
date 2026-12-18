@@ -17,8 +17,9 @@ trigger: prompt :: draft|luonnos|vastaa|vastaus|email|sähköposti|signal|slack|
   finnish we dont say dear professor x we say Hei," [2026-10-25]. Address the recipient as "te":
   "teitittele" [2026-10-25], said about two emails to professors after Claude used "sinä";
   applying it to other recipients the user does not know is Claude's reading. The Finnish word for a
-  term from English, such as asiakasohjelma for client, and the terms that keep their English word,
-  such as placeholder, are in `~/.claude/on-demand/finnish-terms.md`.
+  term from English, such as asiakasohjelma for client, is in
+  `~/.claude/on-demand/finnish-words.md`, and the terms that keep their English word, such as
+  placeholder, are in `~/.claude/on-demand/finnish-terms.md`.
 - English Slack drafts in the user's voice drop apostrophes: "dont use ' in whos in" [2026-10-27],
   about a draft for an all-staff channel. Claude's reading: every apostrophe goes, as in dont and lets, since
   the user types that way.
