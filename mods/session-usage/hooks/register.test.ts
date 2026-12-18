@@ -1126,6 +1126,8 @@ const switchWorld = (on: Parameters<TestBody>[1], files: Map<string, string>) =>
 
 const said = (text: string, isError = false) => ({ value: { content: [{ type: 'text' as const, text }], isError } })
 
+const typeSwitch = ($: Parameters<TestBody>[0], args: string) => $.command.run({ command: 'switch', args } as never)
+
 test('switches the model and effort typed mid-turn once the turn ends, through the app', async ($, on) => {
   mock.clock(on, { now: NOW })
   const files = new Map<string, string>()
@@ -1139,7 +1141,7 @@ test('switches the model and effort typed mid-turn once the turn ends, through t
   })
 
   await $.turn.start({ text: 'go', turnId: 't1' })
-  const typed = await $.command.run({ command: 'switch', args: 'opus xhigh' })
+  const typed = await typeSwitch($, 'opus xhigh')
   expect(typed.text).toMatch(/^Opus at xhigh effort from the next prompt on, once this turn ends/)
   expect(JSON.parse(files.get(SWITCH_FILE) ?? '{}')).toMatchObject({ model: 'opus', effort: 'xhigh', by: 'command' })
   await settle()
@@ -1156,6 +1158,52 @@ test('switches the model and effort typed mid-turn once the turn ends, through t
   })
 })
 
+test('keeps a waiting switch for the turn end when the mod reloads mid-turn', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const files = new Map<string, string>([[SWITCH_FILE, '{"effort":"high"}\n']])
+  switchWorld(on, files)
+  on('session.info', () => ({ value: { state: { status: 'busy' } } as never }))
+  on('ui.status', () => ({ value: undefined }))
+  const asked: string[] = []
+  on('mcp.call', ($, e) => {
+    if (e.server !== 'ccd_session_mgmt') return layoutOf(false)
+    if (!e.tool.startsWith('set_session_')) return said('{"id":"local_x"}')
+    asked.push(`${e.tool} ${String(e.args.effort)}`)
+    return said(`${e.tool} done.`)
+  })
+
+  await $.session.start(START)
+  await clock.advance(30_000)
+  await settle()
+  expect(asked).toEqual([])
+  expect(files.has(SWITCH_FILE)).toBe(true)
+
+  await $.turn.complete(TURN)
+  await settle()
+  expect(asked).toEqual(['set_session_effort high'])
+})
+
+test('applies a waiting switch when the mod reloads after a turn that ended on a question', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const files = new Map<string, string>([[SWITCH_FILE, '{"effort":"high"}\n']])
+  switchWorld(on, files)
+  on('session.info', () => ({ value: { state: { status: 'waiting', waitingFor: 'input needed' } } as never }))
+  on('ui.status', () => ({ value: undefined }))
+  const asked: string[] = []
+  on('mcp.call', ($, e) => {
+    if (e.server !== 'ccd_session_mgmt') return layoutOf(false)
+    if (!e.tool.startsWith('set_session_')) return said('{"id":"local_x"}')
+    asked.push(`${e.tool} ${String(e.args.effort)}`)
+    return said(`${e.tool} done.`)
+  })
+
+  await $.session.start(START)
+  await clock.advance(10_000)
+  await settle()
+  expect(asked).toEqual(['set_session_effort high'])
+  expect(files.has(SWITCH_FILE)).toBe(false)
+})
+
 test('takes the newest id the app names when it refuses an alias', async ($, on) => {
   mock.clock(on, { now: NOW })
   const files = new Map<string, string>()
@@ -1170,7 +1218,7 @@ test('takes the newest id the app names when it refuses an alias', async ($, on)
       : said(`Model set to ${String(e.args.model)}.`)
   })
 
-  const typed = await $.command.run({ command: 'switch', args: 'opus' })
+  const typed = await typeSwitch($, 'opus')
   expect(asked).toEqual(['opus', 'claude-opus-5-5'])
   expect(typed.text).toBe('Model set to claude-opus-5-5.')
 })
@@ -1216,10 +1264,10 @@ test('switches through /model and /effort outside the app, and /switch cancel dr
   })
 
   await $.turn.start({ text: 'go', turnId: 't1' })
-  await $.command.run({ command: 'switch', args: 'fable high' })
-  expect((await $.command.run({ command: 'switch', args: '' })).text).toMatch(/^Fable at high effort waits/)
-  expect((await $.command.run({ command: 'switch', args: 'cancel' })).text).toBe('No switch waits now.')
-  await $.command.run({ command: 'switch', args: 'haiku low' })
+  await typeSwitch($, 'fable high')
+  expect((await typeSwitch($, '')).text).toMatch(/^Fable at high effort waits/)
+  expect((await typeSwitch($, 'cancel')).text).toBe('No switch waits now.')
+  await typeSwitch($, 'haiku low')
   await $.turn.complete(TURN)
   await settle()
   expect(ran).toEqual(['model haiku', 'effort low'])
@@ -1229,7 +1277,7 @@ test('switches through /model and /effort outside the app, and /switch cancel dr
 test('refuses a switch it cannot read', async ($, on) => {
   mock.clock(on, { now: NOW })
   switchWorld(on, new Map())
-  expect((await $.command.run({ command: 'switch', args: 'opus sonnet' })).text).toMatch(/^Two models/)
-  expect((await $.command.run({ command: 'switch', args: 'high max' })).text).toMatch(/^Two efforts/)
-  expect((await $.command.run({ command: 'switch', args: 'opus!' })).text).toMatch(/^opus! is no model or effort/)
+  expect((await typeSwitch($, 'opus sonnet')).text).toMatch(/^Two models/)
+  expect((await typeSwitch($, 'high max')).text).toMatch(/^Two efforts/)
+  expect((await typeSwitch($, 'opus!')).text).toMatch(/^opus! is no model or effort/)
 })

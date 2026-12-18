@@ -883,6 +883,10 @@ export const register: Register = on => {
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
+    // A reload in the middle of a turn starts the module's variables over. A
+    // session whose turn ended on a question for the user waits too.
+    const { state } = await $.session.info().catch(() => ({ state: undefined }))
+    isBusy = state?.status === 'busy' || ['permission prompt', 'sandbox request', 'worker request'].includes(state?.waitingFor ?? '')
     await startSwitch($)
     startedAt = await processStart($)
     await hasNews($)

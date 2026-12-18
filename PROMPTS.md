@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: switch model and effort once a turn ends
+## usage mod: keep a model switch for the turn end after a reload
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [ad010b0](https://github.com/zululima/setup/commit/ad010b0a1e2b18bb8b36223965d75ea4a971cebd).
+
+## usage mod: switch model and effort once a turn ends
+
+2026-12-18, commit [ad010b0](https://github.com/zululima/setup/commit/ad010b0a1e2b18bb8b36223965d75ea4a971cebd), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > could we make a model and effort tool that also just works at the end
