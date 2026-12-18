@@ -1,6 +1,6 @@
 ---
 name: cachyos
-description: The user's CachyOS desktop: upgrades through arch-autoupdate, AUR packages by git clone, unused packages, Spectacle screenshots, and one-word prompts from ~/Misc/claude-prompts. Load at a one-word prompt on that machine, a greeting such as hi included, and before running pacman -Syu or makepkg, installing or removing packages, any other sudo step, or capturing the screen there, and before any other step at a prompt that asks to power off, reboot or suspend it once the work is done.
+description: The user's CachyOS desktop: upgrades through arch-autoupdate, AUR packages by git clone, unused packages, and Spectacle screenshots. Load at a greeting such as hi on that machine, and before running pacman -Syu or makepkg, installing or removing packages, any other sudo step, or capturing the screen there, and before any other step at a prompt that asks to power off, reboot or suspend it once the work is done.
 ---
 
 # The CachyOS desktop
@@ -10,9 +10,6 @@ description: The user's CachyOS desktop: upgrades through arch-autoupdate, AUR p
 The user, 2026-11-07: prompts from the M5 MacBook Air arrive as
 `<word>.md` in the `claude-prompts` folder inside the Syncthing folder with ID `misc`, which on this
 machine is `~/Misc/claude-prompts/`.
-
-A prompt that is one word alone, with a file of that name there, is the user's prompt: run that
-file's text as if the user typed it.
 
 ## Greeting
 
