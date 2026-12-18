@@ -1,5 +1,5 @@
 ---
-trigger: tool :: ^Bash$ :: avfoundation|arecord|parecord|pw-record|pw-cat[^|;&]*--record|(^|[^[:alnum:]_.-])rec[[:space:]]|ffmpeg[^|;&]*-f[[:space:]]+(pulse|alsa|pipewire)|(press|presslike|pressin)[[:space:]][^|;&]*(join|unmute|record|microphone) :: block
+trigger: tool :: ^Bash$ :: -f[[:space:]]+avfoundation|AVCaptureDevice|AVAudioRecorder|inputNode|arecord|parecord|pw-record|pw-cat[^|;&]*--record|(^|[^[:alnum:]_.-])rec[[:space:]]|ffmpeg[^|;&]*-f[[:space:]]+(pulse|alsa|pipewire)|(press|presslike|pressin)[[:space:]][^|;&]*(join|unmute|record|microphone) :: block
 trigger: tool :: ^mcp__.*__(find|computer|type|click|left_click|form_input)$ :: "(query|text)":"[^"]*(join|unmute|microphone|mikrofoni|liity) :: block
 trigger: prompt :: (^|[^[:alpha:]])(mic|mics|mikki|mikrofoni|microphone|voice|huddle|puhelu|puhelun|puheluun|recording|nauhoita|nauhoitus|speech|whisper)([^[:alpha:]]|$)|(voice|video|audio|group|zoom|teams|discord|slack) ?calls?|google meet|meet\.google
 ---

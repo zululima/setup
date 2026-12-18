@@ -1,6 +1,6 @@
 ---
-trigger: tool :: ^Bash$ :: codesign|find-identity :: block
-trigger: tool :: ^Bash$ :: xcodebuild|CODE_SIGN|DEVELOPMENT_TEAM|devicectl :: context
+trigger: tool :: ^Bash$ :: codesign[^|;&]*[[:space:]](-[[:alpha:]]*s|--sign)[[:space:]=] :: block
+trigger: tool :: ^Bash$ :: codesign|find-identity|xcodebuild|CODE_SIGN|DEVELOPMENT_TEAM|devicectl :: context
 ---
 
 # Code signing

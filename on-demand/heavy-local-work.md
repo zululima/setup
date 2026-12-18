@@ -1,6 +1,6 @@
 ---
-trigger: tool :: ^Bash$ :: wait-lid|AppleClamshellState :: block
-trigger: tool :: ^Bash$ :: local-dream\.sh[[:space:]]+start|local-review\.sh[[:space:]]+start|fine-tune-queue[[:space:]]+(add|estimate)|ollama[[:space:]]+pull|mlx_lm|(hf|huggingface-cli)[[:space:]]+download :: context
+trigger: tool :: ^Bash$ :: (while|until)[[:space:]].*AppleClamshellState :: block
+trigger: tool :: ^Bash$ :: AppleClamshellState|local-dream\.sh[[:space:]]+start|local-review\.sh[[:space:]]+start|fine-tune-queue[[:space:]]+(add|estimate)|ollama[[:space:]]+pull|mlx_lm|(hf|huggingface-cli)[[:space:]]+download :: context
 trigger: prompt :: heavy (work|run|job|stuff|thing)|local heavy|how heavy
 ---
 
