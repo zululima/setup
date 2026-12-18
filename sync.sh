@@ -226,7 +226,6 @@ mirrored=(
   hooks/detach-started-session.sh
   hooks/no-session-cards.sh
   hooks/permission-mode-changed.sh
-  hooks/no-foreground-wait.sh
   hooks/stop-unreachable-claim.sh
   hooks/stop-gendered-pronoun.sh
   hooks/stop-links-whole.sh

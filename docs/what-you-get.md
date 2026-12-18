@@ -30,9 +30,6 @@
   Chrome in your own browser instead.
 - [`cd-fall-through.sh`](../hooks/cd-fall-through.sh): stops a command from carrying on in the wrong
   folder when moving to the right one failed.
-- [`no-foreground-wait.sh`](../hooks/no-foreground-wait.sh): stops Claude from checking over and
-  over on a task it left running in the background, which keeps it from reading your messages for up
-  to ten minutes.
 - [`no-slow-binary-grep.sh`](../hooks/no-slow-binary-grep.sh): stops a search inside a large program
   file, such as Claude Code itself, that would run for minutes, and shows Claude a way that takes
   under a second.
