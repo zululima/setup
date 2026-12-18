@@ -265,6 +265,7 @@ mirrored=(
   on-demand/connectors.md
   on-demand/cv-review.md
   on-demand/data-checks.md
+  on-demand/desktop-word.md
   on-demand/device-specs.md
   on-demand/downloads.md
   on-demand/drafts.md

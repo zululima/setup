@@ -177,6 +177,7 @@
   [`away-mode.md`](../on-demand/away-mode.md) for steps left in Chrome while a shut lid puts apps
   away, [`code-signing.md`](../on-demand/code-signing.md) for the certificate my tools are signed
   with, [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
+  [`desktop-word.md`](../on-demand/desktop-word.md) for what "desktop" means in my prompts,
   [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
   [`dream-backlog.md`](../on-demand/dream-backlog.md) for the count of dream proposals that wait for
   my answer, [`downloads.md`](../on-demand/downloads.md) for downloads, which run without asking and
