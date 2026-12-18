@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## sessions-idle-wait: count background work, wait up to 16 hours
+## Add on-demand rule: connectors follow the app's current login
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [pasted: an address]
+
+Reply: I couldn't read the email yet. It's almost certainly in your work Gmail ([an address]), and nothing this session can reach is signed in to that account:
+
+**2.**
+> that card is my personal gmail. you should use the [employer's] one
+
+## sessions-idle-wait: count background work, wait up to 16 hours
+
+2026-12-18, commit [a101f03](https://github.com/zululima/setup/commit/a101f03e410b25d9584587eadb8ec27a5a72d670), model claude-opus-5-5, effort xhigh.
 
 **7.** (answer to: have the four working sessions finished?) Quoted under [bee1edc](https://github.com/zululima/setup/commit/bee1edc3043e7383e6fd7a6e03271fbe082aebf3).
 
