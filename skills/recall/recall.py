@@ -329,8 +329,13 @@ class Ollama:
                 self.proc.kill()
 
     def embed(self, texts):
-        return self.call("/api/embed", {"model": MODEL, "input": texts, "truncate": True,
-                                        "keep_alive": "60s"})["embeddings"]
+        try:
+            return self.call("/api/embed", {"model": MODEL, "input": texts, "truncate": True,
+                                            "keep_alive": "60s"})["embeddings"]
+        except Exception as e:
+            self.ready = False
+            self.why = "Ollama did not embed (%s)" % e
+            return None
 
 
 def pack(vector):
@@ -358,7 +363,10 @@ def embed_pending(db, ollama, budget=None, verbose=False):
                           " WHERE c.embed=1 ORDER BY c.ts DESC LIMIT 32").fetchall()
         if not rows:
             break
-        for (cid, _), e in zip(rows, ollama.embed([t[:CHUNK] for _, t in rows])):
+        vectors = ollama.embed([t[:CHUNK] for _, t in rows])
+        if vectors is None:
+            return
+        for (cid, _), e in zip(rows, vectors):
             bits, v = pack(e)
             db.execute("INSERT OR REPLACE INTO vec VALUES(?,?,?)", (cid, bits, v))
             db.execute("UPDATE chunks SET embed=2 WHERE id=?", (cid,))
@@ -432,8 +440,9 @@ def search(db, ollama, args):
             lists.append([r[0] for r in db.execute(
                 "SELECT c.id FROM fts JOIN chunks c ON c.id = fts.rowid WHERE fts MATCH ?" + where +
                 " ORDER BY bm25(fts) LIMIT 80", [match] + params)])
-        if ollama.up():
-            qbits, qv = pack(ollama.embed([QUERY_PREFIX + query])[0])
+        vectors = ollama.embed([QUERY_PREFIX + query]) if ollama.up() else None
+        if vectors:
+            qbits, qv = pack(vectors[0])
             qi = int.from_bytes(qbits, "little")
             near = heapq.nsmallest(800, ((bin(int.from_bytes(b, "little") ^ qi).count("1"), i)
                                          for i, b in db.execute("SELECT id, bits FROM vec")))
