@@ -7,6 +7,10 @@
 # the command names, else the repository gh finds from the session's working
 # directory. It refuses once per session for the same set of open drafts, and
 # any gh failure lets the command through.
+#
+# A create that closes an issue, with Closes #N or Fixes #N in the command or
+# in the --body-file it names, goes through while no open PR closes that issue:
+# it is that issue's one PR, and a side change closes none.
 
 set -u
 
@@ -28,6 +32,27 @@ args=(pr list --author @me --state open --draft --json number,headRefName,url
 [ -z "$repo" ] || args+=(--repo "$repo")
 drafts="$(cd "${dir:-.}" 2>/dev/null && gh "${args[@]}" 2>/dev/null)" || exit 0
 [ -n "$drafts" ] || exit 0
+
+file="$(printf '%s\n' "$cmd" | grep -oE -- '(--body-file[= ]|-F )[^[:space:];&|)]+' |
+  head -n 1 | sed -E "s/^(--body-file[= ]|-F )//; s/[\"']//g")"
+case "$file" in
+  "~/"*) file="$HOME/${file#\~/}" ;;
+  '$HOME/'*) file="$HOME/${file#\$HOME/}" ;;
+  *'$'*) file= ;;
+esac
+issues="$({ printf '%s\n' "$cmd"
+  [ -z "$file" ] || (cd "${dir:-.}" && cat -- "$file"); } 2>/dev/null |
+  grep -oiE -- '(close[sd]?|fix(e[sd])?|resolve[sd]?):?[[:space:]]+#[0-9]+' |
+  grep -oE '[0-9]+$' | sort -u)"
+if [ -n "$issues" ]; then
+  refs=(pr list --state open --limit 200 --json closingIssuesReferences
+    --jq '.[].closingIssuesReferences[].number')
+  [ -z "$repo" ] || refs+=(--repo "$repo")
+  closed="$(cd "${dir:-.}" 2>/dev/null && gh "${refs[@]}" 2>/dev/null)" || exit 0
+  taken=
+  for n in $issues; do printf '%s\n' "$closed" | grep -qxF -- "$n" && taken=1; done
+  [ -n "$taken" ] || exit 0
+fi
 
 key="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
 case "$key" in "" | *[!A-Za-z0-9_-]*) key=session ;; esac

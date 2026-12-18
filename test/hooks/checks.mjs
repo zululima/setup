@@ -150,11 +150,16 @@ const suites = [
 
   ['one-draft-pr-per-repo.sh', run => {
     const fake = path.join(home, 'fake-gh'), args = path.join(home, 'gh-args')
-    fs.chmodSync(write(path.join(fake, 'gh'), `#!/bin/sh\nprintf '%s\\n' "$*" > ${q(args)}\n[ -n "$FAKE_GH" ] && printf '%s\\n' "$FAKE_GH"\nexit \${FAKE_GH_CODE:-0}\n`), 0o755)
-    const env = (drafts, code = 0) => ({ env: { PATH: `${fake}:${ENV.PATH}`, FAKE_GH: drafts, FAKE_GH_CODE: String(code) } })
+    fs.chmodSync(write(path.join(fake, 'gh'), `#!/bin/sh\ncase "$*" in *closingIssuesReferences*) printf '%s\\n' "$FAKE_CLOSED"; exit 0 ;; esac\nprintf '%s\\n' "$*" > ${q(args)}\n[ -n "$FAKE_GH" ] && printf '%s\\n' "$FAKE_GH"\nexit \${FAKE_GH_CODE:-0}\n`), 0o755)
+    const env = (drafts, code = 0, closed = '') => ({ env: { PATH: `${fake}:${ENV.PATH}`, FAKE_GH: drafts, FAKE_GH_CODE: String(code), FAKE_CLOSED: closed } })
     const draft = '  #132 (feat/report) https://github.com/o/r/pull/132'
     const create = 'gh pr create --repo o/r --draft --base dev --head docs/fix --body-file body.md'
+    const more = n => `${draft}\n  #${n} (feat/${n}) https://github.com/o/r/pull/${n}`
+    const body = write(path.join(home, 'pr-body-77.md'), 'Summary.\n\nFixes #77\n')
     return [
+      ['lets a create through that closes an issue no open PR closes', () => quiet(run(bash('gh pr create -R o/u --draft --body "Closes #335"'), env(more(150), 0, '12')))],
+      ['reads the issue a create closes from its body file', () => quiet(run(bash(`gh pr create -R o/v --draft --body-file ${body}`), env(more(151), 0, '12')))],
+      ['refuses a create whose issue an open PR already closes', () => refused(run(bash('gh pr create -R o/w --draft --body "Closes #12"'), env(more(152), 0, '12')))],
       ['refuses gh pr create while a draft is open', () => { const r = run(bash(create), env(draft)); return refused(r) && r.err.includes('#132 (feat/report)') }],
       ['asks gh for the user\'s open drafts in the named repository', () => /--draft/.test(fs.readFileSync(args, 'utf8')) && / --repo o\/r$/.test(fs.readFileSync(args, 'utf8').trim())],
       ['lets the same command through the second time', () => quiet(run(bash(create), env(draft)))],
