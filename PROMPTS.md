@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## skills: remove local review and its start hook
+## mirror: name the Stop hook that checks the Prose marks
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**17.** (answer to: should I start the helper for the rule text on opus 5.5     xhigh?)
+> Opus 5.5 xhigh
+
+## skills: remove local review and its start hook
+
+2026-12-18, commit [a16f4bc](https://github.com/zululima/setup/commit/a16f4bcfe4981ad6b2d6fdff0d65d3ad27ad36a7), model claude-opus-5-5, effort xhigh.
 
 **16.** (answer to: should I remove the local review skill and its hook?)
 > Yes, remove it

@@ -284,6 +284,12 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   outside code, quotes and links, unless the reply names a person whom `~/.claude/rules/pronouns.md`
   lists with those pronouns and their source. It backs the rule, in Claude Code's system prompt and
   in that file, that a person whose pronouns no source states is they.
+- A `Stop` hook, `~/.claude/hooks/stop-prose-lint.sh`, sends a turn back once when its closing
+  message, or the recap or question of its next-step box, names a company with its form Oy or Oyj
+  outside a table, a text block and a line with a business ID, writes a dash or bullet character,
+  a typographic quote, an arrow or an ellipsis character, opens with a Finnish yes word, or points
+  to an earlier reply or to text above, outside code, quotes and links. It backs the Prose rules of
+  `~/.claude/CLAUDE.md` that a pattern can check.
 - Two hooks back the two stack rules in `~/.claude/on-demand/local-stacks.md` and replace
   neither. A `Stop` hook, `~/.claude/hooks/stop-running-stack.sh`, sends a turn back once when it
   started a stack that is still up. A `PreToolUse` hook, `~/.claude/hooks/stack-held-by-peer.sh`,
