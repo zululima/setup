@@ -73,6 +73,14 @@ var blacked: [String: String] = [:]
 var awake: IOPMAssertionID = 0
 var tookPresence = false
 var sources: [DispatchSourceProtocol] = []
+let timer = DispatchSource.makeTimerSource(queue: .main)
+var interval = 2.0
+
+func pace(_ seconds: Double) {
+  guard seconds != interval else { return }
+  interval = seconds
+  timer.schedule(deadline: .now() + seconds, repeating: seconds)
+}
 
 func log(_ text: String) {
   print(stamp.string(from: Date()), text)
@@ -95,9 +103,11 @@ func restore(_ why: String) {
 // Removing the presence file tells Claude Code that nobody watches the screen, so pushes reach the
 // phone while it is black; the lock listener only rewrites the file as the screen locks or unlocks.
 func update() {
+  let shut = lidShut()
   let wanted = listed(listFile)
-  let targets = lidShut() ? online().filter { wanted.contains(key($0)) } : []
-  if targets.isEmpty { return restore(lidShut() ? "screen gone" : "lid open") }
+  let targets = shut ? online().filter { wanted.contains(key($0)) } : []
+  pace(targets.isEmpty ? 2 : 0.5)
+  if targets.isEmpty { return restore(shut ? "screen gone" : "lid open") }
   if awake == 0 {
     IOPMAssertionCreateWithName(
       kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
@@ -107,11 +117,16 @@ func update() {
     try? FileManager.default.removeItem(atPath: presence)
     tookPresence = true
   }
-  for display in targets where !isBlack(display) {
-    guard CGSetDisplayTransferByTable(display, 2, zero, zero, zero) == .success,
-          blacked[key(display)] == nil else { continue }
-    blacked[key(display)] = name(display)
-    log("lid shut, \(name(display)) blacked out")
+  // macOS can put a display's colour profile back when the displays change, as when the lid shuts,
+  // so every tick sets the table again.
+  for display in targets {
+    let undone = blacked[key(display)] != nil && !isBlack(display)
+    guard CGSetDisplayTransferByTable(display, 2, zero, zero, zero) == .success else { continue }
+    if undone { log("colours came back on \(name(display)), blacked again") }
+    if blacked[key(display)] == nil {
+      blacked[key(display)] = name(display)
+      log("lid shut, \(name(display)) blacked out")
+    }
   }
 }
 
@@ -138,9 +153,7 @@ case "watch" where args.count == 2:
   CGDisplayRegisterReconfigurationCallback({ _, flags, _ in
     if !flags.contains(.beginConfigurationFlag) { DispatchQueue.main.async { update() } }
   }, nil)
-  let timer = DispatchSource.makeTimerSource(queue: .main)
-  sources.append(timer)
-  timer.schedule(deadline: .now(), repeating: 2)
+  timer.schedule(deadline: .now(), repeating: interval)
   timer.setEventHandler { update() }
   timer.resume()
   CFRunLoopRun()

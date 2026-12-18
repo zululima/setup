@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show security news at the next typed prompt
+## lid-sleep: set the black again on every tick while the lid is shut
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: did "no mirroring" mean no desktop on the Lenovo?)
+> Yes, that one
+
+## Show security news at the next typed prompt
+
+2026-12-18, commit [a347656](https://github.com/zululima/setup/commit/a34765613954e41377b6dfab6fc2f2917f50e149), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > [an ask about a downstream project left out] also we should probably
