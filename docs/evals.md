@@ -16,13 +16,13 @@ node ~/Projects/setup/test/evals.mjs
 | [Dream simulation](../test/dream-sim/checks.mjs) | how `/dream` spends usage and when it stops | 277 of 277 pass |
 | [Usage mod tests](../mods/session-usage/hooks/register.test.ts) | the line under the prompt box | 25 of 25 pass |
 
-How often Claude kept rules from [`CLAUDE.md`](../CLAUDE.md) from 2026-12-11 to 2026-12-18, in 190 of my own sessions and the commits of the 6 repositories they worked in, counted by [`test/rules/adherence.mjs`](../test/rules/adherence.mjs):
+How often Claude kept rules from [`CLAUDE.md`](../CLAUDE.md) from 2026-12-11 to 2026-12-18, in 184 of my own sessions and the commits of the 6 repositories they worked in, counted by [`test/rules/adherence.mjs`](../test/rules/adherence.mjs):
 
 | Rule | Kept |
 | --- | --- |
-| No long dashes in replies | 99% (884 of 890 replies) |
-| Plain quotes, arrows and dots in replies | 99% (889 of 890 replies) |
-| Feedback on the prompt at the end of each reply to a typed one | 73% (515 of 701 replies) |
-| Commit message lines within 72 columns | 97% (256 of 262 commits) |
-| No Claude attribution in commits | 100% (262 of 262 commits) |
+| No long dashes in replies | 99% (893 of 902 replies) |
+| Plain quotes, arrows and dots in replies | 99% (901 of 902 replies) |
+| Feedback on the prompt at the end of each reply to a typed one | 71% (512 of 713 replies) |
+| Commit message lines within 72 columns | 97% (261 of 267 commits) |
+| No Claude attribution in commits | 100% (267 of 267 commits) |
 <!-- evals:end -->
