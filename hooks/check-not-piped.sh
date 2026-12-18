@@ -25,6 +25,9 @@ runner+='|(cargo|go)[[:space:]]+(test|build)'
 bare='(tsc|vitest|jest|pytest|playwright|eslint)'
 piped='[^|;]*\|([^|]|$)'
 
+# A listing, help or version call runs no check, so its pipe hides nothing.
+cmd="$(printf '%s\n' "$cmd" | sed -E 's/[0-9]*>&[0-9-]+//g; s/[^|;&()]*[[:space:]]--(list|help|version)([[:space:]][^|;&()]*)?\|//g')"
+
 printf '%s\n' "$cmd" | grep -Eq \
   -e "(^|[;&(]|[[:space:]])($runner)$piped" \
   -e "(^|[;&(])[[:space:]]*$bare$piped" || exit 0

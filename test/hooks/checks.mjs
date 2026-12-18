@@ -148,6 +148,9 @@ const suites = [
     ['lets output sent to a file through', () => quiet(run(bash('npm test > /tmp/test.log 2>&1; echo exit=$?')))],
     ['ignores the words inside quotes', () => quiet(run(bash("echo 'npm test | tail'")))],
     ['ignores a pipe that holds no check', () => quiet(run(bash('git log --oneline | head')))],
+    ['lets a piped test listing through', () => quiet(run(bash('(cd playwright && npx playwright test --list 2>/dev/null | tail -1)')))],
+    ['lets a piped version call through', () => quiet(run(bash('npx tsc --version | head -1')))],
+    ['still refuses a check piped beside a listing', () => refused(run(bash('npx playwright test --list | tail -1; npm run verify | tail -5')))],
   ]],
 
   ['no-github-posts.sh', run => {
