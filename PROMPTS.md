@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## lid-sleep: set the black again on every tick while the lid is shut
+## settings: deny propose_branch to every session
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**15.** (answer to: should I block the propose_branch tool for every     session?)
+> Yes, block it
+
+## lid-sleep: set the black again on every tick while the lid is shut
+
+2026-12-18, commit [c152d29](https://github.com/zululima/setup/commit/c152d296f9462e1aee75f4c48a629f05195d9f47), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: did "no mirroring" mean no desktop on the Lenovo?)
 > Yes, that one

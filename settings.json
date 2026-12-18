@@ -52,7 +52,8 @@
       "mcp__Claude_Browser",
       "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c",
       "mcp__29882e05-23cb-5f75-9c2d-95ba70d8644d",
-      "mcp__claude_ai_Claude_Docs"
+      "mcp__claude_ai_Claude_Docs",
+      "mcp__ccd_directory__propose_branch"
     ],
     "allow": [
       "Bash(gh repo create:*)",
