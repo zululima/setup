@@ -34,6 +34,12 @@ Each item of a list in a draft, such as a line per issue, is one line: what the 
 stands, in a clause, never several sentences. A list of paragraphs is hard to read, so what does not
 fit in the line stays out.
 
+A text the readers are to copy whole, such as a prompt for their own Claude Code, is a draft of its
+own, sent as the next message after the one it belongs to, holding only that text in one `<pre>`, so
+it copies in one piece. No line in it starts with `- `, `* ` or a number and a full stop: a paste
+that Slack takes as plain text drops the `<pre>` and turns such lines into a list, and the text no
+longer copies as written. The reply gives each draft its own steps, the first message first.
+
 ## Why the clipboard
 
 Slack's message box turns neither `[text](url)` nor `<url|text>` into a link. That syntax works only
