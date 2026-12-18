@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give a session with the app's fallback PATH the login shell's PATH
+## settings: let gh verify TLS inside the sandbox
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: should I add the outbound-only sandbox to    settings.json?) Quoted under [8d3b358](https://github.com/zululima/setup/commit/8d3b35894a2818b7b9c4e7fa60e3e3baf89c546f).
+
+## Give a session with the app's fallback PATH the login shell's PATH
+
+2026-12-18, commit [54c54c8](https://github.com/zululima/setup/commit/54c54c8d3aa95882daee4e9935e806b49d4c98ab), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 
