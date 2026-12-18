@@ -15,6 +15,12 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   that turn's end, gives what both showed and links the issue with its state from `gh issue view`.
   It changes no rule for a failure the closing line did not cause.
 
+- A session read over Remote Control shows the box in another computer's desktop app only when the
+  app on the host built one, and the phone apps never show it, as the comments of the open issue
+  [https://github.com/anthropics/claude-code/issues/106279](https://github.com/anthropics/claude-code/issues/106279)
+  report. When the user says the box is missing on a remote session, the reply covers both without
+  asking which device it was, and files no new issue for either.
+
 - The question whether to archive the session reads "Shall I write the handoff and archive this
   session?", with Archive as a reply button first and Not yet second, and no button is the app's
   `archive` action. The app turns that action, or a bare question to archive the session, into a

@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Say where the next-step box shows over Remote Control
+
+2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**59.**
+> also no cmd enter on remote session?
+
+**60.** (answer to: were you reading on the phone app or on claude.ai in a browser?)
+> i was using macbook desksotp version
+
 ## Name a screen's rows only from reading them
 
-2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-18, commit [99dec92](https://github.com/zululima/setup/commit/99dec927594cd96a932c10b4b0039219c871497d), model claude-opus-5-5, effort xhigh.
 
 **8.** (answer to: have you quit and reopened the Claude app?)
 > Done
