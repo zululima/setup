@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Fire no on-demand prompt trigger on a task notification
+## settings: turn on the sandbox for outbound traffic only
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: should I add the outbound-only sandbox to    settings.json?)
+> Yes, add it
+
+## Fire no on-demand prompt trigger on a task notification
+
+2026-12-18, commit [a022242](https://github.com/zululima/setup/commit/a02224259a1fc6dd11a8923113c84d36db997f40), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

@@ -323,6 +323,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "startup|resume|clear|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/login-path.sh\"",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -971,5 +981,43 @@
     "share": "name-only",
     "steal": "name-only"
   },
-  "includeGitInstructions": false
+  "includeGitInstructions": false,
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "disabled": true
+    },
+    "excludedCommands": [
+      "docker *",
+      "systemctl *",
+      "ollama *",
+      "python3 ~/.claude/skills/recall/recall.py *",
+      "~/.claude/skills/local-review/local-review.sh *",
+      "~/.claude/skills/local-dream/local-dream.sh *"
+    ],
+    "network": {
+      "allowLocalBinding": true,
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.githubusercontent.com",
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "simonwillison.net",
+        "dev.to",
+        "every.to",
+        "anchor.fm",
+        "newsletter.pragmaticengineer.com",
+        "www.latent.space",
+        "www.youtube.com",
+        "newsletter.kentbeck.com",
+        "registerspill.thorstenball.com",
+        "lucumr.pocoo.org",
+        "ghuntley.com",
+        "www.dbreunig.com",
+        "www.oneusefulthing.org"
+      ]
+    }
+  }
 }
