@@ -271,8 +271,10 @@
   too, where the usage card of the desktop app is out of reach. On other plans it shows and writes
   nothing.
 - [`safeguard-flag-suggest.sh`](../hooks/safeguard-flag-suggest.sh): when Claude's safeguards
-  stopped a session, holds the next message you send there and suggests picking Sonnet 5.5 first,
-  since the same model would likely stop it too. Send the message again and it goes through.
+  stopped a session, holds the next message you send there, since the same model would likely stop
+  it too, and suggests picking Sonnet 5.5 first for a cyber or cryptanalysis flag, or a new session
+  that says what the work is for after a flag of another category. Send the message again and it
+  goes through.
 
 ## Extras
 

@@ -949,6 +949,11 @@ const suites = [
       ['lets the next prompt through', () => quiet(run(prompt('sf1', flagged)))],
       ['holds a prompt once more after a new block', () => { transcript('f1', reply('a4', 'claude-opus-5-5', 'refusal', 'cyber')); return reason(run(prompt('sf1', flagged))) !== '' }],
       ['names a new session when Sonnet 5.5 was stopped too', () => reason(run(prompt('sf4', transcript('f3', reply('a5', 'claude-sonnet-5-5', 'refusal', 'cyber'))))).includes('next route is a new session')],
+      ['suggests Sonnet 5.5 for a cryptanalysis flag', () => reason(run(prompt('sf7', transcript('f4', reply('a6', 'claude-opus-5-5', 'refusal', 'cryptanalysis'))))).includes('Pick Sonnet 5.5 in the model menu')],
+      ['calls Sonnet 5.5 untried for a flag of another category and names a new session', () => {
+        const r = reason(run(prompt('sf8', transcript('f5', reply('a7', 'claude-opus-5-5', 'refusal', 'frontier_llm')))))
+        return r.includes('(flagged as frontier_llm)') && r.includes('tried only on cyber flags') && r.includes('a new session whose first prompt says what the work is for') && !r.includes('Pick Sonnet 5.5')
+      }],
       ['stays quiet once another model replied', () => quiet(run(prompt('sf5', fine)))],
       ['stays quiet without a transcript', () => quiet(run(prompt('sf6', path.join(home, 'flags/none.jsonl'))))],
       ['lets input it cannot read through without a word', () => quiet(run('not json'))],

@@ -4,8 +4,9 @@
 # stopped waits at its Message blocked card, and a message sent there on the
 # same model is likely to be flagged too. The first prompt after such a block is
 # held back with a suggestion to pick Sonnet 5.5, under which Claude Code repeats
-# the prompt; the next prompt goes through. Anything missing lets the prompt
-# through without a word.
+# the prompt; the next prompt goes through. That move was tried on cyber flags
+# only, so for a flag of another category the notice calls it untried and names
+# a new session too. Anything missing lets the prompt through without a word.
 
 set -u
 command -v jq >/dev/null 2>&1 || exit 0
@@ -40,7 +41,12 @@ category="$(jq -r '.category' <<<"$last")"
 if [ "$name" = "Sonnet 5.5" ]; then
   advice="Sonnet 5.5 was stopped too, so the next route is a new session whose first prompt says what the work is for. To send this message here anyway, send it again."
 else
-  advice="A message sent here on $name is likely to be stopped too. Pick Sonnet 5.5 in the model menu, the model's name under the message box (or /model in a terminal), then send your message again. If you already picked another model, just send it again."
+  case "$category" in
+    cyber | cryptanalysis)
+      advice="A message sent here on $name is likely to be stopped too. Pick Sonnet 5.5 in the model menu, the model's name under the message box (or /model in a terminal), then send your message again. If you already picked another model, just send it again." ;;
+    *)
+      advice="A message sent here on $name is likely to be stopped too. Picking Sonnet 5.5 in the model menu was tried only on cyber flags and may not get past this one. The other route is a new session whose first prompt says what the work is for. To send this message here anyway, send it again." ;;
+  esac
 fi
 
 jq -n --arg flagged "$flagged" --arg name "$name" --arg advice "$advice" \
