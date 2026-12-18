@@ -567,6 +567,16 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/commit-signoff.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
         "matcher": "^mcp__ccd_turn__wrap_up$",
         "hooks": [
           {

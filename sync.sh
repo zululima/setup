@@ -200,6 +200,7 @@ mirrored=(
   hooks/check-not-piped.sh
   hooks/no-git-checkout.sh
   hooks/commit-message-width.sh
+  hooks/commit-signoff.sh
   hooks/no-identity-override.sh
   hooks/no-own-email-in-requests.sh
   hooks/no-secrets-in-commands.sh

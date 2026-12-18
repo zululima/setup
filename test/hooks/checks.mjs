@@ -2044,6 +2044,35 @@ esac`)
     ]
   }],
 
+  ['commit-signoff.sh', run => {
+    const asks = path.join(home, 'signoff-asks'), plain = path.join(home, 'signoff-plain')
+    const message = path.join(home, 'signoff-message.txt')
+    sh(`git init -q ${q(asks)} && git init -q ${q(plain)}`)
+    write(path.join(asks, 'CONTRIBUTING.md'), 'Sign each commit off:\n\n    git commit --signoff\n')
+    write(path.join(plain, '.github/workflows/ci.yml'), 'jobs:\n  test:\n    strategy: { matrix: { ShardCount: [1, 2] } }\n')
+    const own = `Signed-off-by: Test <${address('test')}>`
+    const commit = (text, command) => { write(message, text); return run(bash(command)) }
+    return [
+      ['refuses a commit with no sign-off where the contributing guide asks for one', () => {
+        const r = commit('Subject\n', `git -C ${q(asks)} commit -F ${q(message)}`)
+        return refused(r) && r.err.includes('CONTRIBUTING.md line 3')
+      }],
+      ['lets the trailer with the configured address through there', () => quiet(commit(`Subject\n\n${own}\n`, `git -C ${q(asks)} commit -F ${q(message)}`))],
+      ['lets git commit -s through there', () => quiet(commit('Subject\n', `cd ${q(asks)} && git commit -s -F ${q(message)}`))],
+      ['refuses a sign-off where nothing asks for one', () => refused(commit(`Subject\n\n${own}\n`, `git -C ${q(plain)} commit -F ${q(message)}`))],
+      ['refuses -s where nothing asks for one', () => refused(run(bash(`git -C ${q(plain)} commit -s -m fix`)))],
+      ['takes no ShardCount for a DCO', () => quiet(commit('Subject\n', `git -C ${q(plain)} commit -F ${q(message)}`))],
+      ['lets a test trailer for another person through', () => quiet(run(bash(`git -C ${q(plain)} commit -m fix -m 'Signed-off-by: Other <${address('other')}>'`)))],
+      ['checks each repository a for loop commits in', () => {
+        const r = commit('Subject\n', `m=${q(message)}; for r in signoff-plain signoff-asks; do git -C ~/$r commit -q -F "$m"; done`)
+        return refused(r) && r.err.includes('signoff-asks') && !r.err.includes('signoff-plain')
+      }],
+      ['reads the heredoc after -F -', () => refused(run(bash(`git -C ${q(asks)} commit -F - <<'EOF'\nSubject\nEOF`)))],
+      ['lets a message it cannot read through', () => quiet(run(bash(`git -C ${q(asks)} commit -m "$(cat ${q(message)})"`)))],
+      ['lets a command that commits nothing through', () => quiet(run(bash(`git -C ${q(asks)} log --grep=commit`)))],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]

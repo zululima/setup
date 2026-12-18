@@ -44,6 +44,9 @@
   can overwrite files by mistake, and names the `git switch` or `git restore` command instead.
 - [`commit-message-width.sh`](../hooks/commit-message-width.sh): stops a commit whose message has a
   line over 72 columns, which GitHub and `git log` show unwrapped, and names each such line.
+- [`commit-signoff.sh`](../hooks/commit-signoff.sh): stops a commit that leaves out the sign-off its
+  repository asks for, such as a Developer Certificate of Origin check, or adds one that nobody
+  asked for.
 - [`no-identity-override.sh`](../hooks/no-identity-override.sh): stops Claude from making up a git
   author, even in a throwaway test repository, and asks you before it changes the name or address
   your commits carry.
