@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## about-me: look for handoff notes in ~/.claude/archive too
+## programs: no side effect the wish did not name
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> yes restart it now
+
+Reply: I've restarted the lid script and the new version is running. The lid is open right now, so nothing is black yet. A background check in this session's Background tasks pane is waiting for you to shut the lid, until 15:01 at the latest. The app wouldn't show that pane because this session isn't...
+
+**3.**
+> nooo it shouldnt lock right. it should go dark immediately though or
+> 2s. no mirroring
+
+## about-me: look for handoff notes in ~/.claude/archive too
+
+2026-12-18, commit [da43b91](https://github.com/zululima/setup/commit/da43b9155a2d886742ecbbb0399639557d548fa8), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > how to get verified so i can get rid of the 5h limit. ive been a user

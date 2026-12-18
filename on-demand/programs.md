@@ -51,6 +51,12 @@ are in `~/.claude/about-me/programs.md`, a private file.
   no time. This is the exception to the rule in `~/.claude/CLAUDE.md` that no session waits in the
   background on a step the user takes by hand. The tool has no setting to keep a notification up:
   the phone keeps it on its lock screen until cleared.
+- A program reaches the user's wish by no means that brings a change the wish did not name, such
+  as a lock, a sleep, a sound or a window: "nooo it shouldnt lock right. it should go dark
+  immediately though or 2s" [2026-12-18], said after a session made a shut lid black out an
+  external screen by putting the displays to sleep, which locked the Mac, whenever no session was
+  working. Claude's reading: when the only way the session finds brings such a change, the
+  question before the build names it, and a reply that names it after the build asks nothing.
 - No Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after a
   session wrote a game mod's helpers for a Linux console in Python, then "oof literally anything
   but python its heavy, dynamicly typed and interpreted" [2026-12-14], which picked moving all of
