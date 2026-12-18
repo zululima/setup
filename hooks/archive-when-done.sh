@@ -21,6 +21,12 @@ input="$(cat 2>/dev/null)"
 read -r event active tasks < <(printf '%s' "$input" | jq -r \
   '"\(.hook_event_name // "") \(.stop_hook_active // false) \(.background_tasks // [] | length)"' 2>/dev/null)
 [ "${event:-}" = Stop ] && [ "${active:-}" = false ] && [ "${tasks:-}" = 0 ] || exit 0
+
+# A session started from another one first replies only ready, as the starting
+# session asks, and its task comes in the next message, so that reply passes.
+printf '%s' "$input" | jq -e '(.last_assistant_message // "") | strings
+  | test("\\A[\\s*_`]*ready[.\\s*_`]*\\z"; "i")' >/dev/null 2>&1 && exit 0
+
 transcript="$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)"
 [ -f "$transcript" ] || exit 0
 cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
@@ -73,6 +79,22 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
 ' "$transcript" 2>/dev/null)"
 [ -n "$kind" ] || exit 0
 
+# A spawner archives itself once its start_session call returned, as the models
+# skill says, so only a session that made that call itself is told to. A
+# session started from a fork of its spawner's transcript holds the spawner's
+# calls under the spawner's session id.
+sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
+spawner=""
+if jq -Rn -e --arg sid "$sid" '
+  [inputs | fromjson? // empty | select(.type == "assistant" and .sessionId == $sid)
+   | .message.content[]? | select(.type == "tool_use" and (.name // "" | endswith("start_session")))]
+  | length > 0
+' "$transcript" >/dev/null 2>&1; then
+  spawner="A spawner, a session that handed its task to another or started the next job's session \
+with nothing else left, asks nothing: when every call of the hand-over returned without an error, \
+call archive_session with self now, as the turn's last call, and write nothing more. "
+fi
+
 if [ "$kind" = "gm line" ]; then
   echo "The closing message ends with no question. A gm session with no job offer and no other \
 question open asks whether to archive it, since the steps of its Next list are the user's day and \
@@ -87,18 +109,15 @@ fi
 if [ "$kind" = "plain line" ]; then
   echo "The closing message ends with no question and no background work is in flight. With no \
 wrap_up call, the message's last line is the next-step box: write the closing message again in \
-full, ending with its question alone on its last line, after the prompt feedback, where the app draws \
-its buttons, and call wrap_up with it first where the session has that tool. When nothing is left \
-for the user or the session to do, its PRs merged, closed or left for others to merge or answer, \
-that question asks whether to archive \
-the session, Archive as the first answer. A spawner, a session that handed its task to another or \
-started the next job's session with nothing else left, asks nothing: when every call of the \
-hand-over returned without an error, call archive_session with self now, as the turn's last call, \
-and write nothing more. When work of the session's own is still left, such as an open PR it \
-still changes, name it in a last message instead. Work of the session's own that needs no answer, such as a mirrored edit not yet \
-committed, is no such thing: do it now. When the user's answer is left, the question asks it, the \
-session's pick first. When a step the user takes is left, the question asks whether it is done, \
-Done first." >&2
+full, ending with its question alone on its last line, after the prompt feedback, where the app \
+draws its buttons, and call wrap_up with it first where the session has that tool. When nothing \
+is left for the user or the session to do, its PRs merged, closed or left for others to merge or \
+answer, that question asks whether to archive the session, Archive as the first answer. \
+${spawner}When work of the session's own is still left, such as an open PR it still changes, name \
+it in a last message instead. Work of the session's own that needs no answer, such as a mirrored \
+edit not yet committed, is no such thing: do it now. When the user's answer is left, the question \
+asks it, the session's pick first. When a step the user takes is left, the question asks whether \
+it is done, Done first." >&2
   exit 2
 fi
 
@@ -121,25 +140,22 @@ asks whether the day's steps are done." >&2
   exit 2
 fi
 
-echo "The next-step box asked nothing and no background work is in flight. When nothing is \
-left for the user or the session to do, its PRs merged or closed, the box asks whether to archive \
-the session: call wrap_up again now with that question, Archive as its first button, a reply \
-rather than the app's archive action, which Cmd+Enter presses, and Not yet as its second, then end \
-the message by asking it too. A spawner, a session that handed its task to another or started the \
-next job's session with nothing else left, asks nothing: when every call of the hand-over returned \
-without an error, call archive_session with self now, as the turn's last call, and write nothing \
-more. When something is still left with no step or answer of the user's after it, such as an open \
-PR or an error of the hand-over, name it in a last message instead, without calling wrap_up again. \
-A step the user can take only once a run the session can watch has ended, such as a test after a \
-scheduled run, is asked about after it: start a background wait on that run now, name it and when \
-the question will come in a last message, and call wrap_up no more this turn. When it waits on someone else and the user is \
-to say when that wait is over, such as a memo to be posted, call wrap_up again now asking whether \
-it is over, its first button the user's word that it is, such as Memo is up, which Cmd+Enter \
-presses, then end the message by asking it too. Work of the session's own that needs \
-no answer, such as a mirrored edit not yet committed, is no such thing: do it now. When the user's \
-answer is left, the box should have asked it: call wrap_up again now with that question, its \
-first button the session's pick, which Cmd+Enter presses. When a step the user takes is left, \
-such as a test or a drive of theirs, the box should have asked whether it is done: call wrap_up \
-again now with that question and Done as its first button, which Cmd+Enter presses, then end the \
-message by asking it too." >&2
+echo "The next-step box asked nothing and no background work is in flight. When nothing is left \
+for the user or the session to do, its PRs merged or closed, the box asks whether to archive the \
+session: call wrap_up again now with that question, Archive as its first button, a reply rather \
+than the app's archive action, which Cmd+Enter presses, and Not yet as its second, then end the \
+message by asking it too. ${spawner}When something is still left with no step or answer of the \
+user's after it, such as an open PR or an error of the hand-over, name it in a last message \
+instead, without calling wrap_up again. A step the user can take only once a run the session can \
+watch has ended, such as a test after a scheduled run, is asked about after it: start a \
+background wait on that run now, name it and when the question will come in a last message, and \
+call wrap_up no more this turn. When it waits on someone else and the user is to say when that \
+wait is over, such as a memo to be posted, call wrap_up again now asking whether it is over, its \
+first button the user's word that it is, such as Memo is up, which Cmd+Enter presses, then end \
+the message by asking it too. Work of the session's own that needs no answer, such as a mirrored \
+edit not yet committed, is no such thing: do it now. When the user's answer is left, the box \
+should have asked it: call wrap_up again now with that question, its first button the session's \
+pick, which Cmd+Enter presses. When a step the user takes is left, such as a test or a drive of \
+theirs, the box should have asked whether it is done: call wrap_up again now with that question \
+and Done as its first button, which Cmd+Enter presses, then end the message by asking it too." >&2
 exit 2

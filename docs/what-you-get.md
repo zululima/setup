@@ -226,9 +226,10 @@
   to text above that you do not read.
 - [`archive-when-done.sh`](../hooks/archive-when-done.sh): when Claude finishes with nothing left to
   ask or do, makes it ask in the next-step box whether to archive the session, with Archive as the
-  first button, or, when it only handed its task to another session, archive itself without a
-  closing reply. When a step of yours is still left, it makes Claude ask in the next-step box
-  whether it is done, with Done as the first button.
+  first button, or, when it only started another session and handed its task to it, archive itself
+  without a closing reply. When a step of yours is still left, it makes Claude ask in the next-step
+  box whether it is done, with Done as the first button. A session started from another one passes
+  when it only answers `ready` before its task arrives.
 - [`stop-done-first-button.sh`](../hooks/stop-done-first-button.sh): when Claude's steps for you end
   with a reply to give about something it does next, after steps you carry out by hand, makes the
   next-step box's first button say Done together with its recommended reply, such as "Done, request
