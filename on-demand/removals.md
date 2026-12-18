@@ -1,5 +1,6 @@
 ---
-trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_.-])rm[[:space:]] :: block
+trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_.-])rm[[:space:]]([^;&|'\\]|\\[^n])*[$`]|sh[[:space:]]+-[[:alpha:]]*c[[:space:]].*[^[:alnum:]_.-]rm[[:space:]] :: block
+trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_.-])rm[[:space:]] :: context
 ---
 
 # Removals
