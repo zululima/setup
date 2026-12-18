@@ -20,3 +20,18 @@ Claude's reading:
 - When the user comes back to such a step after a lid close, the session opens the page again from
   where the work lives, such as the shop's order, since a tab's own state, such as a payment token,
   is gone.
+
+The user, 2026-12-18: "your bg tasks say read next lid close but nothing happened", after a reply
+said a background check would read the next lid close and open for whether the reopened apps stay
+hidden. Local dreaming had ended five minutes before the lid shut, so away mode quit and reopened
+nothing, and the check, which waited for a quit in away mode's log, kept waiting without a word.
+
+Claude's reading:
+
+- Away mode acts only while a hold is on. A reply, a step or a background task that waits on a lid
+  cycle for it, such as a check of what it reopens, reads `away-apps status` first and says that
+  the cycle counts only while training or local dreaming holds it. The wait also ends on a lid that
+  shuts with no hold and says so, since such a close leaves every app running and writes nothing to
+  away mode's log.
+- A test that cannot wait for the next hold asks before it sets a hold of its own with `away-apps
+  hold`, since the next lid close then quits the user's apps.

@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## away-mode: a wait on a lid cycle names the hold it needs
+
+2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5 for prompt 1, claude-fable-5-2 for 2 to 3, effort xhigh for prompt 1, high for 2 to 3.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+**2.** (answer to: which fix for a video that plays as the lid opens?)
+> [an answer about a browser setting left out]
+
+**3.**
+> your bg tasks say read next lid close but nothing happened
+
 ## dream: never move an empty or smaller backlog over the old one
 
-2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-18, commit [164043c](https://github.com/zululima/setup/commit/164043c09166faad63a3c7ab29ed3b5951c4fb85), model claude-opus-5-5, effort xhigh.
 
 **2.** Quoted under [5f20bc4](https://github.com/zululima/setup/commit/5f20bc4cd84bdbc01a3de78a2d331d35c149ca3d).
 
