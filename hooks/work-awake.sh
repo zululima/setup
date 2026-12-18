@@ -4,8 +4,10 @@
 # (pmset SleepDisabled 1) a Mac keeps running with the lid shut, but macOS locks the screen as
 # the display turns off, and a locked screen keeps clicks and screen captures from reaching apps.
 # So while any session works, this keeps the display on with caffeinate, from a prompt or tool
-# call until a Stop that leaves no background work, or for 15 minutes with neither. An agent that
-# sleeps the display while the lid is shut can read the holder's pid from
+# call until a Stop that leaves no background work, or until 15 minutes pass with no write to the
+# session's transcript or its agents' transcripts. A hook call alone counts for nothing, since the
+# tool calls a mod makes, such as the session-usage mod's, fire PreToolUse in idle sessions too.
+# An agent that sleeps the display while the lid is shut can read the holder's pid from
 # ~/Library/Caches/local.claude.work-awake.pid and leave the display on, dimmed.
 
 set -u
@@ -20,7 +22,14 @@ holder_running() {
   return 1
 }
 
-working() { [ -n "$(find "$dir" -type f -mmin -15 2>/dev/null | head -n 1)" ]; }
+working() {
+  local m t
+  for m in "$dir"/*; do
+    t="$(cat "$m" 2>/dev/null)"
+    [ -n "$t" ] && [ -n "$(find "$t" "${t%.jsonl}" -name '*.jsonl' -mmin -15 2>/dev/null | head -n 1)" ] && return 0
+  done
+  return 1
+}
 
 if [ "${1:-}" = hold ]; then
   holder_running && exit 0
@@ -36,16 +45,16 @@ if [ "${1:-}" = hold ]; then
 fi
 
 command -v jq >/dev/null 2>&1 || exit 0
-IFS=$'\t' read -r event session tasks < <(jq -r '[.hook_event_name // "", .session_id // "", (.background_tasks // [] | length)] | @tsv' 2>/dev/null)
+IFS=$'\t' read -r event session tasks transcript < <(jq -r '[.hook_event_name // "", .session_id // "", (.background_tasks // [] | length), .transcript_path // ""] | @tsv' 2>/dev/null)
 case "${session:-}" in "" | *[^A-Za-z0-9_-]*) exit 0 ;; esac
 mkdir -p "$dir"
 case "${event:-}" in
   Stop)
-    if [ "${tasks:-0}" -gt 0 ]; then touch "$dir/$session"; else rm -f "$dir/$session"; fi
+    if [ "${tasks:-0}" -gt 0 ]; then echo "$transcript" >"$dir/$session"; else rm -f "$dir/$session"; fi
     ;;
   SessionEnd) rm -f "$dir/$session" ;;
   UserPromptSubmit | PreToolUse)
-    touch "$dir/$session"
+    echo "$transcript" >"$dir/$session"
     holder_running && exit 0
     pmset -g 2>/dev/null | grep -q 'SleepDisabled[[:space:]]*1' || exit 0
     nohup "$0" hold >/dev/null 2>&1 &

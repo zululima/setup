@@ -365,8 +365,9 @@
   Mac keeps running with the lid shut, but macOS locks the screen as the display turns off, and a
   locked screen keeps Claude's clicks and screenshots from reaching your apps. The hook marks each
   session as working from your prompt until it finishes, holds the display on with `caffeinate`
-  while any is, and lets go about 40 seconds after the last one finishes, since a display held on
-  with the lid shut uses more battery. It does nothing while sleep is on. Mac only.
+  while any is, and lets go about 40 seconds after the last one finishes, or once no marked session
+  or its agents have written to their transcripts for 15 minutes, since a display held on with the
+  lid shut uses more battery. It does nothing while sleep is on. Mac only.
 - [`lid-sleep`](../lid-sleep/lid-sleep.sh): for a Mac with sleep turned off. A LaunchAgent runs it
   every 60 seconds: with the lid shut and no external display it turns the display off, and while
   `work-awake.sh` holds the display on for a working session, or my hotspot watcher runs, it dims

@@ -2256,6 +2256,41 @@ esac`)
     ]
   }],
 
+  ['work-awake.sh', run => {
+    const bin = path.join(home, 'awake-stubs'), dir = path.join(home, 'Library/Caches/local.claude.work-awake')
+    const sleeps = path.join(home, 'awake-sleeps'), transcript = path.join(home, 'awake/s1.jsonl'), agent = path.join(home, 'awake/s1/subagents/agent-a.jsonl')
+    const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755) }
+    stub('uname', 'echo Darwin')
+    stub('pmset', 'exit 0')
+    stub('caffeinate', 'exit 0')
+    // Each sleep of the holder returns at once; the third makes the agent's transcript old.
+    stub('sleep', `n=$(( $(cat ${q(sleeps)} 2>/dev/null || echo 0) + 1 )); echo "$n" > ${q(sleeps)}; [ "$n" -lt 3 ] || touch -t 202001010000 ${q(agent)}`)
+    const env = { PATH: `${bin}:${process.env.PATH}` }
+    const hook = (hook_event_name, extra = {}) => run({ hook_event_name, session_id: 's1', transcript_path: transcript, ...extra }, { env })
+    const marker = () => fs.existsSync(path.join(dir, 's1')) ? fs.readFileSync(path.join(dir, 's1'), 'utf8') : null
+    const old = file => sh(`touch -t 202001010000 ${q(file)}`)
+    write(transcript, '{}\n')
+    write(agent, '{}\n')
+    return [
+      ['marks a session with its transcript at a tool call', () => quiet(hook('PreToolUse')) && marker() === `${transcript}\n`],
+      ['keeps the mark at a Stop that leaves background work', () => quiet(hook('Stop', { background_tasks: [{ id: 'b1' }] })) && marker() === `${transcript}\n`],
+      ['drops the mark at a Stop that leaves none', () => quiet(hook('Stop')) && marker() === null],
+      ['drops the mark at SessionEnd', () => hook('PreToolUse') && quiet(hook('SessionEnd')) && marker() === null],
+      ['lets go of the display when no marked transcript changed for 15 minutes, though the mark is new', () => {
+        hook('PreToolUse')
+        old(transcript)
+        old(agent)
+        fs.rmSync(sleeps, { force: true })
+        return run('', { args: ['hold'], env }).code === 0 && fs.readFileSync(sleeps, 'utf8').trim() === '2'
+      }],
+      ['holds the display while an agent of a marked session writes its transcript', () => {
+        sh(`touch ${q(agent)}`)
+        fs.rmSync(sleeps, { force: true })
+        return run('', { args: ['hold'], env }).code === 0 && fs.readFileSync(sleeps, 'utf8').trim() === '4'
+      }],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]
