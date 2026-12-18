@@ -2127,6 +2127,51 @@ esac`)
     ]
   }],
 
+  ['own-edits-committed.sh', run => {
+    const h = path.join(home, 'oec-home'), cfg = path.join(h, '.claude'), checkout = path.join(h, 'Projects/setup')
+    const records = path.join(checkout, '.git/own-hunks')
+    const env = { HOME: h, CLAUDE_CONFIG_DIR: cfg }
+    const rules = path.join(cfg, 'CLAUDE.md'), guide = path.join(checkout, 'docs/guide.md')
+    write(rules, '- one\n')
+    write(guide, '# Guide\n')
+    sh(`mkdir -p ${q(checkout)} && cd ${q(checkout)} && git init -q && printf 'mirrored=(\\n  CLAUDE.md\\n)\\n' > sync.sh && cp ${q(rules)} CLAUDE.md && git add -A && git commit -q -m start && mkdir -p .git/own-hunks`)
+    const blob = file => sh(`git -C ${q(checkout)} hash-object -w --no-filters ${q(file)}`).trim()
+    const edited = (session, file, rel, text) => {
+      const before = blob(file)
+      write(file, text)
+      fs.appendFileSync(path.join(records, session), `${before} ${blob(file)} ${rel}\n`)
+    }
+    const stop = session => run({ hook_event_name: 'Stop', session_id: session, stop_hook_active: false }, { env })
+    const reason = r => output(r).reason || ''
+    return [
+      ['sends back a turn that leaves an edit of a mirrored file uncommitted', () => {
+        edited('oe1', rules, 'CLAUDE.md', '- one\n- two\n')
+        const r = stop('oe1')
+        return output(r).decision === 'block' && reason(r).includes('uncommitted: CLAUDE.md.') && reason(r).includes('sync.sh --commit <message file> CLAUDE.md,')
+      }],
+      ['sends back the same set of paths once', () => quiet(stop('oe1'))],
+      ['sends back again when another path joins the set', () => {
+        edited('oe1', guide, 'docs/guide.md', '# Guide\n\nMore.\n')
+        return reason(stop('oe1')).includes('CLAUDE.md, docs/guide.md')
+      }],
+      ['leaves a file that another session changed since to that session', () => {
+        edited('oe2', rules, 'CLAUDE.md', '- one\n- two\n- three\n')
+        write(rules, '- one\n- two\n- three\n- four\n')
+        return quiet(stop('oe2'))
+      }],
+      ['lets a turn through whose edit was put back to HEAD', () => {
+        edited('oe3', guide, 'docs/guide.md', '# Guide\n')
+        return quiet(stop('oe3'))
+      }],
+      ['lets a turn through whose edit is in HEAD', () => {
+        edited('oe4', rules, 'CLAUDE.md', '- committed\n')
+        sh(`cd ${q(checkout)} && cp ${q(rules)} CLAUDE.md && git commit -q -am commit`)
+        return quiet(stop('oe4'))
+      }],
+      ['lets a session with no records through', () => quiet(stop('oe5'))],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]

@@ -237,6 +237,7 @@ mirrored=(
   hooks/stop-prose-lint.sh
   hooks/no-slow-binary-grep.sh
   hooks/own-hunks.sh
+  hooks/own-edits-committed.sh
   hooks/push-only-when-locked.sh
   hooks/pane-bridge.mjs
   hooks/chrome-background.sh

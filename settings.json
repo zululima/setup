@@ -701,6 +701,11 @@
           },
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/own-edits-committed.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/ask-recall.sh\"",
             "timeout": 30
           },
