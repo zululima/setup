@@ -2198,6 +2198,59 @@ esac`)
     ]
   }],
 
+  ['comment-density.sh', run => {
+    const repo = path.join(home, 'density-repo')
+    // With no git identity of its own, the hook takes every commit for someone else's, so no commit needs another author.
+    const shared = { HOME: path.join(home, 'density-other'), COMMENT_DENSITY_STATE_DIR: path.join(home, 'density-state') }
+    const alone = { COMMENT_DENSITY_STATE_DIR: path.join(home, 'density-state') }
+    const lines = (n, make) => Array.from({ length: n }, (_, i) => make(i)).join('\n') + '\n'
+    const code = n => lines(n, i => `export const v${i} = ${i}`)
+    const notes = n => lines(n, i => `// note ${i}`)
+    const commit = (files, extra = '') => {
+      for (const [file, text] of Object.entries(files)) write(path.join(repo, file), text)
+      sh(`cd ${q(repo)} && git add -A && ${extra}git commit -q -m change`)
+    }
+    const after = (command, env = shared) => run(bash(command, home), { env })
+    write(path.join(repo, 'src/a.ts'), notes(1) + code(20))
+    write(path.join(repo, 'src/b.ts'), code(20))
+    write(path.join(repo, 'tools/old.sh'), lines(20, i => `echo ${i}`))
+    sh(`cd ${q(repo)} && git init -q && git add -A && git commit -q -m start`)
+    fs.mkdirSync(shared.HOME, { recursive: true })
+    return [
+      ['names a new file whose comments run at 3 times the files beside it', () => {
+        commit({ 'src/c.ts': notes(6) + code(20) })
+        const c = context(after(`git -C ${q(repo)} commit -q -m change`))
+        return c.startsWith('Comment density: commit ') && c.includes('\n- src/c.ts: 6 of 26 added lines are comments (23%), the files beside it 2.4%\nCut each')
+      }],
+      ['looks at a commit once', () => quiet(after(`git -C ${q(repo)} commit -q -m change`))],
+      ['names an edited file against its own share before, in the repository a cd leads to', () => {
+        commit({ 'src/a.ts': notes(1) + code(20) + notes(5) + code(10) })
+        return context(after(`cd ${q(repo)} && git commit -q -m change`)).includes('- src/a.ts: 5 of 15 added lines are comments (33%), the file before 4.8%')
+      }],
+      ['lets comments under 5% of the added lines through', () => {
+        commit({ 'src/d.ts': notes(5) + code(100) })
+        return quiet(after(`git -C ${q(repo)} commit -q -m change`))
+      }],
+      ['counts no #! line as a comment', () => {
+        commit({ 'tools/new.sh': '#!/bin/sh\n' + lines(4, i => `# step ${i}`) + lines(10, i => `echo ${i}`) })
+        return quiet(after(`git -C ${q(repo)} commit -q -m change`))
+      }],
+      ['leaves files that are not code alone', () => {
+        commit({ 'docs/notes.md': lines(10, i => `# Part ${i}`) })
+        return quiet(after(`git -C ${q(repo)} commit -q -m change`))
+      }],
+      ['leaves a repository only the user commits to alone', () => {
+        commit({ 'src/e.ts': notes(6) + code(20) })
+        return quiet(after(`git -C ${q(repo)} commit -q -m change`, alone))
+      }],
+      ['leaves a commit made more than five minutes ago alone', () => {
+        commit({ 'src/f.ts': notes(6) + code(20) }, "GIT_COMMITTER_DATE='2020-01-01T00:00:00' ")
+        return quiet(after(`git -C ${q(repo)} commit -q -m change`))
+      }],
+      ['lets a command with no commit through', () => quiet(after(`git -C ${q(repo)} status`))],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]

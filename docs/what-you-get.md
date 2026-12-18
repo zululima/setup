@@ -47,6 +47,10 @@
 - [`commit-signoff.sh`](../hooks/commit-signoff.sh): stops a commit that leaves out the sign-off its
   repository asks for, such as a Developer Certificate of Origin check, or adds one that nobody
   asked for.
+- [`comment-density.sh`](../hooks/comment-density.sh): after Claude commits in a repository others
+  commit to as well, it names each code file whose new lines hold comments at three times the share
+  of that file before, or of the files beside a new one, so Claude cuts them to what the code cannot
+  say before anyone reviews it.
 - [`no-identity-override.sh`](../hooks/no-identity-override.sh): stops Claude from making up a git
   author, even in a throwaway test repository, and asks you before it changes the name or address
   your commits carry.

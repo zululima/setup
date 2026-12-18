@@ -824,6 +824,11 @@
             "type": "command",
             "command": "\"$HOME/.claude/hooks/local-review-start.sh\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/comment-density.sh\"",
+            "timeout": 30
           }
         ]
       },
