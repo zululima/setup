@@ -277,6 +277,7 @@ mirrored=(
   on-demand/in-place-edits.md
   on-demand/iphone-photos.md
   on-demand/local-stacks.md
+  on-demand/memory-sharing.md
   on-demand/microphone.md
   on-demand/next-step-box.md
   on-demand/no-folder.md

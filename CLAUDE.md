@@ -622,9 +622,10 @@ apply to one repository belong in that repository's project memory.
   the rule has it. Paths in rules use `~`, never the home directory spelled out, which the mirror's
   scan rejects. The scan rejects a project, client or person named in a rule too, such as a
   checkout's folder, so where the only rule that fits would name one, the reply gives the refused
-  command itself in a fenced block for the user to run, in place of the script. No rule reaches
-  `~/.claude`: writes there are checked before the allow rules, and in auto mode the classifier
-  decides each one.
+  command itself in a fenced block for the user to run, in place of the script. No rule reaches a
+  write under `~/.claude`, which the classifier decides in auto mode, so one the user wants again
+  goes in a script under `~/.claude/hooks/` that does only that, such as `delete-sync-conflict.sh`,
+  with its own `Bash(<script>:*)` rule.
 - Every script handed to the user is shell, never Python or another interpreter: a `cat`
   heredoc for a file or a block of text, `sed` for an insert at an anchor, `jq` for JSON, and
   `git commit -F - <<'EOF'` for a commit message.
@@ -683,23 +684,11 @@ apply to one repository belong in that repository's project memory.
 - When the user reverses what a note records, edit the note first and act after.
 - An index line is `- [Title](file.md): hook`, with a colon where the built-in memory template shows
   an em dash.
-- The `PostToolUse` hook `~/.claude/hooks/share-memories.sh` shares project memory with
-  colleagues on its own. In a repository whose `origin` is under an owner the untracked
-  `~/.claude/shared-memories.conf` lists, it copies every note of that project's memory into
-  `<repository>/<handle>/` of the shared clone the file names, with `~` for the home directory,
-  and commits and pushes. A note that holds a secret, a personal detail or a fact about only the
-  user's own machine or habits gets `share: no` in its frontmatter when it is written. So does a
-  note that describes a client's or a subcontractor's material, such as what their code does, a
-  request sent to them, a non-public address of theirs or a design file key, since a client contract
-  may keep that to the people whose work on the project needs it. The hook leaves out a note that
-  looks like it holds a password or token and names it, and the answer is to move the secret out or
-  add `share: no`, never to reword it past the check.
-- A memory note that records a correction quotes the user's words and dates them. What Claude
-  reads into them is marked as its own inference or left out: a note never adds "always",
-  "never" or "convention" where the user said none of them, and never narrows a rule in this
-  file. A claim that rests on a note keeps the note's date and qualifiers, "as of 2026-10-02
-  one of the four fits" and not "all four fit", and the note is re-read before a plan depends
-  on it.
+- A memory note that records a correction quotes the user's words and dates them. What Claude reads
+  into them is marked as its own inference or left out: a note never adds "always", "never" or
+  "convention" where the user said none of them, and never narrows a rule in this file. A claim that
+  rests on a note keeps the note's date and qualifiers, "as of 2026-10-02 one of the four fits" and
+  not "all four fit", and the note is re-read before a plan depends on it.
 - When the user hands over facts or rules to keep, such as "put these to the appropriate
   context", the session picks the place for each item without being told. A rule for every project
   goes into this file, one about pull requests into the `pull-requests` skill, one about commit
