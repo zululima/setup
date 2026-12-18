@@ -27,11 +27,12 @@ reaches a running one through the hook that the `mirror` skill describes.
   `Reviewed-by`, come last, as a paragraph of their own after a blank line, and are written into the
   message file. A `Signed-off-by` trailer goes only into a repository whose contributing guide or CI
   asks for one, such as a Developer Certificate of Origin check, and no other commit carries one.
-  Each repository is checked before its own commit, with a grep for `sign-off` and `DCO` in its
-  contributing guide and `.github/workflows`, also when one message file serves commits in several
-  repositories. Where one is asked for, it goes into the message file with the name and address `git config`
-  gives. Git reads the `Abbreviations:` lines as trailers, so `git commit -s` alone appends the
-  sign-off to them, and once the file holds it, `-s` adds no second one.
+  The `PreToolUse` hook `~/.claude/hooks/commit-signoff.sh` refuses a commit whose sign-off does
+  not match what its repository's contributing guide and `.github/workflows` ask, also when one
+  message file serves commits in several repositories. Where one is asked for, it goes into the
+  message file with the name and address `git config` gives. Git reads the `Abbreviations:` lines
+  as trailers, so `git commit -s` alone appends the sign-off to them, and once the file holds it,
+  `-s` adds no second one.
 - A `git commit` runs only through `&&` after its `git add`, so an add that fails, such as on a path
   a move took away, commits nothing.
 - A commit that reads its message from a file runs only after the write of that file has returned,

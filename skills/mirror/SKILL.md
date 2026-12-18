@@ -326,6 +326,11 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   read from `git commit -F` or `--file`, a heredoc after `-F -` or `sync.sh --commit`, has a line
   over 72 columns with a space to break at. It backs the rule in the `commit-messages` skill on
   wrapping at 72 columns.
+- A `PreToolUse` hook, `~/.claude/hooks/commit-signoff.sh`, refuses a git commit with no `-s`,
+  `--signoff` or `Signed-off-by` line with the git config address in a repository that has
+  `.github/dco.yml` or whose contributing guide or workflows name a DCO, the Developer Certificate
+  of Origin, `Signed-off-by` or `--signoff`, and anywhere else a commit that carries one of the
+  three. It backs the sign-off rule in the `commit-messages` skill.
 - The `PreToolUse` hook `~/.claude/hooks/no-github-posts.sh` refuses a GitHub post that no prompt
   asked for and gave every word of, apart from an approval with no comment. It backs the rule in
   `~/.claude/CLAUDE.md` that never posts on GitHub.
