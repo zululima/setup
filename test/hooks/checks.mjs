@@ -821,6 +821,15 @@ const suites = [
         return /repeats a reply button/.test(context(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: 'commit it' })))
       }],
       ['says nothing about a prompt the user typed', () => quiet(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: 'now push it' }))],
+      ['tells Claude that the prompt spawner wrote its prompt', () => {
+        const c = context(run({ hook_event_name: 'UserPromptSubmit', transcript_path: path.join(home, 'none.jsonl'), prompt: '<system-reminder>\nx\n</system-reminder>\nRun these prompt files one after another: a.md' }))
+        return c.includes('the user typed none of it') && c.includes('every turn that continues it')
+      }],
+      ['lets a turn through that the prompt spawner opened', () => {
+        const spawned = 'Run these prompt files one after another: a.md'
+        jsonl(t, [human(spawned), says('Ran a.md.')])
+        return quiet(run(stop('Ran a.md.')))
+      }],
       ['tells Claude when a prompt repeats a button label after a system reminder', () => {
         jsonl(t, [human('fix the bug'), says('Fixed it.'), box([{ label: 'Commit', message: 'commit it' }])])
         return /repeats a reply button/.test(context(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: '<\system-reminder>\nThe folder changed.\n<\/system-reminder>\n\n\nCommit\n' })))

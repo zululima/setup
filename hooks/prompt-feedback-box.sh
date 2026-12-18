@@ -24,16 +24,25 @@
 # last line asks a question, or an API error: the app draws such buttons from
 # that question, in lowercase too, and offers Try again after the error. On
 # such a prompt it also tells Claude that the words are likely a button. That
-# test is a heuristic too.
+# test is a heuristic too. On a spawner prompt it tells Claude that the user
+# typed none of it, so the section stays out of that turn and of every turn
+# that continues it.
 
 set -u
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
 transcript="$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)"
+event="$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)"
+if [ "$event" = UserPromptSubmit ] && printf '%s' "$input" | jq -e '.prompt // ""
+    | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | gsub("^\\s+"; "")
+    | startswith("Run these prompt files one after another")' >/dev/null 2>&1; then
+  jq -n '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext:
+    "The prompt spawner wrote this prompt, and other sessions wrote the files it runs, so the user typed none of it. Leave the Prompt feedback section out of this turn and of every turn that continues it, such as one after a usage limit resets."}}'
+  exit 0
+fi
 [ -f "$transcript" ] || exit 0
 box=mcp__ccd_turn__wrap_up
-event="$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)"
 
 if [ "$event" = UserPromptSubmit ]; then
   prompt="$(printf '%s' "$input" | jq -r '.prompt // empty' 2>/dev/null)"
