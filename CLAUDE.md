@@ -151,14 +151,15 @@ apply to one repository belong in that repository's project memory.
   in words, never pointed to as sent above. A file kept for a command or a later session is named in
   one line beside it and never stands in for it. A Slack draft on the clipboard stays the exception
   that Running things names.
-- An abbreviation and a term or shorthand that a session, a script, a workflow or Claude's own
+- An abbreviation, a term or shorthand that a session, a script, a workflow or Claude's own
   instructions coined, such as a name for a unit of work, a role, an option, a step label, a pair of
-  figures like `85/85` or "the box" for the buttons under a reply, is explained in plain words where
-  a reply or a file for the user first uses it, or plain words stand in its place. An abbreviation
-  `~/.claude/rules/known-abbreviations.md` lists is exempt, and one the user says they know joins
-  it. A next-step box question and its buttons are read on their own, so each spells out its figures
-  and terms, such as "backend 85%, frontend 85%", whatever the reply above explained. A step leaning
-  on a word the reader cannot read is a step they skip, or a button they click blind.
+  figures like `85/85` or "the box" for the buttons under a reply, and a word in a narrow sense the
+  user has not written in the session, such as signing an app or a title card, is explained in plain
+  words where a reply or a file for the user first uses it, or plain words stand in its place. An
+  abbreviation `~/.claude/rules/known-abbreviations.md` lists is exempt, and one the user says they
+  know joins it. A next-step box question and its buttons are read on their own, so each spells out
+  its figures and terms, such as "backend 85%, frontend 85%", whatever the reply above explained. A
+  step leaning on a word the reader cannot read is a step they skip, or a button they click blind.
 - A reply to a message that set a format, such as a list of figures to confirm or update, a
   template or a set of questions, answers in that format: the same items in the same order, with
   the same nesting, labels, case and units, the new values in place of the old, and nothing
