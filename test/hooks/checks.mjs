@@ -2172,6 +2172,32 @@ esac`)
     ]
   }],
 
+  ['drafts-folder-reuse.sh', run => {
+    const h = path.join(home, 'dfr-home'), cfg = path.join(h, '.claude')
+    const env = { HOME: h, CLAUDE_CONFIG_DIR: cfg, DRAFTS_FOLDER_STATE_DIR: path.join(h, 'state') }
+    for (const dir of ['.claude/archive/steam-points', '.claude/drafts/steam-library-login', 'Archive/dock-gap', 'Downloads/old-poster',
+      ...Array.from({ length: 11 }, (_, i) => `.claude/archive/acme-task-${i}`)]) fs.mkdirSync(path.join(h, dir), { recursive: true })
+    const call = (session, tool_name, tool_input) => run({ hook_event_name: 'PreToolUse', session_id: session, tool_name, tool_input }, { env })
+    const bash = (command, session = 'df1') => call(session, 'Bash', { command })
+    return [
+      ['names the earlier folders that share a word with a new drafts folder', () => {
+        const c = context(bash('mkdir -p ~/.claude/drafts/steam-gift-points/answer && cat > ~/.claude/drafts/steam-gift-points/answer/handoff.md'))
+        return c.startsWith('~/.claude/drafts/steam-gift-points is a new folder.') &&
+          c.includes('with it: ~/.claude/archive/steam-points, ~/.claude/drafts/steam-library-login. When one')
+      }],
+      ['names a new folder once per session', () => quiet(bash('mkdir -p ~/.claude/drafts/steam-gift-points'))],
+      ['names it again in another session', () => context(bash('mkdir -p ~/.claude/drafts/steam-gift-points', 'df2')).includes('steam-points')],
+      ['reads a new ~/Downloads folder in a Write path', () =>
+        context(call('df1', 'Write', { file_path: path.join(h, 'Downloads/dock-poster/a.pdf'), content: 'x' })) ===
+          '~/Downloads/dock-poster is a new folder. Earlier folders whose names share a word with it: ~/Downloads/old-poster, ~/Archive/dock-gap. When one of them holds the same work, keep the work there, as ~/.claude/CLAUDE.md says: move it back from an archive, move what this call wrote into it and remove the new folder.'],
+      ['leaves out a word more than ten folder names hold', () => quiet(bash('mkdir ~/.claude/drafts/acme-budget'))],
+      ['leaves out words under four letters', () => quiet(bash('mkdir ~/.claude/drafts/gap-x'))],
+      ['lets a folder that exists through', () => quiet(bash('ls ~/.claude/archive/steam-points ~/.claude/drafts/steam-library-login/'))],
+      ['takes a name with a dot for a file', () => quiet(bash('cat > ~/.claude/drafts/steam-notes.txt'))],
+      ['lets a call that names no such folder through', () => quiet(bash('echo steam'))],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]

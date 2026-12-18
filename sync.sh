@@ -231,6 +231,7 @@ mirrored=(
   hooks/no-session-cards.sh
   hooks/permission-mode-changed.sh
   hooks/project-memory.sh
+  hooks/drafts-folder-reuse.sh
   hooks/stop-unreachable-claim.sh
   hooks/stop-gendered-pronoun.sh
   hooks/stop-links-whole.sh

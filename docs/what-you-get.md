@@ -213,6 +213,10 @@
   under `~/Projects`, this hook gives it that project's memory index, once per session and again
   after a compaction. A first edit waits until it is read. An edit of a file this repository mirrors
   counts as work on this repository.
+- [`drafts-folder-reuse.sh`](../hooks/drafts-folder-reuse.sh): when Claude is about to make a new
+  folder in `~/.claude/drafts` or `~/Downloads`, it names the earlier folders there and in the
+  archives whose names share a word with it, so a later session of the same work keeps adding to the
+  folder it already has.
 - [`rules/causes.md`](../rules/causes.md): before Claude names the cause of a change, such as a
   battery drain or an error that started on some day, it compares the same measure at a time without
   the change, tests which of several changes does it, and calls a cause that no log or file shows a
