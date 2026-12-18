@@ -265,6 +265,7 @@ mirrored=(
   hooks/models-reread.sh
   hooks/skills-lost.sh
   hooks/safeguard-flag-suggest.sh
+  hooks/safeguard-step-ask.sh
   hooks/sessions-idle-wait.sh
   hooks/on-demand.sh
   hooks/honeytokens.sh

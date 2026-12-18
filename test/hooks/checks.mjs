@@ -2450,6 +2450,43 @@ esac`)
       ['says nothing after a batch with no denial', () => quiet(batch('rab9'))],
     ]
   }],
+  ['safeguard-step-ask.sh', run => {
+    const log = (name, model) => jsonl(path.join(home, `sg/${name}.jsonl`), [human('go on'), { type: 'assistant', message: { model, content: [{ type: 'text', text: 'ok' }] } }])
+    const opus = log('opus', 'claude-opus-5-5')
+    const result = (tool_use_id, content) => fs.appendFileSync(opus, JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id, content }] } }) + '\n')
+    const call = (tool_name, tool_input, { session_id = 'g1', transcript_path = opus, tool_use_id = 'toolu_1', agent_id } = {}) =>
+      run({ hook_event_name: 'PreToolUse', tool_name, tool_input, session_id, transcript_path, tool_use_id, ...(agent_id && { agent_id }) })
+    const asks = r => r.code === 0 && decision(r) === 'ask'
+    const reason = r => output(r).hookSpecificOutput?.permissionDecisionReason || ''
+    const key = (session_id, tool_use_id) => call('Bash', { command: 'head -1 ~/Downloads/AuthKey_X.p8' }, { session_id, tool_use_id })
+    const ordinary = ['security find-identity -v -p codesigning', 'codesign -dv ~/Applications/X.app', 'echo | openssl s_client -connect example.com:443',
+      'ssh-keygen -F host', 'powershell -ExecutionPolicy Bypass -File build.ps1', 'cat ~/.ssh/id_ed25519.pub', 'hdiutil attach ~/Downloads/App.dmg',
+      'xcodebuild -destination "id=$(cat apple/.device-id)" -authenticationKeyPath "$p8" -authenticationKeyID x.key']
+    return [
+      ['asks before a private key is read on Opus 5.5 and suggests Sonnet 5.5', () => {
+        const r = reason(key('g1', 'toolu_1'))
+        return r.includes('a private key or certificate (head -1 ~/Downloads/AuthKey_X.p8)') && r.includes('pick Sonnet 5.5 in the model menu') && r.includes('Opus 5.5')
+      }],
+      ['asks before the keychain is dumped', () => asks(call('Bash', { command: 'security dump-keychain | grep -c svce' }, { session_id: 'g2' }))],
+      ['asks before a DRM stub is read', () => asks(call('Bash', { command: 'grep -n SteamStub Main.cs' }, { session_id: 'g3' }))],
+      ['asks before a disk image is attached without mounting', () => asks(call('Bash', { command: 'hdiutil attach -readonly -nomount ~/Downloads/board.img' }, { session_id: 'g4' }))],
+      ['asks before Read opens a key file', () => asks(call('Read', { file_path: '/x/certs/server.key' }, { session_id: 'g5' }))],
+      ['asks before Grep looks for a private key', () => asks(call('Grep', { pattern: 'BEGIN RSA PRIVATE KEY', path: '/x' }, { session_id: 'g6' }))],
+      ['lets ordinary signing, certificate and image commands through', () => ordinary.every(command => quiet(call('Bash', { command }, { session_id: 'g7' })))],
+      ['lets the call through on Sonnet 5.5', () => quiet(call('Bash', { command: 'security dump-keychain' }, { session_id: 'g8', transcript_path: log('sonnet', 'claude-sonnet-5-5') }))],
+      ['reads the model of a subagent from its own transcript', () => {
+        const main = log('main', 'claude-sonnet-5-5')
+        jsonl(path.join(home, 'sg/main/subagents/agent-a1.jsonl'), [{ type: 'assistant', isSidechain: true, message: { model: 'claude-fable-5-2', content: [] } }])
+        return reason(call('Bash', { command: 'security dump-keychain' }, { session_id: 'g9', transcript_path: main, agent_id: 'a1' })).includes('Fable 5.2')
+      }],
+      ['asks again while the call it asked about has not run', () => asks(key('g1', 'toolu_2'))],
+      ['asks again after the user denied the call', () => { result('toolu_2', "The user doesn't want to proceed with this tool use. The tool use was rejected."); return asks(key('g1', 'toolu_3')) }],
+      ['asks no more about a kind once the user let a call of it run', () => { result('toolu_3', 'ok'); return quiet(key('g1', 'toolu_4')) && quiet(key('g1', 'toolu_5')) }],
+      ['still asks about another kind in that session', () => asks(call('Bash', { command: 'security dump-keychain' }, { session_id: 'g1', tool_use_id: 'toolu_6' }))],
+      ['lets input it cannot read through without a word', () => quiet(run('not json'))],
+    ]
+  }],
+
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]

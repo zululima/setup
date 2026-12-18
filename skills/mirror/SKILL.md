@@ -344,6 +344,10 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   a pipe into `tail` or a `git -C <dir> status`, and once the batch ends names the bare command,
   its rule and the rest for a call of its own. It backs the rule in Permissions of
   `~/.claude/CLAUDE.md` that runs an allowed command bare.
+- The `PreToolUse` hook `~/.claude/hooks/safeguard-step-ask.sh` asks the user before a Bash, Read
+  or Grep call on Opus 5.5 or Fable 5.2 reads a private key or certificate, the keychain's secrets,
+  a licence, serial or DRM check, or a firmware or disk image, and names the move to Sonnet 5.5.
+  It backs the rule on safeguard flags in the `models` skill.
 
 ## Identity and contents
 

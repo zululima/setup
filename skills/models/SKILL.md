@@ -144,7 +144,11 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   session on Opus 5.5 or Fable 5.2 stops and suggests moving to Sonnet 5.5. A session cannot
   switch its own model, so the reply asks the user to pick Sonnet 5.5 in the model menu, the
   model's name under the message box, and the next-step box asks whether they did, with Done first
-  and a second button that goes on here on the current model.
+  and a second button that goes on here on the current model. The `PreToolUse` hook
+  `~/.claude/hooks/safeguard-step-ask.sh` puts such a Bash, Read or Grep call to the user first,
+  with that suggestion, when it reads a private key or certificate, the keychain's secrets, a
+  licence, serial or DRM check, or a firmware or disk image, and asks no more about that kind in
+  the session once the user let one such call run.
 - A session that a flag stopped cannot reply. The `UserPromptSubmit` hook
   `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first prompt sent to it after the block
   with a notice, and lets the next prompt through. The notice suggests picking Sonnet 5.5 in the
