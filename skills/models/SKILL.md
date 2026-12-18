@@ -112,15 +112,11 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   at xhigh for it: the strongest pick on software, 49.1 on FrontierCode 2.0 against 45.3 at high,
   for 2.1 times the cost per task. The offer comes once a task, on that model and effort also
   while the pace is `tight`, and on yes the task goes there as a fork, as above.
-- The Linux desktop's account is on the Max plan, with a weekly Fable limit of its own in
-  `get_usage`, so a session there moves a task up to Fable 5.2 as the bullets above say. Where
-  `set_session_model` or a subagent refuses Fable 5.2 there with a 429 error, the task that the
-  bullets above move up to Fable 5.2, or offer it to after two failures, is offered in the
-  next-step box as a prompt file for the Mac,
-  `~/Misc/claude-prompts/mac/<word>.md`, whose first part has the session there start the task's
-  session on that model and effort as the bullets above say, unless it already runs on them. The
-  first button writes that file, and the second keeps the task here on this session's model and
-  effort.
+- The Mac and the Linux desktop sign in to one Claude account and share its limits, the weekly
+  Fable one included, so no task moves to the other machine for a limit. Where
+  `set_session_model` or a subagent refuses Fable 5.2 with a 429 error, the task is offered as
+  Stepping down offers a session at a full 5-hour limit: its first button starts it at the reset
+  `pace.sh` prints, and its second now, on its rung.
 
 | Task | Model | Effort | Benchmarks behind it |
 |---|---|---|---|
@@ -187,9 +183,8 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   $35.55 over 173 responses, 23% of the window. An Opus 5.5 session that handed its task to Sonnet
   5.5 that day cost $1.18 over 14 responses, which the 30% that Sonnet 5.5 saves pays back only on
   a task of about $5 on Opus 5.5. So no task is handed down to a cheaper model.
-- The user's sessions start on Opus 5.5 at xhigh, on the Mac and on the Linux desktop, whose
-  account is on the Max plan: the row of most tasks, so most tasks run where they are typed with
-  no session started for them.
+- The user's sessions start on Opus 5.5 at xhigh, on the Mac and on the Linux desktop: the row of
+  most tasks, so most tasks run where they are typed with no session started for them.
 
 ## Stepping down
 
