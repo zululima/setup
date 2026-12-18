@@ -191,10 +191,11 @@
   [`heavy-local-work.md`](../on-demand/heavy-local-work.md) for model work on my Mac, which runs lid
   open or shut and says how much memory and time it takes,
   [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures and shortcuts from [my
-  iPhone](iphone.md), [`microphone.md`](../on-demand/microphone.md) for my microphones, which come
-  on only once I say yes, [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the
-  Linux desktop that share `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working
-  hours.
+  iPhone](iphone.md), [`machine-settings.md`](../on-demand/machine-settings.md) for settings and the
+  Claude app's own state on the Mac and the Linux desktop,
+  [`microphone.md`](../on-demand/microphone.md) for my microphones, which come on only once I say
+  yes, [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux desktop that
+  share `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working hours.
 - [`rules/causes.md`](../rules/causes.md): before Claude names the cause of a change, such as a
   battery drain or an error that started on some day, it compares the same measure at a time without
   the change, tests which of several changes does it, and calls a cause that no log or file shows a
