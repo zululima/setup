@@ -288,6 +288,10 @@
 - [`delete-sync-conflict.sh`](../hooks/delete-sync-conflict.sh): lets Claude delete such a copy once
   it is merged, and refuses any other file, so one allow rule for it in `settings.json` lets it past
   auto mode.
+- [`run-allowed-bare.sh`](../hooks/run-allowed-bare.sh): when auto mode refuses a command that an
+  allow rule in `settings.json` would let through on its own, and what follows it only trims the
+  output or checks on git, such as a pipe into `tail`, tells Claude once those calls end to run the
+  allowed command alone and the rest in a call of its own.
 - [`prompt-inbox.sh`](../hooks/prompt-inbox.sh): if your two computers hand each other Claude Code
   prompts as files in a synced folder, a greeting alone on the Linux one, such as hi, lists the
   prompt files no session there finished, so Claude runs what is left, and calls a run stopped when

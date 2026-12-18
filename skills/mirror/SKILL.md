@@ -327,6 +327,11 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   sent to a session whose last reply a safeguards flag stopped, with a notice that suggests Sonnet
   5.5 for a cyber or cryptanalysis flag and a new session for another category, and lets the next
   prompt through. It backs the rule on safeguard flags in the `models` skill.
+- The `PermissionDenied` and `PostToolBatch` hook `~/.claude/hooks/run-allowed-bare.sh` notes a
+  refused Bash command that starts with an allowed prefix and goes on only with trimming, such as
+  a pipe into `tail` or a `git -C <dir> status`, and once the batch ends names the bare command,
+  its rule and the rest for a call of its own. It backs the rule in Permissions of
+  `~/.claude/CLAUDE.md` that runs an allowed command bare.
 
 ## Identity and contents
 

@@ -2414,6 +2414,33 @@ esac`)
     ]
   }],
 
+  ['run-allowed-bare.sh', run => {
+    const cfg = path.join(home, 'run-allowed-bare')
+    write(path.join(cfg, 'settings.json'), JSON.stringify({ permissions: { allow: ['Bash(gh pr view:*)', 'Bash(trash *)'] } }))
+    const env = { env: { CLAUDE_CONFIG_DIR: cfg } }
+    const denied = (command, session_id) => run({ hook_event_name: 'PermissionDenied', tool_name: 'Bash', tool_input: { command }, tool_use_id: 't1', reason: '[A Policy]', session_id, cwd: home }, env)
+    const batch = (session_id, agent_id) => run({ hook_event_name: 'PostToolBatch', session_id, ...(agent_id ? { agent_id } : {}), cwd: home, tool_calls: [] }, env)
+    return [
+      ['names the bare command and its rule once the batch ends', () => {
+        const d = denied('gh pr view 12 --json body 2>&1 | tail -5', 'rab1'), note = context(batch('rab1'))
+        return quiet(d) && note.includes('  Bash(gh pr view:*)\n') && note.includes('  gh pr view 12 --json body\n') && !note.includes('tail')
+      }],
+      ['names the rest for a call of its own', () => {
+        denied('gh pr view 12 && git -C /x log --oneline -1', 'rab2')
+        return context(batch('rab2')).includes('Then run the rest in another call, if it is still needed:\n\n  git -C /x log --oneline -1')
+      }],
+      ['says it once', () => { denied('gh pr view 3 | head', 'rab3'); batch('rab3'); return quiet(batch('rab3')) }],
+      ['leaves a denial of the session out of the batch of a subagent', () => {
+        denied('gh pr view 5 | wc -l', 'rab4')
+        return quiet(batch('rab4', 'a1')) && context(batch('rab4')).includes('  gh pr view 5\n')
+      }],
+      ['stays silent for a pipe into another command', () => { denied('gh pr view 4 | jq .body', 'rab5'); return quiet(batch('rab5')) }],
+      ['stays silent for a command no allow rule starts', () => { denied('gh pr list | head', 'rab6'); return quiet(batch('rab6')) }],
+      ['stays silent for a $ in the command', () => { denied('gh pr view $N | head', 'rab7'); return quiet(batch('rab7')) }],
+      ['stays silent for a general prefix on a .claude path', () => { denied('trash ~/.claude/x | tail -1', 'rab8'); return quiet(batch('rab8')) }],
+      ['says nothing after a batch with no denial', () => quiet(batch('rab9'))],
+    ]
+  }],
   ['plan-limits.sh', run => {
     const file = path.join(config, 'plan-limits.json')
     const machine = sh('uname -n').trim().split('.')[0]
