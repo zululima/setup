@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Split the Finnish glossary and add seven terms
+## End a turn quietly when on-demand rules find nothing to fix
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: The morning routine checked yesterday's hours, the dream report and the open sessions, and asked whether to start two helpers on Opus 5.5 at xhigh or high effort to apply the dream review's steps.
+
+**2.** (answer to: start the two helpers on Opus 5.5 at xhigh or at high?) Quoted under [cf6d6d9](https://github.com/zululima/setup/commit/cf6d6d98d735bc2329619118a57ce50bf4526126).
+
+## Split the Finnish glossary and add seven terms
+
+2026-12-18, commit [fe6801e](https://github.com/zululima/setup/commit/fe6801edba1990583f1425528907dbe93b195304), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

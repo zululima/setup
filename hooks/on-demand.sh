@@ -175,7 +175,7 @@ case "$event" in
     fi
     ;;
   Stop)
-    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them and fix what breaks them before the turn ends, the closing message included."$'\n\n'"$body" \
+    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them. When nothing breaks them, end the turn without writing anything more: the closing message stands as it is. When something does, fix it, in the files the turn wrote too, then write the closing message again in full as the turn's last message, its Prompt feedback section and last line included, without calling wrap_up again."$'\n\n'"$body" \
       '{hookSpecificOutput: {hookEventName: "Stop", additionalContext: $c}}'
     ;;
   *)

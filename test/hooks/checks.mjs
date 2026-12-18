@@ -2059,6 +2059,10 @@ suites.push(['on-demand.sh', run => {
     ['lets other tools through', () => quiet(run(tool('d7', 'Read', { file_path: '/tmp/a.ts' })))],
     ['sends a turn back once when its reply holds enough of the words', () => context(run(stop('d8', 'alpha beta gamma'))).includes('Count rule text.') && quiet(run(stop('d8', 'alpha beta gamma')))],
     ['leaves a turn that a stop hook already sent back alone', () => quiet(run(stop('d9', 'alpha beta gamma', { stop_hook_active: true })))],
+    ['tells a turn sent back to end quietly when nothing breaks the rules', () => {
+      const c = context(run(stop('d15', 'alpha beta gamma')))
+      return c.includes('end the turn without writing anything more') && c.includes('without calling wrap_up again')
+    }],
     ['counts what the turn wrote to files', () => {
       const transcript = jsonl(path.join(home, 'on-demand-transcript.jsonl'), [human('write it'), uses('Write', { file_path: '/tmp/x.md', content: 'alpha beta gamma' }), says('Done.')])
       return context(run(stop('d10', 'Done.', { transcript_path: transcript }))).includes('Count rule text.')
