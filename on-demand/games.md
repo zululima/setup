@@ -52,8 +52,8 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   to exit, then logs every other process under the reaper and ends them all, never only the
   Windows ones.
 - Before a job for a symptom on one of the user's machines, such as a game that needs B to close,
-  grep `~/.claude/machine-setups.md` and `~/.claude/about-me/profile.md` for that symptom and
-  build on a cause recorded there.
+  grep `~/.claude/machine-setups.md`, `~/.claude/machine-setups/` and
+  `~/.claude/about-me/profile.md` for that symptom and build on a cause recorded there.
 
 # A log or overlay set up for a game
 
