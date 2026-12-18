@@ -17,7 +17,7 @@ description: How often a failing test in a Claude Code session caught a real bre
   machine's unlabelled pairs there as `batch-NN.md` files of 16 cases with `instructions.txt`, one
   Agent call per batch on Sonnet 5.5 at medium effort reads both and writes `results/batch-NN.json`,
   and `test-value.py --merge` with the same folder adds every valid label and prints the report.
-  The subagents run under the desktop app's account, the one this machine's sessions ran under.
+  The subagents run under the desktop app's account.
 - The case text a model reads holds the failing and passing commands nearly whole, the Edit and
   Write calls, and the Bash commands that write files, such as a `python3` heredoc, `sed -i` or
   `git restore`. `test-value.py --dump` with a pair's id prints it.
@@ -25,8 +25,7 @@ description: How often a failing test in a Claude Code session caught a real bre
   which is the catch the count is for; `stale`, the test expected something outdated or wrong and
   the fix changed the test; `red`, a test written in the session failed before its code existed;
   `noise`, the environment, the command, a hook, tooling or a flaky run failed; `unclear`.
-- Each machine labels the pairs of its own sessions only, since the two sign in to different Claude
-  accounts and a session's code belongs to the account it ran under. The labels go to
+- Each machine labels the pairs of its own sessions only. The labels go to
   `~/.claude/test-value/labels.jsonl`, which syncs, so the report on either machine counts both.
 - Before a run, read the limits with `get_usage` and `pace.sh` as the `models` skill says. On
   `tight`, run it with `--no-label` and ask in the next-step box before labelling.

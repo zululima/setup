@@ -90,10 +90,10 @@ trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|se
   [2026-12-05], asked on the desktop about the sidebar's grouping, which a Mac session had set to
   none on 2026-12-02. Claude's reading: the app keeps its sidebar view, Code tab settings and
   hidden recent folders in its own storage, `~/Library/Application Support/Claude` on the M5 Air
-  and `~/.config/Claude` on the desktop, which Syncthing does not carry, and the two apps sign in
-  to different accounts, so account settings do not cross either. A session that changes such
-  state on one machine makes the same change on the other in that turn, through a prompt file as
-  above, unless the change is meant for that machine alone.
+  and `~/.config/Claude` on the desktop, which Syncthing does not carry. Account settings cross on
+  their own, since both apps sign in to the personal Claude account. A session that changes the
+  app's own state on one machine makes the same change on the other in that turn, through a prompt
+  file as above, unless the change is meant for that machine alone.
 - Claude Code on the CachyOS desktop signs in with the user's personal Claude account: "bruh lets
   not do that to the cachyos desktop because that claude uses my personal claude account"
   [2026-11-23], said after a session put the feedback switches that the employer's rule on AI tools
