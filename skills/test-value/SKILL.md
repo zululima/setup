@@ -29,6 +29,16 @@ description: How often a failing test in a Claude Code session caught a real bre
   `~/.claude/test-value/labels.jsonl`, which syncs, so the report on either machine counts both.
 - Before a run, read the limits with `get_usage` and `pace.sh` as the `models` skill says. On
   `tight`, run it with `--no-label` and ask in the next-step box before labelling.
+- After the report, the next-step box offers a mutation pass, since a suite that stays green on
+  wrong code never reaches the tables. It takes the repository the user names, or else the one with
+  the most test runs this month whose unit tests run in Vitest or Jest, and says it installs
+  Stryker, a mutation testing tool. On a yes, the session adds a detached worktree of the default
+  branch in its scratchpad, runs `npm ci` and `npm install --no-save @stryker-mutator/core` with
+  the runner's plugin, then `npx stryker run --mutate` on the source files this month's Claude Code
+  commits changed. The reply gives the score per file and each surviving mutant with its line and
+  change, removes the worktree and offers in its next-step box to hand the survivors to a session
+  on the repository's draft PR: change or add tests so each mutant fails one, or name one that
+  cannot change behaviour and say why.
 - On the CachyOS desktop, a reply gives the rows of its own sessions and the totals of the Mac's,
   as the rule on work topics there says.
 - The script reads Claude Code's own transcript format, which can change without notice. A run that

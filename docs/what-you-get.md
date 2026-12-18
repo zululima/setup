@@ -550,7 +550,9 @@
   sessions caught a real mistake, per repository and month. It pairs each failing test run in your
   transcripts with the next passing one, has Sonnet label each pair as a real catch, a stale test, a
   test written before its code, noise or unclear, and keeps the labels so the next run sends only
-  new pairs. Each machine labels its own sessions, through `claude -p` on your plan.
+  new pairs. Each machine labels its own sessions, through `claude -p` on your plan. After the
+  report it offers a mutation pass, in which Stryker plants small bugs in code your sessions changed
+  and a session adds a test for each one the suite missed.
 - [`skills/mirror`](../skills/mirror/SKILL.md): how Claude keeps this copy and my own `~/.claude`
   the same, and what it must never publish here. Claude reads it only before it changes the setup,
   which keeps the rules every session reads shorter.
