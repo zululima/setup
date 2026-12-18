@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## programs: no side effect the wish did not name
+## lid-sleep: black a listed screen at once, and never lock
 
 2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** Quoted under [ba3b56e](https://github.com/zululima/setup/commit/ba3b56e2997214853c2416ec19dd1c148d875521).
+
+**3.** Quoted under [ba3b56e](https://github.com/zululima/setup/commit/ba3b56e2997214853c2416ec19dd1c148d875521).
+
+## programs: no side effect the wish did not name
+
+2026-12-18, commit [ba3b56e](https://github.com/zululima/setup/commit/ba3b56e2997214853c2416ec19dd1c148d875521), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > yes restart it now

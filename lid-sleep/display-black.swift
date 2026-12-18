@@ -1,14 +1,14 @@
-// display-black blacks out chosen displays by setting their gamma to zero: they stay on, so the
-// Mac does not lock, but show nothing. lid-sleep.sh runs it for the displays in black-screens.
+// display-black keeps chosen displays black while the lid is shut: it sets their gamma to zero
+// and keeps them awake, so they show nothing and the Mac does not lock. The LaunchAgent
+// local.claude.display-black runs it with the black-screens file beside this source.
 // Build: swiftc -O -o ~/bin/display-black ~/.claude/lid-sleep/display-black.swift
-//   display-black                             lists the online displays as vendor:model and name
-//   display-black present <vendor:model>...   prints the name of the first one online, or fails
-//   display-black hold <vendor:model>...      keeps them black while the lid stays shut
-// macOS puts a display's colours back when the process that set them exits, so a hold ends on
-// TERM, as the lid opens and when the script that started it is gone.
+//   display-black               lists the online displays as vendor:model and name
+//   display-black watch <file>  keeps the displays <file> lists black while the lid is shut
+// macOS puts a display's colours back when the process that set them exits.
 import CoreGraphics
 import Foundation
 import IOKit
+import IOKit.pwr_mgt
 
 typealias InfoDictionary = @convention(c) (CGDirectDisplayID) -> Unmanaged<CFDictionary>?
 let infoSymbol = dlsym(
@@ -44,56 +44,107 @@ func isBlack(_ display: CGDirectDisplayID) -> Bool {
   return (red.prefix(n) + green.prefix(n) + blue.prefix(n)).allSatisfy { $0 == 0 }
 }
 
+let rootDomain = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+
 func lidShut() -> Bool {
-  let root = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
-  defer { IOObjectRelease(root) }
-  let state = IORegistryEntryCreateCFProperty(root, "AppleClamshellState" as CFString, nil, 0)
+  let state = IORegistryEntryCreateCFProperty(rootDomain, "AppleClamshellState" as CFString, nil, 0)
   return (state?.takeRetainedValue() as? Bool) ?? false
 }
 
+func screenLocked() -> Bool {
+  (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
+}
+
+func listed(_ path: String) -> Set<String> {
+  guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return [] }
+  return Set(text.split(separator: "\n").compactMap { line in
+    let first = String(line.split(separator: " ").first ?? "")
+    return first.range(of: "^[0-9a-f]+:[0-9a-f]+$", options: .regularExpression) == nil ? nil : first
+  })
+}
+
 let args = Array(CommandLine.arguments.dropFirst())
-let wanted = Set(args.dropFirst())
+let presence = "/tmp/claude-client-present"
+let zero: [CGGammaValue] = [0, 0]
+let stamp = DateFormatter()
+stamp.dateFormat = "yyyy-MM-dd HH:mm:ss"
+var listFile = ""
+var blacked: [String: String] = [:]
+var awake: IOPMAssertionID = 0
+var tookPresence = false
 var sources: [DispatchSourceProtocol] = []
+
+func log(_ text: String) {
+  print(stamp.string(from: Date()), text)
+  fflush(stdout)
+}
+
+func restore(_ why: String) {
+  if !blacked.isEmpty {
+    CGDisplayRestoreColorSyncSettings()
+    log("\(why), colours back on " + blacked.values.sorted().joined(separator: ", "))
+    blacked = [:]
+  }
+  if awake != 0 { IOPMAssertionRelease(awake); awake = 0 }
+  if tookPresence {
+    if !screenLocked() { FileManager.default.createFile(atPath: presence, contents: nil) }
+    tookPresence = false
+  }
+}
+
+// Removing the presence file tells Claude Code that nobody watches the screen, so pushes reach the
+// phone while it is black; the lock listener only rewrites the file as the screen locks or unlocks.
+func update() {
+  let wanted = listed(listFile)
+  let targets = lidShut() ? online().filter { wanted.contains(key($0)) } : []
+  if targets.isEmpty { return restore(lidShut() ? "screen gone" : "lid open") }
+  if awake == 0 {
+    IOPMAssertionCreateWithName(
+      kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
+      "display-black keeps a black screen awake so the Mac does not lock" as CFString, &awake)
+  }
+  if !tookPresence {
+    try? FileManager.default.removeItem(atPath: presence)
+    tookPresence = true
+  }
+  for display in targets where !isBlack(display) {
+    guard CGSetDisplayTransferByTable(display, 2, zero, zero, zero) == .success,
+          blacked[key(display)] == nil else { continue }
+    blacked[key(display)] = name(display)
+    log("lid shut, \(name(display)) blacked out")
+  }
+}
+
 switch args.first {
 case nil:
   for display in online() {
     print(key(display), name(display) + (isBlack(display) ? " (black)" : ""))
   }
-case "present":
-  guard let display = online().first(where: { wanted.contains(key($0)) }) else { exit(1) }
-  print(name(display))
-case "hold":
-  let parent = getppid()
-  let stamp = DateFormatter()
-  stamp.dateFormat = "yyyy-MM-dd HH:mm:ss"
-  let zero: [CGGammaValue] = [0, 0]
-  var logged = Set<String>()
-  func stop() -> Never {
-    CGDisplayRestoreColorSyncSettings()
-    exit(0)
-  }
+case "watch" where args.count == 2:
+  listFile = args[1]
   for number in [SIGTERM, SIGINT] {
     signal(number, SIG_IGN)
     let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
-    source.setEventHandler { stop() }
+    source.setEventHandler { restore("stopped"); exit(0) }
     source.resume()
     sources.append(source)
   }
+  let port = IONotificationPortCreate(kIOMainPortDefault)
+  IONotificationPortSetDispatchQueue(port, .main)
+  var notifier: io_object_t = 0
+  IOServiceAddInterestNotification(port, rootDomain, "IOGeneralInterest", { _, _, _, _ in
+    update()
+  }, nil, &notifier)
+  CGDisplayRegisterReconfigurationCallback({ _, flags, _ in
+    if !flags.contains(.beginConfigurationFlag) { DispatchQueue.main.async { update() } }
+  }, nil)
   let timer = DispatchSource.makeTimerSource(queue: .main)
   sources.append(timer)
   timer.schedule(deadline: .now(), repeating: 2)
-  timer.setEventHandler {
-    if !lidShut() || getppid() != parent { stop() }
-    for display in online() where wanted.contains(key(display)) && !isBlack(display) {
-      guard CGSetDisplayTransferByTable(display, 2, zero, zero, zero) == .success,
-            logged.insert(key(display)).inserted else { continue }
-      print(stamp.string(from: Date()), "lid shut,", name(display), "blacked out")
-      fflush(stdout)
-    }
-  }
+  timer.setEventHandler { update() }
   timer.resume()
-  dispatchMain()
+  CFRunLoopRun()
 default:
-  FileHandle.standardError.write("usage: display-black [present | hold] vendor:model...\n".data(using: .utf8)!)
+  FileHandle.standardError.write("usage: display-black [watch <file>]\n".data(using: .utf8)!)
   exit(2)
 }
