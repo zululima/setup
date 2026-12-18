@@ -68,8 +68,9 @@ const MARKER_MINUTES = 30
 const LIMITS_FILE = '~/.claude/plan-limits.json'
 const LIMITS_MINUTES = 5
 const BACKLOG_FILE = `${OUT}/backlog.json`
-// The glossary of Finnish words for terms from English: its own rules say how sessions use it and that the user's entries are final.
+// The glossary of Finnish words for terms from English: its own rules say how sessions use it and that the user's entries are final. Its list "Use the Finnish word" is a file of its own, which loads where Finnish is written.
 const TERMS_FILE = '~/.claude/on-demand/finnish-terms.md'
+const WORDS_FILE = '~/.claude/on-demand/finnish-words.md'
 const SOURCES = ['transcripts', 'config', 'github', 'battery', 'local', 'rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'feeds', 'finnish', 'skills', 'projects', 'library', 'upstreams', 'prs', 'brief', 'subagents']
 const TIER_PHASE = { 1: 'Recent', 2: 'Weekly', 3: 'Work', 4: 'Older' }
 const TIER_PREFIX = { 1: 'n', 2: 'w', 3: 'k', 4: 'd' }
@@ -1845,7 +1846,7 @@ if (only.includes('finnish')) {
     tier: 2,
     label: 'finnish terms',
     prompt: `Grow the user's glossary of Finnish words for terms that come from English, ${TERMS_FILE}, from the Finnish their sessions wrote between ${termsSince} and ${scout.now}. When the file is missing, return no findings and say so in coverage.
-1. Read the file whole: its rules, its two lists and who set each entry. The entries the user set show where the user draws the line, and none of them is yours to change.
+1. Read the file whole, and ${WORDS_FILE} with it, which holds its list "Use the Finnish word": its rules, its two lists and who set each entry. The entries the user set show where the user draws the line, and none of them is yours to change.
 2. Collect the candidates. Keep the main session transcripts of that time that hold Finnish, the files ${FIND_MAIN} -newermt ${termsSince} -exec grep -l -E 'että|myös|eivät' {} + prints. ${FIND_ONCE} From each, take what Claude wrote, its replies and the files it wrote, and keep the lines with ä or ö in a file in your scratch folder:
 jq -r 'select(.type == "assistant" and .isSidechain != true and .sessionId == (input_filename | split("/") | last | rtrimstr(".jsonl"))) | .message.content[]? | if .type == "text" then .text elif .type == "tool_use" and (.name == "Write" or .name == "Edit") then (.input.content // .input.new_string // "") else empty end' FILE | grep -E '[äöÄÖ]'
 That is about a megabyte a week, so do not read it whole: list its words by count, read the list for candidates and open the lines around each. Take:
@@ -1858,8 +1859,8 @@ That is about a megabyte a week, so do not read it whole: list its words by coun
 - the term banks: Finto, curl -sG https://api.finto.fi/rest/v1/search --data-urlencode "query=<English term>*" --data-urlencode lang=en --data-urlencode labellang=fi, whose prefLabel is the Finnish word, and Tieteen termipankki, the list=search call on https://tieteentermipankki.fi/w/api.php with srnamespace=*. Kielitoimiston sanakirja answers only behind a captcha, so leave it out and say so in coverage;
 - a web search for the term on the pages of the Finnish bodies that set terms, such as Kotus and Sanastokeskus.
 A Finnish word that only translated software or scattered pages use is not established: that is where paikkamerkki comes from, which the user ruled out.
-4. Return one finding of kind "memory" with target ${TERMS_FILE} that holds every new entry, since they go into one file as one change and the file's own rules ask for them. A term a session wrote once is enough for an entry. The proposal gives each entry word for word as the bullet to add, in the file's format, in its A to Z place under the heading it belongs to: "Use the Finnish word" when step 3 found a Finnish word established, "Keep the English word" when it found none, naming the sources read. Each entry names the words to avoid that a session wrote, its source as a URL, and that the dream set it on ${scout.today}. An entry for words of the user's that no entry records quotes them with their date and says the user set it. The evidence gives, per term, the moment a session wrote it and the page that settles it. Leave out a term an open proposal already holds and a term you could not settle, and name the unsettled ones in coverage.
-A word a session wrote against an entry, after the entry's date, is a second finding, one for all such moments, of kind "rule-change" with the same target: it names each entry and moment and the wording of the file's rules that would have held.
+4. Return one finding of kind "memory" per file that gets new entries, holding all of that file's new entries, since they go into it as one change and the glossary's own rules ask for them: target ${WORDS_FILE} for entries under "Use the Finnish word" and ${TERMS_FILE} for entries under "Keep the English word". A term a session wrote once is enough for an entry. The proposal gives each entry word for word as the bullet to add, in the file's format, in its A to Z place under the heading it belongs to: "Use the Finnish word" when step 3 found a Finnish word established, "Keep the English word" when it found none, naming the sources read. Each entry names the words to avoid that a session wrote, its source as a URL, and that the dream set it on ${scout.today}. An entry for words of the user's that no entry records quotes them with their date and says the user set it. The evidence gives, per term, the moment a session wrote it and the page that settles it. Leave out a term an open proposal already holds and a term you could not settle, and name the unsettled ones in coverage.
+A word a session wrote against an entry, after the entry's date, is a second finding, one for all such moments, of kind "rule-change" with ${TERMS_FILE}, whose rules hold for both files, as its target: it names each entry and moment and the wording of the file's rules that would have held.
 ${BACKLOG_NOTE}
 ${OUTPUT}
 ${GROUND}`,
