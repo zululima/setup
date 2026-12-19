@@ -1,6 +1,7 @@
 ---
 trigger: tool :: ^Bash$ :: "run_in_background":true :: block
 trigger: tool :: ^(Monitor|Agent|Workflow)$ :: . :: block
+trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
 ---
 
 # Background runs
@@ -11,7 +12,13 @@ trigger: tool :: ^(Monitor|Agent|Workflow)$ :: . :: block
   Playwright run on dev`, since the pane cuts a row after about 30 characters. The length is
   measured on earlier runs of the same job, such as `gh run list` for a CI run or the timestamps of
   an earlier run's log, leaving out a run that hung, and the clock time comes from `date`. A job with
-  no earlier run to measure opens with `no estimate:` instead.
+  no earlier run of its own takes the time of the closest earlier job, such as the first job of the
+  same kind with the new step's time added, and only a job like no earlier one opens with `no
+  estimate:` instead.
+- The reply that offers such a run, its question and options included, and the reply that starts it
+  give the same length and end time in words, such as "about 60 minutes, until about 12:50", with
+  the earlier runs it was measured on and their times. A time taken from a closer or a different job
+  is called a judgement, with the jobs it weighs.
 - A dream run is measured on earlier runs of the same mode: the `<duration_ms>` that ends the
   transcript line holding `global setup\" completed` under `~/.claude/projects`, each path passed
   after `--`, since those folder names start with a dash. Runs of one mode differ by hours, so the

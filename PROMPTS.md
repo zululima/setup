@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## hooks: refuse a cd into a Syncthing folder on Linux
+## Give a background job's time in the reply that offers it
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**83.** (answer to: shall I start the stick and FPS GIFs on Fable 5.2 at     high effort, or on Opus 5.5 at xhigh?)
+> yes fable high you should also tell me estimate time how those jobs
+
+## hooks: refuse a cd into a Syncthing folder on Linux
+
+2026-12-19, commit [9b522e3](https://github.com/zululima/setup/commit/9b522e306658ce297418f95e0eb6064d220336b4), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: shall I add a hook that refuses a bare cd into ~/Misc or ~/.claude on this desktop?)
 > Yes, build it
@@ -13988,6 +13995,7 @@ Stop, add it to dotclaude?)
 - FAQ: frequently asked questions
 - feat: feature
 - ff-only: fast-forward only
+- fps: frames per second
 - fr: for real
 - fri: Friday
 - GB: gigabytes
@@ -13995,6 +14003,7 @@ Stop, add it to dotclaude?)
 - gh: GitHub CLI
 - gh: GitHub command line interface
 - gh: the GitHub command line tool
+- gif: Graphics Interchange Format, a picture format that can move
 - gm: good morning, the alias that runs the start of day script
 - gm: good morning, the morning routine skill
 - gm: good morning, the start-of-day command
