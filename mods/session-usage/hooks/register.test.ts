@@ -438,6 +438,47 @@ test('turns its own title to the alarm and the ice between ticks', async ($, on)
   expect(renamed.at(-1)).toBe(`${ICE} This work`)
 })
 
+test('starts each title with a penguin on Linux and leaves the title a penguin less room', async ($, on) => {
+  const PENGUIN = '\u{1F427}'
+  let title = `${PENGUIN} ${ICE} This work`
+  const renamed: string[] = []
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('session.info', () => ({ value: { platform: 'linux' } as never }))
+  on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, title, 'own', 'own')}\n`)
+    if (e.argv[1] === '--status') return ran(`${NOW / 1000 + 125}\n0\n`)
+    return ran('')
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => {
+    if (e.path === record('own')) return { value: JSON.stringify({ title, titleSource: 'tool' }) }
+    if (e.path === '/me/.config/Claude/config.json') return { value: JSON.stringify({ bootFrameLayout: { sidebarWidth: 420 } }) }
+    return { deny: 'missing' }
+  })
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+    title = (e.args as { title: string }).title
+    renamed.push(title)
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+  on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, () => ({ result: {} }))
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(renamed).toEqual([`${PENGUIN} ${FIRE} 2m This work`])
+
+  await clock.advance(65_000)
+  expect(renamed.at(-1)).toBe(`${PENGUIN} ${ALARM} <1m This work`)
+
+  const rename = (title: string) =>
+    $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
+  expect((await rename('a'.repeat(38))).deny).toBe('The title is 38 characters. Keep it within 37, the emoji and minutes not counted.')
+  expect((await rename(`${PENGUIN} ${FIRE} 12m ${'a'.repeat(37)}`)).deny).toBeUndefined()
+})
+
 test('marks a title with a gear while its file under usage-waiting is fresh', async ($, on) => {
   const records = new Map([
     [record('own'), { title: 'This work', titleSource: 'auto' }],

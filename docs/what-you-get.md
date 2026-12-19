@@ -331,7 +331,8 @@
 - [`mods/session-usage`](../mods/session-usage): a line under the prompt box that shows how much of
   your plan's 5-hour and weekly limits is used, each only from 75% up, and the minutes left of a
   sign-in in the session's Chrome tabs while one lasts, and stays empty otherwise. In the desktop
-  app every session's name starts with a fire and the minutes its cache stays warm (a warm cache
+  app every session's name starts with a penguin on Linux, so a list of both machines' sessions in
+  Remote Control tells them apart, then a fire and the minutes its cache stays warm (a warm cache
   makes the next message cheaper) and an ice cube once it is cold, or a gear while it waits on a
   background run or on a job it added to a queue that marks it in `usage-queued`, never on a session
   it started, and a session waiting on a run opens its tasks pane when you open it, then closes the

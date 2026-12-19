@@ -24,9 +24,13 @@ const COOKIE = '\u{1F36A}'
 const GEAR = '\u2699\uFE0F'
 const FIVE = '5\uFE0F\u20E3'
 const CALENDAR = '\u{1F4C5}'
+const PENGUIN = '\u{1F427}'
+const APPLE = ''
+// Remote Control lists the sessions of both machines together.
+const MACHINES: Partial<Record<string, string>> = { linux: PENGUIN, macos: APPLE }
 // A session on an older version of the mod can put its mark before another's,
 // so every mark and minutes at the start go.
-const MARK = new RegExp(`^((${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?)( (\\d+|<1)m)* )+`, 'u')
+const MARK = new RegExp(`^((${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?|${PENGUIN}|\u{1F34E}|\uF8FF)( (\\d+|<1)m)* )+`, 'u')
 const RETRY = 600_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
@@ -38,6 +42,7 @@ const STALE = 60_000
 const ROW_RESERVE = 112
 const CHARACTER = 7
 const MINUTES = 4
+const ICON = 3
 const FEWEST_TITLE = 16
 // The labels of the usage card and of plan-limits.sh, which keep a window
 // apart from the per-model weekly ones.
@@ -56,6 +61,7 @@ let limits: Window[] = []
 let checkedAt = -Infinity
 let hasNoCard = false
 let machine: string | undefined
+let machineIcon: string | undefined
 let othersReadAt = -Infinity
 let beacon: string | undefined
 let archives: string[] | undefined
@@ -237,9 +243,10 @@ const retitle = ($: EngineInterface) =>
     const now = await $.clock.now()
     const waiting = await waitingSessions($, now)
     const queued = await queuedSessions($)
+    const icon = await iconOf($)
     if (!isBusy) isWaiting = waiting.has(await $.session.id())
     for (const t of titled.values()) {
-      const mark = markOf(t, now, waiting, queued)
+      const mark = [icon, markOf(t, now, waiting, queued)].filter(Boolean).join(' ')
       const isUndone = claimed.get(t.record)?.was === bare(t.title)
       if (t.source !== 'user' && (!t.title.startsWith(`${mark} `) || isUndone) && t.retryAt <= now)
         await rename($, t, mark, now)
@@ -266,6 +273,15 @@ const limitsPath = async ($: EngineInterface) => {
   }
 
   return limitsFile
+}
+
+const iconOf = async ($: EngineInterface) => {
+  if (machineIcon === undefined) {
+    const { platform } = await $.session.info().catch(() => ({ platform: undefined }))
+    machineIcon = MACHINES[platform ?? ''] ?? ''
+  }
+
+  return machineIcon
 }
 
 const machineName = async ($: EngineInterface) => {
@@ -471,7 +487,7 @@ const mostTitle = async ($: EngineInterface) => {
         .then(text => (JSON.parse(text) as AppConfig).bootFrameLayout?.sidebarWidth)
         .catch(() => undefined)
       if (typeof width === 'number')
-        return Math.max(FEWEST_TITLE, Math.floor((width - ROW_RESERVE) / CHARACTER) - MINUTES)
+        return Math.max(FEWEST_TITLE, Math.floor((width - ROW_RESERVE) / CHARACTER) - MINUTES - ((await iconOf($)) ? ICON : 0))
     }
   } catch {}
 

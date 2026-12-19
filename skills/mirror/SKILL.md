@@ -233,15 +233,18 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   a window starts to show the session, from Claude's `show_pane` with `tasks` to its `close_pane`,
   reading the app's layout every 5 seconds meanwhile, and closes it on the first such read that
   finds a window showing the session after a `close_pane` that none showed. It also starts the title
-  of each open session in the app with a fire emoji and the minutes its prompt cache stays warm,
-  renamed as they count down, an alarm clock in the last minute or an ice cube once it is cold, or
+  of each open session in the app with the machine's emoji from `MACHINES` in `hooks/register.ts`,
+  a penguin on Linux, since Remote Control lists the sessions of both machines together, then a
+  fire emoji and the minutes its prompt cache stays warm, renamed as they count down, an alarm
+  clock in the last minute or an ice cube once it is cold, or
   with a gear emoji while the session's last turn ended with background work in flight, which the
   `Stop` hook's input lists, or between its turns while a job it added to a queue outside the session
   waits or runs, which the queue marks in `usage-queued` with the session's id and the path of the
   job's file, and never for a session it started, after a rename too, unless the user set the title
   by hand. It refuses a rename to a title longer than the sidebar shows less 4 for the
-  minutes, `floor((width - 112) / 7) - 4` characters and never under 16, from
-  `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user drags per machine, and
+  minutes and 3 for a machine's emoji, `floor((width - 112) / 7) - 7` characters with the emoji
+  and `- 4` without it, and never under 16, from `bootFrameLayout.sidebarWidth` in the app's
+  `config.json`, which the user drags per machine, and
   ends the descriptions of `set_session_title`, `start_session` and `hand_off_to_session` with that
   number, read again after each compaction.
 - The mod switches a session's model and effort once the turn it is in ends, so that turn finishes

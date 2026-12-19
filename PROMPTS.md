@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## security-news: check the software the user lists, in Rust
+## usage: start each session title with the machine's emoji
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> could we make it so that session title says if its linux or mac maybe
+> apple icon and penguin? [an ask about another session left out]
+
+## security-news: check the software the user lists, in Rust
+
+2026-12-19, commit [595dbe3](https://github.com/zululima/setup/commit/595dbe3d9cd62295273dc6dd9b892c31ebd47601), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > but shouldnt that tool work so that i tell my claude what software i
