@@ -156,6 +156,9 @@ removals picked go into the script of The run below.
 - What a setup in `~/.claude/machine-setups.md` or `~/.claude/CLAUDE.md` relies on stays, such as
   google-chrome (AUR) for Claude in Chrome and libreoffice-still for PDF conversion, as does the
   base system: kernels, firmware, drivers and Plasma.
+- Every package a removal takes, those `-s` takes along included, has each of its files under
+  `/usr/bin` grepped for in `~/.config/systemd/user`, `~/.config/autostart`, `~/.local/bin` and
+  `/etc/systemd`, and a hit keeps the package or repoints what names it in the same script.
 - A package whose icon or `.desktop` file the desktop's own settings name is in use, whatever its
   launch count: grep `~/.config` for the name of each icon it owns under `/usr/share/icons` and
   `/usr/share/pixmaps` and for each `.desktop` file it ships, which covers the panel's menu button,

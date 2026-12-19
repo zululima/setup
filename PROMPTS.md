@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## models: pick the machine for the work a session starts
+## cachyos: check units for binaries a package removal takes
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+Reply: All three inbox files are in done/: bwrap-check and security-news ran, and dream-fri-18-dec was skipped as out of date. The spawner and the Remote Control server start through bash now, since fish was removed on 17 Dec. The rule to stop this happening again is written but not added yet.
+
+**2.** (answer to: shall I add a systemd unit check to the cachyos skill's package removal steps?)
+> Yes, add it
+
+## models: pick the machine for the work a session starts
+
+2026-12-19, commit [4c32fb9](https://github.com/zululima/setup/commit/4c32fb9fa4904670be3b028f7adde83bc8314910), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > also your model and effort chooser should also check whether i should
