@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage: start Mac session titles with a red apple emoji
+## cachyos: check the Claude app through its tools, not spectacle -a
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: is the rename done, and shall I give the Mac the red apple emoji?) Quoted under [137e68a](https://github.com/zululima/setup/commit/137e68af18564f7c4f18d0b6e03945a314472848).
+
+## usage: start Mac session titles with a red apple emoji
+
+2026-12-19, commit [137e68a](https://github.com/zululima/setup/commit/137e68af18564f7c4f18d0b6e03945a314472848), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: is the rename done, and shall I give the Mac the red apple emoji?)
 > Done, apple emoji

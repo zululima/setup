@@ -216,6 +216,12 @@ Before a session captures the screen with Spectacle, it runs `pgrep -x spectacle
 runs, the session takes no capture with it and checks its change another way, such as reading the
 setting back, or asks the user for a screenshot.
 
+`spectacle -a` captures the window in focus, which while the user works is their own app, never
+the Claude window: on 2026-12-19 a capture meant for the session sidebar caught a private chat. A
+session checks the Claude app through the app's own tools, such as `list_sessions` for titles, and
+captures only a window or region it has made sure shows nothing else, or asks the user for a
+screenshot. A capture that caught another app is deleted unread.
+
 ## Files that hold keys
 
 On 2026-11-25 the session that ran `rustdesk-host.md` read RustDesk.toml through a redaction that
