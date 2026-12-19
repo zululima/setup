@@ -388,21 +388,28 @@
   ```zsh
   ~/.claude/energy/install.sh
   ```
-- [`security-news`](../security-news/install.sh): security news for the runtimes your checkouts use,
-  at the first prompt you type after it comes out. [`security-news.sh`](../hooks/security-news.sh)
-  reads which runtimes the checkouts under `~/Projects` with a commit of yours in the last 30 days
-  declare, in their Dockerfiles, `.nvmrc`, `composer.json`, `Cargo.toml` and the like, and fetches
-  only those runtimes' own feeds: Node's vulnerability feed, the GitHub security advisories of PHP
-  and Rust, and nginx's advisory page. It adds the Hacker News stories of 20 points or more whose
-  title names a runtime in use and a security word, since a security release can stay under the cut
-  of the front page and the best list, as Node's JSON.parse fix of December 2026 did at 49 points.
-  As a `UserPromptSubmit` hook it hands each new item, once per computer, to the next prompt you
-  type, with the version each checkout declares, and tells Claude to name it after its answer
-  whatever the prompt is about. A task notification, a message from another session and an opening
-  prompt another session wrote get nothing, and the first fetch on a computer counts all it finds as
-  shown. `security-news.sh <YYYY-MM-DD>` prints all of it since that day. This fetches every 15
-  minutes, as a LaunchAgent on a Mac and a systemd user timer on Linux, and without it the hook
-  fetches in the background once the last fetch is over 30 minutes old:
+- [`security-news`](../security-news/install.sh): security news for the software you maintain, at
+  the first prompt you type after it comes out. You tell Claude what you maintain and where it runs,
+  and the [`security-news` skill](../skills/security-news/SKILL.md) has it keep that as a list on
+  your computer, `~/.claude/security-news/watch.json`, which no repository gets. The Rust program in
+  [`security-news/src`](../security-news/src/main.rs), whose libraries
+  [`Cargo.toml`](../security-news/Cargo.toml) names and [`Cargo.lock`](../security-news/Cargo.lock)
+  pins, reads the versions each entry runs from the Dockerfiles and lock files of its checkout, as
+  the remote has the branch, and compares them with Node's vulnerability posts, the GitHub security
+  advisories of PHP and Rust, nginx's advisory page and, for npm, Composer, Cargo and Swift
+  packages, the [OSV](https://osv.dev) database. It downloads OSV whole rather than asking it about
+  your packages, so no name on your list leaves the computer. Software without a feed here, such as
+  MySQL, gets the Hacker News stories of 20 points or more that name it beside a security word.
+  [`security-news.sh`](../hooks/security-news.sh) builds the program when its source has changed,
+  and as a `UserPromptSubmit` hook hands each hole that affects a version you run, once per
+  computer, to the next prompt you type, with its fixed version and the service that has it. It
+  tells Claude to name it after its answer whatever the prompt is about. A task notification, a
+  message from another session and an opening prompt another session wrote get nothing, and holes
+  already over 7 days old at an entry's first check come as one line of counts. `security-news.sh`
+  alone prints the list, what is checked and every open hole, and with a date, as `security-news.sh
+  <YYYY-MM-DD>`, what came out since. It needs Rust 1.88 or newer. This checks every 15 minutes, as
+  a LaunchAgent on a Mac and a systemd user timer on Linux, and without it the hook checks in the
+  background once the last check is over 30 minutes old:
   ```zsh
   ~/.claude/security-news/install.sh
   ```
@@ -594,6 +601,9 @@
   pick emoji by hand, Claude gives the few letters that find each emoji in the app's search.
 - [`skills/scheduling`](../skills/scheduling/SKILL.md): Claude finds a meeting time from free and
   busy times alone, within hours you set, never reading other people's events.
+- [`skills/security-news`](../skills/security-news/SKILL.md): the form of the list of software you
+  maintain that [`security-news`](../security-news/install.sh) checks, and how Claude changes it
+  when you say what you maintain and answers which security holes are open in it.
 - [`skills/vpn-check`](../skills/vpn-check/SKILL.md): when a request fails in a way a VPN could
   cause, Claude checks whether yours is on before blaming it, and asks before any way around it.
 - [`skills/portfolio-work`](../skills/portfolio-work/SKILL.md): for work you do to learn or show a

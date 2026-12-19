@@ -352,6 +352,13 @@ mirrored=(
   energy/energy-sampler.swift
   energy/report.py
   security-news/install.sh
+  security-news/Cargo.toml
+  security-news/Cargo.lock
+  security-news/src/main.rs
+  security-news/src/list.rs
+  security-news/src/feeds.rs
+  security-news/src/osv.rs
+  security-news/src/tools.rs
   overload/install.sh
   overload/overload.swift
   overload/Info.plist
@@ -408,6 +415,7 @@ mirrored=(
   skills/pages/SKILL.md
   skills/portfolio-work/SKILL.md
   skills/scheduling/SKILL.md
+  skills/security-news/SKILL.md
   skills/vpn-check/SKILL.md
   skills/models/SKILL.md
   skills/models/pace.sh

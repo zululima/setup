@@ -812,65 +812,188 @@ const suites = [
   }],
 
   ['security-news.sh', run => {
-    const state = path.join(home, 'security-news')
-    const env = { SECURITY_NEWS_STATE: state, PROJECTS_DIR: path.join(home, 'no-checkouts'), https_proxy: 'http://127.0.0.1:9', HTTPS_PROXY: 'http://127.0.0.1:9' }
-    const say = prompt => run({ hook_event_name: 'UserPromptSubmit', session_id: 'sn1', prompt }, { args: ['--hook'], env })
-    const now = Math.floor(Date.now() / 1000)
-    const item = (id, rt, rank, text, age = 3600) => [id, now - age, rt, id.startsWith('hn:') ? 'hn' : 'advisory', rank, text, `https://example.com/${id}`].join('\t')
-    const items = (...rows) => write(path.join(state, 'items.tsv'), rows.join('\n') + '\n')
-    const seen = (...ids) => write(path.join(state, 'seen'), ids.map(i => i + '\n').join(''))
+    const state = path.join(home, 'security-news'), feeds = path.join(home, 'sn-feeds'), bin = path.join(home, 'sn-bin')
+    const list = path.join(home, 'sn-list.json'), shop = path.join(home, 'sn-shop')
+    const now = Math.floor(Date.now() / 1000), DAY = 86400
+    const iso = age => new Date((now - age) * 1000).toISOString().replace(/\.\d+Z$/, 'Z')
+    const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755) }
+    // The program is built from the checkout's source, outside the throwaway home, where cargo finds its crates.
+    const crate = path.join(HOOKS, '../security-news'), target = path.join(os.tmpdir(), 'security-news-target')
+    const cargo = spawnSync('cargo', ['build', '--release', '--locked', '--manifest-path', path.join(crate, 'Cargo.toml'), '--target-dir', target],
+      { encoding: 'utf8', env: { ...process.env, PATH: `${process.env.PATH}:/opt/homebrew/opt/rustup/bin:/usr/local/opt/rustup/bin:${os.homedir()}/.cargo/bin` } })
+    if (cargo.status !== 0) throw new Error(`security-news did not build: ${cargo.stderr || cargo.error}`)
+    const source = () => sh(`cat ${q(crate)}/Cargo.* ${q(crate)}/src/*.rs | cksum`)
+    fs.mkdirSync(state, { recursive: true })
+    fs.copyFileSync(path.join(target, 'release/security-news'), path.join(state, 'security-news'))
+    write(path.join(state, 'built'), source())
+    // curl answers from files named after the address, so no check reaches a real feed, and gh is signed out.
+    stub('gh', 'exit 1')
+    stub('curl', `give() { local f="${feeds}/$(printf %s "$1" | tr -c 'A-Za-z0-9.\\n' -)"; echo "$1" >>"${feeds}/asked"; [ -f "$f" ] || return 22; if [ -n "$2" ]; then cp "$f" "$2"; else cat "$f"; fi; }
+args=("$@") out='' url=''
+for ((i = 0; i < $#; i++)); do
+  case "\${args[i]}" in
+    -K) while IFS= read -r line; do case "$line" in url*) u=\${line#*\\"}; u=\${u%\\"} ;; output*) o=\${line#*\\"}; give "$u" "\${o%\\"}" ;; esac; done; exit 0 ;;
+    -o) out=\${args[i+1]} ;;
+    https:*) url=\${args[i]} ;;
+  esac
+done
+give "\${url%%&numericFilters*}" "$out"`)
+    const env = { SECURITY_NEWS_STATE: state, SECURITY_NEWS_LIST: list, PROJECTS_DIR: path.join(home, 'no-checkouts'), PATH: `${bin}:${process.env.PATH}` }
+    const feed = (url, text) => write(path.join(feeds, url.replace(/[^A-Za-z0-9.]/g, '-')), text)
+    const call = (...args) => run('', { args, env })
+    const say = (prompt = 'hi') => context(run({ hook_event_name: 'UserPromptSubmit', session_id: 'sn1', prompt }, { args: ['--hook'], env }))
+    const shows = () => { const r = call('--fetch'); return r.code === 0 ? say() : `fetch failed: ${r.err}` }
+    const entry = (extra = {}) => ({ name: 'shop', where: 'production at shop.example', checkout: shop, ...extra })
+    const keep = (...services) => { write(list, JSON.stringify({ services })); fs.utimesSync(list, now - 60, now - 60) }
+    const php = (id, age, ranges) => ({ ghsa_id: id, cve_id: null, summary: `hole ${id}`, severity: 'high', html_url: `https://example.com/${id}`, published_at: iso(age),
+      vulnerabilities: ranges.map(([low, fixed]) => ({ vulnerable_version_range: `${low ? `>= ${low}, ` : ''}< ${fixed}`, patched_versions: fixed })) })
+    const phpFeed = (...a) => feed('https://api.github.com/repos/php/php-src/security-advisories?per_page=100&sort=published&direction=desc', JSON.stringify(a))
+    const hole = (id, name, age, fixed, severity = 'HIGH', more = {}) => ({ id, modified: iso(age), published: iso(age), summary: `${name} hole ${id}`, database_specific: { severity },
+      affected: [{ package: { ecosystem: 'npm', name }, ranges: [{ type: 'SEMVER', events: [{ introduced: '0' }, ...(fixed ? [{ fixed }] : [])] }] }], ...more })
+    const osv = 'https://osv-vulnerabilities.storage.googleapis.com/npm'
+    const holes = new Map()
+    const publish = (...docs) => {
+      docs.forEach(d => { holes.set(d.id, d); feed(`${osv}/${d.id}.json`, JSON.stringify(d)) })
+      feed(`${osv}/modified_id.csv`, [...holes.values()].sort((a, b) => b.modified.localeCompare(a.modified)).map(d => `${d.modified},${d.id}\n`).join(''))
+    }
+    const lock = packages => JSON.stringify({ packages: Object.fromEntries([['', {}], ...Object.entries(packages).map(([n, v]) => [`node_modules/${n}`, v.dev ? { version: v.dev, dev: true } : { version: v }])]) })
+    const commit = files => {
+      for (const [name, text] of Object.entries(files)) write(path.join(shop, name), text)
+      sh(`cd ${q(shop)} && git add -A && git commit -q -m change`)
+    }
+    const asked = () => fs.existsSync(path.join(feeds, 'asked')) ? fs.readFileSync(path.join(feeds, 'asked'), 'utf8') : ''
+    const old = [php('old', 30 * DAY, [['8.3.0', '8.3.30']])]
     return [
-      ['says nothing at a typed prompt before anything is fetched', () => {
-        write(path.join(state, 'fetched'), '')
-        return quiet(say('hi'))
+      ['asks for the list once when there is none, and not on a message no person typed', () => {
+        const unseen = say('<task-notification>\n<summary>done</summary>\n</task-notification>')
+        return unseen === '' && say().includes('has no list') && say() === '' && asked() === ''
       }],
-      ['shows an advisory not shown yet, with what the checkouts declare', () => {
-        write(path.join(state, 'runtimes.tsv'), 'node\t24\tapp-a\nnode\t22\tapp-b\nphp\t8.3\tapp-b\n')
-        items(item('node:a', 'node', '-', 'Node fixes JSON.parse'), item('php:old', 'php', 'high', 'Old PHP fix'))
-        seen('php:old')
-        const c = context(say('fix the build'))
-        return c.includes('- node advisory: Node fixes JSON.parse https://example.com/node:a') && c.includes('- node: ') && c.includes('24 in app-a') && !c.includes('Old PHP fix') && !c.includes('- php: ')
+      ['counts holes already out over 7 days at the first check in one line', () => {
+        sh(`git init -q ${q(shop)}`)
+        commit({ 'package-lock.json': lock({ left: '1.0.0', tool: { dev: '2.0.0' } }), Dockerfile: 'FROM php:8.3.20-fpm\n' })
+        keep(entry())
+        phpFeed(...old)
+        publish(hole('GHSA-old1', 'left', 40 * DAY, '1.2.0'), hole('GHSA-old2', 'tool', 40 * DAY, '2.1.0', 'CRITICAL'), hole('GHSA-other', 'absent', 40 * DAY, '9.0.0'))
+        fs.mkdirSync(feeds, { recursive: true })
+        sh(`cd ${q(feeds)} && mkdir -p zip && cp *GHSA-*.json zip/ && python3 -m zipfile -c all.zip zip/*.json && mv all.zip ${q(path.basename(`${osv}/all.zip`.replace(/[^A-Za-z0-9.]/g, '-')))}`)
+        const c = shows()
+        return c.includes('First check.') && c.includes('shop: 2 (2 high), and 1 in packages only development uses (1 critical)') && !c.includes('hole GHSA-') && say() === ''
       }],
-      ['shows it only once', () => quiet(say('and the tests'))],
-      ['skips a task notification, a peer session\'s message and an opening prompt from another session', () => {
-        items(item('node:b', 'node', 'critical', 'Second Node fix'))
+      ['asks OSV for no package name or version', () => !/left|tool|1\.0\.0/.test(asked())],
+      ['shows a new hole in an installed version once, with its fixed version and where it runs', () => {
+        publish(hole('GHSA-new1', 'left', 3600, '1.3.0'), hole('GHSA-safe', 'left', 3600, '0.9.0'), hole('GHSA-none', 'absent', 3600, '9.0.0'))
+        const c = shows()
+        return c.includes('- npm package left, high, fixed in 1.3.0: left hole GHSA-new1 https://github.com/advisories/GHSA-new1') && c.includes('affects shop: 1.0.0 in package-lock.json')
+          && c.includes('shop is production at shop.example') && !c.includes('GHSA-safe') && !c.includes('GHSA-none') && say() === ''
+      }],
+      ['puts a package only development uses after one that runs, and says so', () => {
+        publish(hole('GHSA-dev1', 'tool', 1800, '2.2.0', 'CRITICAL'), hole('GHSA-run1', 'left', 1800, '1.4.0', 'LOW'))
+        const c = shows()
+        return c.includes('2.0.0 in package-lock.json, only for development') && c.indexOf('GHSA-run1') > 0 && c.indexOf('GHSA-run1') < c.indexOf('GHSA-dev1')
+      }],
+      ['skips a withdrawn entry and one that only says a package is unmaintained', () => {
+        const idle = hole('RUSTSEC-idle', 'left', 900)
+        idle.affected[0].database_specific = { informational: 'unmaintained' }
+        publish(hole('GHSA-taken', 'left', 900, '1.5.0', 'HIGH', { withdrawn: iso(600) }), idle)
+        return shows() === ''
+      }],
+      ['compares a PHP version with the ranges of an advisory', () => {
+        phpFeed(...old, php('hit', 3600, [['8.3.0', '8.3.40'], ['8.4.0', '8.4.20']]), php('past', 3600, [['8.3.0', '8.3.10']]), php('later', 3600, [['8.4.0', '8.4.21']]))
+        const c = shows()
+        return c.includes('- php advisory, high: hit hole hit, patched in 8.3.40, 8.4.20') && c.includes('affects shop: 8.3.20-fpm in Dockerfile') && !c.includes('hole past') && !c.includes('hole later')
+      }],
+      ['says that a tag with no exact version may be affected, and nothing once the fix is merged', () => {
+        commit({ Dockerfile: 'FROM php:8.3-fpm\n' })
+        phpFeed(...old, php('tag', 3600, [['8.3.0', '8.3.41']]))
+        const c = shows()
+        commit({ Dockerfile: 'FROM php:8.3.42-fpm\n', 'package-lock.json': lock({ left: '1.4.0', tool: { dev: '2.2.0' } }) })
+        publish(hole('GHSA-late', 'left', 600, '1.4.0'))
+        return /may affect shop: 8\.3-fpm in Dockerfile, unless it was built again since \d{4}-/.test(c) && shows() === '' && call().out.includes('No open holes found')
+      }],
+      ['skips a peer session\'s message and an opening prompt from another session, and keeps the news for the next typed prompt', () => {
+        publish(hole('GHSA-peer', 'left', 300, '1.6.0'))
+        call('--fetch')
         return [
           '<task-notification>\n<summary>done</summary>\n</task-notification>',
           '<cross-session-message from="local_x">\nlook at this\n</cross-session-message>',
           'Background (from the session that started this one): build the thing',
           `<system-reminder>\n${'Some context. '.repeat(20)}\n</system-reminder>`,
-        ].every(p => quiet(say(p))) && context(say('next')).includes('Second Node fix')
+        ].every(p => say(p) === '') && say('<system-reminder>\nThe user opened a file.\n</system-reminder>\n\nhello').includes('GHSA-peer')
       }],
-      ['shows a typed prompt behind the app\'s system-reminder block', () => {
-        items(item('node:c', 'node', 'high', 'Third Node fix'))
-        return context(say(`<system-reminder>\nThe user opened a file.\n</system-reminder>\n\nhello`)).includes('Third Node fix')
+      ['takes a version the list states over the one of the checkout, and reads only the folders it names', () => {
+        commit({ 'api/Dockerfile': 'FROM php:8.2.1\n', 'web/Dockerfile': 'FROM php:8.4.1\n' })
+        keep(entry({ only: ['api'], runs: { PHP: '8.3.2' } }))
+        call('--fetch')
+        const r = call()
+        return r.out.includes('php 8.3.2 as you stated') && !r.out.includes('8.2.1') && !r.out.includes('8.4.1') && !r.out.includes('npm package')
       }],
-      ['leaves out an item older than 7 days', () => {
-        items(item('node:d', 'node', 'high', 'Ancient fix', 8 * 86400))
-        return quiet(say('hi'))
+      ['names a Hacker News story for something with no feed, as not compared', () => {
+        keep(entry({ runs: { mysql: '' } }))
+        const story = (title, id) => ({ objectID: id, title, points: 50, created_at_i: now - 3600, url: `https://example.com/${id}` })
+        feed('https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1000', JSON.stringify({ hits: [story('MySQL vulnerability lets anyone in', 's1'), story('MySQL 10 is out', 's2'), story('Redis vulnerability', 's3')] }))
+        const c = shows()
+        return c.includes('- Hacker News, 50 points, names mysql: MySQL vulnerability lets anyone in') && c.includes('its versions are not compared') && !c.includes('is out') && !c.includes('Redis')
       }],
-      ['lists the three worst advisories of a runtime and counts the rest', () => {
-        items(...['low', 'critical', 'medium', 'high', 'medium'].map((r, i) => item(`php:${i}`, 'php', r, `PHP fix ${r} ${i}`)))
-        const c = context(say('hi'))
-        return c.includes('PHP fix critical 1') && c.includes('PHP fix high 3') && !c.includes('PHP fix low 0') && c.includes('- and 2 more php advisories (1 medium, 1 low)') && c.indexOf('critical 1') < c.indexOf('high 3')
+      ['keeps the last answer of a feed it cannot read, and names the feed', () => {
+        fs.rmSync(path.join(feeds, 'https---api.github.com-repos-php-php-src-security-advisories-per-page-100-sort-published-direction-desc'))
+        keep(entry({ runs: { php: '8.3.2' } }))
+        publish(hole('GHSA-more', 'left', 200, '1.7.0'))
+        const c = shows()
+        return c.includes('GHSA-more') && c.includes('What the last fetch could not read: php') && call().out.includes('hole tag')
       }],
-      ['names a Hacker News story and a feed the last fetch could not read', () => {
-        items(item('hn:1', 'node', '49', 'Node.js JSON.parse vulnerability'))
-        write(path.join(state, 'failed'), 'php-src\n')
-        const c = context(say('hi'))
-        fs.rmSync(path.join(state, 'failed'))
-        return c.includes('- Hacker News, 49 points, names node: Node.js JSON.parse vulnerability') && c.includes('Feeds the last fetch could not read: php-src')
+      ['says once that a listed checkout is gone, and checks nothing of one this computer never had', () => {
+        keep(entry({ checkout: path.join(home, 'moved') }), { name: 'elsewhere', checkout: path.join(home, 'never'), runs: { mysql: '' } })
+        const c = shows()
+        return c.includes('The checkout of shop is no longer on this computer') && !c.includes('elsewhere') && shows() === '' && call().out.includes('so nothing of this entry is checked here')
       }],
-      ['starts a fetch in the background once the last one is over 30 minutes old', () => {
-        const fetched = path.join(state, 'fetched'), old = now - 3600
-        fs.utimesSync(fetched, old, old)
-        const r = say('hi')
-        for (let i = 0; i < 40 && fs.statSync(fetched).mtimeMs / 1000 < now; i++) sleep(500)
-        return quiet(r) && fs.statSync(fetched).mtimeMs / 1000 >= now && fs.readFileSync(path.join(state, 'failed'), 'utf8').trim() !== '' && !fs.existsSync(path.join(state, 'lock'))
+      ['says once that the list cannot be read', () => {
+        write(list, '{"services": [')
+        const c = shows()
+        return c.includes('cannot be read') && c.includes('nothing on it is checked') && shows() === ''
+      }],
+      ['prints what came out since a day, and all of it without a list', () => {
+        const since = new Date((now - 2 * DAY) * 1000).toISOString().slice(0, 10)
+        keep(entry())
+        phpFeed(...old, php('week', 3600, [['8.1.0', '8.1.50']]))
+        call('--fetch')
+        const listed = call(since)
+        fs.rmSync(list)
+        const r = call(since)
+        return listed.out.includes('GHSA-more') && /touch no version on the list:\n.*hole week/.test(listed.out) && r.code === 0 && r.out.includes('No list in') && r.out.includes('hole week') && r.out.includes('Redis vulnerability')
+      }],
+      ['says once that its source does not build, and goes on with the last program that did', () => {
+        stub('cargo', 'echo "error: no such crate" >&2; exit 1')
+        write(path.join(state, 'built'), 'another version')
+        publish(hole('GHSA-kept', 'left', 100, '1.8.0'))
+        keep(entry())
+        call('--fetch')
+        const c = say()
+        return c.includes('did not build') && c.includes('error: no such crate') && say().includes('GHSA-kept') && say() === ''
+      }],
+      ['builds its program again once the source has changed', () => {
+        stub('cargo', `while [ $# -gt 0 ]; do [ "$1" = --target-dir ] && to=$2; shift; done; mkdir -p "$to/release" && cp ${q(path.join(target, 'release/security-news'))} "$to/release/"; echo built >>${q(path.join(feeds, 'built'))}`)
+        call('--fetch')
+        call('--fetch')
+        return fs.readFileSync(path.join(feeds, 'built'), 'utf8') === 'built\n' && !fs.existsSync(path.join(state, 'build.log')) && !fs.existsSync(path.join(state, 'build'))
+      }],
+      ['starts a fetch in the background once the last one is over 30 minutes old or older than the list', () => {
+        keep(entry())
+        const fetched = path.join(state, 'fetched')
+        const refreshed = age => {
+          fs.utimesSync(fetched, now - age, now - age)
+          say()
+          for (let i = 0; i < 40 && fs.statSync(fetched).mtimeMs / 1000 < now; i++) sleep(250)
+          for (let i = 0; i < 40 && fs.existsSync(path.join(state, 'lock')); i++) sleep(250)
+          return fs.statSync(fetched).mtimeMs / 1000 >= now
+        }
+        const late = refreshed(3600), changed = refreshed(120)
+        fs.utimesSync(fetched, now - 30, now - 30)
+        say()
+        sleep(1500)
+        return late && changed && fs.statSync(fetched).mtimeMs / 1000 < now - 20
       }],
     ]
   }],
-
   ['git-fetch-prune.sh', run => {
     const origin = path.join(home, 'fetch-origin.git'), other = path.join(home, 'fetch-other'), work = path.join(home, 'fetch-work')
     const env = { CLAUDE_PROJECT_DIR: work }

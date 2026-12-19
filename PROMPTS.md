@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## prompt-inbox hook: carry a dropped idea to the other computer
+## security-news: check the software the user lists, in Rust
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> but shouldnt that tool work so that i tell my claude what software i
+> maintain/can be attacked and we check th feeds based on that
+> information?
+
+Reply: Yes, that's how it should work, and it doesn't yet. You can't tell it anything: it guesses from version files in projects you committed to in the last 30 days. That leaves three gaps:
+
+**5.** (answer to: shall I build this in security-news, with your own list plus runtime and package checks but no MySQL feed yet, starting with a draft list for you to correct?)
+> Yes, build it
+
+## prompt-inbox hook: carry a dropped idea to the other computer
+
+2026-12-19, commit [5784f92](https://github.com/zululima/setup/commit/5784f92d5422aafd1ee7929c83ee8b27b2ea6ba7), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > yeah although i think we ditched [an idea] on cachyos. fix so that

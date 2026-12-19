@@ -2,9 +2,10 @@
 
 # Runs ~/.claude/hooks/security-news.sh --fetch every 15 minutes, so the hook of
 # the same name, set in settings.json for UserPromptSubmit, finds the security
-# news of the runtimes your checkouts use already fetched at the next prompt.
-# On macOS a LaunchAgent, logging to ~/Library/Logs/claude-security-news.log; on
-# Linux a systemd user timer, logging to the journal.
+# news of the software on your list already fetched at the next prompt. The first
+# run builds the program, which needs Rust 1.88 or newer. On macOS a LaunchAgent,
+# logging to ~/Library/Logs/claude-security-news.log; on Linux a systemd user
+# timer, logging to the journal.
 #
 #   install.sh               install and start it
 #   install.sh --uninstall   stop and remove it; the cache stays
@@ -24,7 +25,7 @@ if [ "$(uname -s)" = Linux ]; then
   mkdir -p "$units"
   cat >"$units/claude-security-news.service" <<UNIT
 [Unit]
-Description=Fetch security news for the runtimes Claude Code's checkouts use
+Description=Fetch security news for the software on your list
 
 [Service]
 Type=oneshot
