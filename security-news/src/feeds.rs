@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::tools::*;
 
-pub const FEEDS: [&str; 7] = [
+pub const FEEDS: [&str; 9] = [
     "node",
     "php",
     "rust",
@@ -17,6 +17,8 @@ pub const FEEDS: [&str; 7] = [
     "tailscale",
     "mysql",
     "aurora-mysql",
+    "rustdesk",
+    "syncthing",
 ];
 pub const RANKS: [&str; 4] = ["critical", "high", "medium", "low"];
 
@@ -42,6 +44,9 @@ pub struct Advisory {
     pub text: String,
     pub url: String,
     pub ranges: Vec<Span>,
+    /// Whether it names versions that have the hole and nothing that closes it.
+    #[serde(default)]
+    pub unfixed: bool,
 }
 
 /// How many numbers of a version name a release line that gets fixes of its own.
@@ -62,6 +67,7 @@ pub fn feed(rt: &str) -> Res<Vec<Advisory>> {
         "tailscale" => tailscale(),
         "mysql" => mysql(),
         "aurora-mysql" => aurora(),
+        name if recorded(name).is_some() => nvd(name),
         repo => github(repo, 1),
     }
 }
@@ -202,6 +208,7 @@ fn node() -> Res<Vec<Advisory>> {
             text,
             url: link,
             ranges: release_lines(&fixed, 1),
+            unfixed: false,
         }
     };
     Ok(items.into_iter().map(advisory).collect())
@@ -283,6 +290,7 @@ fn github(repo: &str, n: usize) -> Res<Vec<Advisory>> {
             text: one_line(&text),
             url: field("html_url")?.into(),
             ranges,
+            unfixed: false,
         });
     }
     Ok(out)
@@ -344,6 +352,7 @@ fn nginx() -> Res<Vec<Advisory>> {
                 .unwrap_or("-".into()),
             url: page.into(),
             ranges,
+            unfixed: false,
         });
     }
     seen.save()?;
@@ -378,6 +387,7 @@ fn tailscale() -> Res<Vec<Advisory>> {
             rank: "-".into(),
             url: field("link")?,
             ranges: release_lines(&fixed, 1),
+            unfixed: false,
         });
     }
     if out.is_empty() {
@@ -412,15 +422,19 @@ struct Oracle {
     url: String,
 }
 
+fn severity(score: f64) -> &'static str {
+    match score {
+        s if s >= 9.0 => "critical",
+        s if s >= 7.0 => "high",
+        s if s >= 4.0 => "medium",
+        s if s > 0.0 => "low",
+        _ => "-",
+    }
+}
+
 impl Oracle {
     fn rank(&self) -> &'static str {
-        match self.score.parse::<f64>().unwrap_or(0.0) {
-            s if s >= 9.0 => "critical",
-            s if s >= 7.0 => "high",
-            s if s >= 4.0 => "medium",
-            s if s > 0.0 => "low",
-            _ => "-",
-        }
+        severity(self.score.parse().unwrap_or(0.0))
     }
 
     fn says(&self) -> String {
@@ -533,6 +547,7 @@ fn mysql() -> Res<Vec<Advisory>> {
             rank: h.rank().into(),
             text: format!("{} {}, in {}", h.cve, h.says(), h.affected),
             ranges: oracle_ranges(&h.affected),
+            unfixed: false,
             url: h.url,
         })
         .collect())
@@ -594,6 +609,7 @@ fn aurora() -> Res<Vec<Advisory>> {
             ranges: fixed
                 .map(|f| Span(head(&f, 1).to_vec(), Some(f), None))
                 .collect(),
+            unfixed: false,
         });
     }
     if out.is_empty() {
@@ -601,6 +617,162 @@ fn aurora() -> Res<Vec<Advisory>> {
     }
     seen.save()?;
     Ok(out)
+}
+
+/// A program whose holes only the public CVE records name: the products that are the program there,
+/// and how a record opens that is about another program of the same project.
+fn recorded(name: &str) -> Option<(&'static [&'static str], Option<&'static regex::Regex>)> {
+    Some(match name {
+        // One company that reports holes to the list calls it the client for Windows.
+        "rustdesk" => (&["rustdesk", "rustdesk client", "client for windows"], None),
+        "syncthing" => (
+            &["syncthing"],
+            Some(re!(
+                r"(?i)^(?:syncthing )?(?:st\w+srv\b|(?:relay|discovery)[a-z ]* server\b)"
+            )),
+        ),
+        _ => return None,
+    })
+}
+
+/// The CVE records that name a program, from the National Vulnerability Database. Its answer holds
+/// all of them each time, so it is asked every two hours.
+fn nvd(name: &str) -> Res<Vec<Advisory>> {
+    let file = format!("nvd-{name}.json");
+    if modified(&STATE.join(&file)).is_none_or(|at| *NOW - at >= 2 * 3600) {
+        let url = format!(
+            "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch={name}&resultsPerPage=2000"
+        );
+        let body = String::from_utf8(curl(&url, &[], 60)?)?;
+        records(name, &body)?;
+        write(&file, &body)?;
+    }
+    records(name, &read(&file))
+}
+
+fn records(name: &str, body: &str) -> Res<Vec<Advisory>> {
+    let (products, other) = recorded(name).ok_or("no record is known to name it")?;
+    let doc: Value = serde_json::from_str(body)?;
+    let all = doc["vulnerabilities"].as_array().filter(|v| !v.is_empty());
+    let mut out = vec![];
+    for cve in all.ok_or("the answer holds no records")? {
+        let cve = &cve["cve"];
+        let field = |key: &str| {
+            cve[key]
+                .as_str()
+                .ok_or_else(|| format!("a record has no {key}"))
+        };
+        let id = field("id")?;
+        let says = cve["descriptions"].as_array().into_iter().flatten();
+        let says = says
+            .filter(|d| d["lang"] == "en")
+            .find_map(|d| d["value"].as_str())
+            .unwrap_or_default();
+        if field("vulnStatus")? == "Rejected" || other.is_some_and(|re| re.is_match(says)) {
+            continue;
+        }
+        let affected = cve["affected"].as_array().into_iter().flatten();
+        let affected = affected.flat_map(|a| a["affectedData"].as_array().into_iter().flatten());
+        let (mut ranges, mut is_it, mut names_fix) = (vec![], false, false);
+        for product in affected {
+            let called = product["product"].as_str().unwrap_or_default();
+            let called = called.to_lowercase();
+            if called != "n/a" && !products.contains(&called.as_str()) {
+                continue;
+            }
+            is_it = true;
+            let versions = product["versions"]
+                .as_array()
+                .map_or(&[][..], Vec::as_slice);
+            let (spans, fix) = record_ranges(versions);
+            names_fix |= fix;
+            ranges.extend(spans);
+        }
+        if !is_it {
+            continue;
+        }
+        let what = says.lines().next().unwrap_or_default();
+        let what = what.split(". ").next().unwrap_or_default();
+        let what: String = what.trim_end_matches('.').chars().take(300).collect();
+        let mut text = format!("{id} {what}");
+        let fixed: Vec<_> = ranges.iter().filter_map(|r: &Span| r.1.as_ref()).collect();
+        let last = ranges.iter().filter_map(|r| r.2.as_ref()).max();
+        if !fixed.is_empty() {
+            let fixed: Vec<_> = fixed.into_iter().map(|f| dotted(f)).collect();
+            text += &format!(", fixed in {}", fixed.join(", "));
+        } else if let Some(last) = last {
+            text += &format!(", open up to {}", dotted(last));
+        }
+        let tags = cve["cveTags"].to_string();
+        if tags.contains("\"disputed\"") {
+            text += ", which is disputed";
+        }
+        let published = field("published")?;
+        out.push(Advisory {
+            id: id.into(),
+            epoch: published
+                .parse::<chrono::NaiveDateTime>()?
+                .and_utc()
+                .timestamp(),
+            rank: severity(record_score(&cve["metrics"])).into(),
+            text: one_line(&text),
+            url: format!("https://www.cve.org/CVERecord?id={id}"),
+            unfixed: !names_fix && !ranges.is_empty(),
+            ranges,
+        });
+    }
+    Ok(out)
+}
+
+/// The affected versions of a record, and whether it names a release or a commit with the fix.
+fn record_ranges(versions: &[Value]) -> (Vec<Span>, bool) {
+    let part = |v: &Value, key: &str| {
+        let part = v[key].as_str().unwrap_or_default().trim();
+        re!(r"^v?[0-9]+(\.[0-9]+)*$")
+            .is_match(part)
+            .then(|| numbers(part))
+    };
+    let of = |status: &'static str| versions.iter().filter(move |v| v["status"] == status);
+    let safe: Vec<_> = of("unaffected").collect();
+    let mut spans = vec![];
+    for v in of("affected") {
+        // GitHub writes the range into the version itself, as in "< 1.23.5" or ">= 1.2, < 1.4".
+        let written = v["version"].as_str().unwrap_or_default();
+        let bound = |sign: &str| {
+            let mut parts = written.split(',').map(str::trim);
+            let rest = parts.find_map(|p| p.strip_prefix(sign))?.trim();
+            re!(r"^[0-9]+(\.[0-9]+)*$")
+                .is_match(rest)
+                .then(|| numbers(rest))
+        };
+        let only = part(v, "version");
+        let low = only.clone().or_else(|| bound(">=")).unwrap_or(vec![0]);
+        let last = part(v, "lessThanOrEqual").or_else(|| bound("<="));
+        let next = |last: &Vec<u64>| {
+            let safe = safe.iter().filter_map(|s| part(s, "version"));
+            safe.filter(|s| s > last).min()
+        };
+        let below = part(v, "lessThan").or_else(|| bound("<"));
+        let fixed = below.or_else(|| last.as_ref().and_then(next));
+        // A version with no range beside it is that version alone.
+        let last = last.or(only).filter(|_| fixed.is_none());
+        if fixed.is_some() || last.is_some() {
+            spans.push(Span(low, fixed, last));
+        }
+    }
+    let fix = !safe.is_empty() || spans.iter().any(|s| s.1.is_some());
+    (spans, fix)
+}
+
+/// The highest score of the newest scale a record is scored on.
+fn record_score(metrics: &Value) -> f64 {
+    let scales = ["cvssMetricV40", "cvssMetricV31", "cvssMetricV30"];
+    let scores = |scale| {
+        let given = metrics[scale].as_array().into_iter().flatten();
+        given.filter_map(|m| m["cvssData"]["baseScore"].as_f64())
+    };
+    let best = |scale| scores(scale).max_by(f64::total_cmp);
+    scales.into_iter().find_map(best).unwrap_or(0.0)
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
@@ -726,12 +898,17 @@ pub fn compare(
             .or(upto.as_ref().map(|u| *head(&given, u.len()) <= u[..]));
         *low <= given && below == Some(true)
     };
-    if !own.is_empty() || rt == "rust" || in_bulk(rt) {
+    let one_line = rt == "rust" || recorded(rt).is_some();
+    if !own.is_empty() || one_line || in_bulk(rt) {
         let hit = if own.is_empty() {
             a.ranges.iter().any(hit)
         } else {
             own.into_iter().any(hit)
         };
+        if !hit && a.unfixed {
+            let says = "a version the record says nothing about";
+            return Some((Status::Unknown, says.into()));
+        }
         return hit.then_some((Status::Yes, String::new()));
     }
     if !a.ranges.iter().any(hit) {
@@ -763,6 +940,7 @@ mod tests {
             text: String::new(),
             url: String::new(),
             ranges,
+            unfixed: false,
         }
     }
 
@@ -921,6 +1099,94 @@ mod tests {
             tailscale_fix("We fixed the control plane on 2 March."),
             None
         );
+    }
+
+    fn record(id: &str, says: &str, product: &str, versions: Value) -> Value {
+        serde_json::json!({"cve": {
+            "id": id,
+            "vulnStatus": "Deferred",
+            "published": "2026-12-09T09:15:52.827",
+            "descriptions": [{"lang": "es", "value": "Otra"}, {"lang": "en", "value": says}],
+            "cveTags": [],
+            "affected": [{"affectedData": [{"product": product, "versions": versions}]}],
+            "metrics": {
+                "cvssMetricV40": [{"cvssData": {"baseScore": 7.1}}],
+                "cvssMetricV31": [{"cvssData": {"baseScore": 9.8}}],
+            },
+        }})
+    }
+
+    fn read_records(name: &str, all: &[Value]) -> Vec<Advisory> {
+        let body = serde_json::json!({ "vulnerabilities": all }).to_string();
+        records(name, &body).unwrap()
+    }
+
+    #[test]
+    fn a_record_gives_its_versions_in_four_forms() {
+        use serde_json::json;
+        let affected = |range: Value| {
+            let mut range = range;
+            range["status"] = "affected".into();
+            range
+        };
+        let safe = |v: &str| json!({"version": v, "status": "unaffected"});
+        let open = |versions: Value| {
+            let all = [record("CVE-2026-1", "x", "Syncthing", versions)];
+            let a = read_records("syncthing", &all).remove(0);
+            ["1.9.0", "1.30.0", "2.1.0", "2.2.0"].map(|v| status("syncthing", v, &a))
+        };
+        let (yes, unknown) = (Some(Status::Yes), Some(Status::Unknown));
+        let below = affected(json!({"version": "1.12.0", "lessThan": "2.2.0"}));
+        assert_eq!(open(json!([below])), [None, yes, yes, None]);
+        let written = affected(json!({"version": "< 1.23.5"}));
+        assert_eq!(open(json!([written])), [yes, None, None, None]);
+        let upto = affected(json!({"version": "0", "lessThanOrEqual": "2.1.0"}));
+        assert_eq!(open(json!([upto])), [yes, yes, yes, unknown]);
+        assert_eq!(open(json!([upto, safe("2.1.1")])), [yes, yes, yes, None]);
+        // A fix named by its commit alone, whose release the record does not give.
+        assert_eq!(open(json!([upto, safe("6f1eb164")])), [yes, yes, yes, None]);
+        let one = affected(json!({"version": "2.1.0"}));
+        assert_eq!(open(json!([one])), [unknown, unknown, yes, unknown]);
+    }
+
+    #[test]
+    fn a_record_of_another_program_is_left_out() {
+        let versions = serde_json::json!([
+            {"version": "0", "lessThanOrEqual": "9.9.9", "status": "affected"}
+        ]);
+        let of = |says: &str, product: &str| record("CVE-2026-1", says, product, versions.clone());
+        let servers = [
+            "Syncthing relay pool server (strelaypoolsrv) through 2.2.0 contains a hole.",
+            "strelaysrv before 2.2.0 contains a hole.",
+            "Syncthing discovery server through 2.2.0 contains a hole.",
+        ];
+        let all = servers.map(|says| of(says, "syncthing"));
+        assert!(read_records("syncthing", &all).is_empty());
+        let own = of(
+            "Syncthing trusts a relay server it connects to.",
+            "syncthing",
+        );
+        assert_eq!(read_records("syncthing", &[own]).len(), 1);
+        let all = ["RustDesk Server Pro", "rustdesk-api"].map(|p| of("RustDesk", p));
+        assert!(read_records("rustdesk", &all).is_empty());
+        assert!(records("rustdesk", r#"{"vulnerabilities": []}"#).is_err());
+    }
+
+    #[test]
+    fn a_record_reads_in_one_line() {
+        let versions = serde_json::json!([
+            {"version": "0", "lessThanOrEqual": "1.4.8", "status": "affected"}
+        ]);
+        let says = "Client 1.4 trusts its server. More words.\n\nThis affects 1.4.8.";
+        let mut disputed = record("CVE-2026-1", says, "RustDesk Client", versions);
+        disputed["cve"]["cveTags"] = serde_json::json!([{"tags": ["disputed"]}]);
+        let a = read_records("rustdesk", &[disputed]).remove(0);
+        assert_eq!(
+            a.text,
+            "CVE-2026-1 Client 1.4 trusts its server, open up to 1.4.8, which is disputed"
+        );
+        assert_eq!(a.rank, "high");
+        assert_eq!(a.url, "https://www.cve.org/CVERecord?id=CVE-2026-1");
     }
 
     #[test]

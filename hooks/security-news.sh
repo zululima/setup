@@ -15,8 +15,9 @@
 # skill shows. Versions come from the list and from the Dockerfiles and lock
 # files of the checkouts it names. They are compared with the security pages of
 # Node, PHP, Rust, nginx, Tailscale, MySQL and Amazon's Aurora MySQL, with the
-# advisories of each GitHub repository the list names and, for packages, with a
-# local copy of the OSV database. A name with no feed, such as redis, gets the
+# public CVE records of RustDesk and Syncthing, with the advisories of each
+# GitHub repository the list names and, for packages, with a local copy of the
+# OSV database. A name with no feed, such as redis, gets the
 # Hacker News stories of 20 points or more with it and a security word in the
 # title.
 #

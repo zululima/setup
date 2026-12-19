@@ -974,6 +974,17 @@ give "\${url%%&numericFilters*}" "$out"`)
         return none && c.includes('- tailscale advisory: TS-2026-002 A hole in serve, fixed in 1.90.2 https://tailscale.com/security-bulletins/#ts-2026-002') && !c.includes('TS-2026-001')
           && shows().includes('- someone/relay advisory, high: relay hole relay, patched in 1.1.4')
       }],
+      ['reads the CVE records of RustDesk, and names one that leaves the fix and the version open', () => {
+        const cve = (id, age, product, ...versions) => ({ cve: { id, vulnStatus: 'Deferred', published: iso(age).replace('Z', '.123'), descriptions: [{ lang: 'en', value: `${product} has a hole. More.` }],
+          affected: [{ affectedData: [{ product, versions: versions.map(v => ({ status: 'affected', ...v })) }] }], metrics: { cvssMetricV31: [{ cvssData: { baseScore: 8.2 } }] } } })
+        feed('https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=rustdesk&resultsPerPage=2000', JSON.stringify({ vulnerabilities: [
+          cve('CVE-2026-21', 3600, 'RustDesk', { version: '1.4.0', lessThan: '1.5.6' }), cve('CVE-2026-22', 3600, 'RustDesk', { version: '0', lessThan: '1.5.0' }),
+          cve('CVE-2026-23', 3600, 'RustDesk Server Pro', { version: '0', lessThan: '9.0.0' }), cve('CVE-2026-24', 30 * DAY, 'RustDesk Client', { version: '0', lessThanOrEqual: '1.4.8' })] }))
+        keep(entry({ runs: { rustdesk: '1.5.5' } }))
+        const c = shows(), overview = call().out
+        return c.includes('- rustdesk advisory, high: CVE-2026-21 RustDesk has a hole, fixed in 1.5.6 https://www.cve.org/CVERecord?id=CVE-2026-21') && !/CVE-2026-2[234]/.test(c)
+          && overview.includes('records of holes name neither a fixed version nor this one, which may be open to them: CVE-2026-24')
+      }],
       ['keeps the last answer of a feed it cannot read, and names the feed', () => {
         fs.rmSync(path.join(feeds, 'https---api.github.com-repos-php-php-src-security-advisories-per-page-100-sort-published-direction-desc'))
         keep(entry({ runs: { php: '8.3.2' } }))

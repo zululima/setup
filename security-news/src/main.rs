@@ -709,10 +709,22 @@ fn checks(u: &Use, advisories: &BTreeMap<String, Vec<Advisory>>) -> String {
         return ": Oracle's pages no longer name this release line, so newer holes in it do not show"
             .into();
     }
-    if re!(r"^v?[0-9]+\.[0-9]+\.[0-9]+").is_match(&u.version) {
-        return String::new();
-    }
     let last = last_fixes(&u.name, all);
+    if re!(r"^v?[0-9]+\.[0-9]+\.[0-9]+").is_match(&u.version) {
+        // Newer ones are findings of their own, for a week.
+        let open = all.iter().filter(|a| {
+            let found = || compare(&u.name, &u.version, a, &last);
+            a.unfixed && a.epoch < *NOW - WEEK && matches!(found(), Some((Status::Unknown, _)))
+        });
+        let open: Vec<_> = open.map(|a| a.id.as_str()).collect();
+        return match open.len() {
+            0 => String::new(),
+            n => format!(
+                ": {n} records of holes name neither a fixed version nor this one, which may be open to them: {}",
+                open.join(", ")
+            ),
+        };
+    }
     let maybe = all.iter().filter(|a| {
         matches!(
             compare(&u.name, &u.version, a, &last),

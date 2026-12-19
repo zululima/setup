@@ -9,7 +9,8 @@ description: The list of software the user maintains, which security-news checks
 security advisories and hands each new finding to the next prompt. The list is
 `~/.claude/security-news/watch.json`, a private file: it says what can be attacked, so it goes into
 no repository. The search for holes asks GitHub for the advisories of each repository that `runs`
-names and sends nothing else of the list anywhere.
+names, and the National Vulnerability Database for the records of RustDesk and Syncthing when `runs`
+names them, and sends nothing else of the list anywhere.
 
 ## The form of the list
 
@@ -49,6 +50,11 @@ names and sends nothing else of the list anywhere.
   MySQL, have a feed. So does every project that publishes its advisories on GitHub, under the name
   of its repository, such as `mariadb/server`. One that has published none yet can still have holes,
   which then show only in its release notes.
+- `rustdesk` and `syncthing` are read from the public CVE records, since their repositories publish
+  few advisories or none. Some records name the last version known to have a hole and no fixed one.
+  The list names them beside a newer version, which may be open to them or not: before a reply calls
+  one open or fixed, read what the project and the finder wrote about it. Records about another
+  program of the same project, such as RustDesk's paid server, are left out.
 - Any other name in `runs`, such as `redis`, gets only the Hacker News stories of 20 points or more
   that name it beside a security word. Before a reply says that a program has no feed, look for its
   security page and its repository's advisories, and add the feed when there is one.
@@ -60,6 +66,9 @@ names and sends nothing else of the list anywhere.
 
 - When the user says what they maintain, write it at once, in their words. Read the checkout for
   what it can show and ask only for what it cannot, such as the version production runs.
+- The version in `runs` of a program that updates by itself, such as one on the user's own computers,
+  goes stale. Before a reply names a hole in it, read the installed version on each computer and
+  write it into the list.
 - An entry stays until the user says that they no longer maintain it. A repository with no commits
   lately, or one the user has not named, is no reason to remove or add an entry: name it and ask.
 - A first list comes from the checkouts under `~/Projects` with commits of the user's, their deploy
