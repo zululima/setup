@@ -72,6 +72,22 @@ const suites = [
     ]
   }],
 
+  ['models-reread.sh', run => {
+    const t = path.join(home, 'models-reread.jsonl')
+    const skill = path.join(config, 'skills/models/SKILL.md')
+    const box = (ask, labels = []) => run({ hook_event_name: 'PreToolUse', tool_name: 'mcp__ccd_turn__wrap_up', transcript_path: t, tool_input: { recap: 'r', ask, actions: labels.map(label => ({ label })) } })
+    const asked = () => box('Start the port on which model?', ['Opus 5.5 at high', 'Sonnet 5.5 at medium'])
+    return [
+      ['sends back a question naming a model and an effort when the turn read no skill', () => { jsonl(t, [human('port it'), says('Ok.')]); const r = asked(); return refused(r) && r.err.includes('skills/models/SKILL.md') }],
+      ['lets it through once the turn read the skill', () => { jsonl(t, [human('port it'), uses('Read', { file_path: skill })]); return quiet(asked()) }],
+      ['counts a read of the skill in a shell command', () => { jsonl(t, [human('port it'), uses('Bash', { command: `sed -n 1,40p ${skill}` })]); return quiet(asked()) }],
+      ['sends it back when the read came before the latest prompt', () => { jsonl(t, [human('hi'), uses('Read', { file_path: skill }), human('port it')]); return refused(asked()) }],
+      ['lets a question through that names a model and no effort', () => { jsonl(t, [human('port it')]); return quiet(box('Keep Opus 5.5 for this?', ['Yes'])) }],
+      ['lets a question through that names no model', () => { jsonl(t, [human('port it')]); return quiet(box('Commit it?', ['Yes, high priority'])) }],
+      ['leaves other tools alone', () => quiet(run({ hook_event_name: 'PreToolUse', tool_name: 'Bash', transcript_path: t, tool_input: { command: 'echo opus high' } }))],
+    ]
+  }],
+
   ['ask-recall.sh', run => {
     const searched = path.join(home, 'ask-recall-searched')
     const search = cosine => write(path.join(home, 'bin', `search-${cosine}`), `#!/bin/bash\necho "$1" >> ${q(searched)}\necho '${JSON.stringify({ hits: [{ id: 7, kind: 'prompt', time: '2026-11-01T10:00:00Z', project: 'demo', cosine, snippet: 'i test on the pixel 7' }] })}'\n`)
@@ -174,7 +190,7 @@ const suites = [
     ['lets a close without a comment through', () => quiet(run(bash('gh issue close 3')))],
     ['refuses a gh api post to a comments path', () => refused(run(bash('gh api repos/o/r/issues/3/comments -f body=hi')))],
     ['lets a gh api read of comments with -X GET through', () => quiet(run(bash('gh api -X GET repos/o/r/pulls/3/comments -f per_page=100')))],
-    ['refuses a GraphQL mutation that resolves a thread', () => refused(run(bash(`gh api graphql -f query='mutation { resolveReviewThread(input: {threadId: "x"}) { thread { id } } }'`)))],
+    ['lets a GraphQL mutation that resolves a thread through', () => quiet(run(bash(`gh api graphql -f query='mutation { resolveReviewThread(input: {threadId: "x"}) { thread { id } } }'`)))],
     ['lets reading a PR through', () => quiet(run(bash('gh pr view 12 --comments')))],
     ['ignores a gh command named in a grep', () => quiet(run(bash("grep 'gh pr comment' notes.md")))],
     ['lets a PR body edit through', () => quiet(run(bash('gh pr edit 12 --body-file body.md')))],
@@ -672,6 +688,45 @@ const suites = [
     ]
   }],
 
+  ['delete-sync-conflict.sh', run => {
+    const bin = path.join(home, 'dsc-bin'), trashed = path.join(home, 'dsc-trashed')
+    const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755) }
+    // Stand-ins for trash and gio, so no copy lands in the real Trash of the machine that runs the checks.
+    stub('trash', `[ "$DSC_TRASH" = up ] || exit 1; echo "$1" >> ${q(trashed)}; rm -f -- "$1"`)
+    stub('gio', 'exit 1')
+    const del = (args, trash = 'up') => run('', { args, env: { PATH: `${bin}:${process.env.PATH}`, DSC_TRASH: trash } })
+    const copy = name => write(path.join(config, 'rules', name), 'x\n')
+    return [
+      ['prints its usage and exits 2 with no path', () => { const r = del([]); return r.code === 2 && r.err.includes('delete-sync-conflict.sh <path>') }],
+      ['trashes a sync-conflict copy in the configuration directory', () => {
+        const f = copy('a.sync-conflict-20261109-090000-ABCDEFG.md')
+        const r = del([f])
+        return r.code === 0 && r.out.startsWith('trashed ') && !fs.existsSync(f) && fs.readFileSync(trashed, 'utf8').includes('a.sync-conflict-')
+      }],
+      ['reads a path that starts with ~/', () => {
+        const f = copy('b.sync-conflict-20261109-090000-ABCDEFG.md')
+        return del(['~/.claude/rules/b.sync-conflict-20261109-090000-ABCDEFG.md']).code === 0 && !fs.existsSync(f)
+      }],
+      ['deletes the copy when no trash command works', () => {
+        const f = copy('c.sync-conflict-20261109-090000-ABCDEFG.md')
+        const r = del([f], 'down')
+        return r.code === 0 && r.out.startsWith('deleted ') && !fs.existsSync(f)
+      }],
+      ['keeps a file whose name is no sync-conflict copy', () => { const f = copy('d.md'); const r = del([f]); return r.code === 1 && r.out.startsWith('kept ') && fs.existsSync(f) }],
+      ['keeps a sync-conflict copy outside the configuration directory, through .. too', () => {
+        const f = write(path.join(home, 'e.sync-conflict-20261109-090000-ABCDEFG.md'), 'x\n')
+        const r = del([f, path.join(config, '..', 'e.sync-conflict-20261109-090000-ABCDEFG.md')])
+        return r.code === 1 && r.out.split('\n').filter(l => l.startsWith('kept ')).length === 2 && fs.existsSync(f)
+      }],
+      ['keeps a link named like a copy', () => {
+        const target = copy('f.md'), link = path.join(config, 'rules', 'f.sync-conflict-20261109-090000-ABCDEFG.md')
+        fs.symlinkSync(target, link)
+        const r = del([link])
+        return r.code === 1 && fs.existsSync(link) && fs.existsSync(target)
+      }],
+    ]
+  }],
+
   ['prompt-inbox.sh', run => {
     const dir = path.join(home, 'prompts'), proc = path.join(home, 'proc')
     const env = { PROMPT_INBOX_OS: 'Linux', CLAUDE_PROMPTS_DIR: dir, PROMPT_INBOX_PROC: proc }
@@ -701,7 +756,7 @@ const suites = [
       }],
       ['names what waits for the Mac', () => {
         write(path.join(dir, 'mac/lights.md'), 'Get a key.\n')
-        return context(say('hei')).includes('Waiting in mac/ for the user to type on the Mac: lights.')
+        return context(say('hei')).includes('Waiting in mac/ for the next prompt on the Mac, which starts them: lights.')
       }],
       ['lists the files at a greeting behind the app\'s system-reminder block', () =>
         context(say(`<system-reminder>\n${'The user started this session without a folder. '.repeat(80)}\n</system-reminder>\n\nhi`))
@@ -821,6 +876,51 @@ const suites = [
       ['logs the deleted branch with its hash', () => /\tmerged\t[0-9a-f]{40}\t/.test(fs.readFileSync(path.join(work, '.git/claude-code-deleted-branches.log'), 'utf8'))],
       ['names the kept set only once', () => quiet(run('', { env }))],
       ['reports without deleting under --dry-run', () => { const r = run('', { env, args: ['--dry-run'] }); return r.code === 0 && /^Kept 1 local branch/.test(r.out) && exists('unmerged') }],
+    ]
+  }],
+
+  ['delete-leftover-branch.sh', run => {
+    const origin = path.join(home, 'dlb-origin.git'), work = path.join(home, 'dlb-work'), bin = path.join(home, 'dlb-bin')
+    const realGit = spawnSync('bash', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim()
+    const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755) }
+    // origin is a local bare repository that git reports under a GitHub address, and gh answers for GitHub.
+    stub('git', `case " $* " in *' remote get-url origin '*) echo https://github.com/me/repo.git; exit 0 ;; esac\nexec ${q(realGit)} "$@"`)
+    stub('gh', `case "$*" in
+  'api user --jq .login') echo me ;;
+  *branches/*) echo false ;;
+  *base=*) ;;
+  *head=me:done*) printf 'closed\\ttrue\\tx\\t5\\tme\\n' ;;
+  *head=me:open*) printf 'open\\tfalse\\tx\\t6\\tme\\n' ;;
+  *head=me:mate*) printf 'closed\\tfalse\\tx\\t7\\tsomeone\\n' ;;
+esac`)
+    const env = { PATH: `${bin}:${process.env.PATH}` }
+    const del = (...args) => run('', { args: ['-C', work, ...args], env })
+    const onOrigin = name => sh(`git -C ${q(origin)} branch --list ${name}`) !== ''
+    const change = name => `echo ${name} > ${name} && git add ${name} && git commit -q -m ${name}`
+    return [
+      ['prints its usage and exits 2 with no branch', () => { const r = run('', { args: ['-C', home], env }); return r.code === 2 && r.err.includes('delete-leftover-branch.sh [-C <repo>]') }],
+      ['prints the whole header under --help', () => { const r = run('', { args: ['--help'], env }); return r.code === 0 && r.out.includes('[--dry-run] <branch>') && r.out.trim().endsWith('or would be with --dry-run.') }],
+      ['exits 2 outside a git repository', () => { const r = del('x'); return r.code === 2 && r.err.includes('not a git repository') }],
+      ['keeps the default branch and one origin lacks', () => {
+        sh(`git init -q --bare ${q(origin)} && git clone -q ${q(origin)} ${q(work)} 2>/dev/null && cd ${q(work)} && ${change('one')} && git push -q -u origin main && git remote set-head origin main`
+          + ` && git switch -q -c done && ${change('two')} && git push -q origin done && git switch -q main && git merge -q --ff-only done && git push -q origin main`
+          + ` && for b in open mate; do git switch -q -c $b main && ${change('$b')} && git push -q origin $b; done && git switch -q main`)
+        const r = del('main', 'nope')
+        return r.code === 1 && r.out.includes('kept origin/main (the default branch)') && r.out.includes('kept origin/nope (no such branch on origin)') && onOrigin('main')
+      }],
+      ['keeps a branch with an open pull request and a teammate\'s', () => {
+        const r = del('open', 'mate')
+        return r.code === 1 && r.out.includes('kept origin/open (open pull request #6)') && r.out.includes('kept origin/mate (pull request #7 by someone)') && onOrigin('open') && onOrigin('mate')
+      }],
+      ['names what it would delete under --dry-run and deletes nothing', () => {
+        const r = del('--dry-run', 'done')
+        return r.code === 0 && /^would delete origin\/done at [0-9a-f]{40} \(on origin\/main\)/.test(r.out) && onOrigin('done')
+      }],
+      ['deletes a merged branch of the account and logs how to bring it back', () => {
+        const r = del('done')
+        const log = fs.readFileSync(path.join(work, '.git/claude-code-deleted-remote-branches.log'), 'utf8')
+        return r.code === 0 && /^deleted origin\/done at [0-9a-f]{40} .*restore with: git push origin [0-9a-f]{40}:refs\/heads\/done/.test(r.out) && !onOrigin('done') && /\torigin\tdone\t[0-9a-f]{40}\t/.test(log)
+      }],
     ]
   }],
 
@@ -1021,15 +1121,17 @@ const suites = [
       ['asks for the archive question with Archive as the first button', () => { jsonl(t, [human('fix it'), box({})]); const r = run(stop('Fixed.')); return refused(r) && r.err.includes('Archive as its first button') }],
       ['lets a turn through whose box asks whether to archive', () => { jsonl(t, [human('fix it'), box({ ask: 'Archive this session?', actions: [{ label: 'Archive' }, { label: 'Not yet' }] })]); return quiet(run(stop('Fixed.'))) }],
       ['lets a turn through whose box asked a question', () => { jsonl(t, [human('fix it'), box({ ask: 'Commit it?', actions: [{ label: 'Yes' }] })]); return quiet(run(stop('Fixed.'))) }],
-      ['lets a turn through that called no box', () => { jsonl(t, [human('what is x'), says('x is y.')]); return quiet(run(stop('x is y.'))) }],
-      ['reads only the box of the current turn', () => { jsonl(t, [human('fix it'), box({}), human('and why'), says('Because.')]); return quiet(run(stop('Because.'))) }],
+      ['lets a turn through that called no box and ends on a question', () => { jsonl(t, [human('what is x'), says('x is y.\n\nShall I fix it?')]); return quiet(run(stop('x is y.\n\nShall I fix it?'))) }],
+      ['sends back a turn that called no box and ends on no question', () => { jsonl(t, [human('what is x'), says('x is y.')]); return refused(run(stop('x is y.'))) }],
+      ['reads only the box of the current turn', () => { jsonl(t, [human('fix it'), box({ ask: 'Commit it?', actions: [{ label: 'Yes' }] }), human('and why'), says('Because.')]); return refused(run(stop('Because.'))) }],
       ['lets a turn through with background work in flight', () => { jsonl(t, [human('fix it'), box({})]); return quiet(run(stop('Fixed.', { background_tasks: [{ id: 'b1' }] }))) }],
       ['lets the second stop of a turn through', () => { jsonl(t, [human('fix it'), box({})]); return quiet(run(stop('Fixed.', { stop_hook_active: true }))) }],
-      ['lets a turn through on a branch other than the default one', () => {
+      ['lets a turn through on another branch that the session worked on', () => {
         sh(`git init -q ${q(repo)} && git -C ${q(repo)} commit -q --allow-empty -m one && git -C ${q(repo)} update-ref refs/remotes/origin/main HEAD && git -C ${q(repo)} symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main && git -C ${q(repo)} switch -q -c feature`)
-        jsonl(t, [human('fix it'), box({})])
+        jsonl(t, [human('fix it'), uses('Edit', { file_path: path.join(repo, 'a.txt'), old_string: 'a', new_string: 'b' }), box({})])
         return quiet(run(stop('Fixed.', { cwd: repo })))
       }],
+      ['still sends it back on another branch that the session never worked on', () => { jsonl(t, [human('fix it'), box({})]); return refused(run(stop('Fixed.', { cwd: repo }))) }],
       ['still sends it back on the default branch', () => { sh(`git -C ${q(repo)} switch -q main`); return refused(run(stop('Fixed.', { cwd: repo }))) }],
       ['sends back a reply that only mentions another session being archived', () => { jsonl(t, [human('fix it'), box({})]); return refused(run(stop('Fixed. The spawner had already archived itself, and `archive_session` was not needed.'))) }],
       ['tells a spawner to archive itself instead of writing the line', () => { jsonl(t, [human('fix it'), { ...uses('mcp__ccd_session_mgmt__start_session', { prompt: 'p' }), sessionId: 's1' }, box({})]); const r = run(stop('Fixed.', { session_id: 's1' })); return refused(r) && r.err.includes('archive_session with self') }],
@@ -1414,10 +1516,18 @@ esac`)
 esac`)
     stub(browser, 'chromium', 'exit 0')
     fs.symlinkSync(spawnSync('bash', ['-c', 'command -v jq'], { encoding: 'utf8' }).stdout.trim(), path.join(bin, 'jq'))
+    // The system's own tools without a browser it has installed, which the hook would pick over the stub.
+    const sys = path.join(home, 'chrome-sys'), linked = new Set()
+    fs.mkdirSync(sys, { recursive: true })
+    for (const dir of ['/usr/bin', '/bin']) for (const name of fs.readdirSync(dir)) {
+      if (/chrom/i.test(name) || linked.has(name)) continue
+      linked.add(name)
+      fs.symlinkSync(path.join(dir, name), path.join(sys, name))
+    }
     const go = (env, withBrowser = true) => {
       fs.rmSync(calls, { force: true })
       fs.rmSync(started, { force: true })
-      const r = run({}, { env: { PATH: `${withBrowser ? `${browser}:` : ''}${bin}:/usr/bin:/bin`, CHROME_STATE: '', WINDOWS: '0', KWIN: 'up', ...env } })
+      const r = run({}, { env: { PATH: `${withBrowser ? `${browser}:` : ''}${bin}:${sys}`, CHROME_STATE: '', WINDOWS: '0', KWIN: 'up', ...env } })
       return { ...r, calls: fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\n') : [] }
     }
     const mac = state => go({ FAKE_OS: 'Darwin', CHROME_STATE: state })
@@ -1437,6 +1547,52 @@ esac`)
           && /chromium file:\/\/.*\/chrome-anchor\.html$/.test(r.calls[s]) && r.calls[r.calls.length - 1] === 'unload'
       }],
       ['on Linux, says the window stays in view when KWin does not answer', () => { const r = linux({ KWIN: 'down' }); return r.code === 0 && r.out.includes('KWin did not answer') && r.calls.some(c => c.startsWith('setsid')) }],
+    ]
+  }],
+
+  ['kwin-run.sh', run => {
+    const bin = path.join(home, 'kwin-bin'), calls = path.join(home, 'kwin-calls'), next = path.join(home, 'kwin-next')
+    write(path.join(bin, 'busctl'), `#!/usr/bin/env bash
+echo "$*" >> ${q(calls)}
+case "$*" in
+  *'tree --list'*) printf '%s\\n' /Scripting $KWIN_TAKEN ;;
+  *unloadScript*) ;;
+  *loadScript*) [ "$KWIN" = up ] || exit 1; n=$(cat ${q(next)}); echo $((n + 1)) > ${q(next)}; echo "i $n" ;;
+esac
+`)
+    fs.chmodSync(path.join(bin, 'busctl'), 0o755)
+    const kwin = ({ first = 3, taken = '', up = 'up' } = {}) => {
+      fs.rmSync(calls, { force: true })
+      fs.writeFileSync(next, `${first}\n`)
+      const r = run('', { args: ['/tmp/s.js', 'claude-x'], env: { PATH: `${bin}:${process.env.PATH}`, KWIN: up, KWIN_TAKEN: taken } })
+      return { ...r, calls: fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\n') : [] }
+    }
+    const ran = (r, n) => r.calls.some(c => c.includes(`/Scripting/Script${n} org.kde.kwin.Script run`))
+    return [
+      ['unloads the name, loads the script and runs it on the path KWin gave', () => {
+        const r = kwin()
+        return r.code === 0 && r.calls[1].includes('unloadScript s claude-x') && r.calls[2].includes('loadScript ss /tmp/s.js claude-x') && ran(r, 3)
+      }],
+      ['pads past a number an older script still holds, then unloads the pad', () => {
+        const r = kwin({ taken: '/Scripting/Script3' })
+        return r.code === 0 && !ran(r, 3) && ran(r, 5) && r.calls.some(c => c.includes('loadScript ss /dev/null claude-x-pad1'))
+          && r.calls[r.calls.length - 1].includes('unloadScript s claude-x-pad1')
+      }],
+      ['exits 1 when KWin does not answer', () => { const r = kwin({ up: 'down' }); return r.code === 1 && !r.calls.some(c => c.includes('Script run')) }],
+      ['exits 1 when KWin refuses the script', () => { const r = kwin({ first: -1 }); return r.code === 1 && !r.calls.some(c => c.includes('Script run')) }],
+    ]
+  }],
+
+  ['sessions-idle-wait.sh', run => {
+    const record = (id, body) => write(path.join(home, '.config/Claude/claude-code-sessions/a/b', `${id}.json`), JSON.stringify(body))
+    return [
+      ['prints its usage and exits 64 with no id', () => { const r = run('', { args: [] }); return r.code === 64 && r.err.includes('usage') }],
+      ['exits 66 for an id with no record', () => { const r = run('', { args: ['local_none'] }); return r.code === 66 && r.err.includes('no record for local_none') }],
+      ['ends at once when every session named is archived', () => {
+        record('local_arch0001', { isArchived: true, lastActivityAt: 5000, lastTurnEdgeAt: 1000 })
+        const r = run('', { args: ['local_arch0001'] })
+        return r.code === 0 && /arch0001=archived/.test(r.out) && r.out.trim().endsWith('all idle')
+      }],
     ]
   }],
 

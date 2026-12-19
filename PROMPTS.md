@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give a background job's time in the reply that offers it
+## test: bring the hook checks back to all passing
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.** (answer to: shall I look into the 8 hook checks that were already failing?)
+> Yes, look into them
+
+## Give a background job's time in the reply that offers it
+
+2026-12-19, commit [0c54869](https://github.com/zululima/setup/commit/0c54869eab74e89ac96fed3b55054d103224f9f0), model claude-opus-5-5, effort xhigh.
 
 **83.** (answer to: shall I start the stick and FPS GIFs on Fable 5.2 at     high effort, or on Opus 5.5 at xhigh?)
 > yes fable high you should also tell me estimate time how those jobs

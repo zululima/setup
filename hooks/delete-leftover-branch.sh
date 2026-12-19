@@ -27,12 +27,12 @@ while [ $# -gt 0 ]; do
   case "$1" in
     -C) repo="${2:?-C needs a directory}"; shift 2 ;;
     --dry-run) dry_run=1; shift ;;
-    -h|--help) sed -n '3,15p' "$0"; exit 0 ;;
+    -h|--help) sed -n '3,/^# Exits/p' "$0"; exit 0 ;;
     -*) printf 'unknown option %s\n' "$1" >&2; exit 2 ;;
     *) branches+=("${1#origin/}"); shift ;;
   esac
 done
-[ "${#branches[@]}" -gt 0 ] || { sed -n '13p' "$0" >&2; exit 2; }
+[ "${#branches[@]}" -gt 0 ] || { sed -n '/^#   delete-leftover-branch.sh /p' "$0" >&2; exit 2; }
 
 common_dir="$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || {
   printf 'not a git repository: %s\n' "$repo" >&2
