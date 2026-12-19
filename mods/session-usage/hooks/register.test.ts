@@ -2,7 +2,6 @@ import { expect, mock, test, type TestBody } from 'claude-code/testing'
 
 const TURN = { answer: '', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' } as const
 const START = { cwd: '/', surface: 'terminal', isInteractive: true } as const
-const FIGURES = '\u{1F9E0} 16%'
 const FIRE = '\u{1F525}'
 const ALARM = '\u23F0'
 const ICE = '\u{1F9CA}'
@@ -17,9 +16,9 @@ const ran = (stdout: string) => ({
   value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false },
 })
 
-const warmFor = (minutes: number) => ran(`${FIGURES}\n${NOW / 1000 + minutes * 60}\n`)
+const warmFor = (minutes: number) => ran(`${NOW / 1000 + minutes * 60}\n0\n`)
 
-test('pins the cache countdown and the figures after a main turn', async ($, on) => {
+test('reads its own transcript after a main turn and shows nothing without a limit near its end', async ($, on) => {
   const shown: (string | undefined)[] = []
   const argvs: string[][] = []
   mock.clock(on, { now: NOW })
@@ -39,94 +38,7 @@ test('pins the cache countdown and the figures after a main turn', async ($, on)
   expect(argvs).toHaveLength(1)
   expect(argvs[0]?.[0]).toMatch(/\/usage\.sh$/)
   expect(argvs[0]?.slice(1)).toEqual(['--status', 'abc'])
-  expect(shown).toEqual([`${FIRE} 15m, ${FIGURES}`])
-})
-
-test('counts the context against the window the session compacts at', async ($, on) => {
-  const shown: (string | undefined)[] = []
-  mock.clock(on, { now: NOW })
-  on('session.id', () => ({ value: 'abc' }))
-  on('process.run', () => warmFor(15))
-  on('session.usage', ($, e) => ({
-    value: {
-      startedAt: 0,
-      context: {
-        tokens: 354_400,
-        window: 1_000_000,
-        percent: 35,
-        ...(e.breakdown === 'summary' && { breakdown: { rawMaxTokens: 400_000 } }),
-      },
-      rateLimits: [],
-    },
-  }))
-  on('ui.status', ($, e) => {
-    shown.push(e.text)
-    return { value: undefined }
-  })
-  on('turn.complete', () => ({ text: '' }))
-
-  await $.turn.complete(TURN)
-
-  expect(shown).toEqual([`${FIRE} 15m, \u{1F9E0} 89%`])
-})
-
-test('counts down between turns, then shows the ice once it is past', async ($, on) => {
-  const shown: (string | undefined)[] = []
-  let runs = 0
-  const clock = mock.clock(on, { now: NOW })
-  on('session.id', () => ({ value: 'abc' }))
-  on('process.run', ($, e) => {
-    if (e.argv[1] !== '--status') return ran('')
-    runs++
-    return warmFor(2)
-  })
-  on('ui.status', ($, e) => {
-    shown.push(e.text)
-    return { value: undefined }
-  })
-  on('session.start', () => ({ cwd: '/' }))
-
-  await $.session.start(START)
-  await clock.advance(60_000)
-  await clock.advance(45_000)
-  await clock.advance(15_000)
-  await clock.advance(60_000)
-
-  expect(runs).toBe(1)
-  expect(shown).toEqual([
-    `${FIRE} 2m, ${FIGURES}`,
-    `${FIRE} 1m, ${FIGURES}`,
-    `${ALARM} <1m, ${FIGURES}`,
-    `${ICE}, ${FIGURES}`,
-  ])
-})
-
-test('turns to the alarm and the ice between ticks', async ($, on) => {
-  const shown: (string | undefined)[] = []
-  const clock = mock.clock(on, { now: NOW })
-  on('session.id', () => ({ value: 'abc' }))
-  on('process.run', ($, e) => {
-    if (e.argv[1] === '--next') return ran('')
-    return ran(`${FIGURES}\n${NOW / 1000 + 65}\n`)
-  })
-  on('ui.status', ($, e) => {
-    shown.push(e.text)
-    return { value: undefined }
-  })
-  on('session.start', () => ({ cwd: '/' }))
-  on('turn.complete', () => ({ text: '' }))
-
-  await $.session.start(START)
-  await $.turn.complete(TURN)
-  await clock.advance(5_001)
-  await clock.advance(59_999)
-
-  expect(shown).toEqual([
-    `${FIRE} 1m, ${FIGURES}`,
-    `${FIRE} 1m, ${FIGURES}`,
-    `${ALARM} <1m, ${FIGURES}`,
-    `${ICE}, ${FIGURES}`,
-  ])
+  expect(shown).toEqual([undefined])
 })
 
 test('reads the transcript on each tick while a main turn runs', async ($, on) => {
@@ -157,13 +69,13 @@ test('reads the transcript on each tick while a main turn runs', async ($, on) =
   expect(runs).toBe(4)
 })
 
-test('shows its own Chrome sign-in in place of the cache while it ends first', async ($, on) => {
+test('shows its own Chrome sign-in until it ends', async ($, on) => {
   const shown: (string | undefined)[] = []
   const clock = mock.clock(on, { now: NOW })
   on('session.id', () => ({ value: 'abc' }))
   on('process.run', ($, e) => {
     if (e.argv[1] === '--next') return ran('')
-    return ran(`${FIGURES}\n${NOW / 1000 + 10 * 60}\n${NOW / 1000 + 2 * 60}\n`)
+    return ran(`${NOW / 1000 + 60}\n${NOW / 1000 + 2 * 60}\n`)
   })
   on('ui.status', ($, e) => {
     shown.push(e.text)
@@ -175,12 +87,7 @@ test('shows its own Chrome sign-in in place of the cache while it ends first', a
   await clock.advance(60_001)
   await clock.advance(59_999)
 
-  expect(shown).toEqual([
-    `${COOKIE} 2m, ${FIGURES}`,
-    `${COOKIE} 1m, ${FIGURES}`,
-    `${COOKIE} <1m, ${FIGURES}`,
-    `${FIRE} 8m, ${FIGURES}`,
-  ])
+  expect(shown).toEqual([`${COOKIE} 2m`, `${COOKIE} 1m`, `${COOKIE} <1m`, undefined])
 })
 
 test('reads the other sessions again within seconds of a prompt in one of them', async ($, on) => {
@@ -309,7 +216,7 @@ const card = (fiveHour: number, weekly: number) => ({
   },
 })
 
-test('adds the 5-hour and weekly limits from the usage card, asked once a minute by one session', async ($, on) => {
+test('shows the 5-hour and weekly limits of the usage card, asked once a minute by one session', async ($, on) => {
   const shown: (string | undefined)[] = []
   const files = new Map<string, string>()
   let asked = 0
@@ -336,20 +243,20 @@ test('adds the 5-hour and weekly limits from the usage card, asked once a minute
   on('mcp.call', ($, e) => {
     expect([e.server, e.tool]).toEqual(['ccd_session_mgmt', 'get_usage'])
     asked++
-    return card(68, 89.4)
+    return card(78, 89.4)
   })
   on('session.start', () => ({ cwd: '/' }))
 
   await $.session.start(START)
   expect(asked).toBe(1)
-  expect(shown.at(-1)).toBe(`${FIRE} 30m, ${FIGURES}, ${FIVE} 68%, ${CALENDAR} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} 78%, ${CALENDAR} 89%`)
   expect(JSON.parse(files.get(LIMITS) ?? '{}')).toEqual({
     machine: 'mac',
     writtenAt: secs(NOW),
     writtenEpoch: NOW / 1000,
     checkedEpoch: NOW / 1000,
     windows: [
-      { label: '5-hour limit', percentUsed: 68, resetsAt: secs(NOW + 7_200_000), resetsEpoch: NOW / 1000 + 7_200 },
+      { label: '5-hour limit', percentUsed: 78, resetsAt: secs(NOW + 7_200_000), resetsEpoch: NOW / 1000 + 7_200 },
       { label: WEEKLY, percentUsed: 89.4, resetsAt: secs(NOW + 10_800_000), resetsEpoch: NOW / 1000 + 10_800 },
     ],
   })
@@ -360,17 +267,17 @@ test('adds the 5-hour and weekly limits from the usage card, asked once a minute
 
   // Another session of the machine asked the card meanwhile.
   const file = JSON.parse(files.get(LIMITS) ?? '{}')
-  const windows = [{ ...file.windows[0], percentUsed: 70 }, file.windows[1]]
+  const windows = [{ ...file.windows[0], percentUsed: 80 }, file.windows[1]]
   files.set(LIMITS, JSON.stringify({ ...file, checkedEpoch: (NOW + 50_000) / 1000, windows }))
   await clock.advance(15_000)
   expect(asked).toBe(1)
-  expect(shown.at(-1)).toBe(`${FIRE} 29m, ${FIGURES}, ${FIVE} 70%, ${CALENDAR} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} 80%, ${CALENDAR} 89%`)
 
   // A minute after that it asks, and an older figure of the same window does
   // not set the one on file back.
   await clock.advance(60_000)
   expect(asked).toBe(2)
-  expect(shown.at(-1)).toBe(`${FIRE} 28m, ${FIGURES}, ${FIVE} 70%, ${CALENDAR} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} 80%, ${CALENDAR} 89%`)
 
   // After an early reset the card is far under the figure on file, which it
   // replaces, while the 5-hour figure two points over the card's stays.
@@ -379,13 +286,11 @@ test('adds the 5-hour and weekly limits from the usage card, asked once a minute
   files.set(LIMITS, JSON.stringify({ ...before, windows: stale }))
   await clock.advance(60_000)
   expect(asked).toBe(3)
-  expect(shown.at(-1)).toBe(`${FIRE} 27m, ${FIGURES}, ${FIVE} 70%, ${CALENDAR} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} 80%, ${CALENDAR} 89%`)
   expect(JSON.parse(files.get(LIMITS) ?? '{}').windows[1].percentUsed).toBe(89.4)
-  // Each emoji counted as two columns, the keycap as its three code points
-  expect(shown.every(text => [...(text ?? '')].length + 2 <= 40)).toBe(true)
 })
 
-test('takes the limits a turn measures and drops a window at its reset', async ($, on) => {
+test('shows a limit a turn measures from 75% up and drops it at its reset', async ($, on) => {
   const shown: (string | undefined)[] = []
   const clock = mock.clock(on, { now: NOW })
   on('session.id', () => ({ value: 'abc' }))
@@ -397,28 +302,38 @@ test('takes the limits a turn measures and drops a window at its reset', async (
   on('session.start', () => ({ cwd: '/' }))
   on('session.measure', ($, e) => ({ changed: e.changed }))
 
-  const measure = (fiveHour: number, resetsIn: number) =>
+  const measure = (fiveHour: number, weekly: number) =>
     $.session.measure({
       context: { window: 1_000_000 },
       rateLimits: [
-        { kind: 'five_hour', percentUsed: fiveHour, resetsAt: new Date(NOW + resetsIn).toISOString() },
-        { kind: 'seven_day', percentUsed: 40, resetsAt: new Date(NOW + 2 * 86_400_000).toISOString() },
+        { kind: 'five_hour', percentUsed: fiveHour, resetsAt: new Date(NOW + 600_000).toISOString() },
+        { kind: 'seven_day', percentUsed: weekly, resetsAt: new Date(NOW + 1_200_000).toISOString() },
       ],
       changed: ['rateLimits'],
     })
 
   await $.session.start(START)
-  await measure(12.4, 600_000)
-  expect(shown.at(-1)).toBe(`${FIRE} 59m, ${FIGURES}, ${FIVE} 12%, ${CALENDAR} 40%`)
+  await measure(12.4, 40)
+  expect(shown.at(-1)).toBe(undefined)
 
-  await measure(9, 600_000)
-  expect(shown.at(-1)).toBe(`${FIRE} 59m, ${FIGURES}, ${FIVE} 12%, ${CALENDAR} 40%`)
+  await measure(12.4, 74.9)
+  expect(shown.at(-1)).toBe(undefined)
+
+  await measure(12.4, 75)
+  expect(shown.at(-1)).toBe(`${CALENDAR} 75%`)
+
+  await measure(76, 90.4)
+  expect(shown.at(-1)).toBe(`${FIVE} 76%, ${CALENDAR} 90%`)
+
+  // A figure of the same window that is further back changes nothing.
+  await measure(60, 90.4)
+  expect(shown.at(-1)).toBe(`${FIVE} 76%, ${CALENDAR} 90%`)
 
   await clock.advance(600_000)
-  expect(shown.at(-1)).toBe(`${FIRE} 49m, ${FIGURES}, ${CALENDAR} 40%`)
+  expect(shown.at(-1)).toBe(`${CALENDAR} 90%`)
 
-  await measure(1, 5 * 3_600_000)
-  expect(shown.at(-1)).toBe(`${FIRE} 49m, ${FIGURES}, ${FIVE} 1%, ${CALENDAR} 40%`)
+  await clock.advance(600_000)
+  expect(shown.at(-1)).toBe(undefined)
 })
 
 const record = (id: string) => `/me/sessions/org/account/local_${id}.json`
@@ -491,6 +406,36 @@ test('counts each title down beside a fire while its cache is warm, then marks i
   await $.turn.start({ text: 'go', turnId: 't1' })
   await clock.advance(1)
   expect(titles()[0]).toBe(`${FIRE} This work`)
+})
+
+test('turns its own title to the alarm and the ice between ticks', async ($, on) => {
+  let title = 'This work'
+  const renamed: string[] = []
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, title, 'own', 'own')}\n`)
+    if (e.argv[1] === '--status') return ran(`${NOW / 1000 + 65}\n0\n`)
+    return ran('')
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) =>
+    e.path === record('own') ? { value: JSON.stringify({ title, titleSource: 'tool' }) } : { deny: 'missing' },
+  )
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+    title = (e.args as { title: string }).title
+    renamed.push(title)
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+
+  await $.session.start(START)
+  await clock.advance(5_001)
+  expect(renamed).toEqual([`${FIRE} 1m This work`, `${ALARM} <1m This work`])
+
+  await clock.advance(59_999)
+  expect(renamed.at(-1)).toBe(`${ICE} This work`)
 })
 
 test('marks a title with a gear while its file under usage-waiting is fresh', async ($, on) => {

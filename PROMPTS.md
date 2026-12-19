@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## CLAUDE.md: link texts as rendered pages, never as source
+## usage mod: show limits only from 75% and drop the cache and context
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> just remove the brain context size thingy dont need it anymore. also
+> the fire thing too not necessary. actually only show the weekly limit
+> when its going yellow and red
+
+## CLAUDE.md: link texts as rendered pages, never as source
+
+2026-12-19, commit [e21078c](https://github.com/zululima/setup/commit/e21078cf00f8bf658b85165680df4c84d0637ddd), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > hmmm i cant link that to be human readable. [a question about where to

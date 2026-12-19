@@ -1,6 +1,6 @@
 import type { EngineInterface, Register, SessionRateLimit, Timer } from 'claude-code'
 
-type Usage = { figures: string; coldAt: number; signedInUntil: number }
+type Usage = { coldAt: number; signedInUntil: number }
 type Window = { label: string; percentUsed: number; resetsAt: string; resetsEpoch: number }
 type Limits = { machine: string; writtenAt: string; writtenEpoch: number; checkedEpoch?: number; windows: Window[] }
 type Card = { plan?: { status?: string; windows?: { label?: string; percentUsed?: number; resetsAt?: string }[] } }
@@ -21,7 +21,6 @@ const FIRE = '\u{1F525}'
 const ALARM = '⏰'
 const ICE = '\u{1F9CA}'
 const COOKIE = '\u{1F36A}'
-const BRAIN = '\u{1F9E0}'
 const GEAR = '\u2699\uFE0F'
 const FIVE = '5\uFE0F\u20E3'
 const CALENDAR = '\u{1F4C5}'
@@ -47,10 +46,12 @@ const WINDOWS = [
   { kind: 'seven_day', label: 'Weekly \u00B7 all models', short: CALENDAR },
 ]
 
+// The app's usage bars turn yellow at 75% and red at 90%.
+const YELLOW = 75
+
 const minutes = (left: number) => (left >= 60_000 ? String(Math.floor(left / 60_000)) : '<1')
 
 let usage: Usage | undefined
-let compactsAt: number | undefined
 let limits: Window[] = []
 let checkedAt = -Infinity
 let hasNoCard = false
@@ -77,16 +78,6 @@ const warmth = (left: number) => {
   if (left >= 60_000) return `${FIRE} ${Math.floor(left / 60_000)}m`
   if (left > 0) return `${ALARM} <1m`
   return ICE
-}
-
-// A sign-in in the session's Chrome tabs takes the cache's place when it ends
-// first.
-const cache = (now: number, { coldAt, signedInUntil }: Usage) => {
-  const left = coldAt - now
-  const signedIn = signedInUntil - now
-  if (signedIn > 0 && (signedIn < left || left <= 0)) return `${COOKIE} ${minutes(signedIn)}m`
-
-  return warmth(left)
 }
 
 // Cmd+K splits what is typed at anything but a letter or a digit and lists a
@@ -151,18 +142,16 @@ const merge = (kept: Window[], fresh: Window[], now: number, isCard = false) =>
 
 const plan = (now: number) =>
   WINDOWS.flatMap(({ label, short }) => {
-    const w = limits.find(l => l.label === label && l.resetsEpoch * 1000 > now)
+    const w = limits.find(l => l.label === label && l.percentUsed >= YELLOW && l.resetsEpoch * 1000 > now)
     return w ? [`${short} ${Math.round(w.percentUsed)}%`] : []
   }).join(', ')
 
-// Until the session's first answer usage.sh has no figures for it, so the
-// limits show alone. The desktop app cuts the line at about 40 characters,
-// so the cache comes first.
 const line = async ($: EngineInterface) => {
   const now = await $.clock.now()
-  const own = usage && `${cache(now, usage)}, ${usage.figures}`
+  const signedIn = (usage?.signedInUntil ?? 0) - now
+  const cookie = signedIn > 0 && `${COOKIE} ${minutes(signedIn)}m`
 
-  return [own, plan(now)].filter(Boolean).join(', ') || undefined
+  return [cookie, plan(now)].filter(Boolean).join(', ') || undefined
 }
 
 // The first read takes every desktop session, archived ones too, and each one
@@ -534,9 +523,9 @@ const redraw = async ($: EngineInterface) => {
   $.ui.status(text)
 }
 
-// The alarm clock, the ice and the end of a sign-in show the moment they apply,
-// not at the next tick, so the line never says a prompt still makes it when it
-// would not.
+// The title's alarm clock and ice and the line's end of a sign-in show the
+// moment they apply, not at the next tick, so neither says a prompt still makes
+// it when it would not.
 const schedule = async ($: EngineInterface) => {
   flip?.cancel()
   flip = undefined
@@ -555,32 +544,13 @@ const schedule = async ($: EngineInterface) => {
   )
 }
 
-// The session compacts at its compaction window, which can be smaller than the
-// model's, and only a breakdown reports it. A summary one is counted locally,
-// so it is read once a turn.
-const measure = async ($: EngineInterface) => {
-  compactsAt = await $.session
-    .usage({ breakdown: 'summary' })
-    .then(u => u.context.breakdown?.rawMaxTokens)
-    .catch(() => undefined)
-}
-
-// The transcript's figure stands until the session reports its own.
 const show = async ($: EngineInterface) => {
   const id = await $.session.id()
   const { exitCode, stdout } = await $.process.run([`${$.plugin.root}/usage.sh`, '--status', id])
-  const { context } = await $.session.usage().catch(() => ({ context: undefined }))
-  const [read, coldAt, signedInUntil = '0'] = stdout.trim().split('\n')
-  const window = compactsAt ?? context?.window
-  const tokens = context?.tokens
-  const figures = read && tokens !== undefined && window ? `${BRAIN} ${Math.round((tokens * 100) / window)}%` : read
+  const [coldAt, signedInUntil = '0'] = stdout.trim().split('\n')
   usage =
-    exitCode === 0 && figures && coldAt
-      ? {
-          figures,
-          coldAt: Number(coldAt) * 1000,
-          signedInUntil: Number(signedInUntil) * 1000,
-        }
+    exitCode === 0 && coldAt
+      ? { coldAt: Number(coldAt) * 1000, signedInUntil: Number(signedInUntil) * 1000 }
       : undefined
 
   shown = await line($)
@@ -892,7 +862,6 @@ export const register: Register = on => {
     await hasNews($)
     await readOthers($)
     await readLimits($)
-    await measure($)
     await show($)
     await sweep($)
     void retitle($)
@@ -921,7 +890,6 @@ export const register: Register = on => {
     if (e.agentId === undefined) {
       isBusy = false
       void checkSwitch($)
-      await measure($)
       await show($)
       void retitle($)
     }

@@ -1,20 +1,16 @@
 #!/usr/bin/env bash
 
-# Prints the status line of the usage mod: a fire and the minutes the prompt
-# cache stays warm, an alarm clock in its last minute, or an ice cube once it
-# is cold, then how full the context window is. The other modes total tokens,
-# what they would cost at the first-party API list prices and their energy.
+# Reads what the usage mod shows from the transcripts: when a prompt cache goes
+# cold and when a sign-in ends. The other modes total tokens, what they would
+# cost at the first-party API list prices and their energy.
 # The transcript repeats a response's usage on every streamed block, so each
 # response id counts once. A model missing from the price table adds tokens but
 # no cost, and the totals say how many responses it gave.
 #
-#   usage.sh <session id>   the session's transcript under projects/
-#   usage.sh <transcript>   a transcript file
 #   usage.sh --status <session id or transcript>
-#                           the context figure, the second the cache goes
-#                           cold and the second a sign-in in its Chrome tabs
-#                           ends or 0, a line each, for the mod to count down
-#                           from
+#                           the second the cache goes cold and the second a
+#                           sign-in in its Chrome tabs ends or 0, a line each,
+#                           for the mod to count down from
 #   usage.sh --next <session id>
 #                           a row per open desktop session of the last hour
 #                           with a title, for the mod to put a fire and its
@@ -58,8 +54,6 @@ common='
   };
   def n: . // 0;
   def secs: (.[0:19] + "Z" | fromdateiso8601) + ((.[20:23] | tonumber?) // 0) / 1000;
-  def all_in: (.input_tokens | n) + (.cache_creation_input_tokens | n)
-    + (.cache_read_input_tokens | n) + (.output_tokens | n);
   # A Claude in Chrome call that a site can tell from a visit: reading the page
   # or a screenshot of it sends the site nothing.
   def acting($name; $input): ($name | ltrimstr("mcp__claude-in-chrome__")) as $n
@@ -347,43 +341,21 @@ if [ "${1:-}" = --next ]; then
   exit 0
 fi
 
-status=false
-[ "${1:-}" = --status ] && { status=true; shift; }
+[ "${1:-}" = --status ] || { echo "usage.sh --status <session id or transcript>" >&2; exit 2; }
 
-transcript=${1:-}
+transcript=${2:-}
 if [ -n "$transcript" ] && [ ! -f "$transcript" ]; then
-  for f in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$1".jsonl; do
+  for f in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$2".jsonl; do
     [ -f "$f" ] && transcript=$f
   done
 fi
 [ -f "$transcript" ] || exit 0
 
-read -r ctx window warm ends < <(jq -nrR --arg main "$transcript" "$common$signins"'
+read -r cold ends < <(jq -nrR --arg main "$transcript" "$common$signins"'
   scan($main) | signed_in_until as $ends | grouped
   | select(length > 0)
-  | max_by(.at) as $last
-  | ($last.model | if test("haiku-4|claude-3") then 200000 else 1000000 end) as $window
-  | "\($last.u | all_in) \($window) \(cold_at) \($ends)"
+  | "\(cold_at) \($ends)"
 ' "$transcript" 2>/dev/null)
-[ -n "${warm:-}" ] || exit 0
-
-brain=$(printf '\360\237\247\240')
-figures="$brain $(awk -v c="$ctx" -v w="$window" 'BEGIN { printf "%d", c * 100 / w }')%"
-
-if [ "$status" = true ]; then
-  browsing || ends=0
-  printf '%s\n%s\n%s\n' "$figures" "$warm" "${ends:-0}"
-  exit 0
-fi
-
-fire=$(printf '\360\237\224\245')
-alarm=$(printf '\342\217\260')
-ice=$(printf '\360\237\247\212')
-left=$((warm - $(date +%s)))
-if [ "$left" -ge 60 ]; then
-  echo "$fire $((left / 60))m, $figures"
-elif [ "$left" -gt 0 ]; then
-  echo "$alarm <1m, $figures"
-else
-  echo "$ice, $figures"
-fi
+[ -n "${cold:-}" ] || exit 0
+browsing || ends=0
+printf '%s\n%s\n' "$cold" "${ends:-0}"

@@ -221,22 +221,22 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 
 - The `usage` mod in `~/.claude/mods/session-usage`, which `CLAUDE_CODE_PLUGIN_DIRS` in
   `settings.json` loads in every session and `CLAUDE_CODE_PLUGIN_DIR_WATCH` reloads on every edit,
-  pins a status line under the prompt: a fire emoji and the minutes the prompt cache stays warm, an
-  ice cube emoji alone once it is cold, or a cookie emoji and the minutes left of a sign-in in
-  the session's Chrome tabs when that ends first, then a brain emoji and how full the context window
-  is, then a keycap five emoji and a calendar emoji with how much of the plan's 5-hour and weekly
-  limits is used, each until it resets. Those come from the limits a turn's responses report and
-  from the app's usage card, which one session of the machine asks once a minute, and every session
-  keeps them in `~/.claude/plan-limits.json` beside what `hooks/plan-limits.sh` writes from a
-  terminal's status line, a window giving way only to the same window further along or to a later
-  one, or to a usage card figure over 10 points under it, which an early reset gives. It shows the
-  tasks pane each time a window starts to show the session, from Claude's `show_pane` with `tasks`
-  to its `close_pane`, reading the app's layout every 5 seconds meanwhile, and closes it on the
-  first such read that finds a window showing the session after a `close_pane` that none showed. It
-  also starts the title of each open session in the app with that fire and the minutes its own cache
-  stays warm, renamed as they count down, an alarm clock in the last minute or the ice cube, or with
-  a gear emoji while the session's last turn ended with background work in flight, which the `Stop`
-  hook's input lists, or between its turns while a job it added to a queue outside the session
+  keeps a status line under the prompt that is empty most of the time: a keycap five emoji and a
+  calendar emoji with how much of the plan's 5-hour and weekly limits is used, each only from 75% up,
+  where the app's usage bars turn yellow, red from 90%, until it resets, and before them a cookie
+  emoji and the minutes left of a sign-in in the session's Chrome tabs while one lasts. The limits
+  come from what a turn's responses report and from the app's usage card, which one session of the
+  machine asks once a minute, and every session keeps them, at any percentage, in
+  `~/.claude/plan-limits.json` beside what `hooks/plan-limits.sh` writes from a terminal's status
+  line, a window giving way only to the same window further along or to a later one, or to a usage
+  card figure over 10 points under it, which an early reset gives. It shows the tasks pane each time
+  a window starts to show the session, from Claude's `show_pane` with `tasks` to its `close_pane`,
+  reading the app's layout every 5 seconds meanwhile, and closes it on the first such read that
+  finds a window showing the session after a `close_pane` that none showed. It also starts the title
+  of each open session in the app with a fire emoji and the minutes its prompt cache stays warm,
+  renamed as they count down, an alarm clock in the last minute or an ice cube once it is cold, or
+  with a gear emoji while the session's last turn ended with background work in flight, which the
+  `Stop` hook's input lists, or between its turns while a job it added to a queue outside the session
   waits or runs, which the queue marks in `usage-queued` with the session's id and the path of the
   job's file, and never for a session it started, after a rename too, unless the user set the title
   by hand. It refuses a rename to a title longer than the sidebar shows less 4 for the
@@ -256,8 +256,8 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   its `.jsonl` under `~/.claude/projects`, and what the app answered lands in
   `~/.claude/model-switch/done/`. A switch wakes no session: the new model writes the context
   again at the next prompt.
-- The desktop app cuts the line at about 40 characters, so it stays within that with the cache
-  first, and no hook adds it to the transcript as a notice.
+- The desktop app cuts the line at about 40 characters, so it stays within that, and no hook adds
+  it to the transcript as a notice.
 - The mod and its scripts run on macOS and on Linux alike. The app keeps its session records in
   `~/Library/Application Support/Claude` on macOS and in `~/.config/Claude` on Linux, and every
   path to them tries both. Every shell call works with the BSD and the GNU tools: GNU `stat -c`

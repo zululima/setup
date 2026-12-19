@@ -1945,7 +1945,7 @@ esac
     const ends = records => {
       jsonl(t, records.flat())
       const r = spawnSync('bash', [USAGE_SH, '--status', t], { env: { ...ENV, PATH: `${fake}:${ENV.PATH}` }, encoding: 'utf8' })
-      const at = Number(r.stdout.split('\n')[2])
+      const at = Number(r.stdout.split('\n')[1])
       return at ? at - start / 1000 : 0
     }
     const site = 'https://tyomarkkinatori.fi/henkiloasiakkaat/asiointi', bank = 'https://online.s-pankki.fi/'
