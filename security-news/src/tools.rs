@@ -158,11 +158,11 @@ pub fn day(epoch: i64) -> String {
     }
 }
 
-/// The first three numbers in a text.
+/// The first four numbers in a text.
 pub fn numbers(text: &str) -> Vec<u64> {
     re!("[0-9]+")
         .find_iter(text)
-        .take(3)
+        .take(4)
         .map(|n| int(n.as_str()))
         .collect()
 }
@@ -181,6 +181,27 @@ pub fn dotted(numbers: &[u64]) -> String {
 
 pub fn one_line(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// What a piece of HTML says, in one line.
+pub fn plain(html: &str) -> String {
+    one_line(&entities(&re!(r"<[^>]*>").replace_all(html, " ")))
+}
+
+pub fn entities(text: &str) -> String {
+    let named = [
+        ("&lt;", "<"),
+        ("&gt;", ">"),
+        ("&quot;", "\""),
+        ("&#39;", "'"),
+        ("&#039;", "'"),
+        ("&nbsp;", " "),
+        ("&#160;", " "),
+        ("&amp;", "&"),
+    ];
+    named
+        .iter()
+        .fold(text.to_string(), |t, (from, to)| t.replace(from, to))
 }
 
 /// The items in their first order, each once.

@@ -862,6 +862,10 @@ give "\${url%%&numericFilters*}" "$out"`)
       sh(`cd ${q(shop)} && git add -A && git commit -q -m change`)
     }
     const asked = () => fs.existsSync(path.join(feeds, 'asked')) ? fs.readFileSync(path.join(feeds, 'asked'), 'utf8') : ''
+    const oracle = 'https://www.oracle.com/security-alerts/'
+    const oracleIndex = revision => feed(oracle, `<tr><td><a href="/security-alerts/cpuoct2026.html" target="">October</a></td>\n<td><!--x-->${revision}, 20 October 2026</td></tr>`)
+    const oraclePage = (date, ...holes) => `<td>${date.getUTCFullYear()}-${date.toLocaleString('en', { month: 'long', timeZone: 'UTC' })}-${date.getUTCDate()}</td> <td>Rev 1. Initial Release</td>`
+      + holes.map(([cve, score, open, versions]) => `<tr><th>${cve}</th><td>MySQL Server</td><td>Server: DDL</td><td>MySQL</td><td>${open}</td><td>${score}</td>${'<td>x</td>'.repeat(8)}<td>MySQL Server: ${versions}; MySQL Cluster: 9.9.9</td><td></td></tr>`).join('')
     const old = [php('old', 30 * DAY, [['8.3.0', '8.3.30']])]
     return [
       ['asks for the list once when there is none, and not on a message no person typed', () => {
@@ -928,11 +932,47 @@ give "\${url%%&numericFilters*}" "$out"`)
         return r.out.includes('php 8.3.2 as you stated') && !r.out.includes('8.2.1') && !r.out.includes('8.4.1') && !r.out.includes('npm package')
       }],
       ['names a Hacker News story for something with no feed, as not compared', () => {
-        keep(entry({ runs: { mysql: '' } }))
+        keep(entry({ runs: { redis: '' } }))
         const story = (title, id) => ({ objectID: id, title, points: 50, created_at_i: now - 3600, url: `https://example.com/${id}` })
-        feed('https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1000', JSON.stringify({ hits: [story('MySQL vulnerability lets anyone in', 's1'), story('MySQL 10 is out', 's2'), story('Redis vulnerability', 's3')] }))
+        feed('https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1000', JSON.stringify({ hits: [story('Redis vulnerability lets anyone in', 's1'), story('Redis 10 is out', 's2'), story('MySQL vulnerability', 's3')] }))
         const c = shows()
-        return c.includes('- Hacker News, 50 points, names mysql: MySQL vulnerability lets anyone in') && c.includes('its versions are not compared') && !c.includes('is out') && !c.includes('Redis')
+        return c.includes('- Hacker News, 50 points, names redis: Redis vulnerability lets anyone in') && c.includes('its versions are not compared') && !c.includes('is out') && !c.includes('MySQL')
+      }],
+      ['compares MySQL with the tables of Oracle\'s pages, the holes of a release in one line, and reads a page again only once it is revised', () => {
+        keep(entry({ runs: { mysql: '8.4.5' } }))
+        const age = 2 * DAY, date = new Date((now - age) * 1000)
+        oracleIndex('Rev 1')
+        feed(`${oracle}cpuoct2026.html`, oraclePage(date, ['CVE-2026-11', '9.8', 'Yes', '8.4.0-8.4.13, 9.7.0-9.7.4'], ['CVE-2026-12', '4.9', 'No', '8.4.5-8.4.12'], ['CVE-2026-13', '7.5', 'No', '8.4.0-8.4.4']))
+        const c = shows()
+        const pages = () => asked().split('\n').filter(u => u.includes('cpuoct2026')).length
+        const quiet = shows() === '' && pages() === 1
+        oracleIndex('Rev 2')
+        feed(`${oracle}cpuoct2026.html`, oraclePage(date, ['CVE-2026-14', '5.0', 'No', '8.4.0-8.4.13']))
+        return c.includes('- mysql, 2 holes (1 critical, 1 medium), fixed after 8.4.13, the worst: CVE-2026-11 Server: DDL, score 9.8, open over the network without a login') && c.includes('affects shop: 8.4.5 as you stated')
+          && quiet && shows().includes('CVE-2026-14') && pages() === 2
+      }],
+      ['compares Aurora with the releases Amazon says fix a hole, and takes the score from Oracle', () => {
+        const page = 'https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.CVE_list.html'
+        const list = (...rows) => feed(page, `<ul><li><a>Home</a></li>${rows.map(([id, ...v]) => `<li class="listitem"><p><a>${id}</a>: ${v.map(f => `<a>${f}</a>`).join(', ')}</p></li>`).join('')}</ul>`)
+        keep(entry({ runs: { 'aurora-mysql': '8.0.mysql_aurora.3.12.0' } }))
+        list(['CVE-2026-1', '3.12.0'], ['CVE-2026-2', '3.13.0', '3.10.5'])
+        shows()
+        list(['CVE-2026-1', '3.12.0'], ['CVE-2026-2', '3.13.0', '3.10.5'], ['CVE-2026-14', '8.4.12', '3.14.0'], ['CVE-2026-3', '8.4.12'])
+        const c = shows()
+        return c.includes('- aurora-mysql, medium, fixed in 3.14.0: CVE-2026-14 Server: DDL, score 5.0, fixed in Aurora 8.4.12, 3.14.0') && !c.includes('CVE-2026-3') && !c.includes('CVE-2026-1 ')
+          && call().out.includes('aurora-mysql, 2 holes')
+      }],
+      ['reads the advisories of a GitHub repository the list names, and Tailscale\'s bulletins', () => {
+        const repo = 'https://api.github.com/repos/someone/relay/security-advisories?per_page=100&sort=published&direction=desc'
+        const bulletin = (id, says) => `<item><title>${id}</title><link>https://tailscale.com/security-bulletins/#${id.toLowerCase()}</link><pubDate>${new Date((now - 3600) * 1000).toUTCString()}</pubDate>`
+          + `<description>&lt;p&gt;&lt;strong&gt;Description&lt;/strong&gt;: A hole in serve&lt;/p&gt;&lt;h3&gt;What happened?&lt;/h3&gt;&lt;p&gt;${says}&lt;/p&gt;</description></item>`
+        feed(repo, '[]')
+        feed('https://tailscale.com/security-bulletins/index.xml', `<rss>${bulletin('TS-2026-001', 'It is fixed in Tailscale version 1.80.0 or newer.')}${bulletin('TS-2026-002', 'Upgrade to version 1.90.2 or later.')}</rss>`)
+        keep(entry({ runs: { 'Someone/relay': '1.1.3', tailscale: '1.84.0' } }))
+        const c = shows(), none = call().out.includes('someone/relay 1.1.3 as you stated: its repository has published no advisory so far')
+        feed(repo, JSON.stringify([php('relay', 3600, [['', '1.1.4']])]))
+        return none && c.includes('- tailscale advisory: TS-2026-002 A hole in serve, fixed in 1.90.2 https://tailscale.com/security-bulletins/#ts-2026-002') && !c.includes('TS-2026-001')
+          && shows().includes('- someone/relay advisory, high: relay hole relay, patched in 1.1.4')
       }],
       ['keeps the last answer of a feed it cannot read, and names the feed', () => {
         fs.rmSync(path.join(feeds, 'https---api.github.com-repos-php-php-src-security-advisories-per-page-100-sort-published-direction-desc'))

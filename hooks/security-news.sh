@@ -13,11 +13,12 @@
 #
 # The list is ~/.claude/security-news/watch.json, in the form the security-news
 # skill shows. Versions come from the list and from the Dockerfiles and lock
-# files of the checkouts it names. They are compared with Node's vulnerability
-# posts, the GitHub advisories of php-src and rust-lang/rust, nginx's advisory
-# page and, for packages, a local copy of the OSV database. A name with no feed
-# of its own, such as mysql, gets the Hacker News stories of 20 points or more
-# with it and a security word in the title.
+# files of the checkouts it names. They are compared with the security pages of
+# Node, PHP, Rust, nginx, Tailscale, MySQL and Amazon's Aurora MySQL, with the
+# advisories of each GitHub repository the list names and, for packages, with a
+# local copy of the OSV database. A name with no feed, such as redis, gets the
+# Hacker News stories of 20 points or more with it and a security word in the
+# title.
 #
 # --hook shows each finding once per machine. Holes over 7 days old when an
 # entry is first checked come as one line of counts. It starts a fetch in the

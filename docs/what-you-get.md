@@ -396,18 +396,19 @@
   [`security-news/src`](../security-news/src/main.rs), whose libraries
   [`Cargo.toml`](../security-news/Cargo.toml) names and [`Cargo.lock`](../security-news/Cargo.lock)
   pins, reads the versions each entry runs from the Dockerfiles and lock files of its checkout, as
-  the remote has the branch, and compares them with Node's vulnerability posts, the GitHub security
-  advisories of PHP and Rust, nginx's advisory page and, for npm, Composer, Cargo and Swift
-  packages, the [OSV](https://osv.dev) database. It downloads OSV whole rather than asking it about
-  your packages, so no name on your list leaves the computer. Software without a feed here, such as
-  MySQL, gets the Hacker News stories of 20 points or more that name it beside a security word.
-  [`security-news.sh`](../hooks/security-news.sh) builds the program when its source has changed,
-  and as a `UserPromptSubmit` hook hands each hole that affects a version you run, once per
-  computer, to the next prompt you type, with its fixed version and the service that has it. It
-  tells Claude to name it after its answer whatever the prompt is about. A task notification, a
-  message from another session and an opening prompt another session wrote get nothing, and holes
-  already over 7 days old at an entry's first check come as one line of counts. `security-news.sh`
-  alone prints the list, what is checked and every open hole, and with a date, as `security-news.sh
+  the remote has the branch, and compares them with the security pages of Node, PHP, Rust, nginx,
+  Tailscale, MySQL and Amazon's Aurora MySQL, the advisories of any GitHub repository the list names
+  and, for npm, Composer, Cargo and Swift packages, the [OSV](https://osv.dev) database. It
+  downloads OSV whole rather than asking it about your packages, so no package name leaves the
+  computer. Software without a feed here, such as Redis, gets the Hacker News stories of 20 points
+  or more that name it beside a security word. [`security-news.sh`](../hooks/security-news.sh)
+  builds the program when its source has changed, and as a `UserPromptSubmit` hook hands each hole
+  that affects a version you run, once per computer, to the next prompt you type, with its fixed
+  version and the service that has it. It tells Claude to name it after its answer whatever the
+  prompt is about. A task notification, a message from another session and an opening prompt another
+  session wrote get nothing, and holes already over 7 days old at an entry's first check come as one
+  line of counts. `security-news.sh` alone prints the list, what is checked and every open hole, and
+  with a date, as `security-news.sh
   <YYYY-MM-DD>`, what came out since. It needs Rust 1.88 or newer. This checks every 15 minutes, as
   a LaunchAgent on a Mac and a systemd user timer on Linux, and without it the hook checks in the
   background once the last check is over 30 minutes old:

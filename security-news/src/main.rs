@@ -1,8 +1,8 @@
 //! The program behind ~/.claude/hooks/security-news.sh, whose header lists the commands.
 //!
 //! It reads the list of what you maintain, finds the versions each entry runs and compares them
-//! with the version ranges that the advisories of Node, PHP, Rust and nginx and the OSV database
-//! of package holes give. The security-news skill shows the form of the list.
+//! with the version ranges that the feeds in feeds.rs and the OSV database of package holes give.
+//! The security-news skill shows the form of the list.
 //!
 //! A version the list states wins over what the checkout declares for the same name. A checkout is
 //! read as its remote has the branch, fetched every 6 hours, so a fix counts once it is merged. An
@@ -23,7 +23,10 @@ use chrono::{Local, NaiveDate, TimeZone};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use feeds::{Advisory, RANKS, RUNTIMES, Status, compare, feed, last_fixes};
+use feeds::{
+    Advisory, FEEDS, RANKS, Status, closes, compare, feed, has_feed, in_bulk, last_fixes,
+    still_named,
+};
 use list::{Inventory, Service, Use, fetch_checkouts, inventory, watch_list};
 use osv::{Osv, Version};
 use tools::*;
@@ -261,11 +264,10 @@ fn refresh() -> Res<()> {
     let Inventory { uses, packages, .. } = inventory(&services);
     let mut advisories: BTreeMap<String, Vec<Advisory>> = load("advisories.json");
     let (mut findings, mut checked) = (vec![], BTreeSet::new());
-    for rt in RUNTIMES {
+    let names: BTreeSet<_> = uses.iter().map(|u| u.name.as_str()).collect();
+    let (with_feed, without): (Vec<_>, Vec<_>) = names.into_iter().partition(|n| has_feed(n));
+    for rt in with_feed {
         let mine: Vec<_> = uses.iter().filter(|u| u.name == rt).collect();
-        if mine.is_empty() {
-            continue;
-        }
         match feed(rt) {
             Ok(list) => {
                 advisories.insert(rt.into(), list);
@@ -340,13 +342,9 @@ fn refresh() -> Res<()> {
     known.retain(|(s, _)| !gone.contains(s));
     write("checked.json", &serde_json::to_string(&known)?)?;
 
-    let names: BTreeSet<_> = uses
-        .iter()
-        .map(|u| u.name.clone())
-        .filter(|n| !RUNTIMES.contains(&n.as_str()))
-        .collect();
+    let names: Vec<_> = without.into_iter().map(String::from).collect();
     if !names.is_empty() {
-        match stories(*NOW - 3 * DAY, &Vec::from_iter(names), false) {
+        match stories(*NOW - 3 * DAY, &names, false) {
             Ok((found, _)) => findings.extend(found),
             Err(e) => {
                 fails("Hacker News", e);
@@ -365,7 +363,7 @@ fn refresh() -> Res<()> {
 /// The files that give one version, with what to add about it.
 type Sources<'a> = ((&'a str, String), Vec<&'a str>);
 
-/// The advisories of a runtime that touch a version of it on the list.
+/// The advisories of a feed that touch a version of it on the list.
 fn touched(rt: &str, uses: &[&Use], advisories: &[Advisory]) -> Vec<Item> {
     let last = last_fixes(rt, advisories);
     let services: BTreeSet<_> = uses.iter().map(|u| &u.service).collect();
@@ -405,8 +403,13 @@ fn touched(rt: &str, uses: &[&Use], advisories: &[Advisory]) -> Vec<Item> {
                     };
                     format!("{version}{source}{words}")
                 };
+                let versions = found.iter().map(|((version, _), _)| *version);
+                let fixes = versions
+                    .filter(|_| in_bulk(rt))
+                    .map(|v| (v.to_string(), closes(rt, v, a)));
                 out.push(Item {
                     epoch: a.epoch,
+                    fixes: fixes.collect(),
                     group: rt.into(),
                     kind: Kind::Advisory,
                     rank: a.rank.clone(),
@@ -480,30 +483,40 @@ fn fixed_in(holes: &[&Item]) -> String {
     } else {
         ""
     };
-    format!("fixed in {}{more}", targets.join(", "))
+    let word = if holes[0].group == "mysql" {
+        "after"
+    } else {
+        "in"
+    };
+    format!("fixed {word} {}{more}", targets.join(", "))
 }
 
 fn order(f: &Item) -> (bool, usize, Reverse<i64>) {
     (f.dev, rank(&f.rank), Reverse(f.epoch))
 }
 
-/// One line for an advisory, or for every hole given of one package.
+/// One line for an advisory, or for every hole given of one package or of one name in bulk.
 fn describe(holes: &[&Item]) -> String {
     let f = holes
         .iter()
         .min_by_key(|f| order(f))
         .expect("a bundle holds a finding");
-    let Some(eco) = ecosystem(&f.group) else {
+    let name = match ecosystem(&f.group) {
+        Some(eco) => format!("{eco} package {}", f.package),
+        None => f.group.clone(),
+    };
+    if f.kind == Kind::Advisory && !in_bulk(&f.group) {
         let rank = if f.rank == "-" {
             String::new()
         } else {
             format!(", {}", f.rank)
         };
-        return format!("{} advisory{rank}: {} {}", f.group, f.text, f.url);
-    };
-    let mut each: Vec<(&str, Option<&Item>)> = vec![];
+        return format!("{name} advisory{rank}: {} {}", f.text, f.url);
+    }
+    let mut each: Vec<((&str, &str), Option<&Item>)> = vec![];
     for h in holes {
-        *slot(&mut each, h.url.as_str()) = Some(h);
+        let text = if in_bulk(&h.group) { &h.text } else { "" };
+        *slot(&mut each, (h.url.as_str(), text)) = Some(h);
     }
     let each: Vec<_> = each.into_iter().filter_map(|(_, h)| h).collect();
     let what = match each.len() {
@@ -518,7 +531,7 @@ fn describe(holes: &[&Item]) -> String {
             fixed_in(holes)
         ),
     };
-    format!("{eco} package {}, {what}: {} {}", f.package, f.text, f.url)
+    format!("{name}, {what}: {} {}", f.text, f.url)
 }
 
 /// Which versions of an entry of the list the holes are in.
@@ -555,7 +568,8 @@ fn places(holes: &[&Item]) -> String {
         }
 }
 
-/// The holes of one package together, and each advisory on its own, the worst first.
+/// The holes of one package or of one name in bulk together, and each other advisory on its own,
+/// the worst first.
 fn bundles<'a>(found: impl IntoIterator<Item = &'a Item>) -> Vec<Vec<&'a Item>> {
     let mut found: Vec<_> = found.into_iter().collect();
     found.sort_by_key(|f| order(f));
@@ -563,6 +577,8 @@ fn bundles<'a>(found: impl IntoIterator<Item = &'a Item>) -> Vec<Vec<&'a Item>> 
     for f in found {
         let one = if f.kind == Kind::Package {
             (f.package.as_str(), "")
+        } else if in_bulk(&f.group) {
+            ("", "")
         } else {
             (f.url.as_str(), f.text.as_str())
         };
@@ -682,13 +698,20 @@ fn current() -> String {
 
 /// How a line of the overview says a version is checked.
 fn checks(u: &Use, advisories: &BTreeMap<String, Vec<Advisory>>) -> String {
-    if !RUNTIMES.contains(&u.name.as_str()) {
+    if !has_feed(&u.name) {
         return ": no feed, only Hacker News stories that name it".into();
+    }
+    let all = advisories.get(&u.name).map_or(&[][..], Vec::as_slice);
+    if u.name.contains('/') && all.is_empty() {
+        return ": its repository has published no advisory so far".into();
+    }
+    if u.name == "mysql" && !all.is_empty() && !still_named(&u.version, all) {
+        return ": Oracle's pages no longer name this release line, so newer holes in it do not show"
+            .into();
     }
     if re!(r"^v?[0-9]+\.[0-9]+\.[0-9]+").is_match(&u.version) {
         return String::new();
     }
-    let all = advisories.get(&u.name).map_or(&[][..], Vec::as_slice);
     let last = last_fixes(&u.name, all);
     let maybe = all.iter().filter(|a| {
         matches!(
@@ -884,12 +907,12 @@ fn report(date: &str) -> Res<String> {
             out += &format!("What the last fetch could not read: {}\n\n", failures());
         }
     } else {
-        let all = RUNTIMES.join(", ");
+        let all = FEEDS.join(", ");
         out += &format!(
             "No list in {} yet, so this is every advisory of {all}, compared with nothing.\n\n",
             WATCH.display()
         );
-        for rt in RUNTIMES {
+        for rt in FEEDS {
             names.push(rt.into());
             match feed(rt) {
                 Ok(list) => drop(advisories.insert(rt.into(), list)),

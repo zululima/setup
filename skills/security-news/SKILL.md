@@ -8,7 +8,8 @@ description: The list of software the user maintains, which security-news checks
 `~/.claude/hooks/security-news.sh` compares the versions of everything on the user's list with
 security advisories and hands each new finding to the next prompt. The list is
 `~/.claude/security-news/watch.json`, a private file: it says what can be attacked, so it goes into
-no repository, and the search for holes sends none of it anywhere.
+no repository. The search for holes asks GitHub for the advisories of each repository that `runs`
+names and sends nothing else of the list anywhere.
 
 ## The form of the list
 
@@ -21,12 +22,12 @@ no repository, and the search for holes sends none of it anywhere.
       "checkout": "~/Projects/web-shop",
       "branch": "main",
       "leave_out": ["docs", "old/Dockerfile"],
-      "runs": {"mysql": "8.0.44", "redis": ""}
+      "runs": {"mysql": "8.4.13", "redis": ""}
     },
     {
       "name": "Home server",
       "where": "a computer at home, open to the internet on port 443",
-      "runs": {"nginx": "1.30.9"}
+      "runs": {"nginx": "1.30.9", "mariadb/server": "11.4.14"}
     }
   ]
 }
@@ -44,9 +45,16 @@ no repository, and the search for holes sends none of it anywhere.
   or a file that nothing builds.
 - `runs` names what the checkout does not show, or shows wrongly, with the version that runs. It
   wins over the checkout. An empty version means nobody knows it.
-- `node`, `php`, `rust` and `nginx` have advisories of their own. Any other name in `runs`, such as
-  `mysql`, has none, so it gets only the Hacker News stories of 20 points or more that name it
-  beside a security word.
+- `node`, `php`, `rust`, `nginx`, `tailscale`, `mysql` and `aurora-mysql`, Amazon's own build of
+  MySQL, have a feed. So does every project that publishes its advisories on GitHub, under the name
+  of its repository, such as `mariadb/server`. One that has published none yet can still have holes,
+  which then show only in its release notes.
+- Any other name in `runs`, such as `redis`, gets only the Hacker News stories of 20 points or more
+  that name it beside a security word. Before a reply says that a program has no feed, look for its
+  security page and its repository's advisories, and add the feed when there is one.
+- Oracle names the last MySQL version that has a hole, never the fixed one, and only for the release
+  lines it still supports. An older line shows the holes found while it was supported, and the
+  report says so.
 
 ## Changing it
 
