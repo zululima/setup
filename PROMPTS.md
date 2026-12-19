@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## models: pick the machine for the work a session starts
+
+2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> also your model and effort chooser should also check whether i should
+> start the new session in mac or my linux
+
 ## mirror: say the usage mod gives each title tool its limit
 
-2026-12-18, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-18, commit [d130334](https://github.com/zululima/setup/commit/d130334026b20b236b78de332c19e5f351831c02), model claude-opus-5-5, effort xhigh.
 
 **17.** (answer to: should I start the helper for the rule text on opus 5.5     xhigh?) Quoted under [4e599ac](https://github.com/zululima/setup/commit/4e599ac5fb844a12a462a74a5fb97e7c727a6a7e).
 

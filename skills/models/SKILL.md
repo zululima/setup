@@ -118,6 +118,18 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   `set_session_model` or a subagent refuses Fable 5.2 with a 429 error, the task is offered as
   Stepping down offers a session at a full 5-hour limit: its first button starts it at the reset
   `pace.sh` prints, and its second now, on its rung.
+- Work a session starts or offers, a session, a subagent or a workflow agent, gets its machine
+  with its model and effort, the M5 Air or the CachyOS desktop, from what the task needs. Work
+  that builds, signs or installs for Apple devices, such as an iPhone or Apple Watch app with
+  Xcode, or that reads or changes the Mac, its apps, settings, files or screen, or the iPhone
+  through it, runs on the M5 Air. Work on the desktop's own setup, packages, games or screen runs
+  on the CachyOS desktop. Other work, such as web research or a document, runs on the machine of
+  the session that starts it. Work for the other machine goes there as a prompt file, as
+  `~/.claude/on-demand/other-machine.md` says, never as a session or subagent here, and its first
+  line names its model and effort, such as `model: fable effort: high`. A file cannot fork this
+  conversation, so it carries what the session found and the user's words the task rests on. The
+  question that offers the work names its machine beside its model and effort, its buttons too,
+  and the reply says what in the task needs that machine.
 
 | Task | Model | Effort | Benchmarks behind it |
 |---|---|---|---|

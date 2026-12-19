@@ -600,7 +600,9 @@
   started for it, since handing a task on costs more than a cheaper model saves. While your plan's
   5-hour or weekly limit is on pace to fill before it resets, no task moves up and the work a
   session starts, such as a subagent, takes a cheaper pick. `pace.sh` beside the skill works out
-  that pace from how your own weeks have gone. `/dream` keeps both tables current from each new
+  that pace from how your own weeks have gone. Work it starts also gets its machine: an Apple build
+  or anything on the Mac goes to the Mac and anything on the Linux desktop to that desktop, as a
+  prompt file that names the model and effort. `/dream` keeps both tables current from each new
   model's launch page and from the unofficial trackers that watch for a model quietly getting worse.
 - [`skills/local-dream`](../skills/local-dream/SKILL.md): while you are away, a model running on
   your own computer in Ollama reads your Claude Code transcripts for the corrections you made and
