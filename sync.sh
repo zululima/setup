@@ -47,10 +47,11 @@
 # state a file sync leaves when the other computer committed and pushed the
 # file first. A change made only in the copy here, its local copy still as
 # committed, keeps the pull refused, so no local copy is overwritten before a
-# pull. A mirrored file missing locally is installed from here unless the
-# fetched upstream has deleted it, as a rename on the other computer does: the
-# file sync removes the local copy before a pull here can drop the file from
-# this list.
+# pull. A mirrored file missing locally is installed from here, unless it was
+# there at the last run, as .git/sync-local-files records, and neither the
+# pull changed it nor this checkout holds it uncommitted: the file sync
+# removes the local copy when the other computer deletes it, before its
+# commit can reach a pull here, as a rename there does too.
 #
 # Lock: hooks/mirror-sync.sh runs this on every prompt of every session, so
 # a run takes .git/sync.lock, holding its process id, and waits for another
@@ -675,6 +676,8 @@ else
   echo "sync: fetch failed, reconciling against the local HEAD only" >&2
 fi
 
+had_file="$(git rev-parse --absolute-git-dir)/sync-local-files"
+deleted_here=()
 for path in "${mirrored[@]}"; do
   local_file="$source_dir/$path"
   repo_file="$checkout/$path"
@@ -682,8 +685,11 @@ for path in "${mirrored[@]}"; do
     if git rev-parse --verify --quiet '@{upstream}' >/dev/null 2>&1 &&
       ! git cat-file -e "@{upstream}:$path" 2>/dev/null; then
       echo "sync: $path is gone upstream, left out locally"
-    else
+    elif ! grep -Fxq -- "$path" "$had_file" 2>/dev/null || ! git diff --quiet "$before" HEAD -- "$path" ||
+      ! same_as_commit HEAD "$path" "$repo_file"; then
       install_file "$repo_file" "$local_file"
+    else
+      deleted_here+=("$path")
     fi
     continue
   fi
@@ -708,6 +714,18 @@ for path in "${mirrored[@]}"; do
     fi
   fi
 done
+{
+  for path in "${mirrored[@]}"; do
+    if [ -f "$source_dir/$path" ]; then printf '%s\n' "$path"; fi
+  done
+  for path in ${deleted_here[@]+"${deleted_here[@]}"}; do printf '%s\n' "$path"; done
+} > "$had_file.tmp" && mv "$had_file.tmp" "$had_file"
+if [ "${#deleted_here[@]}" -gt 0 ]; then
+  shown="$(printf '%s, ' "${deleted_here[@]:0:5}")"
+  shown="${shown%, }"
+  [ "${#deleted_here[@]}" -le 5 ] || shown="$shown and $((${#deleted_here[@]} - 5)) more"
+  echo "sync: deleted locally and changed by no pull, so left out: $shown"
+fi
 
 if [ -n "$message_file" ] && [ "${commit_paths[*]}" != . ] && { [ "${#public_paths[@]}" -eq 0 ] ||
   [ -z "$(git status --porcelain -- "${public_paths[@]}" ':(exclude)PROMPTS.md')" ]; }; then

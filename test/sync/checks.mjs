@@ -198,7 +198,7 @@ const suites = [
       const r = sync(s)
       return r.code === 1 && refusedPull(r) && read(s.copy) === text(pulled) && read(s.local) === text(pulled)
     }],
-    ['leaves out a mirrored file the remote deleted once the file sync removed it, and puts back one the remote kept', () => {
+    ['leaves out a mirrored file the remote deleted once the file sync removed it, and one the remote kept that no pull changed', () => {
       const s = scene(), gone = 'hooks/calendar-free-busy-only.sh', kept = 'hooks/check-not-piped.sh'
       fs.appendFileSync(path.join(s.checkout, 'README.md'), '\nA line a session added here.\n')
       fs.appendFileSync(path.join(s.other, 'README.md'), '\nA line the other computer added.\n')
@@ -206,7 +206,7 @@ const suites = [
       for (const file of [gone, kept]) fs.rmSync(path.join(s.config, file))
       const r = sync(s)
       return r.code === 1 && refusedPull(r) && r.out.includes(`sync: ${gone} is gone upstream`) &&
-        !fs.existsSync(path.join(s.config, gone)) && fs.existsSync(path.join(s.config, kept))
+        r.out.includes(`so left out: ${kept}`) && !fs.existsSync(path.join(s.config, gone)) && !fs.existsSync(path.join(s.config, kept))
     }],
   ]],
 
@@ -222,6 +222,28 @@ const suites = [
       pushes(s, pulled)
       const r = sync(s)
       return !changedBoth(r) && pulledAll(s) && read(s.local) === text(pulled) && git(s, 'status --porcelain') === ''
+    }],
+    ['keeps a file deleted locally that the other computer has not committed yet, and names it', () => {
+      const s = scene(), file = 'hooks/check-not-piped.sh'
+      fs.rmSync(path.join(s.config, file))
+      pushes(s, pulled)
+      const r = sync(s), again = sync(s)
+      return r.code === 0 && pulledAll(s) && r.out.includes(`so left out: ${file}`) && again.out.includes(`so left out: ${file}`) &&
+        !fs.existsSync(path.join(s.config, file)) && fs.existsSync(path.join(s.checkout, file)) && git(s, 'status --porcelain') === ''
+    }],
+    ['installs a file deleted locally once a pull changes it', () => {
+      const s = scene(), file = 'hooks/check-not-piped.sh', lines = ['#!/bin/sh', 'echo the other computer rewrote this']
+      fs.rmSync(path.join(s.config, file))
+      pushes(s, lines, file)
+      const r = sync(s)
+      return pulledAll(s) && !r.out.includes('so left out') && read(path.join(s.config, file)) === text(lines)
+    }],
+    ['installs a file missing locally that the checkout holds uncommitted', () => {
+      const s = scene(), file = 'hooks/check-not-piped.sh', lines = ['#!/bin/sh', 'echo a session wrote this in the checkout']
+      fs.rmSync(path.join(s.config, file))
+      write(path.join(s.checkout, file), text(lines))
+      const r = sync(s)
+      return !r.out.includes('so left out') && read(path.join(s.config, file)) === text(lines)
     }],
     ['stops on a local copy that changed without the pulled change', () => {
       const s = scene(), mine = change(base, { 6: ['- Rule 6 as a session rewrote it.'] })

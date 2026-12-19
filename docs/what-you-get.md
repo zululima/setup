@@ -686,6 +686,8 @@
   100 characters, and commits no `CLAUDE.md` or file of `rules/` while the two together pass the
   byte count in `claude-md-budget.txt` until I cut something or raise the count, nor an on-demand
   rule too long for `on-demand.sh` to add whole. `--install` copies everything onto a new computer.
+  A file deleted from `~/.claude` stays deleted, and comes back only when a pull or an uncommitted
+  edit in this copy changes it.
 - [`own-hunks.sh`](../hooks/own-hunks.sh): notes which changes each Claude window makes to the files
   published here, leaving out what other windows changed meanwhile, so `sync.sh --commit` publishes
   only the changes of the window that runs it. It waits for another window when its own change edits

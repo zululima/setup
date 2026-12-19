@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## hooks: refuse every bare cd away from the start folder
+## sync.sh: keep mirrored files deleted in ~/.claude out
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.** (answer to: shall I delete the leftover local review files?)
+> Yes, delete them
+
+Reply: The local review skill and its start hook are deleted from ~/.claude, and the Mac already has the deletion. All 788 hook checks now pass on the live hooks folder too. Nothing needed a commit, since the setup repository dropped them on 18 Dec.
+
+**7.** (answer to: shall I fix sync.sh so it stops putting them back?)
+> Yes, fix sync.sh
+
+## hooks: refuse every bare cd away from the start folder
+
+2026-12-19, commit [1521e5f](https://github.com/zululima/setup/commit/1521e5f8adbdf170e5fd47e315df75d6decd38fe), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: shall I widen the cd hook to refuse every bare cd away from the start folder?)
 > Yes, widen it

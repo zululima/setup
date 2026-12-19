@@ -84,10 +84,14 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 
 - `sync.sh` pulls the checkout fast-forward, then reconciles each mirrored file: one the pull
   changed is installed into `~/.claude`, one changed locally is copied into the checkout, and one
-  changed on both sides stops the run for a manual merge. It then scans everything that would be
-  published for the local user name, home paths, the git identity, email addresses and
-  credential-shaped strings, exits non-zero on a hit, and prints `git status`. Literals listed one
-  per line in `sync-allow.txt`, when that file exists, are exempt. Literals listed one per line in
+  changed on both sides stops the run for a manual merge. One missing from `~/.claude` is installed
+  too, unless `.git/sync-local-files` shows it was there at the last run and neither the pull nor an
+  uncommitted checkout copy changed it: the file sync deletes a file on both machines before the
+  commit that deletes it reaches the other checkout, and the run names the first five it leaves
+  out and counts the rest. It then scans everything that would be published for the local user
+  name, home paths, the git identity, email addresses and credential-shaped strings, exits non-zero
+  on a hit, and prints `git status`. Literals listed one per line in `sync-allow.txt`, when that
+  file exists, are exempt. Literals listed one per line in
   the git-ignored `sync-deny.txt` fail the scan in any case, and `sync.sh --check-message`, run from
   the untracked commit-msg hook of the checkout and of each mirror, holds commit messages to the
   same list, less the literals that `sync-deny-skip.txt` in that repository's git directory lists,
