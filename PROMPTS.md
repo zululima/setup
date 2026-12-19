@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage: start each session title with the machine's emoji
+## usage: start Mac session titles with a red apple emoji
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: is the rename done, and shall I give the Mac the red apple emoji?)
+> Done, apple emoji
+
+## usage: start each session title with the machine's emoji
+
+2026-12-19, commit [cee0d47](https://github.com/zululima/setup/commit/cee0d472a2b3878dbcd4d98613b9adfd25cd3e6d), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > could we make it so that session title says if its linux or mac maybe

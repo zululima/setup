@@ -479,6 +479,37 @@ test('starts each title with a penguin on Linux and leaves the title a penguin l
   expect((await rename(`${PENGUIN} ${FIRE} 12m ${'a'.repeat(37)}`)).deny).toBeUndefined()
 })
 
+test('starts each title with a red apple on macOS', async ($, on) => {
+  const APPLE = '\u{1F34E}'
+  let title = `${APPLE} ${ICE} This work`
+  const renamed: string[] = []
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('session.info', () => ({ value: { platform: 'macos' } as never }))
+  on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, title, 'own', 'own')}\n`)
+    if (e.argv[1] === '--status') return ran(`${NOW / 1000 + 125}\n0\n`)
+    return ran('')
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => {
+    if (e.path === record('own')) return { value: JSON.stringify({ title, titleSource: 'tool' }) }
+    return { deny: 'missing' }
+  })
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+    title = (e.args as { title: string }).title
+    renamed.push(title)
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(renamed).toEqual([`${APPLE} ${FIRE} 2m This work`])
+})
+
 test('marks a title with a gear while its file under usage-waiting is fresh', async ($, on) => {
   const records = new Map([
     [record('own'), { title: 'This work', titleSource: 'auto' }],

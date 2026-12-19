@@ -331,16 +331,16 @@
 - [`mods/session-usage`](../mods/session-usage): a line under the prompt box that shows how much of
   your plan's 5-hour and weekly limits is used, each only from 75% up, and the minutes left of a
   sign-in in the session's Chrome tabs while one lasts, and stays empty otherwise. In the desktop
-  app every session's name starts with a penguin on Linux, so a list of both machines' sessions in
-  Remote Control tells them apart, then a fire and the minutes its cache stays warm (a warm cache
-  makes the next message cheaper) and an ice cube once it is cold, or a gear while it waits on a
-  background run or on a job it added to a queue that marks it in `usage-queued`, never on a session
-  it started, and a session waiting on a run opens its tasks pane when you open it, then closes the
-  pane the next time you open it after the run is done. Type `/switch opus xhigh` in any session,
-  even while it works, and it moves to that model and effort once the turn ends, or ask Claude to
-  switch another session, on either of your machines, which takes effect at that session's next
-  message without waking it. The tokens and what they would cost show once a week instead, in the
-  report of the last `/dream` run before the weekly reset.
+  app every session's name starts with a penguin on Linux or a red apple on macOS, so a list of both
+  machines' sessions in Remote Control tells them apart, then a fire and the minutes its cache stays
+  warm (a warm cache makes the next message cheaper) and an ice cube once it is cold, or a gear
+  while it waits on a background run or on a job it added to a queue that marks it in
+  `usage-queued`, never on a session it started, and a session waiting on a run opens its tasks pane
+  when you open it, then closes the pane the next time you open it after the run is done. Type
+  `/switch opus xhigh` in any session, even while it works, and it moves to that model and effort
+  once the turn ends, or ask Claude to switch another session, on either of your machines, which
+  takes effect at that session's next message without waking it. The tokens and what they would cost
+  show once a week instead, in the report of the last `/dream` run before the weekly reset.
 - [`mods/archive-files`](../mods/archive-files): when you archive a session in the desktop app, the
   files it made for you move within seconds, on macOS and on Linux: its drafts folder to
   `~/.claude/archive/`, and its folder in `~/Downloads`, the finished work, to `~/Archive/`, where

@@ -25,12 +25,12 @@ const GEAR = '\u2699\uFE0F'
 const FIVE = '5\uFE0F\u20E3'
 const CALENDAR = '\u{1F4C5}'
 const PENGUIN = '\u{1F427}'
-const APPLE = ''
+const APPLE = '\u{1F34E}'
 // Remote Control lists the sessions of both machines together.
 const MACHINES: Partial<Record<string, string>> = { linux: PENGUIN, macos: APPLE }
 // A session on an older version of the mod can put its mark before another's,
 // so every mark and minutes at the start go.
-const MARK = new RegExp(`^((${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?|${PENGUIN}|\u{1F34E}|\uF8FF)( (\\d+|<1)m)* )+`, 'u')
+const MARK = new RegExp(`^((${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?|${PENGUIN}|${APPLE})( (\\d+|<1)m)* )+`, 'u')
 const RETRY = 600_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
