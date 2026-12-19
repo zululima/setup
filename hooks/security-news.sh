@@ -191,7 +191,7 @@ hook() {
   fi
   [ -s "$state/items.tsv" ] && [ -f "$state/seen" ] || exit 0
   now=$(date +%s)
-  new=$(awk -F'\t' -v c=$((now - 7 * 86400)) 'NR == FNR {s[$1] = 1; next} !($1 in s) && $2 >= c' \
+  new=$(awk -F'\t' -v c=$((now - 7 * 86400)) 'FILENAME == ARGV[1] {s[$1] = 1; next} !($1 in s) && $2 >= c' \
     "$state/seen" "$state/items.tsv")
   [ -n "$new" ] || exit 0
   printf '%s\n' "$new" | cut -f1 >> "$state/seen"

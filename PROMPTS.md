@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## prompt-inbox: offer waiting prompt files, start none unasked
+## security-news: show news after a first fetch that found none
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> i need a link in [a shared repository] for the maintained services
+> dependencies list etc the tool taht every prompt shows me if something
+> security needs my attention
+
+Reply: Nothing needed adding. The tool is called `security-news` and it's already in [a shared repository] on main.
+
+**2.**
+> hmmm i cant link that to be human readable. does it need a github
+> pages or how can i make it readable for [readers of a channel]
+
+## prompt-inbox: offer waiting prompt files, start none unasked
+
+2026-12-19, commit [ad168f7](https://github.com/zululima/setup/commit/ad168f79d0bc622a2340ac25a0b3058ee6450950), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > [a go on a downstream project's fix left out] also you should offer to
