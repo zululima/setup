@@ -300,6 +300,11 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 - A `PreToolUse` hook, `~/.claude/hooks/cd-fall-through.sh`, refuses a Bash command with a part
   after a `cd` that runs when the `cd` failed, unless the `cd` goes into a directory that exists
   already. It backs the rule in `~/.claude/CLAUDE.md` on commands that run in another directory.
+- A `PreToolUse` hook, `~/.claude/hooks/cd-into-synced-folder.sh`, refuses on Linux a `cd` or
+  `pushd` outside a subshell into a folder that Syncthing's `config.xml` shares, or `~/.claude` and
+  `~/Misc` when it names none, unless it goes back to the session's start directory. The Bash tool
+  keeps that directory for the calls after it, and the Linux sandbox leaves empty placeholders such
+  as `.claude/.cc-writes` there, which Syncthing carries to the other machine.
 - A `PreToolUse` hook, `~/.claude/hooks/no-identity-override.sh`, refuses `-c user.name=` and `-c
   user.email=`, the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` name and email variables and `git commit
   --author`, and asks the user before `git config` sets or unsets a name or address. It backs the

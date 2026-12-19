@@ -253,6 +253,32 @@ const suites = [
     ['refuses a cd into an unquoted command substitution', () => refused(run(bash('cd $(pwd)/nonexistent-dir; ls')))],
   ]],
 
+  ['cd-into-synced-folder.sh', hookRun => {
+    const run = (command, { cwd = home, os = 'Linux', start = home } = {}) => hookRun(bash(command, cwd), { env: { CD_SYNCED_OS: os, CLAUDE_PROJECT_DIR: start } })
+    const syncthing = path.join(home, '.local/state/syncthing')
+    return [
+      ['refuses a cd into ~/.claude', () => refused(run('cd ~/.claude/projects && ls'))],
+      ['refuses a cd into ~/Misc through $HOME', () => refused(run('cd "$HOME/Misc/claude-prompts"; ls'))],
+      ['refuses a pushd into ~/Misc', () => refused(run('pushd ~/Misc >/dev/null'))],
+      ['refuses a cd on a later line', () => refused(run('ls\ncd ~/.claude'))],
+      ['reads a relative cd from the cd before it', () => refused(run('cd ~ && cd .claude'))],
+      ['reads a relative cd from the current directory', () => refused(run('cd ../.claude', { cwd: path.join(home, 'Projects') }))],
+      ['names the folder and the subshell in its refusal', () => { const r = run('cd ~/.claude'); return refused(r) && r.err.includes(config) && r.err.includes('(cd <dir> || exit 1') }],
+      ['lets a cd inside a subshell through', () => quiet(run('(cd ~/.claude && ls)'))],
+      ['lets a cd inside a command substitution through', () => quiet(run('x=$(cd ~/.claude && pwd)'))],
+      ['ignores a cd inside quotes', () => quiet(run("echo 'cd ~/.claude'"))],
+      ['ignores a cd in a heredoc body', () => quiet(run('cat <<EOF\ncd ~/.claude\nEOF'))],
+      ['lets a cd into a folder that is not shared through', () => quiet(run('cd ~/Projects && ls'))],
+      ['lets a cd back to the start directory through', () => quiet(run('cd ~/.claude/drafts/x', { start: path.join(config, 'drafts/x') }))],
+      ['lets a cd out of a shared folder through', () => quiet(run('cd ~/Projects', { cwd: config }))],
+      ['lets a cd through on macOS', () => quiet(run('cd ~/.claude', { os: 'Darwin' }))],
+      ['reads the shared folders from the Syncthing config', () => {
+        write(path.join(syncthing, 'config.xml'), `<configuration>\n  <folder id="m" label="m" path="${home}/Memes" type="sendreceive">\n  </folder>\n</configuration>\n`)
+        try { return refused(run('cd ~/Memes')) && quiet(run('cd ~/Misc')) } finally { fs.rmSync(syncthing, { recursive: true, force: true }) }
+      }],
+    ]
+  }],
+
   ['no-foreground-ci-wait.sh', run => {
     const background = (id, command, result) => [
       { type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'Bash', input: { command, run_in_background: true } }] } },

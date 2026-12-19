@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## pull-requests: propose a rename when a repository's contents change
+## hooks: refuse a cd into a Syncthing folder on Linux
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: shall I add a hook that refuses a bare cd into ~/Misc or ~/.claude on this desktop?)
+> Yes, build it
+
+## pull-requests: propose a rename when a repository's contents change
+
+2026-12-19, commit [b727696](https://github.com/zululima/setup/commit/b7276964a600621e5e7231a0e82081f954465f55), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > [where to put some work and a rename of one repository left out] you
