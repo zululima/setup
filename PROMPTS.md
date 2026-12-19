@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cachyos: point at arch-autoupdate's docs in arch-desktop
+## hooks: refuse every bare cd away from the start folder
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: shall I widen the cd hook to refuse every bare cd away from the start folder?)
+> Yes, widen it
+
+## cachyos: point at arch-autoupdate's docs in arch-desktop
+
+2026-12-19, commit [b1cde78](https://github.com/zululima/setup/commit/b1cde7884cca7aa93f1daa8d9b9c370a1170fe91), model claude-opus-5-5, effort xhigh.
 
 **5.** (answer to: shall I rename ai-arch to arch-desktop and move all four    desktop tools into it?)
 > Yes, do a

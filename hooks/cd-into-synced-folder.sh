@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 
 # Claude Code PreToolUse hook for Bash, on Linux. Refuses a cd or pushd outside
-# a subshell into a folder that Syncthing shares, unless it goes back to the
-# session's start directory. The Bash tool keeps the shell's directory from one
-# call to the next, and while the shell sits in a folder, the Linux sandbox puts
-# empty placeholders for protected names, such as .claude/.cc-writes, into it
-# and every folder between it and the start directory. They stay on disk, and
-# Syncthing carries them to the other machines. The shared folders come from
-# Syncthing's config.xml, or are ~/.claude and ~/Misc when it names none. Each
-# target is read as the shell reads a word, with ~, $HOME and a path relative
-# to the directory before it resolved; a target with any other variable, and
-# heredoc bodies, are not looked at. The parsing is a heuristic.
+# a subshell that moves the shell away from the session's start directory. The
+# Bash tool keeps the shell's directory from one call to the next, so a later
+# command runs where it was not meant to, and while the shell sits in a folder,
+# the Linux sandbox puts empty placeholders for protected names, such as
+# .claude/.cc-writes, into it and every folder between it and the start
+# directory. They stay on disk, and in a folder that Syncthing shares they
+# reach the other machines, which the refusal then names. The shared folders
+# come from Syncthing's config.xml, or are ~/.claude and ~/Misc when it names
+# none. Each target is read as the shell reads a word, with ~, $HOME,
+# $CLAUDE_PROJECT_DIR and a path relative to the directory before it resolved;
+# a target with any other variable counts as leaving, cd - is let through, and
+# heredoc bodies are not looked at. The parsing is a heuristic.
 
 set -u
 
@@ -19,7 +21,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
 cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0
 case "$cmd" in
-  *cd[[:space:]]* | *pushd[[:space:]]*) ;;
+  *cd[[:space:]\;\&\|]* | *cd | *pushd[[:space:]]*) ;;
   *) exit 0 ;;
 esac
 cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
@@ -61,13 +63,15 @@ targets="$(printf '%s' "$cmd" | awk '
       s = s (depth > 0 ? "_" : c)
     }
     base = 0
-    while (match(s, /(^|[;&|{])[ \t]*((then|do|else|time|command|builtin)[ \t]+)*(cd|pushd)([ \t]|$)/)) {
-      rest = substr($0, base + RSTART + RLENGTH)
-      base += RSTART + RLENGTH - 1
-      s = substr(s, RSTART + RLENGTH)
-      while (match(rest, /^[ \t]*-[LPqse@]+[ \t]+/)) rest = substr(rest, RLENGTH + 1)
+    while (match(s, /(^|[;&|{])[ \t]*((then|do|else|time|command|builtin)[ \t]+)*(cd|pushd)([ \t;&|]|$)/)) {
+      len = RLENGTH
+      if (index(";&|", substr(s, RSTART + len - 1, 1))) len--
+      rest = substr($0, base + RSTART + len)
+      base += RSTART + len - 1
+      s = substr(s, RSTART + len)
+      while (match(rest, /^[ \t]*(-[LPqse@]+|--)[ \t]+/)) rest = substr(rest, RLENGTH + 1)
       sub(/^[ \t]+/, "", rest)
-      print word(rest)
+      print "=" word(rest)
     }
   }')"
 [ -n "$targets" ] || exit 0
@@ -90,6 +94,33 @@ norm() {
   printf '%s\n' "${out:-/}"
 }
 
+start="${CLAUDE_PROJECT_DIR:-}"
+[ -n "$start" ] && start="$(norm "$start")"
+dir="$(norm "$cwd")"
+hit=""
+left=""
+while IFS= read -r t; do
+  t="${t#=}"
+  d="${t//\$\{HOME\}/$HOME}"
+  d="${d//\$HOME/$HOME}"
+  d="${d//\$\{CLAUDE_PROJECT_DIR\}/$start}"
+  d="${d//\$CLAUDE_PROJECT_DIR/$start}"
+  case "$d" in
+    -) dir=""; continue ;;
+    *'$'* | *'`'* | *'*'* | *'?'*) dir=""; hit="$t"; left=1; break ;;
+    '' | "~") d="$HOME" ;;
+    "~/"*) d="$HOME/${d#\~/}" ;;
+    /*) ;;
+    *) [ -n "$dir" ] || { hit="$t"; left=1; break; }; d="$dir/$d" ;;
+  esac
+  prev="$dir"
+  dir="$(norm "$d")"
+  [ "$dir" = "$start" ] || [ "$dir" = "$prev" ] || { hit="$t"; left=1; break; }
+done <<EOF
+$targets
+EOF
+[ -n "$left" ] || exit 0
+
 roots=""
 for conf in "$HOME/.local/state/syncthing/config.xml" "$HOME/.config/syncthing/config.xml"; do
   [ -f "$conf" ] || continue
@@ -99,48 +130,47 @@ done
 [ -n "$roots" ] || roots="$HOME/.claude
 $HOME/Misc"
 
-start="${CLAUDE_PROJECT_DIR:-}"
-[ -n "$start" ] && start="$(norm "$start")"
-dir="$cwd"
-hit=""
-while IFS= read -r t; do
-  d="${t//\$\{HOME\}/$HOME}"
-  d="${d//\$HOME/$HOME}"
-  case "$d" in
-    - | *'$'* | *'`'* | *'*'* | *'?'*) dir=""; continue ;;
-    '' | "~") d="$HOME" ;;
-    "~/"*) d="$HOME/${d#\~/}" ;;
-    /*) ;;
-    *) [ -n "$dir" ] || continue; d="$dir/$d" ;;
-  esac
-  dir="$(norm "$d")"
-  [ "$dir" != "$start" ] || continue
+shared=""
+if [ -n "$dir" ]; then
   real="$(norm "$dir" real)"
   while IFS= read -r r; do
     [ -n "$r" ] || continue
     case "$r" in "~") r="$HOME" ;; "~/"*) r="$HOME/${r#\~/}" ;; esac
     for root in "$(norm "$r")" "$(norm "$r" real)"; do
       [ "$root" != / ] || continue
-      case "$dir/" in "$root"/*) hit="$t"; break 3 ;; esac
-      case "$real/" in "$root"/*) hit="$t"; break 3 ;; esac
+      case "$dir/" in "$root"/*) shared="$root"; break 2 ;; esac
+      case "$real/" in "$root"/*) shared="$root"; break 2 ;; esac
     done
   done <<EOF
 $roots
 EOF
-done <<EOF
-$targets
-EOF
-[ -n "$hit" ] || exit 0
+fi
+[ -n "$shared" ] || [ -n "$start" ] || exit 0
 
-cat >&2 <<EOF
-Refused: cd $hit moves the shell into $root, a folder that Syncthing
+if [ -n "$shared" ]; then
+  cat >&2 <<EOF
+Refused: cd${hit:+ $hit} moves the shell into $shared, a folder that Syncthing
 shares, and the Bash tool can keep that directory for the calls after this
 one. While the shell sits there, the sandbox leaves empty placeholder folders
 such as .claude/.cc-writes in it and in the folders above it, and Syncthing
-carries them to the other machine. Name the full path in the command, use
-the tool's own directory flag, such as git -C, or run the steps in a
-subshell, which keeps the directory it started in:
+carries them to the other machine.
+EOF
+else
+  cat >&2 <<EOF
+Refused: cd${hit:+ $hit} moves the shell away from $start,
+the directory this session started in, and the Bash tool can keep the new
+directory for the calls after this one, so a later command runs where it was
+not meant to, such as in another session's checkout, and the sandbox leaves
+empty placeholder folders such as .claude/.cc-writes there.
+EOF
+fi
+cat >&2 <<EOF
+Name the full path in the command, use the tool's own directory flag, such
+as git -C or npm --prefix, or run the steps in a subshell, which keeps the
+directory it started in:
 
   (cd <dir> || exit 1; first; second)
+
+A cd back to the start directory goes through.
 EOF
 exit 2

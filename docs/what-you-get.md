@@ -35,8 +35,9 @@
 - [`cd-fall-through.sh`](../hooks/cd-fall-through.sh): stops a command from carrying on in the wrong
   folder when moving to the right one failed.
 - [`cd-into-synced-folder.sh`](../hooks/cd-into-synced-folder.sh): on Linux, stops Claude from
-  moving its shell into a folder that Syncthing shares, where the sandbox leaves empty placeholder
-  folders that would sync to your other machines, and sends it to a subshell or a full path.
+  moving its shell away from the folder the session started in, where later commands would run in
+  the wrong place and the sandbox leaves empty placeholder folders, which sync to your other
+  machines from a folder that Syncthing shares, and sends it to a subshell or a full path.
 - [`no-foreground-ci-wait.sh`](../hooks/no-foreground-ci-wait.sh): stops Claude from holding its
   turn on a CI run, in the foreground, in a polling loop or in a Monitor, and sends it to the one
   background `gh run watch` per run, which wakes it when the run ends.

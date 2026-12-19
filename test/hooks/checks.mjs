@@ -279,18 +279,31 @@ const suites = [
       ['refuses a cd on a later line', () => refused(run('ls\ncd ~/.claude'))],
       ['reads a relative cd from the cd before it', () => refused(run('cd ~ && cd .claude'))],
       ['reads a relative cd from the current directory', () => refused(run('cd ../.claude', { cwd: path.join(home, 'Projects') }))],
-      ['names the folder and the subshell in its refusal', () => { const r = run('cd ~/.claude'); return refused(r) && r.err.includes(config) && r.err.includes('(cd <dir> || exit 1') }],
+      ['names the shared folder and the subshell in its refusal', () => { const r = run('cd ~/.claude'); return refused(r) && r.err.includes(`${config}, a folder that Syncthing`) && r.err.includes('(cd <dir> || exit 1') }],
+      ['refuses a cd into a folder that is not shared, and names the start directory', () => { const r = run('cd ~/Projects && ls'); return refused(r) && r.err.includes(`away from ${home},`) && !r.err.includes('Syncthing') }],
+      ['refuses a cd into a folder under the start directory', () => refused(run('cd Projects/app && make'))],
+      ['refuses a cd to a directory it cannot read', () => refused(run('cd "$repo" && git status'))],
+      ['refuses a bare cd home when the session started elsewhere', () => {
+        const at = { cwd: path.join(home, 'Projects'), start: path.join(home, 'Projects') }
+        return refused(run('cd', at)) && refused(run('cd;ls', at))
+      }],
       ['lets a cd inside a subshell through', () => quiet(run('(cd ~/.claude && ls)'))],
       ['lets a cd inside a command substitution through', () => quiet(run('x=$(cd ~/.claude && pwd)'))],
       ['ignores a cd inside quotes', () => quiet(run("echo 'cd ~/.claude'"))],
       ['ignores a cd in a heredoc body', () => quiet(run('cat <<EOF\ncd ~/.claude\nEOF'))],
-      ['lets a cd into a folder that is not shared through', () => quiet(run('cd ~/Projects && ls'))],
       ['lets a cd back to the start directory through', () => quiet(run('cd ~/.claude/drafts/x', { start: path.join(config, 'drafts/x') }))],
-      ['lets a cd out of a shared folder through', () => quiet(run('cd ~/Projects', { cwd: config }))],
+      ['lets a cd back to the start directory through $CLAUDE_PROJECT_DIR and --', () => quiet(run('cd -- "$CLAUDE_PROJECT_DIR"', { cwd: path.join(home, 'Projects') }))],
+      ['lets a bare cd through when the session started in the home folder', () => quiet(run('cd'))],
+      ['lets a cd out of a shared folder back to the start directory through', () => quiet(run('cd ~', { cwd: config }))],
+      ['lets a cd that keeps the shell where it is through', () => quiet(run('cd .', { cwd: path.join(home, 'Projects') }))],
+      ['lets cd - through', () => quiet(run('cd -'))],
       ['lets a cd through on macOS', () => quiet(run('cd ~/.claude', { os: 'Darwin' }))],
       ['reads the shared folders from the Syncthing config', () => {
         write(path.join(syncthing, 'config.xml'), `<configuration>\n  <folder id="m" label="m" path="${home}/Memes" type="sendreceive">\n  </folder>\n</configuration>\n`)
-        try { return refused(run('cd ~/Memes')) && quiet(run('cd ~/Misc')) } finally { fs.rmSync(syncthing, { recursive: true, force: true }) }
+        try {
+          const memes = run('cd ~/Memes'), misc = run('cd ~/Misc')
+          return refused(memes) && memes.err.includes('Syncthing') && refused(misc) && !misc.err.includes('Syncthing')
+        } finally { fs.rmSync(syncthing, { recursive: true, force: true }) }
       }],
     ]
   }],
