@@ -115,7 +115,9 @@ is left for the user or the session to do, its PRs merged, closed or left for ot
 answer, that question asks whether to archive the session, Archive as the first answer. \
 ${spawner}When work of the session's own is still left, such as an open PR it still changes, name \
 it in a last message instead. Work of the session's own that needs no answer, such as a mirrored \
-edit not yet committed, is no such thing: do it now. When the user's answer is left, the question \
+edit not yet committed, is no such thing: do it now. Nor is work handed to a prompt file for the \
+other machine: the question still comes, such as a choice that work waits on or whether to archive \
+the session. When the user's answer is left, the question \
 asks it, the session's pick first. When a step the user takes is left, the question asks whether \
 it is done, Done first." >&2
   exit 2

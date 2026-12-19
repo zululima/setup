@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## security-news: read the feeds of MySQL, Aurora and Tailscale
+## Ask a question beside a prompt file for the other machine
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about a family member's watch face left out]
+
+**2.**
+> no question prompt?
+
+## security-news: read the feeds of MySQL, Aurora and Tailscale
+
+2026-12-19, commit [3c9d0e0](https://github.com/zululima/setup/commit/3c9d0e05ec1417a278139ce734973da34c11816d), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > [which entries go on and off the private list, left out]

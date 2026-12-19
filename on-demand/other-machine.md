@@ -60,8 +60,9 @@ trigger: tool :: . :: claude-prompts :: context
   `text` block of its own, since that path loads this rule on the Mac where a bare word loads
   nothing: "also if there something like that you can just tell me the prompt for mac to get this
   going without hi or gm" [2026-12-13]. Neither it nor a later reply lists the word, that prompt or
-  the steps the file carries among the user's steps or asks in its next-step box whether it ran.
-  Work a reply recommends doing on the other machine is offered the same way: "well i cant tell you
+  the steps the file carries among the user's steps or asks in its next-step box whether it ran,
+  yet still asks a question: "no question prompt?" [2026-12-19]. Claude's reading: a choice the
+  work waits on, or whether to archive. Work a reply recommends doing on the other machine is offered the same way: "well i cant tell you
   to start the build now can i now that im on linux or did you mean like "garmin" on mac claude
   code" [2026-11-29], said after a desktop reply recommended building a watch face on the M5 Air and
   ended with "tell me to start the build". Claude's reading: such a reply writes the file, or offers
