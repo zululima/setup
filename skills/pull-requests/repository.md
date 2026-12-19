@@ -13,6 +13,15 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   `steam-shader-tray`. A fork takes such a name in place of its parent's, with `gh repo fork
   --fork-name <name>`. Files inside keep the names their tools and readers expect, such as
   `README.md` and `LICENSE`.
+- When a change widens, narrows or shifts what a repository holds, such as another project merged
+  into it or a part added or taken out that its name does not cover, the session rewrites in the
+  same change everything that describes the repository to match, the README, the docs, `CLAUDE.md`
+  or `AGENTS.md`, the description and the topics, and proposes a name that fits the new whole, in
+  the next-step box with its pick recommended and keeping the old name the other answer. A rename
+  the user picks runs `gh repo rename`, whose old address GitHub redirects, and the same turn
+  renames the checkout's folder, sets its `origin` to the new address, moves the project's memory
+  folder to the new folder's key, and repoints every memory note and background file that names the
+  old name or path.
 - The user's own repositories on GitHub turn off Releases, Packages and Deployments in the About
   dialog in Claude in Chrome, each one the repository has none of, and carry a few short topics, a
   word each where one does, that fit one line of the sidebar. The description is as short as it

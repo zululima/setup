@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cachyos: check units for binaries a package removal takes
+## pull-requests: propose a rename when a repository's contents change
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**4.**
+> [where to put some work and a rename of one repository left out] you
+> should maybe suggest me to rename and redo docs and descrpition etc .
+> in the future if things change
+
+## cachyos: check units for binaries a package removal takes
+
+2026-12-19, commit [4318904](https://github.com/zululima/setup/commit/4318904d8e7ffd4baca685d0a7a90aea5394caa5), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
