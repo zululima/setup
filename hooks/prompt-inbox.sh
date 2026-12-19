@@ -22,6 +22,10 @@
 # offer a session that runs it. gm, which starts them itself, and a prompt that
 # runs one of them are let through, and PROMPT_INBOX_MAC_STATE records each file
 # claimed, so a file put back into mac/ waits for the next day.
+# Wherever it lists a file, gm included, it also says what the user typed in the
+# session that wrote the file since it was written, and the question each prompt
+# answered, so an idea dropped on one computer is not started on the other. It
+# finds that session in the transcripts, which the two computers share.
 
 set -u
 
@@ -38,14 +42,80 @@ if printf '%s' "$word" | grep -Eqx 'hi+|hey+|hello+|hei+|moi+|moro+|morjens|moik
   greeting=1
 fi
 today="$(date +%F)"
+now="$(date +%s)"
 dir="${CLAUDE_PROMPTS_DIR:-$HOME/Misc/claude-prompts}"
+projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
+here="$(cd "$(dirname "$0")" && pwd)"
+
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null; }
+
+# since_written <mac|pending> <file>...: one line per file, as the header says.
+# The archive-files mod can rewrite a path in a file after its writer's last
+# turn, so the search goes back two days past the file's own time.
+since_written() {
+  local box="$1" tmp oldest f name p limit t writer id since said
+  shift
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/prompt-inbox.XXXXXX" 2>/dev/null)" || return 0
+  oldest="$(for f in "$@"; do mtime "$f"; done | sort -n | head -n 1)"
+  for f in "$@"; do printf 'claude-prompts/%s/%s\n' "$box" "$(basename "$f")"; done >"$tmp/names"
+  find "$projects" -maxdepth 2 -name '*.jsonl' -mtime "-$(((now - ${oldest:-now}) / 86400 + 3))" \
+    -print0 >"$tmp/transcripts" 2>/dev/null
+  # perl, since the grep of macOS takes 10 times as long and the hook has 10 seconds in settings.json.
+  LC_ALL=C xargs -0 -P 8 -n 4 perl -e 'open F, shift; chomp(@n = <F>); undef $/;
+    for $f (@ARGV) { open T, "<:raw", $f or next; $s = <T>; print "$f\n" if grep { index($s, $_) >= 0 } @n }' \
+    "$tmp/names" <"$tmp/transcripts" >"$tmp/hits" 2>/dev/null
+  for f in "$@"; do
+    name="$(basename "$f" .md)"
+    p="claude-prompts/$box/$name.md"
+    limit="$(($(mtime "$f") + 60))"
+    writer="$(while IFS= read -r t; do
+      LC_ALL=C perl -ne 'BEGIN { $p = shift } print if index($_, $p) >= 0' "$p" "$t" |
+        jq -rs --arg p "$p" --argjson limit "$limit" --arg id "$(basename "$t" .jsonl)" '
+        [.[] | select(.type == "assistant") | (.timestamp | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) as $t
+          | .message.content[]? | select(.type == "tool_use" and (.input | tostring | contains($p)))
+          | {$t, wrote: (.name == "Write" and (.input.file_path // "" | endswith($p)))} | select(.t <= $limit)]
+        | select(length > 0) | "\([.[] | select(.wrote) | .t] | last // 0) \(.[0].t) \($id)"' 2>/dev/null
+    done <"$tmp/hits" | sort -k1,1n -k2,2n | tail -n 1)"
+    if [ -z "$writer" ]; then
+      printf -- '- %s: no transcript here shows which session wrote it.\n' "$name"
+      continue
+    fi
+    id="${writer##* }"
+    since="${writer#* }"
+    since="${since%% *}"
+    said="$(PROMPT_LOG_SESSION="$id" "$here/prompt-log.sh" turns 2>/dev/null | jq -rs --argjson since "$since" '
+      def cut($n): gsub("\\s+"; " ") | if length > $n then .[:$n] + "..." else . end;
+      def asked: (.reply // .recap // "") | split("\n\n") | map(select(test("\\S")))
+        | (map(select(test("[?]\\s*$"))) | last) // last // "" | cut(240);
+      . as $all | [range(0; length) | select($all[.].start > $since)
+        | "\"\($all[.].prompt | cut(200))\"" + (if . > 0 then " in answer to \"\($all[. - 1] | asked)\"" else "" end)]
+      | if length > 12 then .[:12] + ["and \(length - 12) more"] else . end | join("; ")' 2>/dev/null)"
+    printf -- '- %s: session %s wrote it, and since then the user typed there %s.\n' "$name" "$id" "${said:-nothing}"
+  done
+  rm -rf "$tmp"
+}
+
+dropped="Before you offer, start or run one, read those answers and look with the recall skill for the user's later words on its idea. One whose idea the user has declined, put off or dropped since is withdrawn as ~/.claude/on-demand/other-machine.md says, never offered, started or run."
 
 if [ "$os" = Darwin ]; then
   case "$prompt" in
     '' | '<task-notification'* | '<cross-session-message'* | '<agent-message'* | '<teammate-message'* | \
       'Background (from the session that started this one)'* | *claude-prompts/mac/*) exit 0 ;;
   esac
-  [ "$word" != gm ] && [ -d "$dir/mac" ] || exit 0
+  [ -d "$dir/mac" ] || exit 0
+  if [ "$word" = gm ]; then
+    files=()
+    for f in "$dir"/mac/*.md "$dir"/mac/started/*.md; do
+      case "$f" in *-report.md) continue ;; esac
+      [ ! -f "$f" ] || files+=("$f")
+    done
+    [ "${#files[@]}" -gt 0 ] || exit 0
+    text="Prompt files from the CachyOS desktop wait in $dir/mac/ or mac/started/:
+$(since_written mac "${files[@]}")
+$dropped"
+    jq -n --arg text "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $text}}'
+    exit 0
+  fi
   lower="$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]')"
   case "$lower" in
     *[!a-z0-9_-]*) ;;
@@ -53,6 +123,7 @@ if [ "$os" = Darwin ]; then
   esac
   claims="${PROMPT_INBOX_MAC_STATE:-$HOME/.local/state/claude-prompt-inbox-mac}"
   claimed=""
+  files=()
   for f in "$dir"/mac/*.md; do
     [ -f "$f" ] || continue
     name="$(basename "$f" .md)"
@@ -63,10 +134,13 @@ if [ "$os" = Darwin ]; then
     mv "$f" "$dir/mac/started/$name.md" 2>/dev/null || continue
     printf '%s %s\n' "$today" "$name" >>"$claims"
     claimed="$claimed${claimed:+, }$name"
+    files+=("$dir/mac/started/$name.md")
   done
   [ -n "$claimed" ] || exit 0
   text="This hook moved these prompt files, which the CachyOS desktop left for this Mac, from $dir/mac/ to mac/started/, so that no other session starts them too: $claimed.
-Start no session for them before the user says yes. Read each file, answer the prompt, and offer to start them in the reply's next-step box, as the models skill says: the question names each file's word and the model and effort the gm skill's Prompt files line gives it, and the reply says in a line what each does. On the yes, call start_session with initiation \"user_asked\", context \"fresh\", the file's word as its title and \"run ~/Misc/claude-prompts/mac/started/<word>.md\" as its prompt, on that model and effort, then detach_session on each in the next message. When the prompt's own work needs the box, that line says the files wait, and the next reply offers them. The files stay in mac/started/ meanwhile, also after a no, and no reply gives the user a prompt to paste for them."
+$(since_written mac "${files[@]}")
+$dropped
+Start no session for them before the user says yes. Read each file, answer the prompt, and offer to start them in the reply's next-step box, as the models skill says: the question names each file's word and the model and effort the gm skill's Prompt files line gives it, and the reply says in a line what each does. On the yes, call start_session with initiation \"user_asked\", context \"fresh\", the file's word as its title and \"run ~/Misc/claude-prompts/mac/started/<word>.md\" as its prompt, on that model and effort, then detach_session on each in the next message. When the prompt's own work needs the box, that line says the files wait, and the next reply offers them. The files stay in mac/started/ until the answer, a no withdraws them, and no reply gives the user a prompt to paste for them."
   jq -n --arg text "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $text}}'
   exit 0
 fi
@@ -88,12 +162,8 @@ when() {
   { stat -c %y "$1" 2>/dev/null || stat -f %Sm -t '%F %H:%M' "$1" 2>/dev/null; } | cut -c1-16
 }
 
-mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null; }
-
 proc="${PROMPT_INBOX_PROC:-/proc}"
-projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
 idle_limit="${PROMPT_INBOX_IDLE_MIN:-30}"
-now="$(date +%s)"
 
 live="$(grep -a -o 'CLAUDE_PROMPT_BATCH=[^[:cntrl:]]*' "$proc"/[0-9]*/environ 2>/dev/null |
   sed 's/^.*CLAUDE_PROMPT_BATCH=//')"
@@ -115,6 +185,7 @@ done
 
 list=""
 waiting=""
+files=()
 for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   [ -f "$f" ] || continue
   name="$(basename "$f" .md)"
@@ -159,7 +230,7 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   fi
   list="$list$line
 "
-  [ -n "$leave" ] || waiting="$waiting${waiting:+, }$stage/$name.md"
+  [ -n "$leave" ] || { waiting="$waiting${waiting:+, }$stage/$name.md"; files+=("$f"); }
 done
 
 if [ -z "$greeting" ]; then
@@ -179,6 +250,10 @@ done
 if [ -n "$list" ]; then
   text="The user greeted this desktop. These prompt files from the Mac are not done yet:
 ${list}Before answering the greeting, run them as the Greeting section of the cachyos skill says."
+  [ "${#files[@]}" -eq 0 ] || text="$text
+What the user typed on the Mac since each was written:
+$(since_written pending "${files[@]}")
+$dropped"
 else
   text="The user greeted this desktop, and no prompt file from the Mac waits here unfinished. Say so in one line."
 fi

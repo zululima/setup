@@ -66,6 +66,22 @@ trigger: tool :: . :: claude-prompts :: context
   code" [2026-11-29], said after a desktop reply recommended building a watch face on the M5 Air and
   ended with "tell me to start the build". Claude's reading: such a reply writes the file, or offers
   to, and names its word, and never offers to start that work in its own session.
+- An idea the user drops on one machine is dropped on both: "yeah although i think we ditched [an
+  idea] on cachyos. fix so that information sharing works next time" [2026-12-19], said after a
+  reply on the M5 Air offered to start a prompt file whose idea the user had turned down with "Not
+  now" [2026-12-19] in the desktop session that wrote the file, which took that for its own
+  machine's part and left the file waiting. Claude's reading: a no to an idea, "not now" included,
+  covers every prompt file written on it for either machine. The session that hears it withdraws
+  each one in that turn: it moves the file from where it waits, `pending/`, `started/`, `mac/` or
+  `mac/started/`, to the `done/` of that side, with a `<word>-report.md` that quotes the user's
+  words with their date and says the file did not run, takes it off the open steps of any handoff
+  note, and says so in a line of the reply, since moving the file back undoes it. Only an answer
+  that says when the user wants it, such as "tomorrow", leaves the file waiting. Before a session
+  offers, starts or runs a file, it reads what the user said of its idea after it was written: the
+  `prompt-inbox.sh` hook lists, beside each file it names, what they typed since then in the session
+  that wrote it and the question each prompt answered, and the `recall` skill finds later words in
+  other sessions. A file whose idea was dropped is withdrawn the same way, and so is one whose offer
+  gets a no.
 - `~/.claude` is the same on the M5 Air and the CachyOS desktop: "make ALL my claude things sync to
   my cachyos so that they both have the same context always. like memories etc" [2026-11-09].
   Claude's reading: Syncthing folder `claude` carries every rule, memory note, skill, hook,

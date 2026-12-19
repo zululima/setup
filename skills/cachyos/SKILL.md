@@ -35,9 +35,10 @@ answers the greeting:
   answer to whether hi should also look into to-do runs hung for hours, asked after four files had
   sat in `started/` since 8 December with nothing reaching `done/`.
 - Checks each other file against what holds now: the machine itself, `~/.claude/machine-setups.md`
-  and the newer reports in `done/`. A file whose work is done another way, or that a newer prompt
-  or note replaced, moves with its report to `done/`, the report ending with a line on why it did
-  not run.
+  and the newer reports in `done/`. A file whose work is done another way, that a newer prompt or
+  note replaced, or whose idea the user has dropped since, as the hook's lines on what they typed
+  on the Mac or a `recall` search show, moves with its report to `done/`, the report ending with a
+  line on why it did not run, which quotes the user's words when they dropped it.
 - Runs the rest one at a time in name order, as the user's prompt, from where its report says it
   stopped, writes or extends its `<word>-report.md`, and moves both to `done/`. A model line that
   names another model is run on this session's model, which the reply says.

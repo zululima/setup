@@ -777,6 +777,32 @@ const suites = [
         const c = context(say('fix the tests', { PROMPT_INBOX_OS: 'Darwin', CLAUDE_PROMPTS_DIR: macDir, PROMPT_INBOX_MAC_STATE: path.join(home, 'mac-claims') }))
         return fs.existsSync(path.join(macDir, 'mac/started/lamp.md')) && c.includes('too: lamp.') && c.includes('Start no session for them before the user says yes')
       }],
+      ['says what the user typed since a file was written, on both computers, and that a dropped idea is withdrawn', () => {
+        const at = minutes => new Date(Date.now() - minutes * 60000).toISOString()
+        const macDir = path.join(home, 'dropped-prompts'), mac = { PROMPT_INBOX_OS: 'Darwin', CLAUDE_PROMPTS_DIR: macDir, PROMPT_INBOX_MAC_STATE: path.join(home, 'dropped-claims') }
+        for (const [id, box, name] of [['pw1', 'mac', 'fan'], ['pw2', 'pending', 'rug']]) {
+          const file = path.join(macDir, box, `${name}.md`)
+          write(file, 'Try it.\n')
+          fs.utimesSync(file, new Date(at(30)), new Date(at(30)))
+          const typed = [[40, `try the ${name}`], [20, 'not now']].map(([m, text]) => ({ timestamp: at(m), prompt: text }))
+          jsonl(path.join(config, `prompt-log/${id}.jsonl`), typed)
+          jsonl(path.join(config, `projects/x/${id}.jsonl`), [
+            { ...human(typed[0].prompt), timestamp: at(40) },
+            { ...uses('Write', { file_path: `/x/claude-prompts/${box}/${name}.md`, content: 'Try it.' }), timestamp: at(30) },
+            { ...says(`The file waits.\n\nShall I set up the ${name} here too?`), timestamp: at(29) },
+            { ...human('not now'), timestamp: at(20) },
+          ])
+        }
+        const told = (c, id, name) => c.includes(`- ${name}: session ${id} wrote it, and since then the user typed there "not now" in answer to "Shall I set up the ${name} here too?".`) && c.includes('is withdrawn as')
+        const gm = context(say('gm', mac)), waits = fs.existsSync(path.join(macDir, 'mac/fan.md'))
+        return told(gm, 'pw1', 'fan') && waits && told(context(say('fix the tests', mac)), 'pw1', 'fan') && told(context(say('hi', { CLAUDE_PROMPTS_DIR: macDir })), 'pw2', 'rug')
+      }],
+      ['leaves a file waiting on the Mac at a message no person typed', () => {
+        const macDir = path.join(home, 'quiet-prompts'), mac = { PROMPT_INBOX_OS: 'Darwin', CLAUDE_PROMPTS_DIR: macDir, PROMPT_INBOX_MAC_STATE: path.join(home, 'quiet-claims') }
+        write(path.join(macDir, 'mac/mat.md'), 'Try it.\n')
+        return ['<task-notification>done</task-notification>', '<cross-session-message from="a">hi</cross-session-message>', 'Background (from the session that started this one): try it']
+          .every(prompt => quiet(say(prompt, mac))) && fs.existsSync(path.join(macDir, 'mac/mat.md'))
+      }],
       ['lists the files at a greeting behind the app\'s system-reminder block', () =>
         context(say(`<system-reminder>\n${'The user started this session without a folder. '.repeat(80)}\n</system-reminder>\n\nhi`))
           .includes('started/lock.md, there since')],
