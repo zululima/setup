@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## security-news: show news after a first fetch that found none
+## iphone: split out shortcut rules, keep a requested app as an option
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> is it possible to build a ytdlp ffmpeg etc app on iphone where i can
+> just share from instagram directly and it would send the video as is
+> to my signal contact?
+
+Reply: Yes, but you can't get the video through unchanged with only the phone. Signal on iPhone re-encodes every video another app hands it, whether it comes from the share menu or Signal's own file picker [1][2][3]. To send the original file, a computer of yours has to do the sending. The tool for...
+
+**2.** (answer to: shall I build a, through the Pi, or b, all on the phone?)
+> Phone only
+
+Reply: I've built the phone-only version as two shortcuts. They aren't on your phone yet: the Mac has to sign them and add them to your Shortcuts library, which then syncs to the iPhone through iCloud. The next prompt you type on the Mac will offer that job, or you can start it there now with:
+
+**3.**
+> what. we cant just package a ytdlp app and use that?
+
+## security-news: show news after a first fetch that found none
+
+2026-12-19, commit [82577b8](https://github.com/zululima/setup/commit/82577b80434777199b41e86834597e7d067b9aa3), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > i need a link in [a shared repository] for the maintained services
