@@ -2,6 +2,7 @@
 trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_-])jq[[:space:]] :: context
 trigger: tool :: ^mcp__claude-in-chrome__javascript_tool$ :: [Tt]rash|[Dd]elete|[Rr]emove :: context
 trigger: tool :: ^(Edit|Write)$ :: "file_path":"[^"]*\.json" :: context
+trigger: tool :: ^WebSearch$ :: . :: context
 ---
 
 # Checks that find nothing
@@ -23,3 +24,8 @@ trigger: tool :: ^(Edit|Write)$ :: "file_path":"[^"]*\.json" :: context
   a check through jq shows the other one alone. After the edit, `grep -c` on the key in the raw text
   gives 1, and `jq -c --stream 'select(length == 2) | .[0]' <file> | sort | uniq -d` prints no
   path, which it would for a key held twice.
+- A search whose answer is that something does not exist, such as a road open only to low-emission
+  cars, is such a check: it runs on the user's own words as well as on the official term the
+  session reads them as, and a reply that says no such thing exists names both searches. The prompt
+  feedback renames a word of the user's only once a search shows that the new term covers what they
+  meant.

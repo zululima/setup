@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask a question beside a prompt file for the other machine
+## on-demand: search the user's words before saying nothing exists
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a question about the user's car left out] entä saako sillä ajaa
+> noita suomen vähäpäästöisiä teitä ainoastaan? [a question about a
+> fuel conversion left out]
+
+Reply: [the car's details left out] sillä saa ajaa kaikkialla Suomessa, koska täällä ei ole teitä tai vyöhykkeitä, jotka rajoittaisivat henkilöautoja päästöjen mukaan.
+
+**2.**
+> eiks [a place in Helsinki] oo tuollainen tie joka vaatii tietyn
+> päästömäärän? [a question about the user's car left out]
+
+**3.**
+> [a question about a car park left out]
+
+## Ask a question beside a prompt file for the other machine
+
+2026-12-19, commit [cbd257f](https://github.com/zululima/setup/commit/cbd257f738510b16294318503a077c8e61b32c0f), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about a family member's watch face left out]
