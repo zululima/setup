@@ -69,7 +69,9 @@ share_value() {
     /^ *share:/ { sub(/^ *share: */, ""); print; exit }' "$1" | tr -d "\"' "
 }
 
-new="$(mktemp -d)"
+new="$(mktemp -d 2> /dev/null)"
+# With $new empty, the rsync below would copy the whole disk.
+[ -d "$new" ] || { rmdir "$state/$key.lock"; exit 0; }
 shared=" "
 refused=""
 for note in "$memory"/*.md; do

@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: show limits only from 75% and drop the cache and context
+## share-memories: quit when no temporary folder can be made
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> what happened to my mac?
+
+Reply: Your Mac ran out of memory, then out of disk, and went down at 13:32. The cause is a bug in your hook `share-memories.sh`: when its tests run inside Claude Code's sandbox, it starts copying the entire disk. One of those copies is running again right now.
+
+**2.** (answer to: shall I stop the disk copy that is running now and fix share-memories.sh so this can't happen again?)
+> Yes, go ahead
+
+## usage mod: show limits only from 75% and drop the cache and context
+
+2026-12-19, commit [9dd4482](https://github.com/zululima/setup/commit/9dd4482e3d71139e12805dc76865faa689512b79), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > just remove the brain context size thingy dont need it anymore. also

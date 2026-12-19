@@ -1463,6 +1463,16 @@ esac`)
         fs.rmdirSync(stopped)
         return quiet(r) && left && !fs.existsSync(cloneLock)
       }],
+      ['copies nothing and lets its lock go when it cannot make a temporary folder', () => {
+        const bin = path.join(home, 'share-stubs'), copied = path.join(home, 'share-copied')
+        const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755) }
+        stub('mktemp', 'exit 1')
+        stub('rsync', `echo "$*" >> ${q(copied)}`)
+        note('full.md', 'A note written while the disk was full.\n')
+        const r = run({}, { env: { ...env, PATH: `${bin}:${ENV.PATH}` } })
+        settle()
+        return quiet(r) && !fs.existsSync(copied) && !fs.existsSync(lock)
+      }],
       ['leaves repositories of other owners alone', () => {
         sh(`git -C ${q(proj)} remote set-url origin https://github.com/other/proj.git`)
         note('later.md', 'A later note.\n')
