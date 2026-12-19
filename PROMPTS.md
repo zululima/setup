@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## iphone: split out shortcut rules, keep a requested app as an option
+## CLAUDE.md: link texts as rendered pages, never as source
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> hmmm i cant link that to be human readable. [a question about where to
+> publish the page left out]
+
+## iphone: split out shortcut rules, keep a requested app as an option
+
+2026-12-19, commit [6852ff8](https://github.com/zululima/setup/commit/6852ff82910acac72b58a27b97b9edbfac3f568c), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > is it possible to build a ytdlp ffmpeg etc app on iphone where i can
