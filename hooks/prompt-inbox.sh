@@ -19,9 +19,9 @@
 # through without a word.
 # On the Mac, a prompt a person typed moves each file waiting directly in mac/ to
 # mac/started/, so that one session alone claims it, and tells the session to
-# start a session that runs it. gm, which starts them itself, and a prompt that
+# offer a session that runs it. gm, which starts them itself, and a prompt that
 # runs one of them are let through, and PROMPT_INBOX_MAC_STATE records each file
-# claimed, so a file put back after a refused start waits for the next day.
+# claimed, so a file put back into mac/ waits for the next day.
 
 set -u
 
@@ -66,7 +66,7 @@ if [ "$os" = Darwin ]; then
   done
   [ -n "$claimed" ] || exit 0
   text="This hook moved these prompt files, which the CachyOS desktop left for this Mac, from $dir/mac/ to mac/started/, so that no other session starts them too: $claimed.
-Before answering the prompt, start a session for each as the gm skill's Prompt files line says, reading the limits first as the models skill says: call start_session with initiation \"user_asked\", context \"fresh\", the file's word as its title and \"run ~/Misc/claude-prompts/mac/started/<word>.md\" as its prompt, on the model and effort that line names, then detach_session on each in the next message. Link each in one line of the reply, then answer the prompt. A file the app refuses to start, or one the pace check holds back, goes back into $dir/mac/, and that line says the next gm here takes it up."
+Start no session for them before the user says yes. Read each file, answer the prompt, and offer to start them in the reply's next-step box, as the models skill says: the question names each file's word and the model and effort the gm skill's Prompt files line gives it, and the reply says in a line what each does. On the yes, call start_session with initiation \"user_asked\", context \"fresh\", the file's word as its title and \"run ~/Misc/claude-prompts/mac/started/<word>.md\" as its prompt, on that model and effort, then detach_session on each in the next message. When the prompt's own work needs the box, that line says the files wait, and the next reply offers them. The files stay in mac/started/ meanwhile, also after a no, and no reply gives the user a prompt to paste for them."
   jq -n --arg text "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $text}}'
   exit 0
 fi
@@ -183,6 +183,6 @@ else
   text="The user greeted this desktop, and no prompt file from the Mac waits here unfinished. Say so in one line."
 fi
 [ -z "$mac" ] || text="$text
-Waiting in mac/ for the next prompt on the Mac, which starts them: $mac."
+Waiting in mac/ for the next prompt on the Mac, which offers to start them: $mac."
 
 jq -n --arg text "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $text}}'

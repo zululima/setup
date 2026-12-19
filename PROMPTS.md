@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## sync.sh: keep mirrored files deleted in ~/.claude out
+## prompt-inbox: offer waiting prompt files, start none unasked
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> [a go on a downstream project's fix left out] also you should offer to
+> start sessions from the cachyos etc in the future
+
+## sync.sh: keep mirrored files deleted in ~/.claude out
+
+2026-12-19, commit [c6df24f](https://github.com/zululima/setup/commit/c6df24fb648250333b10cd578a63d4687a069a26), model claude-opus-5-5, effort xhigh.
 
 **6.** (answer to: shall I delete the leftover local review files?)
 > Yes, delete them

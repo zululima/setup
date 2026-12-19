@@ -769,7 +769,13 @@ const suites = [
       }],
       ['names what waits for the Mac', () => {
         write(path.join(dir, 'mac/lights.md'), 'Get a key.\n')
-        return context(say('hei')).includes('Waiting in mac/ for the next prompt on the Mac, which starts them: lights.')
+        return context(say('hei')).includes('Waiting in mac/ for the next prompt on the Mac, which offers to start them: lights.')
+      }],
+      ['claims a waiting file on the Mac and has the session offer it before any start', () => {
+        const macDir = path.join(home, 'mac-prompts')
+        write(path.join(macDir, 'mac/lamp.md'), 'Get a lamp.\n')
+        const c = context(say('fix the tests', { PROMPT_INBOX_OS: 'Darwin', CLAUDE_PROMPTS_DIR: macDir, PROMPT_INBOX_MAC_STATE: path.join(home, 'mac-claims') }))
+        return fs.existsSync(path.join(macDir, 'mac/started/lamp.md')) && c.includes('too: lamp.') && c.includes('Start no session for them before the user says yes')
       }],
       ['lists the files at a greeting behind the app\'s system-reminder block', () =>
         context(say(`<system-reminder>\n${'The user started this session without a folder. '.repeat(80)}\n</system-reminder>\n\nhi`))
