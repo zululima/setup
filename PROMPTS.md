@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## test: bring the hook checks back to all passing
+## cachyos: point at arch-autoupdate's docs in arch-desktop
 
 2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.** (answer to: shall I rename ai-arch to arch-desktop and move all four    desktop tools into it?)
+> Yes, do a
+
+## test: bring the hook checks back to all passing
+
+2026-12-19, commit [4f724b7](https://github.com/zululima/setup/commit/4f724b791d0b5db66bbb39ffe43932b152f9b66c), model claude-opus-5-5, effort xhigh.
 
 **4.** (answer to: shall I look into the 8 hook checks that were already failing?)
 > Yes, look into them
