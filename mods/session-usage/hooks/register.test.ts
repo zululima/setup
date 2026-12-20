@@ -8,7 +8,6 @@ const ICE = '\u{1F9CA}'
 const COOKIE = '\u{1F36A}'
 const GEAR = '⚙️'
 const FIVE = '5\uFE0F\u20E3'
-const CALENDAR = '\u{1F4C5}'
 const BLUE = '\u{1F535}'
 const YELLOW = '\u{1F7E1}'
 const RED = '\u{1F534}'
@@ -252,7 +251,7 @@ test('shows the 5-hour and weekly limits of the usage card, asked once a minute 
 
   await $.session.start(START)
   expect(asked).toBe(1)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 78%, ${CALENDAR} ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 78%, ${YELLOW} 89%`)
   expect(JSON.parse(files.get(LIMITS) ?? '{}')).toEqual({
     machine: 'mac',
     writtenAt: secs(NOW),
@@ -274,13 +273,13 @@ test('shows the 5-hour and weekly limits of the usage card, asked once a minute 
   files.set(LIMITS, JSON.stringify({ ...file, checkedEpoch: (NOW + 50_000) / 1000, windows }))
   await clock.advance(15_000)
   expect(asked).toBe(1)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${CALENDAR} ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%`)
 
   // A minute after that it asks, and an older figure of the same window does
   // not set the one on file back.
   await clock.advance(60_000)
   expect(asked).toBe(2)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${CALENDAR} ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%`)
 
   // After an early reset the card is far under the figure on file, which it
   // replaces, while the 5-hour figure two points over the card's stays.
@@ -289,7 +288,7 @@ test('shows the 5-hour and weekly limits of the usage card, asked once a minute 
   files.set(LIMITS, JSON.stringify({ ...before, windows: stale }))
   await clock.advance(60_000)
   expect(asked).toBe(3)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${CALENDAR} ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%`)
   expect(JSON.parse(files.get(LIMITS) ?? '{}').windows[1].percentUsed).toBe(89.4)
 })
 
@@ -317,23 +316,23 @@ test('marks a limit a turn measures blue, yellow from 75% and red from 90%, and 
 
   await $.session.start(START)
   await measure(12.4, 74.4)
-  expect(shown.at(-1)).toBe(`${FIVE} ${BLUE} 12%, ${CALENDAR} ${BLUE} 74%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${BLUE} 12%, ${BLUE} 74%`)
 
   await measure(12.4, 75)
-  expect(shown.at(-1)).toBe(`${FIVE} ${BLUE} 12%, ${CALENDAR} ${YELLOW} 75%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${BLUE} 12%, ${YELLOW} 75%`)
 
   await measure(76, 89.4)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 76%, ${CALENDAR} ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 76%, ${YELLOW} 89%`)
 
   await measure(76, 90.4)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 76%, ${CALENDAR} ${RED} 90%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 76%, ${RED} 90%`)
 
   // A figure of the same window that is further back changes nothing.
   await measure(60, 90.4)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 76%, ${CALENDAR} ${RED} 90%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 76%, ${RED} 90%`)
 
   await clock.advance(600_000)
-  expect(shown.at(-1)).toBe(`${CALENDAR} ${RED} 90%`)
+  expect(shown.at(-1)).toBe(`${RED} 90%`)
 
   await clock.advance(600_000)
   expect(shown.at(-1)).toBe(undefined)

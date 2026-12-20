@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: always show the limits, with a blue, yellow or red circle
+## usage mod: drop the calendar emoji from the weekly limit
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> no need to show the calendar emoji
+
+## usage mod: always show the limits, with a blue, yellow or red circle
+
+2026-12-20, commit [86f6b3d](https://github.com/zululima/setup/commit/86f6b3daf263188bc7029e79e8c4748e8ce4b7de), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > fix weekly usage not showing in mod. blue, yellow and red emoji would

@@ -23,7 +23,6 @@ const ICE = '\u{1F9CA}'
 const COOKIE = '\u{1F36A}'
 const GEAR = '\u2699\uFE0F'
 const FIVE = '5\uFE0F\u20E3'
-const CALENDAR = '\u{1F4C5}'
 const PENGUIN = '\u{1F427}'
 const APPLE = '\u{1F34E}'
 // Remote Control lists the sessions of both machines together.
@@ -48,7 +47,7 @@ const FEWEST_TITLE = 16
 // apart from the per-model weekly ones.
 const WINDOWS = [
   { kind: 'five_hour', label: '5-hour limit', short: FIVE },
-  { kind: 'seven_day', label: 'Weekly \u00B7 all models', short: CALENDAR },
+  { kind: 'seven_day', label: 'Weekly \u00B7 all models', short: '' },
 ]
 
 const BLUE = '\u{1F535}'
@@ -154,7 +153,7 @@ const plan = (now: number) =>
     const w = limits.find(l => l.label === label && l.resetsEpoch * 1000 > now)
     if (!w) return []
     const percent = Math.round(w.percentUsed)
-    return [`${short} ${level(percent)} ${percent}%`]
+    return [`${short} ${level(percent)} ${percent}%`.trimStart()]
   }).join(', ')
 
 const line = async ($: EngineInterface) => {
