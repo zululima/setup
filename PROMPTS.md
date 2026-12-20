@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Say individuals can apply for Anthropic's cyber verification too
+
+2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a session id] shouldnt our tool have spotted this before safety
+> rejected it in the first place? [a question on what was sent, left
+> out]
+
 ## security-news: read the CVE records of RustDesk and Syncthing
 
-2026-12-19, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-19, commit [2cbf46d](https://github.com/zululima/setup/commit/2cbf46dc500c42008b48a94f2727b07038798bf4), model claude-opus-5-5, effort xhigh.
 
 **8.** (answer to: shall I add two more programs to the private list?)
 > Yes, add both

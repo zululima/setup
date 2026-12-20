@@ -177,9 +177,10 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   `send_message`, the task to go on from what it found. The stopped session's transcript holds the
   block as an assistant message whose `stop_reason` is `refusal`.
 - The card's "Apply for verification" opens Anthropic's Cyber Verification Program, which is for
-  security teams, asks for identity or business verification and data retention, and needs a
-  second approval for work done for a customer. No reply recommends it for work that is not
-  security work.
+  security work. Its Defense Access tier takes individuals on Pro, Max and Ultra too, such as
+  open-source maintainers and independent researchers, its other tiers organisations only. It asks
+  for identity or business verification and data retention, and needs a second approval for work
+  done for a customer. No reply recommends it for work that is not security work.
 
 ## What a session costs
 
