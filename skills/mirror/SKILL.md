@@ -221,12 +221,12 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 
 - The `usage` mod in `~/.claude/mods/session-usage`, which `CLAUDE_CODE_PLUGIN_DIRS` in
   `settings.json` loads in every session and `CLAUDE_CODE_PLUGIN_DIR_WATCH` reloads on every edit,
-  keeps a status line under the prompt that is empty most of the time: a keycap five emoji and a
-  calendar emoji with how much of the plan's 5-hour and weekly limits is used, each only from 75% up,
-  where the app's usage bars turn yellow, red from 90%, until it resets, and before them a cookie
-  emoji and the minutes left of a sign-in in the session's Chrome tabs while one lasts. The limits
-  come from what a turn's responses report and from the app's usage card, which one session of the
-  machine asks once a minute, and every session keeps them, at any percentage, in
+  keeps a status line under the prompt: a keycap five emoji and a calendar emoji, each followed by a
+  circle and how much of the plan's 5-hour or weekly limit is used, until it resets. The circle is
+  blue, yellow from 75% and red from 90%, where the app's usage bars turn those two colours. Before
+  them stand a cookie emoji and the minutes left of a sign-in in the session's Chrome tabs while one
+  lasts. The limits come from what a turn's responses report and from the app's usage card, which
+  one session of the machine asks once a minute, and every session keeps them in
   `~/.claude/plan-limits.json` beside what `hooks/plan-limits.sh` writes from a terminal's status
   line, a window giving way only to the same window further along or to a later one, or to a usage
   card figure over 10 points under it, which an early reset gives. It shows the tasks pane each time

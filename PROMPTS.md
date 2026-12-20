@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## usage mod: always show the limits, with a blue, yellow or red circle
+
+2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> fix weekly usage not showing in mod. blue, yellow and red emoji would
+> be nice + percentages
+
 ## docs(on-demand): note how the app builds the next-step box
 
-2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-sonnet-5-5, effort xhigh.
+2026-12-20, commit [74821ef](https://github.com/zululima/setup/commit/74821efd0891b3002788e19f26899c0d368c9e74), model claude-sonnet-5-5, effort xhigh.
 
 **3.** Quoted under [85b7d3f](https://github.com/zululima/setup/commit/85b7d3f81dbdeb93464a601b868f1efb2a5ad5ec).
 

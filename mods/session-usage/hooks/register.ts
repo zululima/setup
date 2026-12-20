@@ -51,8 +51,11 @@ const WINDOWS = [
   { kind: 'seven_day', label: 'Weekly \u00B7 all models', short: CALENDAR },
 ]
 
+const BLUE = '\u{1F535}'
+const YELLOW = '\u{1F7E1}'
+const RED = '\u{1F534}'
 // The app's usage bars turn yellow at 75% and red at 90%.
-const YELLOW = 75
+const level = (percent: number) => (percent >= 90 ? RED : percent >= 75 ? YELLOW : BLUE)
 
 const minutes = (left: number) => (left >= 60_000 ? String(Math.floor(left / 60_000)) : '<1')
 
@@ -148,8 +151,10 @@ const merge = (kept: Window[], fresh: Window[], now: number, isCard = false) =>
 
 const plan = (now: number) =>
   WINDOWS.flatMap(({ label, short }) => {
-    const w = limits.find(l => l.label === label && l.percentUsed >= YELLOW && l.resetsEpoch * 1000 > now)
-    return w ? [`${short} ${Math.round(w.percentUsed)}%`] : []
+    const w = limits.find(l => l.label === label && l.resetsEpoch * 1000 > now)
+    if (!w) return []
+    const percent = Math.round(w.percentUsed)
+    return [`${short} ${level(percent)} ${percent}%`]
   }).join(', ')
 
 const line = async ($: EngineInterface) => {

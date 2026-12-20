@@ -1,6 +1,6 @@
 {
   "name": "usage",
   "version": "0.1.0",
-  "description": "Status line with a plan limit from 75% up, session titles with the prompt cache's minutes left or cold, and a model and effort switch at the end of a turn",
+  "description": "Status line with the plan's limits marked blue, yellow or red, session titles with the prompt cache's minutes left or cold, and a model and effort switch at the end of a turn",
   "types": "./types/index.d.ts"
 }
