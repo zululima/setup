@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Move flagged sessions to Sonnet 5.5 at xhigh, not medium
+## models: a model switch keeps the effort, the menu pick is unchecked
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I test a Sonnet 5.5 pick in a throwaway session    to confirm it starts at xhigh?)
+> yes test it in a throwaway session
+
+## Move flagged sessions to Sonnet 5.5 at xhigh, not medium
+
+2026-12-20, commit [5080b30](https://github.com/zululima/setup/commit/5080b306a1d24b56ab3252c56bc676dc0546c0d8), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > security mode evasion now puts it to opus 4.8 medium but i think it

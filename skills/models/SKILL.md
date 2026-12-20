@@ -167,9 +167,12 @@ description: Which Claude model and effort each kind of work runs on, when a tas
 - Every move to Sonnet 5.5 around a flag lands at xhigh, its strongest effort short of max: 61.5 on
   Terminal-Bench 4.0 against 28.8 at medium, which is its default in the model catalog, and 52.1
   on FrontierCode 1.1 against 36.5, so the work and the session's next choices, such as which model
-  the task goes to after it, keep the judgement they had on Opus 5.5 at xhigh. `modelSettings` in
-  `~/.claude/settings.json` saves xhigh for `claude-sonnet-5-5`, so a pick of Sonnet 5.5 in the
-  model menu starts there too.
+  the task goes to after it, keep the judgement they had on Opus 5.5 at xhigh. The app's
+  `set_session_model` changes the model alone and the session keeps its effort, so every move
+  through it, the usage mod's switch included, names xhigh too. `modelSettings` in
+  `~/.claude/settings.json` saves xhigh for `claude-sonnet-5-5` for a change of model that takes
+  the new model's saved level. Whether a pick in the model menu takes that level or keeps the
+  session's effort is not checked: both are xhigh for a session that ran at xhigh on Opus 5.5.
 - Claude Code also moves a flagged session to another model by itself, such as Opus 4.8 after a
   `cyber` flag on Opus 5.5, and keeps the session's effort: its transcript then holds a system
   entry whose `subtype` is `model_refusal_fallback`, with `originalModel` and `fallbackModel`.
