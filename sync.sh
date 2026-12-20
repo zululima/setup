@@ -297,6 +297,7 @@ mirrored=(
   on-demand/iphone-shortcuts.md
   on-demand/local-stacks.md
   on-demand/machine-settings.md
+  on-demand/meeting-dates.md
   on-demand/memory-sharing.md
   on-demand/microphone.md
   on-demand/next-step-box.md
