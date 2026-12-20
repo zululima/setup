@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Rule that a cause test measures the effect the user saw
+## games: check Steam Family's lock before starting a game
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> [pasted: the same reply of the Windows PC session again]
+
+Reply: Restored the Linux game folder to how it was. Now part 4, the docs. Checking what `PatchOutDInput8` and the stick filter cover so the docs name them right.
+
+**3.**
+> nvm skip that 😃 next tiem check that im not kicking anyone out of
+> their steam family game
+
+## Rule that a cause test measures the effect the user saw
+
+2026-12-20, commit [4f0ec18](https://github.com/zululima/setup/commit/4f0ec188c792b220fa693f3dc6294b91bdfbfc88), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [pasted: a reply of a Claude Code session on the user's Windows PC,

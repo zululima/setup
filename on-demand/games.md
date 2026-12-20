@@ -1,5 +1,5 @@
 ---
-trigger: tool :: ^Bash$ :: steam://|-applaunch|steam -shutdown|app-steam@|retroarch|dolphin|lutris|heroic|gamescope|pcsx2|ryujinx|cemu|duckstation|power_supply :: context
+trigger: tool :: ^Bash$ :: steam://|-applaunch|steam -shutdown|app-steam@|retroarch|dolphin|lutris|heroic|gamescope|waitforexitandrun|SteamAppId=|headless-start|pcsx2|ryujinx|cemu|duckstation|power_supply :: context
 trigger: prompt :: steam|dualsense|controller|ohjain|rumble|vibrat|haptic|(^|[^[:alpha:]])(game|games|peli|pelit)([^[:alpha:]]|$)
 trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])(afplay|paplay|aplay|pw-play)[[:space:]] :: block
 ---
@@ -13,6 +13,14 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   again as a login does, with whatever the login starts beside it, such as an opener of the library
   and the friends list, so the windows the user had come back. `~/.claude/machine-setups.md` names
   that opener and its unit for each machine.
+- Before each start of a game from Steam, through Steam or with Proton outside it, a session reads
+  the last `Shared lock for app <id>` line for that game in `logs/librarysharing_log.txt` of the
+  machine's Steam folder. A `changed` line whose current player is not the account that the file's
+  `Loaded cached family info for account` line names means a family member is playing that copy,
+  and the start sends them a stop notice. The session then starts nothing and asks the user first,
+  naming that: "next tiem check that im not kicking anyone out of their steam family game"
+  [2026-12-20], said after a session's off-screen start of Dead Space at 20:36 sent a family member
+  who had played it since 20:14 such a notice, "seconds left 179".
 
 # Output a person feels, sees or hears
 
