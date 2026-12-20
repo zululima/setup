@@ -420,9 +420,9 @@ apply to one repository belong in that repository's project memory.
   the same. Glue that alone does what the user asked for, or spares them a step on every use, such
   as one click in place of a reply and an approval, is the recommended option, with its drift risk
   named before it is built.
-- When Claude Code, its desktop app included, cannot do what the user wants or gets in their way,
-  such as a banner no setting hides, the session files an issue on Claude Code's GitHub repository
-  as the Issues section of the `pull-requests` skill says, or links an open one asking the same. No
+- When Claude Code cannot do what the user wants or gets in their way, the session files an issue on
+  its GitHub repository as the Issues section of the `pull-requests` skill says, or links an open
+  one asking the same. A fault in its desktop app, such as a banner no setting hides, gets none. No
   reply offers /feedback or another route that sends a session's transcript to Anthropic: work
   sessions hold customer data, which may not be used to train models.
 - A command, workflow, script, hook or skill built for a purpose the user stated does all of it

@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## models: say that a transcript holds no line for an app effort call
+## File no issues about faults in the Claude desktop app
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> do you really need to notify me when a session has been archived
+
+Reply: No, you don't need it, but I can't switch it off: the Claude app has no setting for this notification, so it will keep coming for now.
+
+**2.** (answer to: shall I submit this issue?)
+> nah lets not do that [the user's reason left out]
+
+## models: say that a transcript holds no line for an app effort call
+
+2026-12-20, commit [5387cb0](https://github.com/zululima/setup/commit/5387cb0acb630bedebfbb00cb75c29a3e288b767), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I test a Sonnet 5.5 pick in a throwaway session    to confirm it starts at xhigh?) Quoted under [69ce77e](https://github.com/zululima/setup/commit/69ce77e2f83d08d18bd683c46c8a29651fb412a0).
 
