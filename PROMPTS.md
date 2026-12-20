@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): end every turn on a box question, also after a send-back
+## docs(on-demand): note how the app builds the next-step box
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-sonnet-5-5, effort xhigh.
+
+**3.** Quoted under [85b7d3f](https://github.com/zululima/setup/commit/85b7d3f81dbdeb93464a601b868f1efb2a5ad5ec).
+
+Reply: You were right: the box was missing, and the cause was mine and the hook's, not the app's. I read "no cmd enter prompt" as "leave the box out", so I fixed the hook that should have caught it and wrote a rule for it.
+
+**4.**
+> archive. also fix cmd enter not appearing
+
+## fix(hooks): end every turn on a box question, also after a send-back
+
+2026-12-20, commit [85b7d3f](https://github.com/zululima/setup/commit/85b7d3f81dbdeb93464a601b868f1efb2a5ad5ec), model claude-sonnet-5-5, effort xhigh.
 
 **1.** Quoted under [27b102b](https://github.com/zululima/setup/commit/27b102be9389750bc51481b956fdba27e2348237).
 

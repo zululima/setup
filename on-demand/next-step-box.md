@@ -19,6 +19,18 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   showed and links the issue with its state from `gh issue view`. It changes no rule for a failure
   the closing line did not cause.
 
+- The M5 Air's app, claude-desktop 19.39161.4 as read from its `app.asar`, builds the box the same
+  way. After each turn that ends normally it runs the side question, only when a feature flag, a CLI
+  of 2.1.325 or later and some session-state checks that were not traced let it, and a new message
+  of the turn, such as a `Stop` hook's send-back, cancels the run. The model answers with one JSON
+  object whose `ask` is the question its last message ends on, one decision of at most 100
+  characters; a last message that puts no decision gets no `ask`, and the box then shows only the
+  recap. The app drops the run after 10 seconds. It logs only a request that throws, as
+  `[AnswerBox] side question failed`; a timeout, a missing `ask` or a closed gate leave no line, and
+  the outcome goes to the app's telemetry alone. A box missing under a correct last line, with no
+  such log line, is therefore named as one of those and as not told apart, never as a cause: the
+  effort setting making the answer slower than 10 seconds is a guess no test has shown.
+
 - The box is drawn from the last line of the turn's last message alone, so a reply whose last line
   is no question gets none, and that is no app fault. Every reply of every session ends on its
   box question: one that only reports a read or a finished action, one that a `Stop` hook sent
