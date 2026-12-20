@@ -71,6 +71,13 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   type in the browser names the button that saves it, and the session reads that page as it stands
   before its first navigate, reload or click away from it, saves what is still unsaved and leaves
   only once the input is saved.
+- A page that may hold the answer to what the user asked is opened and read in Chrome before the
+  reply, never offered or asked about there, also when the site shows its owner who visited, as
+  LinkedIn does with a profile. Reading is all this covers: a message, a follow or a connection
+  request goes out in the user's name and waits for their words. LinkedIn can sign Chrome out when a
+  profile's `/details/` page loads, so its main page is read first, and loading
+  `https://www.linkedin.com/feed/` gets a signed-out tab back in. The work history a main page
+  leaves out is at `/in/<name>/details/experience/`.
 - A file the user needs from a site, such as an invoice or a receipt for an expense claim, is the
   session's to fetch: it downloads the file in Chrome into the work's `~/Downloads` folder and files
   it where it goes, such as an expense app's web page, leaving the user only the sign-in and the yes

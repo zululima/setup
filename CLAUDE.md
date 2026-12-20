@@ -459,14 +459,15 @@ apply to one repository belong in that repository's project memory.
 - A search for what the user asks about, such as whether the office has some item, and the reading
   before drafting a message for the user to send, such as a Slack reply or an email, cover every
   source that could bear on it: the sources the project's memory lists for its subject, every
-  connected source, Slack's private channels and DMs included with no ask first, the deployed and
-  legacy environments, the shared memories folder that `~/.claude/shared-memories.conf` names and
-  the user's earlier prompts in `~/.claude/prompt-log`. A hit inside a thread, such as a Slack
-  thread, an email thread or an issue's comments, is read with its whole thread before the reply
-  quotes or rests on it, since a later message may settle or reverse it. The reply names each source
-  read and each one skipped, with the reason. A draft built from memory notes alone states what was
-  true when they were written. A `retry` or `r`, or another ask to redo an answer, reads its sources
-  again, other sessions and git logs too, as the user's work moves on.
+  connected source and page the user is signed in to, Slack's private channels and DMs and a profile
+  whose owner sees the visit included, with no ask first, the deployed and legacy environments, the
+  shared memories folder that `~/.claude/shared-memories.conf` names and the user's earlier prompts
+  in `~/.claude/prompt-log`. A hit inside a thread, such as a Slack thread, an email thread or an
+  issue's comments, is read with its whole thread before the reply quotes or rests on it, since a
+  later message may settle or reverse it. The reply names each source read and each one skipped,
+  with the reason. A draft built from memory notes alone states what was true when they were
+  written. A `retry` or `r`, or another ask to redo an answer, reads its sources again, other
+  sessions and git logs too, as the user's work moves on.
 - A run a session starts in the background, with Bash's `run_in_background`, a `Monitor`, a workflow
   or a subagent, gets `show_pane` with `tasks`, through ToolSearch when no list names it, in the
   message that starts it, and in each later message calling a tool and before each reply while it
