@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say individuals can apply for Anthropic's cyber verification too
+## safeguard-flag-suggest: hold a risky first prompt before it is sent
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I extend the hook so it holds risky typed prompts on your Mac before they are sent?)
+> Yes, extend the hook
+
+## Say individuals can apply for Anthropic's cyber verification too
+
+2026-12-20, commit [69adbe9](https://github.com/zululima/setup/commit/69adbe9b3a61d1be29495c346f841a250a234c6e), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [a session id] shouldnt our tool have spotted this before safety

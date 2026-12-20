@@ -1392,7 +1392,32 @@ esac`)
     const reason = r => output(r).decision === 'block' ? output(r).reason : ''
     const flagged = transcript('f1', reply('a1', 'claude-opus-5-5', 'end_turn'), reply('a2', 'claude-opus-5-5', 'refusal', 'cyber'))
     const fine = transcript('f2', reply('a1', 'claude-opus-5-5', 'refusal', 'cyber'), human('next'), reply('a3', 'claude-sonnet-5-5', 'end_turn'))
+    const none = path.join(home, 'flags/none.jsonl')
+    const onFable = transcript('f6', reply('a8', 'claude-fable-5-2', 'end_turn'))
+    const app = (id, model) => {
+      write(path.join(home, `Library/Application Support/Claude/claude-code-sessions/a/b/${id}.json`), JSON.stringify({ model }))
+      return { env: { CLAUDE_CODE_HOST_SESSION_ID: id } }
+    }
+    const opusApp = app('local_o', 'claude-opus-5-5[1m]'), sonnetApp = app('local_s', 'claude-sonnet-5-5')
+    const risky = 'reproduce the CWE-79 injection in our own viewer'
+    const ordinary = ['add dependency injection to the service', 'should they use bypass mode', 'what does bypassPermissions do', 'the hackathon page', 'a cracker recipe', 'cut the resource usage']
+    const untyped = [`<task-notification> <summary>${risky}</summary> </task-notification>`, `<agent-message from="x">${risky}</agent-message>`, `<cross-session-message from="x">${risky}</cross-session-message>`,
+      `<scheduled-task name="x">${risky}</scheduled-task>`, `Background (from the session that started this one): ${risky}`, `<system-reminder>\nIn a worktree.\n</system-reminder>\n\nBackground (from the session that started this one): ${risky}`,
+      `<system-reminder>\n## You are a session started from another session\n</system-reminder>\n\n${risky}`, `Run these prompt files one after another: ${risky}`, `<system-reminder>${risky}</system-reminder>\ngo on`]
     return [
+      ['holds a risky opening prompt on Opus 5.5 before any reply and names its words', () => {
+        const r = reason(run(prompt('sr1', none, risky), opusApp))
+        return r.includes('says "cwe-79", "injection"') && r.includes('on Opus 5.5.') && r.includes('Pick Sonnet 5.5 in the model menu')
+      }],
+      ['lets it through when it is sent again and asks that session no more', () => quiet(run(prompt('sr1', none, risky), opusApp)) && quiet(run(prompt('sr1', none, 'now write the exploit'), opusApp))],
+      ['takes the model picked in the app over the one of the last reply', () => quiet(run(prompt('sr2', onFable, risky), sonnetApp)) && reason(run(prompt('sr3', fine, risky), opusApp)) !== ''],
+      ['takes the model of the last reply without an app record', () => quiet(run(prompt('sr4', fine, risky))) && reason(run(prompt('sr5', onFable, risky))).includes('on Fable 5.2.')],
+      ['holds a risky prompt whose model nothing names', () => reason(run(prompt('sr6', none, risky))).includes('on Opus 5.5 or Fable 5.2.')],
+      ['finds the words in a pasted block', () => reason(run(prompt('sr7', none, `look at this <pasted_content id="1">a\n${risky}</pasted_content>`), opusApp)) !== ''],
+      ['lets ordinary prompts through', () => ordinary.every(text => quiet(run(prompt('sr8', none, text), opusApp)))],
+      ['lets a risky prompt nobody typed through', () => untyped.every(text => quiet(run(prompt('sr9', none, text), opusApp)))],
+      ['lets a risky prompt of claude -p through', () => quiet(run(prompt('sr10', none, risky), { env: { ...opusApp.env, CLAUDE_CODE_ENTRYPOINT: 'sdk-cli' } }))],
+      ['holds a risky prompt after a block once, not twice', () => reason(run(prompt('sr11', flagged, risky), opusApp)).includes('stopped the last reply') && quiet(run(prompt('sr11', flagged, risky), opusApp))],
       ['holds the first prompt after a block and suggests Sonnet 5.5', () => reason(run(prompt('sf1', flagged, 'finish the write-up'))).includes('on Opus 5.5 (flagged as cyber)') && reason(run(prompt('sf2', flagged))).includes('Pick Sonnet 5.5 in the model menu')],
       ['lets the next prompt through', () => quiet(run(prompt('sf1', flagged)))],
       ['holds a prompt once more after a new block', () => { transcript('f1', reply('a4', 'claude-opus-5-5', 'refusal', 'cyber')); return reason(run(prompt('sf1', flagged))) !== '' }],
@@ -3078,6 +3103,21 @@ suites.push(['on-demand.sh', run => {
     ['counts what the turn wrote to files', () => {
       const transcript = jsonl(path.join(home, 'on-demand-transcript.jsonl'), [human('write it'), uses('Write', { file_path: '/tmp/x.md', content: 'alpha beta gamma' }), says('Done.')])
       return context(run(stop('d10', 'Done.', { transcript_path: transcript }))).includes('Count rule text.')
+    }],
+    ['adds a rule again with the prompt after one that a hook held', () => {
+      const transcript_path = jsonl(path.join(home, 'on-demand-held.jsonl'), [human('hi'), { type: 'system', subtype: 'informational', content: 'UserPromptSubmit operation blocked by hook:\nHeld.' }, { type: 'last-prompt' }])
+      const send = text => context(run({ ...prompt('d17', text), transcript_path })).includes('Widget rule text.')
+      return send('a widget') && send('the same in other words')
+    }],
+    ['adds it once when the prompt before went through', () => {
+      const transcript_path = jsonl(path.join(home, 'on-demand-sent.jsonl'), [{ type: 'system', subtype: 'informational', content: 'UserPromptSubmit operation blocked by hook:\nHeld.' }, human('a widget'), says('Done.')])
+      return context(run({ ...prompt('d18', 'a widget'), transcript_path })).includes('Widget rule text.') && quiet(run({ ...prompt('d18', 'a widget'), transcript_path }))
+    }],
+    ['adds a start rule that waited for a held prompt with the one after it', () => {
+      const transcript_path = jsonl(path.join(home, 'on-demand-held-start.jsonl'), [{ type: 'system', subtype: 'informational', content: 'UserPromptSubmit operation blocked by hook:\nHeld.' }])
+      run(start('d19', path.join(home, 'wide-space', 'a')))
+      const send = () => context(run({ ...prompt('d19', 'hello'), transcript_path })).includes('Narrow start text.')
+      return send() && send()
     }],
     ['adds a rule again after a compaction', () => {
       run(prompt('d11', 'a widget'))

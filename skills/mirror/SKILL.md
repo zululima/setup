@@ -386,10 +386,12 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 - The `PostToolUse` hook `~/.claude/hooks/memory-plain-characters.sh` hands back every em dash in a
   memory file changed in the last two minutes. It backs the rule in Memory hygiene of
   `~/.claude/CLAUDE.md` on index lines.
-- The `UserPromptSubmit` hook `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first prompt
-  sent to a session whose last reply a safeguards flag stopped, with a notice that suggests Sonnet
-  5.5 for a cyber or cryptanalysis flag and a new session for another category, and lets the next
-  prompt through. It backs the rule on safeguard flags in the `models` skill.
+- The `UserPromptSubmit` hook `~/.claude/hooks/safeguard-flag-suggest.sh` holds, once a session,
+  the first typed prompt on Opus 5.5 or Fable 5.2 that holds a word from its list, such as exploit
+  or injection, with a notice that suggests Sonnet 5.5 or a rewording. It also holds the first
+  prompt sent to a session whose last reply a safeguards flag stopped, with a notice that suggests
+  Sonnet 5.5 for a cyber or cryptanalysis flag and a new session for another category. Either way
+  the next prompt goes through. It backs the rules on safeguard flags in the `models` skill.
 - The `PermissionDenied` and `PostToolBatch` hook `~/.claude/hooks/run-allowed-bare.sh` notes a
   refused Bash command that starts with an allowed prefix and goes on only with trimming, such as
   a pipe into `tail` or a `git -C <dir> status`, and once the batch ends names the bare command,

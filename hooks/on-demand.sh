@@ -24,6 +24,9 @@
 # such a file waits for the first prompt's hook, which comes before Claude
 # acts, unless it is too long to fit even alone.
 #
+# A prompt that a hook holds back, as safeguard-flag-suggest.sh does, takes the
+# files that came with it along, so those come again with the next prompt.
+#
 # A task notification comes in as a prompt but fires no prompt trigger: no one
 # typed its tags, the path of its output file or the result it relays.
 
@@ -51,7 +54,7 @@ can_wait=""
 case "$event" in
   SessionStart)
     source="$(field .source)"
-    case "$source" in compact|clear) rm -f "$state" "$state.next" ;; esac
+    case "$source" in compact|clear) rm -f "$state" "$state.next" "$state.prompt" ;; esac
     [ "$source" = compact ] || can_wait=1
     find "$state_dir" -type f -mtime +14 -exec rm -f {} + 2>/dev/null
     kinds="start"
@@ -61,6 +64,14 @@ case "$event" in
     kinds="prompt prompt-words"
     subject="$(field .prompt)"
     case "$subject" in '<task-notification>'*) kinds="" ;; esac
+    if [ -s "$state.prompt" ] && tail -n 20 "$(field .transcript_path)" 2>/dev/null | jq -Rn -e '
+      [inputs | fromjson? | select(.type == "user" or .type == "assistant" or .type == "system") | .content] | last
+      | strings | startswith("UserPromptSubmit operation blocked by hook:")' >/dev/null 2>&1; then
+      cat "$state.prompt" >> "$state.next"
+      grep -vxFf "$state.prompt" "$state" > "$state.kept" 2>/dev/null
+      mv -f "$state.kept" "$state"
+    fi
+    rm -f "$state.prompt"
     ;;
   PreToolUse)
     kinds="tool"
@@ -165,6 +176,7 @@ for name in $largest_first; do
     late="$late${late:+, }~/.claude/on-demand/$name"
   fi
   printf '%s\n' "$name" >> "$state"
+  [ "$event" = UserPromptSubmit ] && printf '%s\n' "$name" >> "$state.prompt"
 done
 [ -n "$late" ] && body="$body${body:+$'\n\n'}These apply too and did not fit here, so read each in full before going on: $late."
 
