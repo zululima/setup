@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read signed-in pages with no ask first
+## Hand over local dream findings only once recorded
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: [the morning routine's report, left out]
+
+**2.** (answer to: shall I check the 12 strongest findings of the local model, on Opus 5.5 at xhigh?)
+> Yes, Opus 5.5 at xhigh
+
+## Read signed-in pages with no ask first
+
+2026-12-20, commit [54d8b5d](https://github.com/zululima/setup/commit/54d8b5d7865e20445ffabc4e08b1eb9c97995401), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > yes dont ask stuff like that in future

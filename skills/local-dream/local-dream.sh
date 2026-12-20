@@ -572,17 +572,18 @@ cmd_findings() {
 # A finding's id is its transcript, viewpoint and quote, so one read twice
 # counts once.
 cmd_pick() {
-  local n="${1:-12}"
+  local n="${1:-12}" picked
   mkdir -p "$out"
-  touch "$out/handed.txt"
-  jq -s -c --rawfile handed "$out/handed.txt" --argjson n "$n" '
+  touch "$out/handed.txt" || die "could not write $out/handed.txt, so nothing was picked"
+  picked="$(jq -s -c --rawfile handed "$out/handed.txt" --argjson n "$n" '
     ($handed | split("\n")) as $had
     | map(. + {id: ([.transcript, .viewpoint, .quote] | join("|") | @base64)})
     | unique_by(.id) | map(select(.id as $i | $had | index($i) | not))
     | sort_by(.line) | reverse | sort_by({high: 0, medium: 1, low: 2}[.severity] // 3) | .[0:$n]' \
-    "$out/findings.jsonl" 2> /dev/null > "$out/pick.json" || echo '[]' > "$out/pick.json"
-  jq -r '.[].id' "$out/pick.json" >> "$out/handed.txt"
-  cat "$out/pick.json"
+    "$out/findings.jsonl" 2> /dev/null)" || picked='[]'
+  printf '%s\n' "$picked" | jq -r '.[].id' >> "$out/handed.txt" ||
+    die "could not write $out/handed.txt, so nothing was picked"
+  printf '%s\n' "$picked"
 }
 
 # Ranks as cmd_pick does. Lapsed findings stay in lapsed.jsonl, out of the
