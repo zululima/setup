@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## dream: read Claude's product changelog and the claude.dev blog
+
+2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-sonnet-5-5, effort xhigh.
+
+**1.**
+> [pasted: an address] btw where do you get these udpates and news to
+> your dreaming routine
+
+Reply: The dream doesn't read this email or any inbox. It fetches public pages and feeds itself. Each source gets read about once a week, 160 hours apart (`~/.claude/workflows/dream.js` line 77), in the weekly part of a run.
+
+**2.** (answer to: shall I add the two pages to dream.js?)
+> Yes, add them
+
 ## File no issues about faults in the Claude desktop app
 
-2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-20, commit [1f57e2a](https://github.com/zululima/setup/commit/1f57e2a6fc2728a3bc46a13937f4fa2c949afaed), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > do you really need to notify me when a session has been archived
