@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## slack-draft: link only what every reader can open
+## lid-sleep: bring hidden windows back in their old order
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: should I build a, so that going black hides the open windows while every app keeps running?) Quoted under [c6c9719](https://github.com/zululima/setup/commit/c6c971949da766ff86461b294f7027ab39df4c8a).
+
+## slack-draft: link only what every reader can open
+
+2026-12-20, commit [9401e8b](https://github.com/zululima/setup/commit/9401e8bb2f3679dd02f7f49766c67f63c96e319f), model claude-opus-5-5, effort xhigh.
 
 **6.**
 > [an ask about a post's content left out] also not everyone can

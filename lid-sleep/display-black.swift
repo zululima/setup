@@ -139,7 +139,7 @@ var lastUndone = Date.distantPast
 // lid-sleep.sh reads this file too, so a lid shut on a black screen does not save its level of 0.
 let levelFile = NSHomeDirectory() + "/Library/Caches/local.claude.idle-brightness"
 // One app per line, process id then bundle id: the one in front when the windows were hidden, then
-// those hidden, the backmost first. In a file, so a restart can still show them.
+// those hidden in the order to show them. In a file, so a restart can still show them.
 let hiddenFile = NSHomeDirectory() + "/Library/Caches/local.claude.idle-hidden"
 var hid = FileManager.default.fileExists(atPath: hiddenFile)
 var showBy: Date?
@@ -176,16 +176,21 @@ func line(_ app: NSRunningApplication) -> String {
   "\(app.processIdentifier) \(app.bundleIdentifier ?? "-")"
 }
 
-func visibleApps() -> [NSRunningApplication] {
+// The processes with a window on screen, front to back.
+func windowOwners() -> [pid_t] {
   let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
     as? [[String: Any]] ?? []
   var seen: Set<pid_t> = []
   return windows.compactMap { window in
     guard window[kCGWindowLayer as String] as? Int == 0,
-          let pid = window[kCGWindowOwnerPID as String] as? pid_t, seen.insert(pid).inserted,
-          let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy == .regular,
-          !app.isHidden, app.bundleIdentifier != "com.apple.finder" else { return nil }
-    return app
+          let pid = window[kCGWindowOwnerPID as String] as? pid_t, seen.insert(pid).inserted else { return nil }
+    return pid
+  }
+}
+
+func visibleApps() -> [NSRunningApplication] {
+  windowOwners().compactMap { NSRunningApplication(processIdentifier: $0) }.filter {
+    $0.activationPolicy == .regular && !$0.isHidden && $0.bundleIdentifier != "com.apple.finder"
   }
 }
 
@@ -194,26 +199,32 @@ func hideWindows() {
   let apps = visibleApps()
   guard !apps.isEmpty else { return }
   let front = NSWorkspace.shared.frontmostApplication.map(line) ?? "0 -"
-  let text = ([front] + apps.reversed().map(line)).joined(separator: "\n")
+  // macOS keeps the first app shown on top of those shown after it.
+  let text = ([front] + (apps.prefix(1) + apps.dropFirst().reversed()).map(line)).joined(separator: "\n")
   guard (try? text.write(toFile: hiddenFile, atomically: true, encoding: .utf8)) != nil else { return }
-  let gone = apps.filter { $0.hide() }
-  log("no screen shows anything, hid " + gone.compactMap(\.localizedName).joined(separator: ", "))
+  for app in apps { app.hide() }
+  log("no screen shows anything, hid " + apps.compactMap(\.localizedName).joined(separator: ", "))
 }
 
-// True once every hidden app shows again and the one that was in front is back there.
+// True once every hidden app shows again and the one that was in front is back there. An app's
+// windows come up on top whenever it gets to it, so each is waited for to keep them in order.
 func showWindows() -> Bool {
+  if screenLocked() { return false }
   let text = (try? String(contentsOfFile: hiddenFile, encoding: .utf8)) ?? ""
   let apps = text.split(separator: "\n").map { entry -> NSRunningApplication? in
     guard let pid = entry.split(separator: " ").first.flatMap({ pid_t($0) }),
           let app = NSRunningApplication(processIdentifier: pid), line(app) == entry else { return nil }
     return app
   }
-  let locked = screenLocked()
-  if showBy == nil || locked { showBy = Date().addingTimeInterval(10) }
-  let waiting = apps.dropFirst().compactMap { $0 }.filter(\.isHidden)
-  for app in waiting { app.unhide() }
-  if !waiting.isEmpty && Date() < showBy! { return false }
-  if locked { return false }
+  if showBy == nil { showBy = Date().addingTimeInterval(10) }
+  var late = false
+  for app in apps.dropFirst().compactMap({ $0 }) where app.isHidden {
+    app.unhide()
+    let by = Date().addingTimeInterval(0.15)
+    while !windowOwners().contains(app.processIdentifier) && Date() < by { usleep(5000) }
+    if Date() >= by { late = true }
+  }
+  if late && Date() < showBy! { return false }
   // Hiding the app in front gives the front to Finder; one picked since keeps it.
   let current = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
   if let front = apps.first ?? nil, current == "com.apple.finder" || current == "com.apple.loginwindow" {
@@ -243,7 +254,7 @@ func updateWindows() {
     showBy = nil
     if !hid { hideWindows() }
   } else if hid && !showWindows() {
-    pace(screenLocked() ? 1 : 0.2)
+    pace(screenLocked() ? 2 : 0.2)
   }
 }
 
@@ -347,6 +358,8 @@ case "watch" where args.count == 2:
   CGDisplayRegisterReconfigurationCallback({ _, flags, _ in
     if !flags.contains(.beginConfigurationFlag) { DispatchQueue.main.async { tick() } }
   }, nil)
+  DistributedNotificationCenter.default().addObserver(
+    forName: Notification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { _ in tick() }
   timer.schedule(deadline: .now(), repeating: interval)
   timer.setEventHandler { tick() }
   timer.resume()
