@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## background-runs: a timed wait ends at the user's answer
+
+2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+**2.** to 13., 15. to 17.
+> [asks and answers about a sync test on the user's own devices left
+> out]
+
+**14.** (answer to: where does the watch show the test event now?)
+> At 20:00
+
+Reply: [the reply gave the delay as within the 30 minute wait that the session had timed before it asked]
+
 ## games: check Steam Family's lock before starting a game
 
-2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-20, commit [4eef2ac](https://github.com/zululima/setup/commit/4eef2acd21348880787260a10d55b5495efed51e), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > [pasted: the same reply of the Windows PC session again]

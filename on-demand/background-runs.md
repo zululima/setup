@@ -23,3 +23,7 @@ trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
   transcript line holding `global setup\" completed` under `~/.claude/projects`, each path passed
   after `--`, since those folder names start with a dash. Runs of one mode differ by hours, so the
   name gives the shortest and the longest, such as `28 min to 7 h, ends 07:00 to 13:35: dream`.
+- A wait a session times before the user looks at something no tool can read, such as a device's
+  screen, ends at the user's answer, never at the end of the timed run: the delay a reply gives
+  runs from the change to the time of that answer, read from the session's transcript, and the
+  reply names both times.
