@@ -22,7 +22,7 @@ pub const FEEDS: [&str; 9] = [
 ];
 pub const RANKS: [&str; 4] = ["critical", "high", "medium", "low"];
 
-/// A name such as hoytech/strfry has a feed too: the advisories that GitHub repository publishes.
+/// A name such as owner/repo has a feed too: the advisories that GitHub repository publishes.
 pub fn has_feed(name: &str) -> bool {
     FEEDS.contains(&name) || name.contains('/')
 }
@@ -800,7 +800,7 @@ pub fn last_fixes(rt: &str, advisories: &[Advisory]) -> LastFixes {
 }
 
 /// The version at the start of a tag, such as 24 in 24-alpine. Amazon writes Aurora's as
-/// 8.0.mysql_aurora.3.12.0, and the last part names the release.
+/// 8.0.mysql_aurora.3.04.2, and the last part names the release.
 fn stated(version: &str) -> Vec<u64> {
     let version = version.rsplit("mysql_aurora.").next().unwrap_or_default();
     re!(r"^[v^~]?([0-9]+(?:\.[0-9]+){0,3})(?:[^0-9.]|$)")
@@ -961,7 +961,7 @@ mod tests {
     #[test]
     fn a_tag_that_names_a_line_may_be_affected() {
         let a = advisory(&[("8.3.0", "8.3.38"), ("8.4.0", "8.4.20")]);
-        assert_eq!(status("php", "8.3-fpm-alpine", &a), Some(Status::Maybe));
+        assert_eq!(status("php", "8.4-fpm", &a), Some(Status::Maybe));
         assert_eq!(status("php", "8", &a), Some(Status::Maybe));
         assert_eq!(status("php", "latest", &a), Some(Status::Maybe));
         assert_eq!(status("php", "8.2-fpm", &a), None);
@@ -1047,7 +1047,7 @@ mod tests {
             ("3", "3.10.6"),
         ]);
         let open = [
-            ("3.12.0", "3.14.0"),
+            ("3.13.0", "3.14.0"),
             ("8.0.mysql_aurora.3.10.5", "3.10.6"),
             ("3.04.2", "3.10.6"),
             ("8.4.7", "8.4.7.1"),
@@ -1133,10 +1133,10 @@ mod tests {
         let open = |versions: Value| {
             let all = [record("CVE-2026-1", "x", "Syncthing", versions)];
             let a = read_records("syncthing", &all).remove(0);
-            ["1.9.0", "1.30.0", "2.1.0", "2.2.0"].map(|v| status("syncthing", v, &a))
+            ["1.9.0", "1.30.0", "2.1.0", "2.3.0"].map(|v| status("syncthing", v, &a))
         };
         let (yes, unknown) = (Some(Status::Yes), Some(Status::Unknown));
-        let below = affected(json!({"version": "1.12.0", "lessThan": "2.2.0"}));
+        let below = affected(json!({"version": "1.12.0", "lessThan": "2.3.0"}));
         assert_eq!(open(json!([below])), [None, yes, yes, None]);
         let written = affected(json!({"version": "< 1.23.5"}));
         assert_eq!(open(json!([written])), [yes, None, None, None]);
@@ -1156,9 +1156,9 @@ mod tests {
         ]);
         let of = |says: &str, product: &str| record("CVE-2026-1", says, product, versions.clone());
         let servers = [
-            "Syncthing relay pool server (strelaypoolsrv) through 2.2.0 contains a hole.",
-            "strelaysrv before 2.2.0 contains a hole.",
-            "Syncthing discovery server through 2.2.0 contains a hole.",
+            "Syncthing relay pool server (strelaypoolsrv) through 2.3.0 contains a hole.",
+            "strelaysrv before 2.3.0 contains a hole.",
+            "Syncthing discovery server through 2.3.0 contains a hole.",
         ];
         let all = servers.map(|says| of(says, "syncthing"));
         assert!(read_records("syncthing", &all).is_empty());

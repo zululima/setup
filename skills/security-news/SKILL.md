@@ -8,9 +8,12 @@ description: The list of software the user maintains, which security-news checks
 `~/.claude/hooks/security-news.sh` compares the versions of everything on the user's list with
 security advisories and hands each new finding to the next prompt. The list is
 `~/.claude/security-news/watch.json`, a private file: it says what can be attacked, so it goes into
-no repository. The search for holes asks GitHub for the advisories of each repository that `runs`
-names, and the National Vulnerability Database for the records of RustDesk and Syncthing when `runs`
-names them, and sends nothing else of the list anywhere.
+no repository, and neither does a name or a version taken from it. A test, an example, a comment or
+a commit message uses made-up ones, checked against the list before the commit. A program whose feed
+the tool reads stands in its code and docs by name, and nothing published says that the user runs
+it. The search for holes asks GitHub for the advisories of each repository that `runs` names, and
+the National Vulnerability Database for the records of RustDesk and Syncthing when `runs` names
+them, and sends nothing else of the list anywhere.
 
 ## The form of the list
 

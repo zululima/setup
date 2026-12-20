@@ -954,10 +954,10 @@ give "\${url%%&numericFilters*}" "$out"`)
       ['compares Aurora with the releases Amazon says fix a hole, and takes the score from Oracle', () => {
         const page = 'https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.CVE_list.html'
         const list = (...rows) => feed(page, `<ul><li><a>Home</a></li>${rows.map(([id, ...v]) => `<li class="listitem"><p><a>${id}</a>: ${v.map(f => `<a>${f}</a>`).join(', ')}</p></li>`).join('')}</ul>`)
-        keep(entry({ runs: { 'aurora-mysql': '8.0.mysql_aurora.3.12.0' } }))
-        list(['CVE-2026-1', '3.12.0'], ['CVE-2026-2', '3.13.0', '3.10.5'])
+        keep(entry({ runs: { 'aurora-mysql': '8.0.mysql_aurora.3.11.0' } }))
+        list(['CVE-2026-1', '3.11.0'], ['CVE-2026-2', '3.13.0', '3.10.5'])
         shows()
-        list(['CVE-2026-1', '3.12.0'], ['CVE-2026-2', '3.13.0', '3.10.5'], ['CVE-2026-14', '8.4.12', '3.14.0'], ['CVE-2026-3', '8.4.12'])
+        list(['CVE-2026-1', '3.11.0'], ['CVE-2026-2', '3.13.0', '3.10.5'], ['CVE-2026-14', '8.4.12', '3.14.0'], ['CVE-2026-3', '8.4.12'])
         const c = shows()
         return c.includes('- aurora-mysql, medium, fixed in 3.14.0: CVE-2026-14 Server: DDL, score 5.0, fixed in Aurora 8.4.12, 3.14.0') && !c.includes('CVE-2026-3') && !c.includes('CVE-2026-1 ')
           && call().out.includes('aurora-mysql, 2 holes')
@@ -968,21 +968,21 @@ give "\${url%%&numericFilters*}" "$out"`)
           + `<description>&lt;p&gt;&lt;strong&gt;Description&lt;/strong&gt;: A hole in serve&lt;/p&gt;&lt;h3&gt;What happened?&lt;/h3&gt;&lt;p&gt;${says}&lt;/p&gt;</description></item>`
         feed(repo, '[]')
         feed('https://tailscale.com/security-bulletins/index.xml', `<rss>${bulletin('TS-2026-001', 'It is fixed in Tailscale version 1.80.0 or newer.')}${bulletin('TS-2026-002', 'Upgrade to version 1.90.2 or later.')}</rss>`)
-        keep(entry({ runs: { 'Someone/relay': '1.1.3', tailscale: '1.84.0' } }))
-        const c = shows(), none = call().out.includes('someone/relay 1.1.3 as you stated: its repository has published no advisory so far')
-        feed(repo, JSON.stringify([php('relay', 3600, [['', '1.1.4']])]))
+        keep(entry({ runs: { 'Someone/relay': '2.4.0', tailscale: '1.84.0' } }))
+        const c = shows(), none = call().out.includes('someone/relay 2.4.0 as you stated: its repository has published no advisory so far')
+        feed(repo, JSON.stringify([php('relay', 3600, [['', '2.4.1']])]))
         return none && c.includes('- tailscale advisory: TS-2026-002 A hole in serve, fixed in 1.90.2 https://tailscale.com/security-bulletins/#ts-2026-002') && !c.includes('TS-2026-001')
-          && shows().includes('- someone/relay advisory, high: relay hole relay, patched in 1.1.4')
+          && shows().includes('- someone/relay advisory, high: relay hole relay, patched in 2.4.1')
       }],
       ['reads the CVE records of RustDesk, and names one that leaves the fix and the version open', () => {
         const cve = (id, age, product, ...versions) => ({ cve: { id, vulnStatus: 'Deferred', published: iso(age).replace('Z', '.123'), descriptions: [{ lang: 'en', value: `${product} has a hole. More.` }],
           affected: [{ affectedData: [{ product, versions: versions.map(v => ({ status: 'affected', ...v })) }] }], metrics: { cvssMetricV31: [{ cvssData: { baseScore: 8.2 } }] } } })
         feed('https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=rustdesk&resultsPerPage=2000', JSON.stringify({ vulnerabilities: [
-          cve('CVE-2026-21', 3600, 'RustDesk', { version: '1.4.0', lessThan: '1.5.6' }), cve('CVE-2026-22', 3600, 'RustDesk', { version: '0', lessThan: '1.5.0' }),
+          cve('CVE-2026-21', 3600, 'RustDesk', { version: '1.4.0', lessThan: '1.5.3' }), cve('CVE-2026-22', 3600, 'RustDesk', { version: '0', lessThan: '1.5.0' }),
           cve('CVE-2026-23', 3600, 'RustDesk Server Pro', { version: '0', lessThan: '9.0.0' }), cve('CVE-2026-24', 30 * DAY, 'RustDesk Client', { version: '0', lessThanOrEqual: '1.4.8' })] }))
-        keep(entry({ runs: { rustdesk: '1.5.5' } }))
+        keep(entry({ runs: { rustdesk: '1.5.2' } }))
         const c = shows(), overview = call().out
-        return c.includes('- rustdesk advisory, high: CVE-2026-21 RustDesk has a hole, fixed in 1.5.6 https://www.cve.org/CVERecord?id=CVE-2026-21') && !/CVE-2026-2[234]/.test(c)
+        return c.includes('- rustdesk advisory, high: CVE-2026-21 RustDesk has a hole, fixed in 1.5.3 https://www.cve.org/CVERecord?id=CVE-2026-21') && !/CVE-2026-2[234]/.test(c)
           && overview.includes('records of holes name neither a fixed version nor this one, which may be open to them: CVE-2026-24')
       }],
       ['keeps the last answer of a feed it cannot read, and names the feed', () => {

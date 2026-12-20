@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## End a turn that on-demand rules send back on its question
+## security-news: use made-up versions in tests and examples
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**9.**
+> isnt it insecure for people let know what software i maintain?
+
+## End a turn that on-demand rules send back on its question
+
+2026-12-20, commit [6f53eeb](https://github.com/zululima/setup/commit/6f53eebe75ab5d6f9feb6838c39572fc0b82a02e), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > [a go to start another session left out] also you missed the cmd
