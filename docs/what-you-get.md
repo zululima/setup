@@ -456,8 +456,13 @@
   runs on. The next touch brings the screen back within about a quarter of a second. It stays lit
   while an app such as a video or a call holds the display awake, apart from the `caffeinate` of
   `work-awake.sh` and Chrome's capture of a tab. It adds no lock and no sleep of its own: the
-  display sleeps and locks when it would have anyway. It logs to `~/Library/Logs/lid-sleep.log`. Mac
-  only, with no installer yet.
+  display sleeps and locks when it would have anyway. While no screen shows anything, so with that
+  screen black and no other one lit, or with the lid shut and no lit screen outside the file, it
+  hides every app with an open window, Finder apart, since macOS otherwise goes on drawing them for
+  nobody. It quits nothing, and the apps run on, though a page in a hidden browser counts as a
+  background tab. The next touch or an opened lid shows the same apps again, with the same one in
+  front, and behind a lock screen they come back by the unlock. Apps the user had hidden stay
+  hidden. It logs to `~/Library/Logs/lid-sleep.log`. Mac only, with no installer yet.
 - [`overload`](../overload/install.sh): a menu bar app for the Mac. One item shows the battery: the
   percentage over a bar as full as it, yellow at 20% and red at 10%. The other stays hidden until
   something needs a look, then shows one symbol for the first that applies: the CPU, memory

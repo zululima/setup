@@ -2,13 +2,15 @@
 // and keeps them awake, so they show nothing and the Mac does not lock. With the lid open it
 // blacks the built-in display once nobody has touched the Mac for the minutes the file's idle line
 // gives, its backlight down too, until the next touch: apps run on, and the display sleeps and
-// locks when it would have anyway. The LaunchAgent local.claude.display-black runs it with the
-// black-screens file beside this source.
+// locks when it would have anyway. While no screen shows anything, so too with the lid shut, it
+// hides the open windows, which macOS would go on drawing. The LaunchAgent
+// local.claude.display-black runs it with the black-screens file beside this source.
 // Build: swiftc -O -o ~/bin/display-black ~/.claude/lid-sleep/display-black.swift
 //   display-black               lists the online displays as vendor:model and name
 //   display-black watch <file>  keeps the displays <file> lists black while the lid is shut, and
 //                               the built-in one while idle
 // macOS puts a display's colours back when the process that set them exits.
+import AppKit
 import CoreGraphics
 import Foundation
 import IOKit
@@ -136,6 +138,13 @@ var wasAway = false
 var lastUndone = Date.distantPast
 // lid-sleep.sh reads this file too, so a lid shut on a black screen does not save its level of 0.
 let levelFile = NSHomeDirectory() + "/Library/Caches/local.claude.idle-brightness"
+// One app per line, process id then bundle id: the one in front when the windows were hidden, then
+// those hidden, the backmost first. In a file, so a restart can still show them.
+let hiddenFile = NSHomeDirectory() + "/Library/Caches/local.claude.idle-hidden"
+var hid = FileManager.default.fileExists(atPath: hiddenFile)
+var showBy: Date?
+var shutSince: Date?
+var stopBy: Date?
 
 func pace(_ seconds: Double) {
   guard seconds != interval else { return }
@@ -161,6 +170,81 @@ func dim(_ display: CGDirectDisplayID) {
     try? String(level).write(toFile: levelFile, atomically: true, encoding: .utf8)
   }
   if level > 0, FileManager.default.fileExists(atPath: levelFile) { setBrightness(display, 0) }
+}
+
+func line(_ app: NSRunningApplication) -> String {
+  "\(app.processIdentifier) \(app.bundleIdentifier ?? "-")"
+}
+
+func visibleApps() -> [NSRunningApplication] {
+  let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+    as? [[String: Any]] ?? []
+  var seen: Set<pid_t> = []
+  return windows.compactMap { window in
+    guard window[kCGWindowLayer as String] as? Int == 0,
+          let pid = window[kCGWindowOwnerPID as String] as? pid_t, seen.insert(pid).inserted,
+          let app = NSRunningApplication(processIdentifier: pid), app.activationPolicy == .regular,
+          !app.isHidden, app.bundleIdentifier != "com.apple.finder" else { return nil }
+    return app
+  }
+}
+
+func hideWindows() {
+  hid = true
+  let apps = visibleApps()
+  guard !apps.isEmpty else { return }
+  let front = NSWorkspace.shared.frontmostApplication.map(line) ?? "0 -"
+  let text = ([front] + apps.reversed().map(line)).joined(separator: "\n")
+  guard (try? text.write(toFile: hiddenFile, atomically: true, encoding: .utf8)) != nil else { return }
+  let gone = apps.filter { $0.hide() }
+  log("no screen shows anything, hid " + gone.compactMap(\.localizedName).joined(separator: ", "))
+}
+
+// True once every hidden app shows again and the one that was in front is back there.
+func showWindows() -> Bool {
+  let text = (try? String(contentsOfFile: hiddenFile, encoding: .utf8)) ?? ""
+  let apps = text.split(separator: "\n").map { entry -> NSRunningApplication? in
+    guard let pid = entry.split(separator: " ").first.flatMap({ pid_t($0) }),
+          let app = NSRunningApplication(processIdentifier: pid), line(app) == entry else { return nil }
+    return app
+  }
+  let locked = screenLocked()
+  if showBy == nil || locked { showBy = Date().addingTimeInterval(10) }
+  let waiting = apps.dropFirst().compactMap { $0 }.filter(\.isHidden)
+  for app in waiting { app.unhide() }
+  if !waiting.isEmpty && Date() < showBy! { return false }
+  if locked { return false }
+  // Hiding the app in front gives the front to Finder; one picked since keeps it.
+  let current = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+  if let front = apps.first ?? nil, current == "com.apple.finder" || current == "com.apple.loginwindow" {
+    front.activate()
+  }
+  try? FileManager.default.removeItem(atPath: hiddenFile)
+  showBy = nil
+  hid = false
+  if !text.isEmpty { log("showed the hidden windows again") }
+  return true
+}
+
+// Windows on another screen that is lit stay, since somebody may be looking at it. With the lid
+// shut a touch, such as one from a remote desktop, shows them until the idle minutes have passed.
+func updateWindows() {
+  let shut = lidShut()
+  if !shut { shutSince = nil } else if shutSince == nil { shutSince = Date() }
+  let lit = online().contains {
+    CGDisplayIsBuiltin($0) == 0 && CGDisplayIsAsleep($0) == 0 && blacked[key($0)] == nil
+  }
+  let untouched = untouchedSeconds()
+  let unused = shutSince.map { since in
+    untouched > Date().timeIntervalSince(since) - 2
+      || idleMinutes(listFile).map { untouched >= $0 * 60 } ?? false
+  } ?? (blackFor == "idle")
+  if unused && !lit {
+    showBy = nil
+    if !hid { hideWindows() }
+  } else if hid && !showWindows() {
+    pace(screenLocked() ? 1 : 0.2)
+  }
 }
 
 func restore(_ why: String) {
@@ -226,6 +310,15 @@ func update() {
   }
 }
 
+func tick() {
+  if let by = stopBy {
+    if hid && !showWindows() && Date() < by { return pace(0.1) }
+    exit(0)
+  }
+  update()
+  updateWindows()
+}
+
 switch args.first {
 case nil:
   for display in online() {
@@ -236,7 +329,12 @@ case "watch" where args.count == 2:
   for number in [SIGTERM, SIGINT] {
     signal(number, SIG_IGN)
     let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
-    source.setEventHandler { restore("stopped"); restoreBrightness(); exit(0) }
+    source.setEventHandler {
+      restore("stopped")
+      restoreBrightness()
+      stopBy = Date().addingTimeInterval(2)
+      tick()
+    }
     source.resume()
     sources.append(source)
   }
@@ -244,13 +342,13 @@ case "watch" where args.count == 2:
   IONotificationPortSetDispatchQueue(port, .main)
   var notifier: io_object_t = 0
   IOServiceAddInterestNotification(port, rootDomain, "IOGeneralInterest", { _, _, _, _ in
-    update()
+    tick()
   }, nil, &notifier)
   CGDisplayRegisterReconfigurationCallback({ _, flags, _ in
-    if !flags.contains(.beginConfigurationFlag) { DispatchQueue.main.async { update() } }
+    if !flags.contains(.beginConfigurationFlag) { DispatchQueue.main.async { tick() } }
   }, nil)
   timer.schedule(deadline: .now(), repeating: interval)
-  timer.setEventHandler { update() }
+  timer.setEventHandler { tick() }
   timer.resume()
   CFRunLoopRun()
 default:

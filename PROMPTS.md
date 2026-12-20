@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Load a rule on dated help articles at web lookups
+## lid-sleep: hide the open windows while no screen shows them
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> could going black also make the os offload any necesssary things to
+> bg like lid down does
+
+Reply: Yes. A black screen could do it without closing anything, and it would save a lot. I haven't built it yet, because "like lid down" could mean two different things.
+
+**3.** (answer to: should I build a, so that going black hides the open windows while every app keeps running?)
+> yes hide the windows but keep everything running. could we do the
+> same for lid down
+
+## Load a rule on dated help articles at web lookups
+
+2026-12-20, commit [7a9ca88](https://github.com/zululima/setup/commit/7a9ca8868cba225ec20fa3b7bfd9e099c92473eb), model claude-opus-5-5, effort xhigh.
 
 **1.** [an ask about moving apps to a new phone left out]
 
@@ -14325,6 +14339,7 @@ Stop, add it to dotclaude?)
 - mds: Markdown files
 - mon: Monday
 - ofc: of course
+- os: operating system
 - osm: OpenStreetMap
 - Oy: osakeyhtiö, the Finnish limited company form
 - p13: step 13 of the dream review
