@@ -199,6 +199,7 @@
   [`remote-branches.md`](../on-demand/remote-branches.md),
   [`removals.md`](../on-demand/removals.md), [`restarts.md`](../on-demand/restarts.md),
   [`simulators.md`](../on-demand/simulators.md),
+  [`sleep-settings.md`](../on-demand/sleep-settings.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
   [`training-sets.md`](../on-demand/training-sets.md), [`uninstalls.md`](../on-demand/uninstalls.md)
   and [`video.md`](../on-demand/video.md). A rule that needs a fact about you, such as your work

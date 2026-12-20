@@ -127,14 +127,6 @@
   a word in an answer that fits none of the options asked is first grepped in the background
   files and looked up on the service named beside it, such as GitHub's organisations, as a name
   of the user's own, before it is read as a plain word.
-- Proton VPN is usually off on the M5 Air and the CachyOS desktop: "i dont use vpn usually anymore
-  on desktop nor laptop only when needed specifically to hide ip" [2026-11-07]. Claude's reading: a
-  step names the VPN only when the check in the `vpn-check` skill shows it connected.
-- Sleep stays disabled on the M5 Air: "no no i wont put sleep back on i need disable sleep for
-  claude to wrok constantely. fix this somehow else" [2026-11-20], said after a gm reply proposed
-  `sudo pmset -a disablesleep 0` against an overnight battery drain. Claude's reading: a fix for
-  battery drain, heat or anything else keeps SleepDisabled 1 and works around it, as the lid-shut
-  display sleep agent in `~/.claude/about-me/profile.md` does.
 - Personal accounts stay out of work: "but its my personal account. surely i shouldnt use that for
   work purposes" [2026-11-17], said after a reply recommended accepting the employer's Apple
   Developer team invite with the user's personal Apple Account. Claude's reading: for work access a

@@ -315,6 +315,7 @@ mirrored=(
   on-demand/restarts.md
   on-demand/schedule.md
   on-demand/simulators.md
+  on-demand/sleep-settings.md
   on-demand/terminal-tabs.md
   on-demand/training-sets.md
   on-demand/uninstalls.md

@@ -20,3 +20,6 @@ description: What to do when a request fails in a way a VPN could cause: a timeo
   through, with going on through the VPN as the other option. The user switches the VPN; a session
   never turns it off or on, since it is a security setting. Once the retried request has its answer,
   the next reply opens by saying the VPN can go back on.
+- Proton VPN is usually off on the M5 Air and the CachyOS desktop: "i dont use vpn usually anymore
+  on desktop nor laptop only when needed specifically to hide ip" [2026-11-07]. Claude's reading: a
+  step names the VPN only when the check in the `vpn-check` skill shows it connected.

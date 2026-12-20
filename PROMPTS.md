@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## games: read a library version where the game runs
+## Rule that a cause test measures the effect the user saw
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [pasted: a reply of a Claude Code session on the user's Windows PC,
+> with a prompt to apply and push its changes: a rule for
+> rules/causes.md, a background note and a fix with docs in the
+> dead-space repository]
+
+## games: read a library version where the game runs
+
+2026-12-20, commit [e3b50be](https://github.com/zululima/setup/commit/e3b50be663b76f48749862298244605ac38134c0), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask about a game's cloud saves left out]

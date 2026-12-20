@@ -21,3 +21,11 @@
   the session runs that test or looks before the reply. A test that needs the user, or that can cost
   them something, such as a sign-out, is asked for in the next-step box with what it settles, and
   until it runs the reply calls the claim untested.
+- A test that rules a cause in or out measures the effect the user reported, such as whether a
+  controller moves the game, never only one route to it, such as one API's counters, since the
+  effect can arrive by another route. When only the user can see the effect, the user watches that
+  run, asked for first as `~/.claude/on-demand/games.md` says for such tests, and a setting the run
+  changed stays until the user has said what they saw. Claude's own correction, 2026-12-19: a
+  session ran Dead Space with a mod's DirectInput patch off while it had told the user to leave the
+  PC alone, ruled the patch out from XInput counters alone and put it back on; the user said "It
+  worked on the second run. You broke it on the last run".
