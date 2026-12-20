@@ -157,13 +157,27 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   session on Opus 5.5 or Fable 5.2 stops and suggests moving to Sonnet 5.5: the next-step box asks
   whether it switches, with the yes first and a second button that goes on here on the current
   model. On the yes the session calls the usage mod's `switch_model` tool,
-  `mcp__usage__switch_model`, with the model `claude-sonnet-5-5` and no session, which switches it
-  once that turn ends, and ends the turn there with a next-step box that asks whether to go on with
-  the step on Sonnet 5.5, Go on first. The `PreToolUse` hook
+  `mcp__usage__switch_model`, with the model `claude-sonnet-5-5`, the effort `xhigh` and no session,
+  which switches it once that turn ends, and ends the turn there with a next-step box that asks
+  whether to go on with the step on Sonnet 5.5, Go on first. The `PreToolUse` hook
   `~/.claude/hooks/safeguard-step-ask.sh` puts such a Bash, Read or Grep call to the user first,
   with that suggestion, when it reads a private key or certificate, the keychain's secrets, a
   licence, serial or DRM check, or a firmware or disk image. A deny is the yes to the move, and an
   allow runs the call here and asks no more about that kind in the session.
+- Every move to Sonnet 5.5 around a flag lands at xhigh, its strongest effort short of max: 61.5 on
+  Terminal-Bench 4.0 against 28.8 at medium, which is its default in the model catalog, and 52.1
+  on FrontierCode 1.1 against 36.5, so the work and the session's next choices, such as which model
+  the task goes to after it, keep the judgement they had on Opus 5.5 at xhigh. `modelSettings` in
+  `~/.claude/settings.json` saves xhigh for `claude-sonnet-5-5`, so a pick of Sonnet 5.5 in the
+  model menu starts there too.
+- Claude Code also moves a flagged session to another model by itself, such as Opus 4.8 after a
+  `cyber` flag on Opus 5.5, and keeps the session's effort: its transcript then holds a system
+  entry whose `subtype` is `model_refusal_fallback`, with `originalModel` and `fallbackModel`.
+  After such a move the desktop app refuses the session's own `set_session_model`, which the usage mod's
+  switch goes through, and asks for the model menu instead, while `set_session_effort` still goes
+  through. So such a session never calls `switch_model` with a model, which would leave it on the
+  fallback model with the new effort alone: a move to Sonnet 5.5 there is the user's pick in the
+  model menu, and the reply asks for that pick rather than reporting a switch.
 - The `UserPromptSubmit` hook `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first typed
   prompt of a session on Opus 5.5 or Fable 5.2 that names a vulnerability, an exploit, an
   injection, brute force or the like, before the model reads it, with a notice that suggests Sonnet
@@ -180,8 +194,9 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   route, a new session whose first prompt says what the work is for. When the user shows another
   session such a block, by a screenshot of the card or in
   words, that session offers in its next-step box to move
-  the stopped one to Sonnet 5.5, and on yes calls `set_session_model` on it and sends it, with
-  `send_message`, the task to go on from what it found. The stopped session's transcript holds the
+  the stopped one to Sonnet 5.5, and on yes calls `set_session_model` on it with
+  `claude-sonnet-5-5` and `set_session_effort` with `xhigh`, and sends it, with `send_message`, the
+  task to go on from what it found. The stopped session's transcript holds the
   block as an assistant message whose `stop_reason` is `refusal`.
 - The card's "Apply for verification" opens Anthropic's Cyber Verification Program, which is for
   security work. Its Defense Access tier takes individuals on Pro, Max and Ultra too, such as

@@ -112,6 +112,7 @@
       "autoCompactWindow": "auto"
     },
     "claude-sonnet-5-5": {
+      "effortLevel": "xhigh",
       "autoCompactWindow": "auto"
     },
     "claude-fable-5-2": {

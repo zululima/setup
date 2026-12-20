@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## lid-sleep: bring hidden windows back in their old order
+## Move flagged sessions to Sonnet 5.5 at xhigh, not medium
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> security mode evasion now puts it to opus 4.8 medium but i think it
+> should be xhigh right? the evasion tool should probably just start
+> with xhigh then it can decide models etc better
+
+## lid-sleep: bring hidden windows back in their old order
+
+2026-12-20, commit [17ab70c](https://github.com/zululima/setup/commit/17ab70c037b0d8b86cd4338c4bf72dee6022e159), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: should I build a, so that going black hides the open windows while every app keeps running?) Quoted under [c6c9719](https://github.com/zululima/setup/commit/c6c971949da766ff86461b294f7027ab39df4c8a).
 
