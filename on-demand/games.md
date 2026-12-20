@@ -63,3 +63,12 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   `dbus-run-session` with a headless `kwin_wayland --virtual --socket=<name>`, whose screen
   Spectacle captures when run with that `WAYLAND_DISPLAY`. A test that needs the game itself is
   asked about first.
+
+# The library versions a game runs on
+
+- A library version that rules a cause in or out, such as glibc's, is the one inside the place the
+  program runs, never the host's alone: Steam from Flathub, whose paths start with
+  `~/.var/app/com.valvesoftware.Steam`, runs its games on the glibc of its Flatpak runtime, which
+  `flatpak run --command=ldd com.valvesoftware.Steam --version` prints. So before a reply asks a
+  person for a version or rules a cause out by one, it asks or reads how the program was installed,
+  such as from a path in their log, and asks for the version from inside that install.

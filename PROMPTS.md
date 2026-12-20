@@ -6,9 +6,35 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: drop the calendar emoji from the weekly limit
+## games: read a library version where the game runs
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask about a game's cloud saves left out]
+
+**2.**
+> [a follow-up about the same saves left out]
+
+**3.**
+> [an ask about a friend's co-op hang and hosting left out]
+
+**4.**
+> [the friend's glibc version left out]
+
+**5.**
+> [an answer about the friend's copy of the game left out]
+
+**6.**
+> [a note that the friend's Steam would not start from a terminal
+> left out]
+
+**7.**
+> [pasted: a log line from the friend's Steam]
+
+## usage mod: drop the calendar emoji from the weekly limit
+
+2026-12-20, commit [1dcab7e](https://github.com/zululima/setup/commit/1dcab7e7106f7ca5a61403079d1eaf2491c95dea), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > no need to show the calendar emoji
