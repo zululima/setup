@@ -19,6 +19,16 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   showed and links the issue with its state from `gh issue view`. It changes no rule for a failure
   the closing line did not cause.
 
+- The box is drawn from the last line of the turn's last message alone, so a reply whose last line
+  is no question gets none, and that is no app fault. Every reply of every session ends on its
+  box question: one that only reports a read or a finished action, one that a `Stop` hook sent
+  back and one for which the app's own instructions say a turn with nothing pending ends without a
+  question included. When nothing else is left, the question asks whether to archive the session.
+  A message from the user that says the box or its Cmd+Enter button was missing, in any words, such
+  as "no cmd enter", reports that it was missing and is never a request to leave it out: the
+  session reads the reply before it, and when that reply's last line is no question, says so and
+  writes the closing message again with one.
+
 - A session read over Remote Control shows the box in another computer's desktop app only when the
   app on the host built one, and the phone apps never show it, as the comments of the open issue
   [https://github.com/anthropics/claude-code/issues/106279](https://github.com/anthropics/claude-code/issues/106279)

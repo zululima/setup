@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: read Claude's product changelog and the claude.dev blog
+## fix(hooks): end every turn on a box question, also after a send-back
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-sonnet-5-5, effort xhigh.
+
+**1.** Quoted under [27b102b](https://github.com/zululima/setup/commit/27b102be9389750bc51481b956fdba27e2348237).
+
+Reply: [a reply about a downstream project left out].
+
+**2.**
+> [an ask about a downstream project left out] also no cmd enter prompt
+
+Reply: [a reply about a downstream project left out]. Claude took the second half as a request to end without a box question, and its next reply had none.
+
+**3.**
+> no i need that for every session. i mean that there was no cdm enter
+> so its a bug
+
+## dream: read Claude's product changelog and the claude.dev blog
+
+2026-12-20, commit [cfde56b](https://github.com/zululima/setup/commit/cfde56b6290cd451c8edf9e6a12f9fa6e7415345), model claude-sonnet-5-5, effort xhigh.
 
 **1.**
 > [pasted: an address] btw where do you get these udpates and news to

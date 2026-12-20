@@ -10,7 +10,9 @@
 # box call, as in a session without the wrap_up tool, counts as asking nothing
 # when the last line of its closing message is no question, and goes back too
 # when that line is a bare archive question, which the app's box turns into its
-# own archive action in place of a reply. The box call is
+# own archive action in place of a reply. A turn that another Stop hook already
+# sent back is checked too, since its last message is the one the box is drawn
+# from, and passes once this hook's own feedback stands in the turn. The box call is
 # read from the transcript, whose format Claude Code does not document, so a
 # change there makes this hook quietly pass.
 
@@ -20,7 +22,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
 read -r event active tasks < <(printf '%s' "$input" | jq -r \
   '"\(.hook_event_name // "") \(.stop_hook_active // false) \(.background_tasks // [] | length)"' 2>/dev/null)
-[ "${event:-}" = Stop ] && [ "${active:-}" = false ] && [ "${tasks:-}" = 0 ] || exit 0
+[ "${event:-}" = Stop ] && [ "${tasks:-}" = 0 ] || exit 0
 
 # A session started from another one first replies only ready, as the starting
 # session asks, and its task comes in the next message, so that reply passes.
@@ -78,6 +80,20 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
     else empty end
 ' "$transcript" 2>/dev/null)"
 [ -n "$kind" ] || exit 0
+
+# One send-back per turn: a turn that another Stop hook sent back runs this hook
+# again with stop_hook_active set, and goes back only while none of this hook's
+# own feedback lines stands after the prompt that opened the turn.
+if [ "${active:-}" = true ]; then
+  jq -Rn -e '
+    [inputs | fromjson? // empty] as $lines
+    | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
+       | last) as $turn
+    | [$lines[$turn:][] | select(.type == "user") | .message.content | strings
+       | select(test("closing message ends with no question|next-step box asked nothing|asks to archive the session in the words"))]
+    | length > 0
+  ' "$transcript" >/dev/null 2>&1 && exit 0
+fi
 
 # A spawner archives itself once its start_session call returned, as the models
 # skill says, so only a session that made that call itself is told to. A

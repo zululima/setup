@@ -1333,6 +1333,7 @@ esac`)
     const t = path.join(home, 'archive.jsonl')
     const repo = path.join(home, 'archive-repo')
     const box = input => uses('mcp__ccd_turn__wrap_up', { recap: 'r', ...input })
+    const hookSaid = text => ({ type: 'user', origin: null, message: { content: `Stop hook feedback:\n${text}` } })
     const stop = (last, extra = {}) => ({ hook_event_name: 'Stop', transcript_path: t, cwd: home, stop_hook_active: false, background_tasks: [], last_assistant_message: last, ...extra })
     return [
       ['sends back a turn whose box asked nothing', () => { jsonl(t, [human('fix it'), box({}), says('Fixed.')]); return refused(run(stop('Fixed.'))) }],
@@ -1344,7 +1345,9 @@ esac`)
       ['sends back a turn that called no box and ends on no question', () => { jsonl(t, [human('what is x'), says('x is y.')]); return refused(run(stop('x is y.'))) }],
       ['reads only the box of the current turn', () => { jsonl(t, [human('fix it'), box({ ask: 'Commit it?', actions: [{ label: 'Yes' }] }), human('and why'), says('Because.')]); return refused(run(stop('Because.'))) }],
       ['lets a turn through with background work in flight', () => { jsonl(t, [human('fix it'), box({})]); return quiet(run(stop('Fixed.', { background_tasks: [{ id: 'b1' }] }))) }],
-      ['lets the second stop of a turn through', () => { jsonl(t, [human('fix it'), box({})]); return quiet(run(stop('Fixed.', { stop_hook_active: true }))) }],
+      ['sends back the second stop of a turn that another hook sent back', () => { jsonl(t, [human('fix it'), box({}), hookSaid('[command hook 3]: This reply says something could not be opened.')]); return refused(run(stop('Fixed.', { stop_hook_active: true }))) }],
+      ['sends back the second stop of a turn that called no box and ends on no question', () => { jsonl(t, [human('what is x'), says('x is y.'), hookSaid('[command hook 3]: This reply says something could not be opened.'), says('x is y.')]); return refused(run(stop('x is y.', { stop_hook_active: true }))) }],
+      ['lets the second stop of a turn through once this hook sent it back', () => { jsonl(t, [human('fix it'), box({}), hookSaid('[command hook 7]: The closing message ends with no question and no background work is in flight.')]); return quiet(run(stop('Fixed.', { stop_hook_active: true }))) }],
       ['lets a turn through on another branch that the session worked on', () => {
         sh(`git init -q ${q(repo)} && git -C ${q(repo)} commit -q --allow-empty -m one && git -C ${q(repo)} update-ref refs/remotes/origin/main HEAD && git -C ${q(repo)} symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main && git -C ${q(repo)} switch -q -c feature`)
         jsonl(t, [human('fix it'), uses('Edit', { file_path: path.join(repo, 'a.txt'), old_string: 'a', new_string: 'b' }), box({})])
