@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: read a body's timing guidance before weighing dates
+## recall: search the index read-only where it cannot be written
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [a question about a named person left out]
+
+**2.**
+> nope. not [a similar name], [the name as first written]
+
+## on-demand: read a body's timing guidance before weighing dates
+
+2026-12-20, commit [b640e0a](https://github.com/zululima/setup/commit/b640e0a08e13f3132be8484b0da744e86caf01aa), model claude-opus-5-5, effort xhigh.
 
 **4.**
 > [a question about holding and signing a committee meeting remotely

@@ -35,6 +35,10 @@ description: One local search over what earlier Claude Code sessions said, typed
   those match by keywords until `recall.py index`, run in the background, embeds them all. A search
   starts `ollama serve` when it is not running and stops it when done. Without Ollama or the model
   a search runs on keywords alone and says so.
+- Where the index cannot be written, as in the Bash tool's sandbox, a search reads it as it stands,
+  without adding or embedding anything, and names the time of the newest text it holds.
+- A search that ended in an error, or whose errors went to `/dev/null`, found nothing out: a reply
+  says that no session, note or message names something only after a search that ran clean.
 - `recall.py status` shows what the index holds. Deleting the index file rebuilds it from scratch
   at the next run.
 - The hook `~/.claude/hooks/ask-recall.sh` runs this search on a question that asks the user a

@@ -14,7 +14,8 @@ model in a local Ollama) and by regex.
 A search first adds what changed since the last run, then embeds new text for
 up to RECALL_BUDGET seconds (default 30), newest first. RECALL_MODEL names the
 embedding model (default qwen3-embedding:0.6b); without Ollama or the model a
-search runs on keywords alone. Meaning hits under RECALL_MIN_SIMILARITY (cosine,
+search runs on keywords alone. Where the index cannot be written, as in a
+sandbox, a search reads it as it stands and says so. Meaning hits under RECALL_MIN_SIMILARITY (cosine,
 default 0.45) are dropped, and RECALL_DEBUG=1 prints each hit's scores. The
 index lives in ~/.claude/state/recall and
 never leaves this machine. sources.txt beside this script may list more files,
@@ -37,6 +38,7 @@ import struct
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
@@ -44,6 +46,7 @@ HOME = os.path.expanduser("~")
 CLAUDE = os.path.join(HOME, ".claude")
 STATE = os.path.join(CLAUDE, "state", "recall")
 DB_PATH = os.path.join(STATE, "index.db")
+READ_ONLY = os.path.exists(DB_PATH) and not os.access(DB_PATH, os.W_OK)
 HERE = os.path.dirname(os.path.realpath(__file__))
 MODEL = os.environ.get("RECALL_MODEL", "qwen3-embedding:0.6b")
 BUDGET = float(os.environ.get("RECALL_BUDGET", "30"))
@@ -128,6 +131,8 @@ def message_text(o):
 
 
 def connect():
+    if READ_ONLY:
+        return sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(DB_PATH), uri=True, timeout=30)
     os.makedirs(STATE, exist_ok=True)
     db = sqlite3.connect(DB_PATH, timeout=30)
     db.execute("PRAGMA journal_mode=WAL")
@@ -294,6 +299,9 @@ class Ollama:
         except Exception:
             if not shutil.which("ollama"):
                 self.why = "Ollama is not installed"
+                return False
+            if READ_ONLY:
+                self.why = "Ollama did not answer, and a search that cannot write does not start it"
                 return False
             log = open(os.path.join(STATE, "ollama.log"), "ab")
             self.proc = subprocess.Popen(["ollama", "serve"], stdout=log, stderr=log,
@@ -464,6 +472,10 @@ def search(db, ollama, args):
                              " recall.py index embeds them" % left)
         else:
             notes.append("keywords only: " + ollama.why)
+    if READ_ONLY:
+        newest = db.execute("SELECT max(ts) FROM chunks").fetchone()[0]
+        notes.append("the index could not be updated, as in a sandbox: text newer than %s is not"
+                     " searched" % local_time(newest or ""))
     score = {}
     for ranked in lists:
         for rank, cid in enumerate(ranked):
@@ -552,6 +564,8 @@ def main(argv):
     db = connect()
     ollama = Ollama()
     if argv and argv[0] == "index":
+        if READ_ONLY:
+            sys.exit("%s cannot be written here, as in a sandbox" % tilde(DB_PATH))
         lock = with_lock(True)
         update(db, verbose=True)
         embed_pending(db, ollama, verbose=True)
@@ -580,7 +594,7 @@ def main(argv):
     args["query"] = " ".join(words).strip()
     if not args["query"] and not args["regex"]:
         sys.exit(__doc__.strip())
-    lock = with_lock(False)
+    lock = None if READ_ONLY else with_lock(False)
     if lock:
         update(db)
         embed_pending(db, ollama, budget=BUDGET)

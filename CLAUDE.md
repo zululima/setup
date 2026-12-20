@@ -508,7 +508,8 @@ apply to one repository belong in that repository's project memory.
   with its version and its votes or install count. Packages and install steps for a machine come
   from the system it runs, or the one a reply recommended for it. Before a reply, its Prompt
   feedback included, calls a name the user wrote misspelt, misnamed or not a real thing, such as a
-  tool, project or product, the session searches the news and Hacker News for it, through
+  person, tool, project or product, or answers about a similar name, the session searches `recall`
+  and the user's mail for it as written, then the news and Hacker News, through
   `https://hn.algolia.com/api/v1/search?query=<name>`, since one from last week lies past the
   model's training.
 - A command or tool call that puts a window or a dialog of its own on the user's screen, outside the
