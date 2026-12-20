@@ -317,8 +317,9 @@
   the first message of a session that says something like exploit, injection or brute force before
   Claude reads it, since Claude's cyber safeguards can stop a session over it, and suggests Sonnet
   5.5 or other words. It goes by a list of words, so it also holds harmless messages, and it misses
-  a stop that comes from what Claude reads later. When the safeguards stopped a session, it holds
-  the next message you send there, since the same model would likely stop it too, and suggests
+  a stop that comes from what Claude reads later. It is no privacy tool: with Remote Control on,
+  Anthropic's servers store the session's transcript. When the safeguards stopped a session, it
+  holds the next message you send there, since the same model would likely stop it too, and suggests
   picking Sonnet 5.5 first for a cyber or cryptanalysis flag, or a new session that says what the
   work is for after a flag of another category. Send a held message again and it goes through.
 - [`safeguard-step-ask.sh`](../hooks/safeguard-step-ask.sh): on Opus 5.5 or Fable 5.2, asks you

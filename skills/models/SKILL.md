@@ -168,7 +168,10 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   prompt of a session on Opus 5.5 or Fable 5.2 that names a vulnerability, an exploit, an
   injection, brute force or the like, before the model reads it, with a notice that suggests Sonnet
   5.5 or a rewording. Sent again it goes through, and the session is not asked again. It misses a
-  flag that comes from what a session reads later, which the rule above on such steps is for.
+  flag that comes from what a session reads later, which the rule above on such steps is for. It
+  keeps the prompt from the model, not from Anthropic: while Remote Control is on, the session's
+  transcript is stored on Anthropic's servers, so no reply calls the hold a way to keep a message on
+  the machine.
 - A session that a flag stopped cannot reply. The same hook holds the first prompt sent to it after
   the block with a notice, and lets the next prompt through. The notice suggests picking Sonnet
   5.5 in the model menu for a `cyber` or `cryptanalysis` flag: the move was tried on cyber flags,

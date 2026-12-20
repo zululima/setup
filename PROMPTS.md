@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## safeguard-flag-suggest: hold a risky first prompt before it is sent
+## models: say the hold keeps a prompt from the model only
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I extend the hook so it holds risky typed prompts on your Mac before they are sent?) Quoted under [b12aef9](https://github.com/zululima/setup/commit/b12aef902c74111ef305b760bdaa1a9b5be95fa9).
+
+## safeguard-flag-suggest: hold a risky first prompt before it is sent
+
+2026-12-20, commit [b12aef9](https://github.com/zululima/setup/commit/b12aef902c74111ef305b760bdaa1a9b5be95fa9), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I extend the hook so it holds risky typed prompts on your Mac before they are sent?)
 > Yes, extend the hook
