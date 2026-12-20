@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## lid-sleep: black the Mac's own screen when nobody touches it
+## Load a rule on dated help articles at web lookups
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** [an ask about moving apps to a new phone left out]
+
+**2.**
+> [a note on a delivery left out] also lol what i thought [an app]
+> is non custodial 😃 [notes on keys left out]
+
+## lid-sleep: black the Mac's own screen when nobody touches it
+
+2026-12-20, commit [45116e7](https://github.com/zululima/setup/commit/45116e7864a19bda6a12297464a10ff50badf21a), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > can we make mac dim when inactive or turn screen black but so that
