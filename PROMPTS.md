@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## models: a model switch keeps the effort, the menu pick is unchecked
+## models: say that a transcript holds no line for an app effort call
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: shall I test a Sonnet 5.5 pick in a throwaway session    to confirm it starts at xhigh?) Quoted under [69ce77e](https://github.com/zululima/setup/commit/69ce77e2f83d08d18bd683c46c8a29651fb412a0).
+
+## models: a model switch keeps the effort, the menu pick is unchecked
+
+2026-12-20, commit [69ce77e](https://github.com/zululima/setup/commit/69ce77e2f83d08d18bd683c46c8a29651fb412a0), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: shall I test a Sonnet 5.5 pick in a throwaway session    to confirm it starts at xhigh?)
 > yes test it in a throwaway session

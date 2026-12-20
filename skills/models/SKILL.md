@@ -169,7 +169,9 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   on FrontierCode 1.1 against 36.5, so the work and the session's next choices, such as which model
   the task goes to after it, keep the judgement they had on Opus 5.5 at xhigh. The app's
   `set_session_model` changes the model alone and the session keeps its effort, so every move
-  through it, the usage mod's switch included, names xhigh too. `modelSettings` in
+  through it, the usage mod's switch included, names xhigh too. A transcript gives each response's
+  effort but no line for an effort the app sets, so an effort that changes after a `/model` line
+  there may come from such a call rather than from a saved level. `modelSettings` in
   `~/.claude/settings.json` saves xhigh for `claude-sonnet-5-5` for a change of model that takes
   the new model's saved level. Whether a pick in the model menu takes that level or keeps the
   session's effort is not checked: both are xhigh for a session that ran at xhigh on Opus 5.5.
