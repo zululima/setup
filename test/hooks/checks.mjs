@@ -3096,10 +3096,26 @@ suites.push(['on-demand.sh', run => {
     ['lets other tools through', () => quiet(run(tool('d7', 'Read', { file_path: '/tmp/a.ts' })))],
     ['sends a turn back once when its reply holds enough of the words', () => context(run(stop('d8', 'alpha beta gamma'))).includes('Count rule text.') && quiet(run(stop('d8', 'alpha beta gamma')))],
     ['leaves a turn that a stop hook already sent back alone', () => quiet(run(stop('d9', 'alpha beta gamma', { stop_hook_active: true })))],
-    ['tells a turn sent back to end quietly when nothing breaks the rules', () => {
+    ['has a turn sent back write its closing message again, also when nothing breaks the rules', () => {
       const c = context(run(stop('d15', 'alpha beta gamma')))
-      return c.includes('end the turn without writing anything more') && c.includes('without calling wrap_up again')
+      return c.includes('also when nothing broke them, write the closing message again in full') && c.includes('without calling wrap_up again')
     }],
+    ['sends a turn back once more when its closing question is gone after that', () => {
+      run(stop('d20', 'alpha beta gamma\n\nShall I start it?'))
+      const again = run(stop('d20', 'Nothing breaks them, so the message stands.', { stop_hook_active: true }))
+      return again.code === 2 && again.err.includes('its question alone on the last line')
+        && quiet(run(stop('d20', 'The message stands.', { stop_hook_active: true })))
+    }],
+    ['lets a turn end whose closing question is still last', () => {
+      run(stop('d21', 'alpha beta gamma\n\nShall I start it?'))
+      return quiet(run(stop('d21', 'alpha beta gamma\n\n**Shall I start it?**\n', { stop_hook_active: true })))
+    }],
+    ['lets a turn end that asked nothing', () => {
+      run(stop('d22', 'alpha beta gamma'))
+      return quiet(run(stop('d22', 'Done.', { stop_hook_active: true })))
+    }],
+    ['counts no word of a path or a web address', () => quiet(run(stop('d23', 'In `~/alpha/beta`, (/tmp/gamma) and https://example.com/alpha/beta, alpha.')))
+      && context(run(stop('d24', 'In ~/x: alpha, beta and/or gamma.'))).includes('Count rule text.')],
     ['counts what the turn wrote to files', () => {
       const transcript = jsonl(path.join(home, 'on-demand-transcript.jsonl'), [human('write it'), uses('Write', { file_path: '/tmp/x.md', content: 'alpha beta gamma' }), says('Done.')])
       return context(run(stop('d10', 'Done.', { transcript_path: transcript }))).includes('Count rule text.')

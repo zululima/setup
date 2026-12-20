@@ -17,8 +17,12 @@
 # file, frontmatter left out, to the context: at the start, with the prompt or
 # with the tool's result. A block trigger refuses that one call with the file
 # as the reason, for a rule the call must already follow, and a reply trigger
-# sends the turn back once with it. A file comes once per session, and again
-# after a compaction or a clear. Hook output over 10,000 characters reaches
+# sends the turn back once with it, its words counted outside paths and web
+# addresses, so a file in ~/Downloads is no word of the reply. The desktop app
+# draws the reply buttons from the turn's last message, so a turn sent back
+# writes its closing message again whole, and one whose question is gone from
+# the end after that goes back once more. A file comes once per session, and
+# again after a compaction or a clear. Hook output over 10,000 characters reaches
 # Claude only as a preview, so a file that does not fit beside the others is
 # named for Claude to read instead. At a start other than after a compaction,
 # such a file waits for the first prompt's hook, which comes before Claude
@@ -48,6 +52,10 @@ cache="$HOME/Library/Caches"
 state_dir="${ON_DEMAND_STATE_DIR:-$cache/claude-on-demand}"
 mkdir -p "$state_dir" 2>/dev/null || exit 0
 state="$state_dir/$session${agent:+-$agent}"
+
+asks() {
+  printf '%s\n' "$1" | awk 'NF { last = $0 } END { exit last !~ /[?][[:space:]*_]*$/ }'
+}
 
 tool=""
 can_wait=""
@@ -79,9 +87,16 @@ case "$event" in
     subject="$(printf '%s' "$input" | jq -c '.tool_input // {}' 2>/dev/null)"
     ;;
   Stop)
-    [ "$(field .stop_hook_active)" = true ] && exit 0
-    kinds="reply-words"
     subject="$(field .last_assistant_message)"
+    if [ "$(field .stop_hook_active)" = true ]; then
+      [ -f "$state.asked" ] || exit 0
+      rm -f "$state.asked"
+      asks "$subject" && exit 0
+      printf '%s\n' "The closing message before this one ended with a question to the user, and the turn's last message now does not, so the app draws no reply buttons. Write that closing message again in full, with what changed since, as the turn's last message, its question alone on the last line. A question answered since then stays out." >&2
+      exit 2
+    fi
+    rm -f "$state.asked"
+    kinds="reply-words"
     ;;
   *) exit 0 ;;
 esac
@@ -96,6 +111,9 @@ triggers="$(awk '
 shopt -s nocasematch
 words() {
   printf '%s' "$2" | LC_ALL=C tr -s '[:space:][:punct:]' '\n' | grep -Eicx -- "$1" 2>/dev/null
+}
+prose() {
+  printf '%s\n' "$1" | LC_ALL=C sed -E 's#https?://[^[:space:])>"`]*# #g; s#(^|[^[:alnum:]])(~|[$]HOME)?/[^[:space:])>"`]*# #g'
 }
 turn_text=""
 turn_read=""
@@ -133,9 +151,9 @@ while IFS=$'\t' read -r name kind a b c; do
       [ "$(words "$a" "$subject")" -ge "${b:-1}" ] || continue
       ;;
     reply-words)
-      if [ "$(words "$a" "$subject")" -lt "${b:-1}" ]; then
+      if [ "$(words "$a" "$(prose "$subject")")" -lt "${b:-1}" ]; then
         written
-        [ "$(words "$a" "$subject"$'\n'"$turn_text")" -ge "${b:-1}" ] || continue
+        [ "$(words "$a" "$(prose "$subject"$'\n'"$turn_text")")" -ge "${b:-1}" ] || continue
       fi
       ;;
     tool)
@@ -191,7 +209,8 @@ case "$event" in
     fi
     ;;
   Stop)
-    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them. When nothing breaks them, end the turn without writing anything more: the closing message stands as it is. When something does, fix it, in the files the turn wrote too, then write the closing message again in full as the turn's last message, its Prompt feedback section and last line included, without calling wrap_up again."$'\n\n'"$body" \
+    asks "$subject" && : > "$state.asked"
+    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them and fix what breaks them, in the files the turn wrote too. Then, also when nothing broke them, write the closing message again in full as the turn's last message, its Prompt feedback section and last line included, without calling wrap_up again. The app draws the reply buttons from the turn's last message alone, so a note that the message stands, or no message at all, takes them away. The message says nothing of this check."$'\n\n'"$body" \
       '{hookSpecificOutput: {hookEventName: "Stop", additionalContext: $c}}'
     ;;
   *)
