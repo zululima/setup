@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## lid-sleep: hide the open windows while no screen shows them
+## slack-draft: link only what every reader can open
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**6.**
+> [an ask about a post's content left out] also not everyone can
+> open [a client project's] repo, remove those from findings links but
+> if some findings other can benefit from tell it some way else or point
+> a link to ai library etc
+
+## lid-sleep: hide the open windows while no screen shows them
+
+2026-12-20, commit [c6c9719](https://github.com/zululima/setup/commit/c6c971949da766ff86461b294f7027ab39df4c8a), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > could going black also make the os offload any necesssary things to

@@ -21,6 +21,12 @@ or changed, and what the reader should do with it. A step, a sign-in, a person t
 that the linked page already gives stays out of the draft, and so does a list of what the page
 holds.
 
+A draft links only what every reader of its channel, thread or DM can open. A link some of them
+cannot open, such as one to a customer's repository, stays out, and what the others can use from it,
+such as a fix for a library they use too, is told in general words or through a page they can open,
+such as the library's docs, a public template or a repository all of them are in. A page is open to
+everyone when `curl -s -o /dev/null -w '%{http_code}' -L <address>` gives 200 without a sign-in.
+
 Text a step has the user post in Slack, such as figures to show a channel, comes as that step's
 draft, never as a Markdown table, which Slack cannot take.
 
@@ -97,8 +103,8 @@ draft holds no `:word:` outside code unless it means that emoji: reword it, such
    ```
 4. In the reply, give no copy of the draft, neither a text block nor a quote: the user reads it
    in Slack after the paste. Say it is on the clipboard, say in a line what changed since the
-   last version when there was one, and name each link the recipients may not be able to open,
-   such as a private repository or a permalink from another workspace. Then the steps. The first
+   last version when there was one, and name each link the session could not check that every
+   reader can open, such as a permalink from another workspace. Then the steps. The first
    is to paste with Cmd+V in Slack and check it before sending. It names the channel, and for a
    thread reply the message it answers, and gives the address of that message, or of the channel
    for a new post, twice: as a clickable link whose text is the whole address, and in a `text`
