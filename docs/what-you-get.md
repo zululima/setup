@@ -447,11 +447,16 @@
   Mac works on with its lid shut and nobody watches that screen. A LaunchAgent with KeepAlive runs
   `display-black watch` on that file. The moment the lid shuts it sets the screen's gamma to zero,
   and sets it again every half second, since macOS can put the colour profile back as the displays
-  change, logging each time it found the colours back. It holds a display sleep assertion so the
-  display never sleeps and the Mac never locks, and removes the presence marker, so Claude's pushes
-  reach the phone. As the lid opens it puts the colours back. Anyone at the desk can use the
-  unlocked Mac meanwhile. It logs to `~/Library/Logs/lid-sleep.log`. Mac only, with no installer
-  yet.
+  change, logging at most once a minute that it found the colours back. It holds a display sleep
+  assertion so the display never sleeps and the Mac never locks, and removes the presence marker, so
+  Claude's pushes reach the phone. As the lid opens it puts the colours back. Anyone at the desk can
+  use the unlocked Mac meanwhile. With the lid open, the file's `idle` line gives the minutes with
+  no touch after which it blacks the Mac's own screen, gamma and backlight both, while every app
+  runs on. The next touch brings the screen back within about a quarter of a second. It stays lit
+  while an app such as a video or a call holds the display awake, apart from the `caffeinate` of
+  `work-awake.sh` and Chrome's capture of a tab. It adds no lock and no sleep of its own: the
+  display sleeps and locks when it would have anyway. It logs to `~/Library/Logs/lid-sleep.log`. Mac
+  only, with no installer yet.
 - [`overload`](../overload/install.sh): a menu bar app for the Mac. One item shows the battery: the
   percentage over a bar as full as it, yellow at 20% and red at 10%. The other stays hidden until
   something needs a look, then shows one symbol for the first that applies: the CPU, memory

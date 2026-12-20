@@ -1,9 +1,13 @@
 // display-black keeps chosen displays black while the lid is shut: it sets their gamma to zero
-// and keeps them awake, so they show nothing and the Mac does not lock. The LaunchAgent
-// local.claude.display-black runs it with the black-screens file beside this source.
+// and keeps them awake, so they show nothing and the Mac does not lock. With the lid open it
+// blacks the built-in display once nobody has touched the Mac for the minutes the file's idle line
+// gives, its backlight down too, until the next touch: apps run on, and the display sleeps and
+// locks when it would have anyway. The LaunchAgent local.claude.display-black runs it with the
+// black-screens file beside this source.
 // Build: swiftc -O -o ~/bin/display-black ~/.claude/lid-sleep/display-black.swift
 //   display-black               lists the online displays as vendor:model and name
-//   display-black watch <file>  keeps the displays <file> lists black while the lid is shut
+//   display-black watch <file>  keeps the displays <file> lists black while the lid is shut, and
+//                               the built-in one while idle
 // macOS puts a display's colours back when the process that set them exits.
 import CoreGraphics
 import Foundation
@@ -55,6 +59,57 @@ func screenLocked() -> Bool {
   (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
 }
 
+typealias GetBrightness = @convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32
+typealias SetBrightness = @convention(c) (CGDirectDisplayID, Float) -> Int32
+let services = dlopen(
+  "/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_NOW)
+let getBrightness = dlsym(services, "DisplayServicesGetBrightness")
+let setBrightness = dlsym(services, "DisplayServicesSetBrightness")
+
+func brightness(_ display: CGDirectDisplayID) -> Float? {
+  var level: Float = 0
+  guard let symbol = getBrightness,
+        unsafeBitCast(symbol, to: GetBrightness.self)(display, &level) == 0 else { return nil }
+  return level
+}
+
+@discardableResult
+func setBrightness(_ display: CGDirectDisplayID, _ level: Float) -> Bool {
+  guard let symbol = setBrightness else { return false }
+  return unsafeBitCast(symbol, to: SetBrightness.self)(display, level) == 0
+}
+
+let hidSystem = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOHIDSystem"))
+
+func untouchedSeconds() -> Double {
+  let value = IORegistryEntryCreateCFProperty(hidSystem, "HIDIdleTime" as CFString, nil, 0)
+  return Double((value?.takeRetainedValue() as? UInt64) ?? 0) / 1e9
+}
+
+// A video, a call or a presentation holds the display awake, so somebody may be watching. The
+// caffeinate of a working Claude session and Chrome's capture of a tab hold it with nobody there.
+func watched() -> Bool {
+  var holders: Unmanaged<CFDictionary>?
+  guard IOPMCopyAssertionsByProcess(&holders) == kIOReturnSuccess,
+        let all = holders?.takeRetainedValue() as? [AnyHashable: [[String: Any]]] else { return true }
+  return all.values.joined().contains { held in
+    let type = held["AssertType"] as? String ?? ""
+    return (type == "PreventUserIdleDisplaySleep" || type == "NoDisplaySleepAssertion")
+      && (held["AssertLevel"] as? Int ?? 255) != 0
+      && held["Process Name"] as? String != "caffeinate"
+      && held["AssertName"] as? String != "Capturing"
+  }
+}
+
+func idleMinutes(_ path: String) -> Double? {
+  guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return nil }
+  for line in text.split(separator: "\n") {
+    let words = line.split(separator: " ")
+    if words.count > 1, words[0] == "idle", let minutes = Double(words[1]), minutes > 0 { return minutes }
+  }
+  return nil
+}
+
 func listed(_ path: String) -> Set<String> {
   guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return [] }
   return Set(text.split(separator: "\n").compactMap { line in
@@ -75,6 +130,12 @@ var tookPresence = false
 var sources: [DispatchSourceProtocol] = []
 let timer = DispatchSource.makeTimerSource(queue: .main)
 var interval = 2.0
+var blackFor = ""
+var lastReturn = Date()
+var wasAway = false
+var lastUndone = Date.distantPast
+// lid-sleep.sh reads this file too, so a lid shut on a black screen does not save its level of 0.
+let levelFile = NSHomeDirectory() + "/Library/Caches/local.claude.idle-brightness"
 
 func pace(_ seconds: Double) {
   guard seconds != interval else { return }
@@ -87,7 +148,23 @@ func log(_ text: String) {
   fflush(stdout)
 }
 
+func restoreBrightness() {
+  guard let text = try? String(contentsOfFile: levelFile, encoding: .utf8), let level = Float(text),
+        let display = online().first(where: { CGDisplayIsBuiltin($0) != 0 }),
+        setBrightness(display, level) else { return }
+  try? FileManager.default.removeItem(atPath: levelFile)
+}
+
+func dim(_ display: CGDirectDisplayID) {
+  guard let level = brightness(display) else { return }
+  if !FileManager.default.fileExists(atPath: levelFile) {
+    try? String(level).write(toFile: levelFile, atomically: true, encoding: .utf8)
+  }
+  if level > 0, FileManager.default.fileExists(atPath: levelFile) { setBrightness(display, 0) }
+}
+
 func restore(_ why: String) {
+  blackFor = ""
   if !blacked.isEmpty {
     CGDisplayRestoreColorSyncSettings()
     log("\(why), colours back on " + blacked.values.sorted().joined(separator: ", "))
@@ -104,28 +181,47 @@ func restore(_ why: String) {
 // phone while it is black; the lock listener only rewrites the file as the screen locks or unlocks.
 func update() {
   let shut = lidShut()
+  // Opening the lid, a display wake and an unlock by fingerprint or watch touch no key or trackpad,
+  // so each counts as a touch.
+  let away = shut || screenLocked() || online().allSatisfy { CGDisplayIsAsleep($0) != 0 }
+  if wasAway && !away { lastReturn = Date() }
+  wasAway = away
+  let quiet = min(untouchedSeconds(), Date().timeIntervalSince(lastReturn))
+  let minutes = idleMinutes(listFile)
+  let idle = !shut && minutes.map { quiet >= $0 * 60 } ?? false
+    && (blackFor == "idle" || (!away && !watched()))
+  let mode = shut ? "lid shut" : idle ? "idle" : ""
+  if mode != blackFor && blackFor != "" {
+    restore(shut ? "lid shut" : blackFor == "idle" ? "touched" : "lid open")
+  }
+  if !idle && !shut { restoreBrightness() }
   let wanted = listed(listFile)
-  let targets = shut ? online().filter { wanted.contains(key($0)) } : []
-  pace(targets.isEmpty ? 2 : 0.5)
+  let targets = online().filter { shut ? wanted.contains(key($0)) : idle && CGDisplayIsBuiltin($0) != 0 }
+  pace(targets.isEmpty ? 2 : idle ? 0.2 : 0.5)
   if targets.isEmpty { return restore(shut ? "screen gone" : "lid open") }
-  if awake == 0 {
+  blackFor = mode
+  if shut && awake == 0 {
     IOPMAssertionCreateWithName(
       kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
       "display-black keeps a black screen awake so the Mac does not lock" as CFString, &awake)
   }
-  if !tookPresence {
+  if shut && !tookPresence {
     try? FileManager.default.removeItem(atPath: presence)
     tookPresence = true
   }
   // macOS can put a display's colour profile back when the displays change, as when the lid shuts,
   // so every tick sets the table again.
   for display in targets {
+    if idle { dim(display) }
     let undone = blacked[key(display)] != nil && !isBlack(display)
     guard CGSetDisplayTransferByTable(display, 2, zero, zero, zero) == .success else { continue }
-    if undone { log("colours came back on \(name(display)), blacked again") }
+    if undone && Date().timeIntervalSince(lastUndone) > 60 {
+      lastUndone = Date()
+      log("colours came back on \(name(display)), blacked again")
+    }
     if blacked[key(display)] == nil {
       blacked[key(display)] = name(display)
-      log("lid shut, \(name(display)) blacked out")
+      log((idle ? "untouched for \(Int(quiet)) s" : "lid shut") + ", \(name(display)) blacked out")
     }
   }
 }
@@ -140,7 +236,7 @@ case "watch" where args.count == 2:
   for number in [SIGTERM, SIGINT] {
     signal(number, SIG_IGN)
     let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
-    source.setEventHandler { restore("stopped"); exit(0) }
+    source.setEventHandler { restore("stopped"); restoreBrightness(); exit(0) }
     source.resume()
     sources.append(source)
   }

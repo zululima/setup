@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## security-news: use made-up versions in tests and examples
+## lid-sleep: black the Mac's own screen when nobody touches it
 
 2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> can we make mac dim when inactive or turn screen black but so that
+> chrome etc can still work
+
+## security-news: use made-up versions in tests and examples
+
+2026-12-20, commit [59926ee](https://github.com/zululima/setup/commit/59926ee9c739ecd41530433e5b0bc4d9bd91b7dd), model claude-opus-5-5, effort xhigh.
 
 **9.**
 > isnt it insecure for people let know what software i maintain?

@@ -11,8 +11,10 @@
 # holds it this run stays, dimming within 2 s of the lid shutting and undimming as it opens.
 # While dimmed it removes the presence marker of ~/.claude/presence, so Claude's pushes reach the
 # phone: nobody sits at a shut lid.
+# display-black dims an idle screen to 0 with the lid open and keeps the level it found in $idle.
 awake=~/Library/Caches/local.claude.hotspot-awake
 saved=~/Library/Caches/local.claude.hotspot-brightness
+idle=~/Library/Caches/local.claude.idle-brightness
 work=~/Library/Caches/local.claude.work-awake.pid
 hotspot_on() { [[ -e $awake && $(/bin/ps -p $(<$awake) -o command= 2>/dev/null) == *hotspot-return.sh* ]] }
 work_on() { [[ -e $work && $(/bin/ps -p $(<$work) -o command= 2>/dev/null) == *work-awake.sh\ hold* ]] }
@@ -42,7 +44,7 @@ watch_holds() {
       if (( ! shut )); then
         shut=1
         if ! external_display; then
-          [[ -e $saved ]] || { level=$(~/bin/display-brightness) && print -r -- $level > $saved }
+          [[ -e $saved ]] || { level=$(cat $idle 2>/dev/null || ~/bin/display-brightness) && print -r -- $level > $saved }
           ~/bin/display-brightness 0 && dimmed=1
           rm -f /tmp/claude-client-present
           touch ~/Library/Caches/local.claude.lid-sleep.shut

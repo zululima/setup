@@ -1,3 +1,5 @@
 # Displays that ~/bin/display-black keeps black while the lid is shut: one vendor:model per line,
 # as display-black lists them, then the display's name.
 30ae:61af LEN P27h-10
+# With the lid open it blacks the Mac's own screen after this many minutes with no touch.
+idle 5
