@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## message-drafts: plain text for every email, in any client
+## Price purchases for Finland with VAT included
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** to 6.
+> [questions about buying AI model access and setting up a terminal
+> agent left out, with their replies]
+
+**7.**
+> [a screenshot of a checkout page whose total adds VAT]
+
+## message-drafts: plain text for every email, in any client
+
+2026-12-21, commit [4c28647](https://github.com/zululima/setup/commit/4c28647e7a26fd71cadc322fe56fd5fc4a56ab7e), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: shall I send the drafted email?)
 > lähetä aina plain text meilejä
@@ -14761,6 +14772,7 @@ Stop, add it to dotclaude?)
 - uri: uniform resource identifier
 - url: uniform resource locator
 - usd: US dollars
+- VAT: value-added tax
 - VIN: vehicle identification number
 - vpn: virtual private network
 - VTI: Statens väg- och transportforskningsinstitut, the Swedish National Road and Transport Research Institute

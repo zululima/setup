@@ -10,7 +10,8 @@
   Pay goes per month: "in finland we dont do yearly figures. we do monthly. fix." [2026-11-19],
   said about junior and senior salary ranges that a stand slide gave in euros a year. Claude's
   reading: a salary for Finland is written in €/kk, and one converted from a yearly source names
-  the divisor it used.
+  the divisor it used. A price for something the user buys is what a consumer in Finland pays: a
+  seller's price before tax gets the VAT rate on Vero's current page, its fees in the base.
 - Copy-ready output: one-liners, source lists, and any plan, schedule or message they will paste
   somewhere go in a plain-text code block, with no Markdown tables or link syntax ("anna kaikki
   plaintekstinä mulle kopiotavana", 2026-10-17). Text for Slack is the exception and comes as a
