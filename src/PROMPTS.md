@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Send back a reply that built both readings of a prompt
+## Match only "so I ... both" in the two-readings check
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** Quoted under [8a1ebd8](https://github.com/zululima/setup/commit/8a1ebd84a4e3cd0b42fa8552499f540e48094293).
+
+## Send back a reply that built both readings of a prompt
+
+2026-12-21, commit [8a1ebd8](https://github.com/zululima/setup/commit/8a1ebd84a4e3cd0b42fa8552499f540e48094293), model claude-opus-5-5, effort xhigh.
 
 **2.**
 > well now it has two checkmarks fix and fix future

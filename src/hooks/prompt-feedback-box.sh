@@ -116,7 +116,7 @@ fi
 if printf '%s' "$last" | jq -e "
   strings | $ending"'
   | test("could (mean|be read)|reads? (it )?(two|both) ways|two readings|either reading"; "i")
-    and test("\\b(so|and) I (did|built|made|kept|added|went with) (them )?both\\b|\\bboth readings\\b"; "i")
+    and test("\\bso I (did|built|made|kept|added|went with) (them )?both\\b"; "i")
 ' >/dev/null 2>&1; then
   echo "This reply says a part of the prompt reads two ways and that you built both readings. \
 ~/.claude/CLAUDE.md asks such a part before it is built, and building both settles it without \

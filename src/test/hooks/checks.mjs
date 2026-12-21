@@ -1354,6 +1354,10 @@ esac`)
         const last = 'Done.\n\n"check or x in the title as well in tab" could mean the title text or the tab icon, so I did both.\nRewritten: "put a check or x in the tab icon"'
         jsonl(t, [human('add a check or x in the tab'), says(last)]); const r = run(stop(last)); return refused(r) && r.err.includes('built both readings')
       }],
+      ['lets a reply through that describes this check', () => {
+        const last = 'Fixed it.\n\nThe hook now sends my reply back when it says a request could be read two ways and I built both.\n\nYour prompt was clear.'
+        jsonl(t, [human('fix it and fix future'), says(last)]); return quiet(run(stop(last)))
+      }],
       ['lets feedback through that names both without a second reading', () => {
         const last = 'Fixed both bugs.\n\nYour prompt was fine.'
         jsonl(t, [human('fix the two bugs'), says(last)]); return quiet(run(stop(last)))
