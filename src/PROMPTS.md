@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Point the setup at src/ and refuse new entries at the top
+## Run the moved sync.sh straight after the old one pulls the move
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [9132c45](https://github.com/zululima/setup/commit/9132c45d82412245c28fadd7e45f26a076a2a12c).
+
+## Point the setup at src/ and refuse new entries at the top
+
+2026-12-21, commit [57c1b1b](https://github.com/zululima/setup/commit/57c1b1b5e3f69a8e7fd00ea425c5ecf29b1e1c68), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [9132c45](https://github.com/zululima/setup/commit/9132c45d82412245c28fadd7e45f26a076a2a12c).
 

@@ -21,10 +21,17 @@ sync="$checkout/src/sync.sh"
 if [ "${1:-}" != --report ]; then
   [ ! -e "$checkout/.git/sync.lock" ] || exit 0
   ssh_command="${GIT_SSH_COMMAND:-$(git -C "$checkout" config core.sshCommand 2>/dev/null || echo ssh)}"
-  if output="$(GIT_TERMINAL_PROMPT=0 \
-    GIT_ASKPASS=true \
-    GIT_SSH_COMMAND="$ssh_command -o BatchMode=yes" \
-    "$sync" 2>&1 >/dev/null)"; then
+  run() {
+    GIT_TERMINAL_PROMPT=0 \
+      GIT_ASKPASS=true \
+      GIT_SSH_COMMAND="$ssh_command -o BatchMode=yes" \
+      "$1" 2>&1 >/dev/null
+  }
+  # A sync.sh at the checkout's top stops once it has pulled the commit that
+  # moved it into src/, so the moved one runs straight after it.
+  if output="$(run "$sync")" ||
+    { [ "$sync" = "$checkout/sync.sh" ] && [ -x "$checkout/src/sync.sh" ] &&
+      output="$(run "$checkout/src/sync.sh")"; }; then
     rm -f "$failure"
   else
     printf '%s\n' "$output" >"$failure"

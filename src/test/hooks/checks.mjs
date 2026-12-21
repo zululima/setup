@@ -705,6 +705,14 @@ esac\n`)
         fs.rmSync(old); fs.rmSync(ran)
         return ok
       }],
+      ['runs the moved sync.sh straight after an old one that stopped once it pulled the move', () => {
+        const old = path.join(checkout, 'sync.sh'), pulled = path.join(home, 'pulled-sync.sh')
+        stub(`echo new >> ${q(ran)}`, pulled)
+        stub(`mkdir -p ${q(path.dirname(sync))}; cp ${q(pulled)} ${q(sync)}; echo old >> ${q(ran)}; echo "cp: cannot stat CLAUDE.md" >&2; exit 1`, old)
+        const ok = quiet(run({})) && fs.readFileSync(ran, 'utf8') === 'old\nnew\n' && quiet(report())
+        fs.rmSync(old); fs.rmSync(pulled); fs.rmSync(ran)
+        return ok
+      }],
       ['runs sync.sh with credential prompts off and prints nothing', () => {
         stub(`echo "$GIT_TERMINAL_PROMPT" > ${q(ran)}; echo stdout`)
         return quiet(run({})) && fs.readFileSync(ran, 'utf8') === '0\n'
