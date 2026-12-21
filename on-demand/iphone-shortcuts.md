@@ -22,6 +22,15 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   An If that compares with a fixed choice, such as Media Type is Video, keeps the choice in
   `WFEnumeration` as a plain string: written as a `WFStringSubstitutableState` dict, it imports as
   Choose.
+  When computer use holds the Shortcuts app for clicks only, a session types, presses and picks
+  nothing there, so it changes no step's text and deletes no shortcut: a new shortcut goes in as a
+  signed file under a new name, which the user opens with `open` and the session adds with the
+  sheet's Add Shortcut button. From the background tools a click on a tile of the library's grid
+  runs the shortcut; its editor opens by a double click on its name in list view. A token's popover
+  opens only under full-screen control, which hides every app not granted and leaves it hidden
+  after release, so the question before it names those apps, and the reply after it says they are
+  hidden. A run of a shortcut with a Pause step pauses what plays on the Mac, which the reply
+  names.
   The editor's tokens open only on a real mouse click (a CGEvent), not on AXPress, and `shortcuts
   run` needs `< /dev/null` and may not exit after a run that ends cleanly, so its log in
   BackgroundShortcutRunner shows which actions ran. When the scroll wheel does nothing in the

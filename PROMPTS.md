@@ -6,9 +6,33 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Name what a clicks-only Shortcuts grant allows
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2.
+
+**1.**
+> my qobuz has a bad habit on iphone on continuing playback even after
+> i disconnect from bluetooth audio device. can a shortcut automation
+> try to fix that
+
+Reply: Yes. Your phone already does it for the car, and the same two pieces work for any Bluetooth device: an automation that fires on the disconnect, and a Pause step.
+
+**2.** (answer to: which device does Qobuz keep playing after?)
+> airpods, car, massage chair
+
+Reply: Nothing is changed on the phone yet. Two things I found decide how the pause gets built, and one of them needs your answer.
+
+**3.** (answer to: does Qobuz stop by itself after the car disconnects?)
+> i mean car is fine but airpods and massage chair not
+
+Reply: Then the car stays as it is, and one new shortcut, bt-pause, covers the AirPods and the massage chair. It is built and signed, which Shortcuts requires before it adds a file. It reads the note your AirPods shortcuts keep on whether the AirPods are in, and pauses unless they are.
+
+**4.** (answer to: is bt-pause added, and should an AirPods disconnect pause the music in the car too?)
+> Done, skip in the car
+
 ## Write the handoff before asking to archive a session
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-21, commit [357e36b](https://github.com/zululima/setup/commit/357e36b61e8966694a47acd06cfcace00cc6b65b), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > is it possible to not send notifications on when session is archived
