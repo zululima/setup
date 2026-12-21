@@ -17,7 +17,9 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   last line against the rules here, reads `~/.config/Claude/logs/main.log`, on macOS
   `~/Library/Logs/Claude/main.log`, for an `[AnswerBox]` line at that turn's end, gives what both
   showed and links the issue with its state from `gh issue view`. It changes no rule for a failure
-  the closing line did not cause.
+  the closing line did not cause. Its reply ends on the question again, and so gives the app a new
+  try at the box, as any new prompt does, "no cmd enter" included: that is what the user can say
+  after such a failure, and whether a second try succeeds after a failed one is not tested.
 
 - The M5 Air's app, claude-desktop 19.39161.4 as read from its `app.asar`, builds the box the same
   way. After each turn that ends normally it runs the side question, only when a feature flag, a CLI

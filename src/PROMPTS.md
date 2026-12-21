@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Offer waiting desktop prompt files at every prompt
+## next-step box: say a new prompt retries a failed box
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> is it so that remote chats cant have cmd enter
+
+Reply: Partly. On the phone apps the box with the Cmd+Enter button never shows. On another computer's desktop app it can show.
+
+**2.**
+> [an answer about another session left out] so everytime no cmd
+> enter happens even on remote i should aspire to fix it?
+
+Reply: No. Telling a session "no cmd enter" only helps on a computer, and even there it's optional:
+
+**3.**
+> ok then what do i say to fix if the build failed. [a question about
+> another session's step left out]
+
+## Offer waiting desktop prompt files at every prompt
+
+2026-12-21, commit [a5f7282](https://github.com/zululima/setup/commit/a5f728262264178573511aa39fcd2d01d1c99b9b), model claude-opus-5-5, effort xhigh.
 
 **5.**
 > holdup why didnt you propose the opencode prompt
