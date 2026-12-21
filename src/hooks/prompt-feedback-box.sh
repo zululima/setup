@@ -18,7 +18,10 @@
 # not say something, or that saying it would have saved a step, it sends the
 # turn back once too, since that blames a correction for Claude's own mistake.
 # So it does when a paragraph of the message says the fault was Claude's and
-# that the session changed nothing. These word lists are a heuristic.
+# that the session changed nothing. When those paragraphs say a part of the
+# prompt reads two ways and that the turn built both readings, it sends the
+# turn back once as well, since building both settles that part without the
+# user. These word lists are a heuristic.
 #
 # A prompt counts as typed unless it opens with the prompt spawner's fixed
 # first words, or it is at most five words and follows a closing message whose
@@ -107,6 +110,20 @@ already covered the mistake is no reason to change nothing, as ~/.claude/CLAUDE.
 change now in what let the turn skip that rule, such as a hook or an on-demand file, commit it, \
 and write the closing message again in full as the turn's last message, naming the file and its \
 commit, without calling wrap_up again." >&2
+  exit 2
+fi
+
+if printf '%s' "$last" | jq -e "
+  strings | $ending"'
+  | test("could (mean|be read)|reads? (it )?(two|both) ways|two readings|either reading"; "i")
+    and test("\\b(so|and) I (did|built|made|kept|added|went with) (them )?both\\b|\\bboth readings\\b"; "i")
+' >/dev/null 2>&1; then
+  echo "This reply says a part of the prompt reads two ways and that you built both readings. \
+~/.claude/CLAUDE.md asks such a part before it is built, and building both settles it without \
+the user too, as when a mark meant for one place shows twice. Ask now in the next-step box which \
+reading the user wants, with their words as one option and your pick marked recommended, say \
+what each one leaves in place of what you built, and write the closing message again in full as \
+the turn's last message, without calling wrap_up again." >&2
   exit 2
 fi
 

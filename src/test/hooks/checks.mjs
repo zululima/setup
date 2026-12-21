@@ -1350,6 +1350,14 @@ esac`)
         const last = "Fixed it.\n\nThe fault was mine: I approved and didn't say so first. Your prompt was fine."
         jsonl(t, [human('why no comment'), says(last)]); return quiet(run(stop(last)))
       }],
+      ['sends back feedback that built both readings of the prompt', () => {
+        const last = 'Done.\n\n"check or x in the title as well in tab" could mean the title text or the tab icon, so I did both.\nRewritten: "put a check or x in the tab icon"'
+        jsonl(t, [human('add a check or x in the tab'), says(last)]); const r = run(stop(last)); return refused(r) && r.err.includes('built both readings')
+      }],
+      ['lets feedback through that names both without a second reading', () => {
+        const last = 'Fixed both bugs.\n\nYour prompt was fine.'
+        jsonl(t, [human('fix the two bugs'), says(last)]); return quiet(run(stop(last)))
+      }],
       ['lets a turn through that a reply button opened', () => {
         jsonl(t, [human('fix the bug'), says(feedback), box([{ label: 'Commit', message: 'commit it' }]), human('commit it'), says('Committed.')])
         return quiet(run(stop('Committed.')))

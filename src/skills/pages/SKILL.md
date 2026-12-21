@@ -19,7 +19,10 @@ description: Pages and documents read in a browser, such as an HTML page, a sche
   area of a 13-inch MacBook Air, taken as the page first opens, unscrolled, with the site's own
   header above the content, never after scrolling the content into view and never with a taller or
   full-page one alone. In Claude in Chrome, whose `resize_window` sizes the whole window, that is
-  the window sized until `window.innerWidth` by `window.innerHeight` is 1440x730. A whole README is
+  the window sized until `window.innerWidth` by `window.innerHeight` is 1440x730. A change to a
+  page's title or icon is checked as a browser tab shows the two side by side, drawn on a canvas
+  from the page's own title and icon where Claude in Chrome's marker hides the icon, since a mark
+  in both shows twice. A whole README is
   the one exception: its last line shows with its tab bar on GitHub 140 pixels below the window's
   top, where a scroll down to it stops with the end of the file list still in view, so the top of
   the tab bar and the bottom of the last line are at most 590 pixels apart. On a page the user works through, the first screen reaches what they act on first, what

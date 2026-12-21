@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Run the moved sync.sh straight after the old one pulls the move
+## Send back a reply that built both readings of a prompt
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.**
+> well now it has two checkmarks fix and fix future
+
+## Run the moved sync.sh straight after the old one pulls the move
+
+2026-12-21, commit [cde6f7d](https://github.com/zululima/setup/commit/cde6f7d0e11b0f0999fbeebcafe5f3cc455713aa), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [9132c45](https://github.com/zululima/setup/commit/9132c45d82412245c28fadd7e45f26a076a2a12c).
 
