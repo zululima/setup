@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Match only "so I ... both" in the two-readings check
+## Point the cachyos skill at arch-autoupdate under src/
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [pasted: the address of the setup repository on GitHub] how has this
+> slipped again like this? things should be under src etc and only in
+> root that github renders
+
+Reply: I found why it slipped and fixed it. The setup repository now shows only `LICENSE`, `LICENSE-CC-BY-SA-4.0`, `README.md` and `src/` at the top, and a check now refuses new entries there.
+
+**2.** (answer to: shall I move arch-desktop, both qobuz repos and aoc into    src/?)
+> Done, move the four
+
+## Match only "so I ... both" in the two-readings check
+
+2026-12-21, commit [3a7215d](https://github.com/zululima/setup/commit/3a7215dbff8ed00fd43dec75714086360626b0c7), model claude-opus-5-5, effort xhigh.
 
 **2.** Quoted under [8a1ebd8](https://github.com/zululima/setup/commit/8a1ebd84a4e3cd0b42fa8552499f540e48094293).
 
