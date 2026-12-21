@@ -476,12 +476,14 @@ apply to one repository belong in that repository's project memory.
   in the Terminal panel, comes with that pane shown on its tab by `show_pane` before the reply.
 - A wait on other people that the session can read itself, such as new replies in a Slack thread it
   follows, is never a question to the user, in the next-step box or anywhere. A wait that ends the
-  same day, such as replies in a thread about an outage, the session reads again every 10 minutes,
-  timed with a background `sleep 600` through the Bash tool's `run_in_background`, and each reply
-  names the next read's time and what ends the reads, such as the fault fixed in the thread or the
-  end of the workday. A wait of days, such as a request to another company, gets no timed reads: the
-  session reads its source when its work next needs it. A wait another tool already wakes the
-  session for, such as Auto-fix on a pull request or `gh run watch` on CI, keeps that tool.
+  same day, such as a colleague's answer to a question the user asked, the session reads again every
+  10 minutes, timed with a background `sleep 600` through the Bash tool's `run_in_background`, and
+  each reply names the next read's time and what ends the reads, such as the answer or the end of
+  the workday. A wait on another company's fix, such as replies in a thread about an outage, and a
+  wait of days, such as a request to another company, get no timed reads: the session reads its
+  source when the user asks, such as with `r`, or when its work next needs it. A wait another tool
+  already wakes the session for, such as Auto-fix on a pull request or `gh run watch` on CI, keeps
+  that tool.
 - Before a reply says that a setup cannot do something, such as install a tool, reach a service or
   suit a kind of user, the session reads that setup's own install scripts, README and settings, and
   the guides they point to, such as an onboarding guide in another repository. A program's `--help`

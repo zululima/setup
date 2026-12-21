@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check the archive question in a turn that archived another session
+## Give a wait on another company's fix no timed reads
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**8.**
+> they might not answer fast. should i say r here or just start a new
+> session when someone might say something that i can do about
+
+Reply: My recommendation is to say "r" here. I've stopped the 10-minute reads as of 13:39.
+
+**9.** (answer to: should threads waiting on another company's fix get no timed reads?)
+> Yes, change the rule
+
+## Check the archive question in a turn that archived another session
+
+2026-12-21, commit [b2dbb99](https://github.com/zululima/setup/commit/b2dbb99651d37e3378e91d85714453be4ec41233), model claude-opus-5-5, effort xhigh.
 
 **3.** (answer to: shall I archive this session too?)
 > yes archive this one too also fix cmd enter prompt missing
