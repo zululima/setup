@@ -39,7 +39,11 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   A message from the user that says the box or its Cmd+Enter button was missing, in any words, such
   as "no cmd enter", reports that it was missing and is never a request to leave it out: the
   session reads the reply before it, and when that reply's last line is no question, says so and
-  writes the closing message again with one.
+  writes the closing message again with one. The question on that last line is one decision the
+  `ask` can carry whole: at most 100 characters, with its task and its picks in their shortest full
+  words, such as "Start the build on Fable 5.2 at high effort, or on Opus 5.5 at xhigh?", and how
+  long each pick takes and what it costs in the options above it. The app's code holds no test on
+  the question's length, so whether a longer one costs the buttons is not tested.
 
 - A session read over Remote Control shows the box in another computer's desktop app only when the
   app on the host built one, and the phone apps never show it, as the comments of the open issue

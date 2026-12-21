@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Keep the next-step box question within 100 characters
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**18.**
+> [an answer on which model builds an app left out] and you missed
+> the cmd enter again fix
+
 ## Offer a waiting prompt file in the box, never in a line of text
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-21, commit [4666094](https://github.com/zululima/setup/commit/4666094b82d6798e3a610636f82fedf30be6ea4f), model claude-fable-5-2, effort xhigh.
 
 **25.**
 > > The prompt file [a file's word] still waits.
