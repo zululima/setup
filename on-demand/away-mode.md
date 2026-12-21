@@ -14,21 +14,28 @@ The user, 2026-12-21: "also why not close lid things should work exactly then fo
 closed", after three replies ended a step in a Chrome tab with "keep the lid open until you have
 answered here" while `away-apps status` showed no hold, so a shut lid would have quit nothing.
 
+The user, 2026-12-21: "Yes, change it", the answer to whether away mode keeps Chrome open while a
+tab of a session waits on them.
+
 Claude's reading:
 
 - On the M5 Air a shut lid changes nothing for Claude or Chrome while no hold is on: sleep is
-  disabled, and away mode quits no app. So a step that waits on the user in a Chrome tab, such as a
-  sign-in, a payment approval or personal data to type, says nothing about the lid unless `away-apps
-  status`, read in the turn of that reply, shows a hold. Only then does the step say to keep the lid
-  open until it is done, and it names the hold as the reason: while training or local dreaming holds
-  away mode, a shut lid quits Chrome, and a restarted Chrome has none of the session's tabs. Away
-  mode leaves Chrome running only while a session is in a turn that has called Claude in Chrome, and
-  quits it once that turn ends, so a tab that waits on the user goes with the quit. The Away mode
-  entry of `~/.claude/about-me/profile.md` says how it works, and `away-apps status` shows whether a
-  hold is on and whether a session uses Chrome.
-- When the user comes back to such a step after a lid close, the session opens the page again from
-  where the work lives, such as the shop's order, since a tab's own state, such as a payment token,
-  is gone.
+  disabled, and away mode quits no app. While training or local dreaming holds away mode, a shut lid
+  quits Chrome, and a restarted Chrome has none of a session's tabs, so away mode leaves Chrome
+  running while a session is in a turn that has called Claude in Chrome, and while a tab that the
+  Claude in Chrome calls of a session not archived named is still open at a page. So a step that
+  waits on the user in a Chrome tab the session opened, such as a sign-in, a payment approval or
+  personal data to type, says nothing about the lid, with a hold on or not.
+- A tab that no call of the session named, such as one the user opened, has no such cover. A step
+  in one reads `away-apps status` in the turn of that reply and, only when it shows a hold, says to
+  keep the lid open until the step is done and names the hold as the reason.
+- An open tab of any session not archived keeps Chrome, and its memory, from the local model for as
+  long as a hold lasts, so a session closes each tab no step needs, as the `chrome` skill says.
+- The Away mode entry of `~/.claude/about-me/profile.md` says how it works, and `away-apps status`
+  shows whether a hold is on, whether a session uses Chrome and whether a session's tab is open.
+- When the user comes back to a step in a tab that a quit took after all, the session opens the page
+  again from where the work lives, such as the shop's order, since a tab's own state, such as a
+  payment token, is gone.
 
 The user, 2026-12-18: "your bg tasks say read next lid close but nothing happened", after a reply
 said a background check would read the next lid close and open for whether the reopened apps stay

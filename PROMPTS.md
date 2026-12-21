@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Drop the lid step for a session's own Chrome tab under a hold
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**13.** (answer to: shall I change away mode so Chrome stays open while a tab of a session waits on you?)
+> Yes, change it
+
 ## Check every event order before handing over a car shortcut
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-21, commit [e5de5d0](https://github.com/zululima/setup/commit/e5de5d0a1258fffc7d6471ea12089cbc6f7a2e4f), model claude-opus-5-5, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
