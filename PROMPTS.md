@@ -6,14 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Send back a closing question too long for the box
+## Check every event order before handing over a car shortcut
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+## Send back a closing question too long for the box
+
+2026-12-21, commit [32e4d50](https://github.com/zululima/setup/commit/32e4d5064f768e0867f4ec7a3677502f283a8b86), model claude-opus-5-5, effort xhigh.
 
 **1.** to 5. [prompts about a morning routine, hours and a Node version, left out]
 
 **6.**
 > [a yes to starting a session, left out] also fix missing cmd enter
+
+## Record how a signed shortcut keeps its folder and icon
+
+2026-12-21, commit [5976501](https://github.com/zululima/setup/commit/59765013b1f27180628e54b59412fd3a4030b151), model claude-fable-5-2, effort high.
+
+**5.** (answer to: are both files opened and the massage chair automation made?)
+> added both add icons also skip the massage chair just fix airpods
 
 ## Name what a clicks-only Shortcuts grant allows
 

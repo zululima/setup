@@ -67,3 +67,14 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   another machine. Claude's reading: when the user asks for an app on the iPhone, every question on
   how to build it keeps that app among its options, with its cost, and a shortcut or a script run in
   another app is offered beside it and built only once the user picks it by name.
+- The user, 2026-12-02: "i started car, then plugged in airpods and sound was still 100% and output
+  wave", 2026-12-03: "airpods connected then wave it sets output to wave. fix" and 2026-12-07: "wave
+  then airpods gave 100% very bad", each said after a round that had fixed only the order last
+  reported, with muted copies run on the Mac for that order alone. Claude's reading: before a reply
+  hands over a change to a shortcut that a phone automation runs on a device event, the session
+  works through every order the events can come in: AirPods in before the car connects, during
+  car-volume's waits and later in the drive, AirPods out mid-drive, the car dropping and connecting
+  again, leaving the car with AirPods in and without, and the Mac holding the AirPods. For each, it
+  adds up the waits of the shortcuts that run at once and writes down where the sound ends and at
+  what volume. It runs a muted copy on the Mac, with `state/airpods.txt` set, for each order it can,
+  and the reply gives the list, naming each order no copy ran as not run.
