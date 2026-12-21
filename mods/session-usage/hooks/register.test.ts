@@ -8,6 +8,7 @@ const ICE = '\u{1F9CA}'
 const COOKIE = '\u{1F36A}'
 const GEAR = '⚙️'
 const FIVE = '5\uFE0F\u20E3'
+const BOOK = '\u{1F4D6}'
 const BLUE = '\u{1F535}'
 const YELLOW = '\u{1F7E1}'
 const RED = '\u{1F534}'
@@ -196,6 +197,7 @@ test('leaves a subagent turn alone and clears on no line', async ($, on) => {
 const secs = (at: number) => new Date(at).toISOString().replace(/\.\d+Z$/, 'Z')
 const LIMITS = '/config/plan-limits.json'
 const WEEKLY = 'Weekly · all models'
+const FABLE = 'Weekly · Fable'
 
 const card = (fiveHour: number, weekly: number) => ({
   value: {
@@ -208,7 +210,7 @@ const card = (fiveHour: number, weekly: number) => ({
             windows: [
               { label: '5-hour limit', percentUsed: fiveHour, resetsAt: new Date(NOW + 7_200_244).toISOString() },
               { label: WEEKLY, percentUsed: weekly, resetsAt: new Date(NOW + 10_800_000).toISOString() },
-              { label: 'Weekly · Fable', percentUsed: 51, resetsAt: new Date(NOW + 10_800_000).toISOString() },
+              { label: FABLE, percentUsed: 51, resetsAt: new Date(NOW + 10_800_000).toISOString() },
             ],
           },
         }),
@@ -218,7 +220,7 @@ const card = (fiveHour: number, weekly: number) => ({
   },
 })
 
-test('shows the 5-hour and weekly limits of the usage card, asked once a minute by one session', async ($, on) => {
+test('shows the 5-hour, weekly and Fable limits of the usage card, asked once a minute by one session', async ($, on) => {
   const shown: (string | undefined)[] = []
   const files = new Map<string, string>()
   let asked = 0
@@ -248,10 +250,11 @@ test('shows the 5-hour and weekly limits of the usage card, asked once a minute 
     return card(78, 89.4)
   })
   on('session.start', () => ({ cwd: '/' }))
+  on('session.measure', ($, e) => ({ changed: e.changed }))
 
   await $.session.start(START)
   expect(asked).toBe(1)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 78%, ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 78%, ${YELLOW} 89%, ${BOOK} ${BLUE} 51%`)
   expect(JSON.parse(files.get(LIMITS) ?? '{}')).toEqual({
     machine: 'mac',
     writtenAt: secs(NOW),
@@ -260,6 +263,7 @@ test('shows the 5-hour and weekly limits of the usage card, asked once a minute 
     windows: [
       { label: '5-hour limit', percentUsed: 78, resetsAt: secs(NOW + 7_200_000), resetsEpoch: NOW / 1000 + 7_200 },
       { label: WEEKLY, percentUsed: 89.4, resetsAt: secs(NOW + 10_800_000), resetsEpoch: NOW / 1000 + 10_800 },
+      { label: FABLE, percentUsed: 51, resetsAt: secs(NOW + 10_800_000), resetsEpoch: NOW / 1000 + 10_800 },
     ],
   })
 
@@ -269,27 +273,39 @@ test('shows the 5-hour and weekly limits of the usage card, asked once a minute 
 
   // Another session of the machine asked the card meanwhile.
   const file = JSON.parse(files.get(LIMITS) ?? '{}')
-  const windows = [{ ...file.windows[0], percentUsed: 80 }, file.windows[1]]
+  const windows = [{ ...file.windows[0], percentUsed: 80 }, file.windows[1], file.windows[2]]
   files.set(LIMITS, JSON.stringify({ ...file, checkedEpoch: (NOW + 50_000) / 1000, windows }))
   await clock.advance(15_000)
   expect(asked).toBe(1)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} ${BLUE} 51%`)
 
   // A minute after that it asks, and an older figure of the same window does
   // not set the one on file back.
   await clock.advance(60_000)
   expect(asked).toBe(2)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} ${BLUE} 51%`)
 
   // After an early reset the card is far under the figure on file, which it
   // replaces, while the 5-hour figure two points over the card's stays.
   const before = JSON.parse(files.get(LIMITS) ?? '{}')
-  const stale = [before.windows[0], { ...before.windows[1], percentUsed: 100 }]
+  const stale = [before.windows[0], { ...before.windows[1], percentUsed: 100 }, before.windows[2]]
   files.set(LIMITS, JSON.stringify({ ...before, windows: stale }))
   await clock.advance(60_000)
   expect(asked).toBe(3)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} ${BLUE} 51%`)
   expect(JSON.parse(files.get(LIMITS) ?? '{}').windows[1].percentUsed).toBe(89.4)
+
+  // A turn reports the other two windows, and the figure only the card gives
+  // stays.
+  await $.session.measure({
+    context: { window: 1_000_000 },
+    rateLimits: [
+      { kind: 'five_hour', percentUsed: 81, resetsAt: new Date(NOW + 7_200_000).toISOString() },
+      { kind: 'seven_day', percentUsed: 90.2, resetsAt: new Date(NOW + 10_800_000).toISOString() },
+    ],
+    changed: ['rateLimits'],
+  })
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 81%, ${RED} 90%, ${BOOK} ${BLUE} 51%`)
 })
 
 test('marks a limit a turn measures blue, yellow from 75% and red from 90%, and drops it at its reset', async ($, on) => {

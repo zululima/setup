@@ -2957,6 +2957,10 @@ esac
         write(file, JSON.stringify({ machine: `${machine}-other`, windows: [{ label: '5-hour limit', percentUsed: 80, resetsEpoch: hour }] }))
         return line(seven(50)).out === 'week 50%\n' && saved().machine === machine
       }],
+      ['keeps the weekly Fable window the usage mod put on file', () => {
+        write(file, JSON.stringify({ machine, windows: [{ label: 'Weekly · Fable', percentUsed: 79, resetsEpoch: week }] }))
+        return line(seven(50)).out === 'week 50%, fable 79%\n' && used('Weekly · Fable') === 79
+      }],
     ]
   }],
 

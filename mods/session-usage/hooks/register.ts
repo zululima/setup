@@ -23,6 +23,7 @@ const ICE = '\u{1F9CA}'
 const COOKIE = '\u{1F36A}'
 const GEAR = '\u2699\uFE0F'
 const FIVE = '5\uFE0F\u20E3'
+const BOOK = '\u{1F4D6}'
 const PENGUIN = '\u{1F427}'
 const APPLE = '\u{1F34E}'
 // Remote Control lists the sessions of both machines together.
@@ -43,11 +44,12 @@ const CHARACTER = 7
 const MINUTES = 4
 const ICON = 3
 const FEWEST_TITLE = 16
-// The labels of the usage card and of plan-limits.sh, which keep a window
-// apart from the per-model weekly ones.
+// The labels of the usage card and of plan-limits.sh. Only the card gives the
+// weekly limit of one model, so that window has no kind a response reports.
 const WINDOWS = [
   { kind: 'five_hour', label: '5-hour limit', short: FIVE },
   { kind: 'seven_day', label: 'Weekly \u00B7 all models', short: '' },
+  { label: 'Weekly \u00B7 Fable', short: BOOK },
 ]
 
 const BLUE = '\u{1F535}'

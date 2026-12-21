@@ -314,9 +314,10 @@
   otherwise.
 - [`plan-limits.sh`](../hooks/plan-limits.sh): a status line for Claude Code in a terminal, which
   shows how much of your plan's 5-hour and weekly limits is used, on the plans that report it, and
-  keeps those figures in a file. With it `/dream` stops before your limits in a terminal session
-  too, where the usage card of the desktop app is out of reach. On other plans it shows and writes
-  nothing.
+  keeps those figures in a file. It shows the weekly limit of Fable too, once a desktop session's
+  line under the prompt box has put it in that file, since no terminal session can read it. With it
+  `/dream` stops before your limits in a terminal session too, where the usage card of the desktop
+  app is out of reach. On other plans it shows and writes nothing.
 - [`safeguard-flag-suggest.sh`](../hooks/safeguard-flag-suggest.sh): on Opus 5.5 or Fable 5.2, holds
   the first message of a session that says something like exploit, injection or brute force before
   Claude reads it, since Claude's cyber safeguards can stop a session over it, and suggests Sonnet
@@ -337,18 +338,20 @@
 - [`settings.json`](../settings.json): turns the hooks on, picks my model, blocks a few tools,
   leaves "Co-Authored-By: Claude" off commits and keeps old sessions for 90 days instead of 30.
 - [`mods/session-usage`](../mods/session-usage): a line under the prompt box that shows how much of
-  your plan's 5-hour and weekly limits is used, each with a blue circle, a yellow one from 75% or a
-  red one from 90%, and the minutes left of a sign-in in the session's Chrome tabs while one lasts.
-  In the desktop app every session's name starts with a penguin on Linux or a red apple on macOS, so
-  a list of both machines' sessions in Remote Control tells them apart, then a fire and the minutes
-  its cache stays warm (a warm cache makes the next message cheaper) and an ice cube once it is
-  cold, or a gear while it waits on a background run or on a job it added to a queue that marks it
-  in `usage-queued`, never on a session it started, and a session waiting on a run opens its tasks
-  pane when you open it, then closes the pane the next time you open it after the run is done. Type
-  `/switch opus xhigh` in any session, even while it works, and it moves to that model and effort
-  once the turn ends, or ask Claude to switch another session, on either of your machines, which
-  takes effect at that session's next message without waking it. The tokens and what they would cost
-  show once a week instead, in the report of the last `/dream` run before the weekly reset.
+  your plan's 5-hour and weekly limits is used and, after an open book, how much of its weekly limit
+  of Fable, which only the desktop app's usage card reports, each with a blue circle, a yellow one
+  from 75% or a red one from 90%, and the minutes left of a sign-in in the session's Chrome tabs
+  while one lasts. In the desktop app every session's name starts with a penguin on Linux or a red
+  apple on macOS, so a list of both machines' sessions in Remote Control tells them apart, then a
+  fire and the minutes its cache stays warm (a warm cache makes the next message cheaper) and an ice
+  cube once it is cold, or a gear while it waits on a background run or on a job it added to a queue
+  that marks it in `usage-queued`, never on a session it started, and a session waiting on a run
+  opens its tasks pane when you open it, then closes the pane the next time you open it after the
+  run is done. Type `/switch opus xhigh` in any session, even while it works, and it moves to that
+  model and effort once the turn ends, or ask Claude to switch another session, on either of your
+  machines, which takes effect at that session's next message without waking it. The tokens and what
+  they would cost show once a week instead, in the report of the last `/dream` run before the weekly
+  reset.
 - [`mods/archive-files`](../mods/archive-files): when you archive a session in the desktop app, the
   files it made for you move within seconds, on macOS and on Linux: its drafts folder to
   `~/.claude/archive/`, and its folder in `~/Downloads`, the finished work, to `~/Archive/`, where

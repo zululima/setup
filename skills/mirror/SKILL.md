@@ -222,14 +222,17 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 - The `usage` mod in `~/.claude/mods/session-usage`, which `CLAUDE_CODE_PLUGIN_DIRS` in
   `settings.json` loads in every session and `CLAUDE_CODE_PLUGIN_DIR_WATCH` reloads on every edit,
   keeps a status line under the prompt: a circle and how much of the plan's weekly limit is used,
-  and before it a keycap five emoji with the same for the 5-hour limit on a plan that has one, each
-  until it resets. The circle is blue, yellow from 75% and red from 90%, where the app's usage bars
-  turn those two colours. Before them stand a cookie emoji and the minutes left of a sign-in in the
-  session's Chrome tabs while one lasts. The limits come from what a turn's responses report and
-  from the app's usage card, which one session of the machine asks once a minute, and every session
-  keeps them in `~/.claude/plan-limits.json` beside what `hooks/plan-limits.sh` writes from a terminal's status
+  before it a keycap five emoji with the same for the 5-hour limit on a plan that has one, and
+  after it an open book emoji with the same for the weekly limit of Fable on a plan whose usage
+  card shows one, each until it resets. The circle is blue, yellow from 75% and red from 90%, where
+  the app's usage bars turn those two colours. Before them stand a cookie emoji and the minutes left
+  of a sign-in in the session's Chrome tabs while one lasts. The limits come from what a turn's
+  responses report and from the app's usage card, which one session of the machine asks once a
+  minute and which alone gives the Fable limit, and every session keeps them in
+  `~/.claude/plan-limits.json` beside what `hooks/plan-limits.sh` writes from a terminal's status
   line, a window giving way only to the same window further along or to a later one, or to a usage
-  card figure over 10 points under it, which an early reset gives. It shows the tasks pane each time
+  card figure over 10 points under it, which an early reset gives. That script leaves the Fable
+  limit on file as it finds it and prints it after its own two. It shows the tasks pane each time
   a window starts to show the session, from Claude's `show_pane` with `tasks` to its `close_pane`,
   reading the app's layout every 5 seconds meanwhile, and closes it on the first such read that
   finds a window showing the session after a `close_pane` that none showed. It also starts the title

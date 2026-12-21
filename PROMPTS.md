@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## usage mod: show the weekly Fable limit after an open book emoji
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**1.**
+> can the mod show me fable usage as well
+
 ## pull-requests: a PR video has one chapter per change
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5 for prompt 1, claude-fable-5-2 for 2, effort xhigh.
+2026-12-21, commit [8741f33](https://github.com/zululima/setup/commit/8741f33c4435286b59cde1cf022ccb35e0b8914b), model claude-opus-5-5 for prompt 1, claude-fable-5-2 for 2, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
