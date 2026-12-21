@@ -77,7 +77,9 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
     then "\($who) line"
     elif $archived == 0
       and (($text | split("\n") | map(select(test("\\S"))) | last // "")
-           | test("^[*_`\\s]*archive (this|the) session\\?[*_`)\\s]*$"; "i"))
+           | (test("archiv\\w* (this|the) session(?![\\w\u0027])"; "i")
+              or test("\\b(this|the) session(?![\\w\u0027]).*archiv"; "i"))
+             and (test("handoff"; "i") | not))
     then "archive line"
     else empty end
 ' "$transcript" 2>/dev/null)"
@@ -117,10 +119,11 @@ if [ "$kind" = "gm line" ]; then
   echo "The closing message ends with no question. A gm session with no job offer and no other \
 question open asks whether to archive it, since the steps of its Next list are the user's day and \
 keep it open no longer. With no wrap_up call, the message's last line is the next-step box: write \
-the closing message again in full, ending with that question alone on its last line, after Prompt \
-feedback, where the app draws its buttons, Archive as the first answer, and call wrap_up with it \
-first where the session has that tool. It never archives itself, also after it started a session, \
-and never asks whether the day's steps are done." >&2
+the closing message again in full, ending with \"Shall I write the handoff and archive this \
+session?\" alone on its last line, after Prompt feedback, where the app draws its buttons, Archive \
+as the first answer, and call wrap_up with it first where the session has that tool. It never \
+archives itself, also after it started a session, and never asks whether the day's steps are \
+done." >&2
   exit 2
 fi
 
@@ -130,7 +133,8 @@ wrap_up call, the message's last line is the next-step box: write the closing me
 full, ending with its question alone on its last line, after the prompt feedback, where the app \
 draws its buttons, and call wrap_up with it first where the session has that tool. When nothing \
 is left for the user or the session to do, its PRs merged, closed or left for others to merge or \
-answer, that question asks whether to archive the session, Archive as the first answer. \
+answer, that question reads \"Shall I write the handoff and archive this session?\", Archive as \
+the first answer. \
 ${spawner}When work of the session's own is still left, such as an open PR it still changes, name \
 it in a last message instead. Work of the session's own that needs no answer, such as a mirrored \
 edit not yet committed, is no such thing: do it now. Nor is work handed to a prompt file for the \

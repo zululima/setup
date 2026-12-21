@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Send back any closing line that asks only to archive
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**1.**
+> [a question about model benchmarks left out]
+
+**2.** (answer to: Shall I archive this session?)
+> yes archive also fix bug of you not giving a cmd enter
+
 ## Let three desktop app hooks skip a Harness chat
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2.
+2026-12-21, commit [82a8fe3](https://github.com/zululima/setup/commit/82a8fe3d22df9dde8575d5b0841c7bc585820a4d), model claude-fable-5-2.
 
 **15.** (answer to: mark Harness chats so the three hooks skip them?)
 > Yes, skip them
