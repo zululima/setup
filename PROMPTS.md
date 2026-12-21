@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Record a PR video only when the user asks for one
+## Check a service's own output before steps bind to it
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**71.**
+> mitä. sä just sanoit ennen tuota perustamiskokousta että toi meidän
+> on se 60€
+
+## Record a PR video only when the user asks for one
+
+2026-12-21, commit [5c25e24](https://github.com/zululima/setup/commit/5c25e24a5d1bacecb161e83a4441751fb82af38c), model claude-opus-5-5, effort xhigh.
 
 **52.**
 > no need for the videos yet like i said only start recording videos
