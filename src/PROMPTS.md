@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Point the cachyos skill at arch-autoupdate under src/
+## Credit the merger, not the PR's author, in a squash's trailers
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [an ask to review a downstream pull request left out]
+
+Reply: [a review of a downstream pull request left out]
+
+**2.** (answer to: shall I push the review's fix, then approve the pull    request and merge it?)
+> Yes, go ahead
+
+## Point the cachyos skill at arch-autoupdate under src/
+
+2026-12-21, commit [d1d9ee5](https://github.com/zululima/setup/commit/d1d9ee5d665c0579b71b639a9cdf650eceeb3be7), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [pasted: the address of the setup repository on GitHub] how has this

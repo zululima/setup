@@ -56,8 +56,11 @@ reaches a running one through the hook that the `mirror` skill describes.
   merging, add a `Co-authored-by: <name> <address>` trailer to the squashed commit for every human
   account whose commits are being squashed, apart from the author the squashed commit already
   carries. Take each name and address from `git log --format='%an <%ae>'` over the squashed range,
-  never from memory. GitHub drafts these trailers in its squash-merge dialog: keep them. The
-  attribution rule above still holds, so no trailer ever names Claude or Anthropic.
+  never from memory. A squash merge on GitHub takes the PR's author, as `gh pr view <n> --json
+  author` gives it, whoever merges, so that account is the one left out, and the user who merges
+  gets the trailer for their own commits in the range, such as a review's fix. GitHub drafts these
+  trailers in its squash-merge dialog: keep them. The attribution rule above still holds, so no
+  trailer ever names Claude or Anthropic.
 - When squashing a pull request, also add a `Reviewed-by: <name> <address>` trailer for every
   human account that submitted a review on it. Take the identity from that account's own commits
   in the same repository: `gh api 'repos/<owner>/<repo>/commits?author=<login>&per_page=1'`
