@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## pull-requests: a PR video has one chapter per change
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5 for prompt 1, claude-fable-5-2 for 2, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+**2.**
+> lets remove the whole criteria and acceptance criteria thing from
+> [the video skill] altogether. i use it only to describe changes.
+> [an ask about that skill's README video left out]
+
 ## background-runs: a timed wait ends at the user's answer
 
-2026-12-20, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-20, commit [0c01606](https://github.com/zululima/setup/commit/0c01606929134c108a3c21eb2e51d04eb086e68c), model claude-fable-5-2, effort high.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

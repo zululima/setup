@@ -24,15 +24,15 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   at every state a step describes, since a Playwright run at full speed is too fast to follow.
   Fixture data is what the project's own start command leaves, so capture on a stack that no end to
   end run has touched since its last clean start: specs add records the reader's stack lacks.
-- The video has one chapter per acceptance criterion of the issue the PR closes, or per screen the
-  PR changes where the issue lists none, is narrated in the language of the PR body, and is recorded
-  on the same freshly started stack as the screenshots. The app's UI skill, which signs in and moves
-  around, goes in `~/.claude/drafts/<repository>-ui/` for every PR of that repository, and each PR's
-  storyboard and video in that PR's drafts folder, never in the repository: both import the video
-  skill's code, whose licence need not match the repository's. Before the upload the skill's own
-  review shows no error, and its keyframes are opened with Read and checked as a picture is. With no
-  transcription model, nothing checked the narration by ear, and the reply that hands over the PR
-  says so.
+- The video describes what the PR changes: one chapter per change, titled with what changed, and
+  none per acceptance criterion of an issue. It is narrated in the language of the PR body and
+  recorded on the same freshly started stack as the screenshots. The app's UI skill, which signs in
+  and moves around, goes in `~/.claude/drafts/<repository>-ui/` for every PR of that repository, and
+  each PR's storyboard and video in that PR's drafts folder, never in the repository: both import
+  the video skill's code, whose licence need not match the repository's. Before the upload the
+  skill's own review shows no error, and its keyframes are opened with Read and checked as a picture
+  is. With no transcription model, nothing checked the narration by ear, and the reply that hands
+  over the PR says so.
 - Each PNG holds only the part of the screen its step is about, such as the open dialog or the list
   the step changes, taken with `locator.screenshot()` or a `clip`, so it stays legible at the size a
   reply shows it. The window around that part, a dimmed backdrop, empty margins and parts the step
