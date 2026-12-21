@@ -10,7 +10,9 @@
 # box call, as in a session without the wrap_up tool, counts as asking nothing
 # when the last line of its closing message is no question, and goes back too
 # when that line is a bare archive question, which the app's box turns into its
-# own archive action in place of a reply. A turn that another Stop hook already
+# own archive action in place of a reply. Only an archive_session call on self
+# ends a turn without the question, never one that archived another session.
+# A turn that another Stop hook already
 # sent back is checked too, since its last message is the one the box is drawn
 # from, and passes once this hook's own feedback stands in the turn. The box call is
 # read from the transcript, whose format Claude Code does not document, so a
@@ -61,7 +63,8 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
   | [$lines[$turn:][] | select(.type == "assistant") | .message.content[]?] as $out
   | ([$out[] | select(.type == "tool_use" and .name == $box)] | last) as $call
   | ([$out[] | select(.type == "text") | .text] | last // "") as $text
-  | ([$out[] | select(.type == "tool_use" and (.name | endswith("archive_session")))]
+  | ([$out[] | select(.type == "tool_use" and (.name | endswith("archive_session"))
+        and (.input.session_id? // "") == "self")]
      | length) as $archived
   | ([$lines[] | select(.type == "assistant") | .message.content[]?
       | select(.type == "tool_use" and .name == "Skill" and (.input.skill? // "") == "gm")]

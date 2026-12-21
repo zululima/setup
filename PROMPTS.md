@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read a wait on others yourself, never ask the user about it
+## Check the archive question in a turn that archived another session
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: shall I archive this session too?)
+> yes archive this one too also fix cmd enter prompt missing
+
+## Read a wait on others yourself, never ask the user about it
+
+2026-12-21, commit [44530cd](https://github.com/zululima/setup/commit/44530cd9234a6efa5d3f7f4c5457c1903e9641c5), model claude-opus-5-5, effort xhigh.
 
 **1.** to 4. [asks about a downstream project left out]
 
