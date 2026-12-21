@@ -200,23 +200,24 @@ apply to one repository belong in that repository's project memory.
   one line, `Still open: <topic>`, outside the next-step box, unless work the user asked for waits
   on its answer. A reply that ends with steps the user carries out by hand has its next-step box ask
   whether they are done, with Done as its first button, which Cmd+Enter presses, unless they wait on
-  someone else, such as a team's approval the user named, when the box asks whether that wait is
-  over, its first button the user's word that it is, such as "Memo is up". A wait of days, such as a
-  delivery, gets no such question: the reply names when it ends, and the box asks whether to
-  archive. A question about a step the session takes itself, such as a release or a deploy, names
-  the session as the one who takes it, as in "Shall I release it?", and its answers, next-step box
-  buttons included, are the user's words to the session, such as "yes, go ahead" and "not yet",
-  never a bare action such as "Release it" that reads as a task for the user. In the list of steps
-  it stands as a reply to give, such as "reply a or b to whether I release it", after the work the
-  user does by hand. Then the box asks both at once, and its first button, which Cmd+Enter presses,
-  says Done together with the session's recommended reply, as in "Done, request the review", so one
-  key ends the steps and gives the go. Turning a setting back off that the user turned on for the
-  session's work, such as Developer Mode on the Mac, is no step: the setting stays as the user left
-  it. A setting a session changed for a need that ends, such as Low Power Mode on battery for a
-  stand with no charger, the session puts back itself once the need ends. Nor is sending a Slack
-  draft, which stands only in the reply that gives the draft. Steps that come after a long run whose
-  own output will bury them, such as applying and committing what a dream run proposes, wait for the
-  reply that follows that run, and the list before it stops at the run.
+  someone else in a way no source the session can read shows, such as a team's approval given in
+  person, when the box asks whether that wait is over, its first button the user's word that it is,
+  such as "Memo is up". A wait of days, such as a delivery, gets no such question: the reply names
+  when it ends, and the box asks whether to archive. A question about a step the session takes
+  itself, such as a release or a deploy, names the session as the one who takes it, as in "Shall I
+  release it?", and its answers, next-step box buttons included, are the user's words to the
+  session, such as "yes, go ahead" and "not yet", never a bare action such as "Release it" that
+  reads as a task for the user. In the list of steps it stands as a reply to give, such as "reply a
+  or b to whether I release it", after the work the user does by hand. Then the box asks both at
+  once, and its first button, which Cmd+Enter presses, says Done together with the session's
+  recommended reply, as in "Done, request the review", so one key ends the steps and gives the go.
+  Turning a setting back off that the user turned on for the session's work, such as Developer Mode
+  on the Mac, is no step: the setting stays as the user left it. A setting a session changed for a
+  need that ends, such as Low Power Mode on battery for a stand with no charger, the session puts
+  back itself once the need ends. Nor is sending a Slack draft, which stands only in the reply that
+  gives the draft. Steps that come after a long run whose own output will bury them, such as
+  applying and committing what a dream run proposes, wait for the reply that follows that run, and
+  the list before it stops at the run.
 - When nothing is left for the user or the session to do, its PRs merged, closed or left for others
   to merge or answer and each option it offered to build either built or declined, the closing reply
   says so and the next-step box asks whether to archive the session. Before asking it takes a
@@ -351,13 +352,6 @@ apply to one repository belong in that repository's project memory.
   its `#` part, a deep link or a setting read on first load, is tested from each way a user gets
   there: moving there inside the app, a typed or bookmarked address, a link from another page or
   app, and a link to a section of it.
-- A message to another session, with SendMessage or `send_message`, runs a turn there, and in one
-  idle past its prompt cache's lifetime of 5 minutes or an hour that turn first writes its whole
-  context to the cache again. So no session messages such a cold session, whose title the `usage`
-  mod starts with an ice cube, unless the user asked for that message: an ask another rule calls for
-  waits too, and the reply names the session and what the message would say, as for a send that
-  failed. Its transcript, read with `list_events`, shows what it found without waking it. A
-  session's id in a send or a link is copied from `list_sessions`.
 - A command that must run in another directory uses the tool's own directory flag, such as `git -C`
   or `npm --prefix`, and otherwise a subshell, `(cd playwright && npx playwright test)`, which
   returns on its own. Every part after the `cd` depends on it: joined with `&&`, or in a subshell
@@ -468,16 +462,11 @@ apply to one repository belong in that repository's project memory.
   with the reason. A draft built from memory notes alone states what was true when they were
   written. A `retry` or `r`, or another ask to redo an answer, reads its sources again, other
   sessions and git logs too, as the user's work moves on.
-- A run a session starts in the background, with Bash's `run_in_background`, a `Monitor`, a workflow
-  or a subagent, gets `show_pane` with `tasks`, through ToolSearch when no list names it, in the
-  message that starts it, and in each later message calling a tool and before each reply while it
-  goes on, which says the run is in the tasks pane. The turn that learns its last run ended, a task
-  notification's too, calls `close_pane` with `tasks` once before the reply. Work set for later is a
-  task under Scheduled in the app's sidebar, which survives an archive, never `CronCreate` or
-  `ScheduleWakeup`, which die with the session. A reply whose turn adds, changes or removes anything
-  that runs unattended on a schedule or trigger, such as a scheduled task, local or cloud, a launchd
-  agent or a cron entry, names it, when and where it runs and what it does, and each reply until a
-  one-time one runs names it and its time.
+- Work set for later is a task under Scheduled in the app's sidebar, which survives an archive,
+  never `CronCreate` or `ScheduleWakeup`, which die with the session. A reply whose turn adds,
+  changes or removes anything that runs unattended on a schedule or trigger, such as a scheduled
+  task, local or cloud, a launchd agent or a cron entry, names it, when and where it runs and what
+  it does, and each reply until a one-time one runs names it and its time.
 - No session waits in the background on a step the user takes by hand, such as plugging in a drive:
   the reply gives the step, and the session goes on once the user says done. A sudo password is such
   a step, asked once: the session puts the task's sudo commands in one script, asks in the next-step
@@ -485,6 +474,14 @@ apply to one repository belong in that repository's project memory.
   time, and on their yes starts `sudo bash` on it in a Terminal tab and shows its pane, never
   handing them over. A step in a pane of the app, such as an answer to a command the session started
   in the Terminal panel, comes with that pane shown on its tab by `show_pane` before the reply.
+- A wait on other people that the session can read itself, such as new replies in a Slack thread it
+  follows, is never a question to the user, in the next-step box or anywhere. A wait that ends the
+  same day, such as replies in a thread about an outage, the session reads again every 10 minutes,
+  timed with a background `sleep 600` through the Bash tool's `run_in_background`, and each reply
+  names the next read's time and what ends the reads, such as the fault fixed in the thread or the
+  end of the workday. A wait of days, such as a request to another company, gets no timed reads: the
+  session reads its source when its work next needs it. A wait another tool already wakes the
+  session for, such as Auto-fix on a pull request or `gh run watch` on CI, keeps that tool.
 - Before a reply says that a setup cannot do something, such as install a tool, reach a service or
   suit a kind of user, the session reads that setup's own install scripts, README and settings, and
   the guides they point to, such as an onboarding guide in another repository. A program's `--help`

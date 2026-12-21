@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check a service's own output before steps bind to it
+## Read a wait on others yourself, never ask the user about it
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** to 4. [asks about a downstream project left out]
+
+**5.**
+> Valmis
+
+Reply: [a status report on a downstream project left out], closing with the question whether the Slack thread it follows had new replies.
+
+**6.** (answer to: has the thread had new replies?)
+> tarkista itse väliajoin
+
+## Check a service's own output before steps bind to it
+
+2026-12-21, commit [5bfc32e](https://github.com/zululima/setup/commit/5bfc32e1b75ab7c308860df5fc1e448c5722db5e), model claude-opus-5-5, effort xhigh.
 
 **71.**
 > mitä. sä just sanoit ennen tuota perustamiskokousta että toi meidän

@@ -27,3 +27,8 @@ trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
   screen, ends at the user's answer, never at the end of the timed run: the delay a reply gives
   runs from the change to the time of that answer, read from the session's transcript, and the
   reply names both times.
+- A run a session starts in the background, with Bash's `run_in_background`, a `Monitor`, a workflow
+  or a subagent, gets `show_pane` with `tasks`, through ToolSearch when no list names it, in the
+  message that starts it, and in each later message calling a tool and before each reply while it
+  goes on, which says the run is in the tasks pane. The turn that learns its last run ended, a task
+  notification's too, calls `close_pane` with `tasks` once before the reply.

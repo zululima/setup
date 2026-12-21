@@ -199,6 +199,7 @@
   [`remote-branches.md`](../on-demand/remote-branches.md),
   [`removals.md`](../on-demand/removals.md), [`restarts.md`](../on-demand/restarts.md),
   [`service-output.md`](../on-demand/service-output.md),
+  [`session-messages.md`](../on-demand/session-messages.md),
   [`simulators.md`](../on-demand/simulators.md),
   [`sleep-settings.md`](../on-demand/sleep-settings.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
