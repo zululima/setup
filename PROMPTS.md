@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Record how a signed shortcut keeps its folder and icon
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**5.** (answer to: are both files opened and the massage chair automation made?)
+> added both add icons also skip the massage chair just fix airpods
+
 ## Name what a clicks-only Shortcuts grant allows
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2.
+2026-12-21, commit [d56909e](https://github.com/zululima/setup/commit/d56909eaf816c5d69124dd0abbf470d85849f7bc), model claude-fable-5-2.
 
 **1.**
 > my qobuz has a bad habit on iphone on continuing playback even after

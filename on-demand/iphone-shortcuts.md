@@ -19,6 +19,11 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   `shortcuts list --show-identifiers` and Shortcuts Events' `action count` read the library with
   no window. A Get File step needs its folder set: without one the editor shows "Get file from
   Shortcut Input" and the step finds nothing; Clear in that token's popover sets it to Shortcuts.
+  A signed file keeps the folder when the step carries `WFFile` as a dict of `displayName`
+  "Shortcuts", `filename` "Documents" and a `fileLocation` dict of `WFFileLocationType`
+  "Shortcuts" and an empty `relativeSubpath`. A file built without `WFWorkflowIcon` comes in with
+  a blank tile, and the editor's Edit Icon button, its colours and its symbols answer to the
+  background tools' clicks.
   An If that compares with a fixed choice, such as Media Type is Video, keeps the choice in
   `WFEnumeration` as a plain string: written as a `WFStringSubstitutableState` dict, it imports as
   Choose.
