@@ -119,8 +119,9 @@ if [ "$kind" = "gm line" ]; then
   echo "The closing message ends with no question. A gm session with no job offer and no other \
 question open asks whether to archive it, since the steps of its Next list are the user's day and \
 keep it open no longer. With no wrap_up call, the message's last line is the next-step box: write \
-the closing message again in full, ending with \"Shall I write the handoff and archive this \
-session?\" alone on its last line, after Prompt feedback, where the app draws its buttons, Archive \
+its handoff.md first, as the archive rule in ~/.claude/CLAUDE.md says, then the closing message \
+again in full, ending with \"Shall I archive this session now that its handoff is written?\" \
+alone on its last line, after Prompt feedback, where the app draws its buttons, Archive \
 as the first answer, and call wrap_up with it first where the session has that tool. It never \
 archives itself, also after it started a session, and never asks whether the day's steps are \
 done." >&2
@@ -133,8 +134,9 @@ wrap_up call, the message's last line is the next-step box: write the closing me
 full, ending with its question alone on its last line, after the prompt feedback, where the app \
 draws its buttons, and call wrap_up with it first where the session has that tool. When nothing \
 is left for the user or the session to do, its PRs merged, closed or left for others to merge or \
-answer, that question reads \"Shall I write the handoff and archive this session?\", Archive as \
-the first answer. \
+answer, the session first writes its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, \
+and that question reads \"Shall I archive this session now that its handoff is written?\", Archive \
+as the first answer, so a yes leads straight to archive_session. \
 ${spawner}When work of the session's own is still left, such as an open PR it still changes, name \
 it in a last message instead. Work of the session's own that needs no answer, such as a mirrored \
 edit not yet committed, is no such thing: do it now. Nor is work handed to a prompt file for the \
@@ -148,16 +150,19 @@ fi
 if [ "$kind" = "archive line" ]; then
   echo "The closing message asks to archive the session in the words of the app's own archive \
 action, and the app's next-step box drawn from the last line then offers that action, which \
-Ctrl+Enter does not press, in place of a reply. Write the closing message again in full, ending \
-with \"Shall I write the handoff and archive this session?\" alone on its last line, after Prompt \
-feedback, so the box offers the reply first." >&2
+Ctrl+Enter does not press, in place of a reply. Write its handoff.md first if it is not written \
+yet, then the closing message again in full, ending with \"Shall I archive this session now that \
+its handoff is written?\" alone on its last line, after Prompt feedback, so the box offers the \
+reply first." >&2
   exit 2
 fi
 
 if [ "$kind" = "gm box" ]; then
   echo "The next-step box asked nothing. A gm session with no job offer and no other question \
 open asks whether to archive it, since the steps of its Next list are the user's day and keep it \
-open no longer: call wrap_up again now with that question, Archive as its first button, a reply \
+open no longer: write its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, then call \
+wrap_up again with \"Shall I archive this session now that its handoff is written?\", Archive as \
+its first button, a reply \
 rather than the app's archive action, which Cmd+Enter presses, and Not yet as its second, then end \
 the message by asking it too. It never archives itself, also after it started a session, and never \
 asks whether the day's steps are done." >&2
@@ -166,7 +171,9 @@ fi
 
 echo "The next-step box asked nothing and no background work is in flight. When nothing is left \
 for the user or the session to do, its PRs merged or closed, the box asks whether to archive the \
-session: call wrap_up again now with that question, Archive as its first button, a reply rather \
+session: write its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, then call wrap_up \
+again with \"Shall I archive this session now that its handoff is written?\", Archive as its first \
+button, a reply rather \
 than the app's archive action, which Cmd+Enter presses, and Not yet as its second, then end the \
 message by asking it too. ${spawner}When something is still left with no step or answer of the \
 user's after it, such as an open PR or an error of the hand-over, name it in a last message \

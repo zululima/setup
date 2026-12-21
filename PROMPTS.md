@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Write the handoff before asking to archive a session
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> is it possible to not send notifications on when session is archived
+
+Reply: Not with a setting. The Claude app has no switch for this notification, and I couldn't add one.
+
+**2.** (answer to: shall I change the archive rule so sessions write the handoff note first and archive within seconds of your yes?)
+> Yes, change it
+
 ## Say to keep the lid open only while away mode is held
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-21, commit [c5765a7](https://github.com/zululima/setup/commit/c5765a777e00b2b56d10b416faa6ccfcde2847bb), model claude-fable-5-2, effort high.
 
 **12.**
 > [an answer about a step of another project left out] also why not

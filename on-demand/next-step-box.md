@@ -51,12 +51,14 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   report. When the user says the box is missing on a remote session, the reply covers both without
   asking which device it was, and files no new issue for either.
 
-- The question whether to archive the session reads "Shall I write the handoff and archive this
-  session?", with Archive as a reply button first and Not yet second, and no button is the app's
-  `archive` action. The app turns that action, or a bare question to archive the session, into a
-  control of its own that Cmd+Enter does not press, and the box then shows its question with no
-  button to press. On Archive, the session writes its handoff and archives itself with
-  `archive_session` and `self`.
+- The question whether to archive the session reads "Shall I archive this session now that its
+  handoff is written?", with Archive as a reply button first and Not yet second, and no button is
+  the app's `archive` action. The app turns that action, or a bare question to archive the session,
+  into a control of its own that Cmd+Enter does not press, and the box then shows its question with
+  no button to press. The session writes its handoff before it asks, so on Archive its first call
+  is `archive_session` with `self`, seconds after the click. The app posts a "Claude archived"
+  banner when auto mode approves that call while the user views another session, checking no
+  notification setting, as its code shows in claude-desktop 19.39161.4.
 - A turn that asks the user anything calls the box with that question, a short answer or a question
   about what a word meant included, since the app draws no buttons for a question in the text
   alone. A question still open from an earlier reply, such as whether to archive the session, goes
