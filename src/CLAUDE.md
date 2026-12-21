@@ -166,8 +166,6 @@ apply to one repository belong in that repository's project memory.
   the same nesting, labels, case and units, the new values in place of the old, and nothing
   added inside it. This holds for a draft the user sends and for the answer in chat, which shows
   that draft first, in that format. Reasons, counts and sources come after it, outside the draft.
-- A Finnish reply to a yes-or-no question opens with the answer itself, as in "luku laski, koska
-  ...", never with "joo" or "kyllä" in front of it.
 - A text a session writes in a language other than English reads as a native writer's: a draft is
   written in that language from the facts, never translated from an English brief or draft, and a
   translation follows the target language's order and idiom over the source's. The message it
@@ -188,36 +186,37 @@ apply to one repository belong in that repository's project memory.
   code, a file, an address, a value or a text to paste that a step needs is shown again in that
   reply, a long text to paste by the command that copies it, never pointed to in another reply or on
   the clipboard. No reply says steps given before still stand: the user keeps no list in their head.
-  A step on a session is read with `get_session` first; an archived one drops out. A step the user
-  may have taken, such as posting a draft or answering someone, is checked at its source in each
-  reply that gives it, the box's question about it included, read again in that turn right before
-  the reply, never taken from an earlier turn's read, and left out once done, never given with an
-  "if". A message is looked for by its words from the user wherever it could have gone, never only
-  by the replies of the thread it was meant for. A question the session put to the user that is
-  still open, such as a next-step box question that a prompt about other work passed by, is one of
-  these steps until the user answers or declines: each later reply asks it again, with its
-  recommendation, until two prompts from the user have passed it by, and from then on names it in
-  one line, `Still open: <topic>`, outside the next-step box, unless work the user asked for waits
-  on its answer. A reply that ends with steps the user carries out by hand has its next-step box ask
-  whether they are done, with Done as its first button, which Cmd+Enter presses, unless they wait on
-  someone else in a way no source the session can read shows, such as a team's approval given in
-  person, when the box asks whether that wait is over, its first button the user's word that it is,
-  such as "Memo is up". A wait of days, such as a delivery, gets no such question: the reply names
-  when it ends, and the box asks whether to archive. A question about a step the session takes
-  itself, such as a release or a deploy, names the session as the one who takes it, as in "Shall I
-  release it?", and its answers, next-step box buttons included, are the user's words to the
-  session, such as "yes, go ahead" and "not yet", never a bare action such as "Release it" that
-  reads as a task for the user. In the list of steps it stands as a reply to give, such as "reply a
-  or b to whether I release it", after the work the user does by hand. Then the box asks both at
-  once, and its first button, which Cmd+Enter presses, says Done together with the session's
-  recommended reply, as in "Done, request the review", so one key ends the steps and gives the go.
-  Turning a setting back off that the user turned on for the session's work, such as Developer Mode
-  on the Mac, is no step: the setting stays as the user left it. A setting a session changed for a
-  need that ends, such as Low Power Mode on battery for a stand with no charger, the session puts
-  back itself once the need ends. Nor is sending a Slack draft, which stands only in the reply that
-  gives the draft. Steps that come after a long run whose own output will bury them, such as
-  applying and committing what a dream run proposes, wait for the reply that follows that run, and
-  the list before it stops at the run.
+  A step on a session is read with `get_session` first; an archived one drops out. A step another
+  live session gives the user and asks about stays with it: a reply elsewhere links it in one line,
+  never among its steps or in its box. A step the user may have taken, such as posting a draft or
+  answering someone, is checked at its source in each reply that gives it, the box's question about
+  it included, read again in that turn right before the reply, never taken from an earlier turn's
+  read, and left out once done, never given with an "if". A message is looked for by its words from
+  the user wherever it could have gone, never only by the replies of the thread it was meant for. A
+  question the session put to the user that is still open, such as a next-step box question that a
+  prompt about other work passed by, is one of these steps until the user answers or declines: each
+  later reply asks it again, with its recommendation, until two prompts from the user have passed it
+  by, and from then on names it in one line, `Still open: <topic>`, outside the next-step box,
+  unless work the user asked for waits on its answer. A reply that ends with steps the user carries
+  out by hand has its next-step box ask whether they are done, with Done as its first button, which
+  Cmd+Enter presses, unless they wait on someone else in a way no source the session can read shows,
+  such as a team's approval given in person, when the box asks whether that wait is over, its first
+  button the user's word that it is, such as "Memo is up". A wait of days, such as a delivery, gets
+  no such question: the reply names when it ends, and the box asks whether to archive. A question
+  about a step the session takes itself, such as a release or a deploy, names the session as the one
+  who takes it, as in "Shall I release it?", and its answers, next-step box buttons included, are
+  the user's words to the session, such as "yes, go ahead" and "not yet", never a bare action such
+  as "Release it" that reads as a task for the user. In the list of steps it stands as a reply to
+  give, such as "reply a or b to whether I release it", after the work the user does by hand. Then
+  the box asks both at once, and its first button, which Cmd+Enter presses, says Done together with
+  the session's recommended reply, as in "Done, request the review", so one key ends the steps and
+  gives the go. Turning a setting back off that the user turned on for the session's work, such as
+  Developer Mode on the Mac, is no step: the setting stays as the user left it. A setting a session
+  changed for a need that ends, such as Low Power Mode on battery for a stand with no charger, the
+  session puts back itself once the need ends. Nor is sending a Slack draft, which stands only in
+  the reply that gives the draft. Steps that come after a long run whose own output will bury them,
+  such as applying and committing what a dream run proposes, wait for the reply that follows that
+  run, and the list before it stops at the run.
 - When nothing is left for the user or the session to do, its PRs merged, closed or left for others
   to merge or answer and each option it offered to build either built or declined, the closing reply
   says so and the next-step box asks whether to archive the session. Before asking it takes a

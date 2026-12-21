@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## next-step box: say a new prompt retries a failed box
+## Leave a step another live session asks about to that session
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> ok then what do i say to fix if the build failed. also why do you ask
+> me about the open router its literally open already
+
+Reply: On a failed box build, any new prompt retries it. Type "no cmd enter" or anything else: a new turn starts, the reply ends on the question again, and the app tries to build the box again at the end of that turn.
+
+**4.** (answer to: did you mean hi inbox already asks about it, or the key login was already open in Konsole?)
+> hi inbox asks it
+
+## next-step box: say a new prompt retries a failed box
+
+2026-12-21, commit [510b0ac](https://github.com/zululima/setup/commit/510b0ac3fe7136b913276df19fcc789d5d9829ca), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > is it so that remote chats cant have cmd enter

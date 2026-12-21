@@ -85,3 +85,8 @@ page, an interface string, meeting minutes or a reply:
   Not näyttämöllepano, which Tieteen termipankki gives in the performing arts. Finto has staging
   only for the staging of cancer and a staging race in sport, and the English "Deployment
   environment" links to no Finnish article. Set by the dream's Finnish check, 2026-12-17.
+
+## Finnish replies
+
+- A Finnish reply to a yes-or-no question opens with the answer itself, as in "luku laski, koska
+  ...", never with "joo" or "kyllä" in front of it.
