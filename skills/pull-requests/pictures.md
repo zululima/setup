@@ -6,17 +6,17 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
 
 - A PR of the user's that changes what a web page shows gets a narrated video of the change, a draft
   PR too, made with the installed skill that records story videos, as its `SKILL.md` says. The
-  session records it, a first time or again, only once the user has pressed the first button of a
-  next-step box question that offers that recording, the one Cmd+Enter presses, and never as a step
-  of other work: the turn that opens the PR, and each turn after a push that changes what the video
-  shows, offers it there. It gets no before and after pairs, and the PR body holds no picture but
-  the video. A manual step given in chat gets a screenshot of the state it describes, so the reader
-  sees what should happen before acting. Where no such skill is installed, or the change shows only
-  where it cannot record, such as in a phone app, a recording comes only where motion is the point,
-  or where the change is visual and the repository asks for one, in its pull request template or in
-  the agent instructions it keeps in context (`AGENTS.md`, `CLAUDE.md`). A repository may keep such
-  asks out of the template so the body carries only what a reviewer reads, and they bind as much
-  there.
+  session records it, a first time or again, only when the user asks for that recording in a prompt
+  of their own, and never as a step of other work. When to record is the user's call, so no reply
+  offers a recording, lists one as a step or as still open, or asks about one in its next-step box,
+  also after a push that changes what an existing video shows. It gets no before and after pairs,
+  and the PR body holds no picture but the video. A manual step given in chat gets a screenshot of
+  the state it describes, so the reader sees what should happen before acting. Where no such skill
+  is installed, or the change shows only where it cannot record, such as in a phone app, a recording
+  comes only where motion is the point, or where the change is visual and the repository asks for
+  one, in its pull request template or in the agent instructions it keeps in context (`AGENTS.md`,
+  `CLAUDE.md`). A repository may keep such asks out of the template so the body carries only what a
+  reviewer reads, and they bind as much there.
 - Capture them from the local stack on fixture data with a scratch Playwright script in the
   scratchpad, on the repository's Playwright install, never a config change in the repository: one
   PNG per manual step given in chat, named after the step. A recording without the video skill is a
@@ -62,6 +62,5 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   that line holds the number and one short clause naming what the picture shows, the picture follows
   on its own line under it, indented to the step, and the step's text comes after the picture. Write
   the body back with `gh pr edit`.
-- Offer the video again, as the first bullet of this section says, after every push that changes
-  what it shows, the way the prompts block is refreshed, so no reviewer judges a stale picture, and
-  put the new recording's URL in place of the old one.
+- A video the user asks for again after a push that changed what it shows puts the new recording's
+  URL in place of the old one.

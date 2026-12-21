@@ -186,10 +186,10 @@ below the 20,000 a compaction gives back whole.
   session resolves the finding's thread itself. The reply to the user lists, per thread, what
   changed, in which commit, and that the thread is resolved, so the user can still answer it or open
   it again.
-- After a commit that answers review threads, read the PR body against each thread. A fix that
-  changes what a page shows makes the PR's video due again, offered as Screenshots and recordings in
-  `pictures.md` says, and the summary sentence and the list are rewritten when they no longer cover
-  the PR. A fix nothing on screen shows needs no new video.
+- After a commit that answers review threads, read the PR body against each thread. The summary
+  sentence and the list are rewritten when they no longer cover the PR. A fix that changes what a
+  page shows gets a new video only when the user asks for one, as Screenshots and recordings in
+  `pictures.md` says.
 
 ## How to verify
 
