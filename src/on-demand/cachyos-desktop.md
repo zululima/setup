@@ -1,0 +1,23 @@
+---
+trigger: start :: os=Linux
+---
+
+# Every session on the CachyOS desktop
+
+- No folder that Syncthing shares with the M5 Air, `~/.claude` among them, holds two names that
+  differ only in case: "tää pitäis varmaan kirjata jotenkin ettei esim .cachyos tee tuollaisia"
+  [2026-12-10], said after a Mac session trashed sync-conflict copies of five Linux kernel headers,
+  such as `xt_MARK.h` beside `xt_mark.h`, from a 331 MB tree that a desktop session had unpacked
+  into a drafts folder. The Mac's disk ignores case, so such a pair is one file there. Claude's
+  reading: on the CachyOS desktop, or any machine whose disk tells case apart, a file tree that a
+  tool unpacks, clones or builds, such as a package's files, kernel headers or a build's output,
+  goes in `~/.cache/claude-builds/<task>/` in place of the drafts folder `~/.claude/CLAUDE.md`
+  names, and the drafts folder keeps the work's own files, such as a patch, a script or a log.
+  Before any other tree goes into a synced folder, the session lists its case pairs with
+  `find <dir> | LC_ALL=C sort -f | uniq -di`, and a tree with one stays out too.
+- Work topics stay out of replies on the CachyOS desktop: "also dont mention my work stuff at my
+  desktop pls" [2026-11-14], said after the closing reply of a desktop session about moving
+  packages to Arch builds named the unmirrored commits and the two work PRs that still link
+  an older commit. Claude's reading: in a session on the desktop, no reply, list of steps or
+  next-step box names a work item, such as a pull request at work, unless that
+  session's task is that work.

@@ -304,6 +304,7 @@ mirrored=(
   on-demand/app-automation.md
   on-demand/away-mode.md
   on-demand/background-runs.md
+  on-demand/cachyos-desktop.md
   on-demand/code-signing.md
   on-demand/connector-files.md
   on-demand/connectors.md

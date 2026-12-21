@@ -818,7 +818,10 @@ esac\n`)
   ['prompt-inbox.sh', run => {
     const dir = path.join(home, 'prompts'), proc = path.join(home, 'proc')
     const env = { PROMPT_INBOX_OS: 'Linux', CLAUDE_PROMPTS_DIR: dir, PROMPT_INBOX_PROC: proc }
-    const say = (prompt, extra = {}) => run({ hook_event_name: 'UserPromptSubmit', session_id: 'pi1', prompt }, { env: { ...env, ...extra } })
+    const as = (session_id, prompt, extra = {}) => run({ hook_event_name: 'UserPromptSubmit', session_id, prompt }, { env: { ...env, ...extra } })
+    const say = (prompt, extra = {}) => as('pi1', prompt, extra)
+    const ago = minutes => new Date(Date.now() - minutes * 60000).toISOString()
+    const offered = 'Start no session for them before the user says yes'
     return [
       ['says nothing on a Mac', () => quiet(say('hi', { PROMPT_INBOX_OS: 'Darwin' }))],
       ['says nothing without the prompt folder', () => quiet(say('hi'))],
@@ -881,8 +884,35 @@ esac\n`)
       ['lists the files at a greeting behind the app\'s system-reminder block', () =>
         context(say(`<system-reminder>\n${'The user started this session without a folder. '.repeat(80)}\n</system-reminder>\n\nhi`))
           .includes('started/lock.md, there since')],
-      ['says nothing at a prompt that only starts with a greeting', () => quiet(say('hi, fix the build'))],
+      ['says nothing at a prompt that only starts with a greeting, in a session that heard of the files', () => quiet(say('hi, fix the build'))],
       ['says nothing at another one-word prompt', () => quiet(say('lights'))],
+      ['offers the files once at a later prompt of a session that has not heard of them', () => {
+        const c = context(as('pi2', 'hi, fix the build'))
+        return c.includes(offered) && c.includes('started/lock.md, there since') && !c.includes('greeted') && quiet(as('pi2', 'fix the tests'))
+      }],
+      ['says nothing at a later prompt of a to-do session or at a message no person typed', () =>
+        quiet(as('pi3', 'fix the build', { CLAUDE_PROMPT_BATCH: 'lock.md' })) &&
+        ['<task-notification>done</task-notification>', '<cross-session-message from="a">hi</cross-session-message>', 'Background (from the session that started this one): try it']
+          .every(prompt => quiet(as('pi3', prompt))) && context(as('pi3', 'fix the build')).includes(offered)],
+      ['calls a to-do session stopped from its last turn, not from later lines with no time', () => {
+        write(path.join(proc, '124/environ'), 'CLAUDE_PROMPT_BATCH=lock.md\0TMUX_PANE=%9\0')
+        write(path.join(proc, '124/cmdline'), 'claude\0--session-id\0td1\0')
+        const t = path.join(config, 'projects/x/td1.jsonl')
+        jsonl(t, [{ ...says('Stopped at step 1.'), timestamp: ago(120) }, { type: 'custom-title', customTitle: 'to-dos' }])
+        const old = context(say('hi'))
+        jsonl(t, [{ ...says('Working.'), timestamp: ago(5) }, { type: 'custom-title', customTitle: 'to-dos' }])
+        const fresh = context(say('hi'))
+        fs.rmSync(proc, { recursive: true })
+        return old.includes('its last turn was 120 minutes ago, so it has stopped') && fresh.includes('pane %9 still runs it, so leave it')
+      }],
+      ['leaves a file that another session took up at a greeting while that session runs', () => {
+        const t = path.join(config, 'projects/x/pg1.jsonl')
+        jsonl(t, [{ ...says('Running lock.'), timestamp: ago(2) }])
+        context(as('pg1', 'hi'))
+        const held = quiet(as('pg2', 'fix the build')) && context(as('pg2', 'moi')).includes('session pg1 took it up at a greeting and still runs it')
+        jsonl(t, [{ ...says('Running lock.'), timestamp: ago(90) }])
+        return held && context(as('pg3', 'fix the build')).includes(offered)
+      }],
     ]
   }],
 

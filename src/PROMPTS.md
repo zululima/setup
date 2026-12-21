@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Point two allow rules at their scripts under src/
+## Offer waiting desktop prompt files at every prompt
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**5.**
+> holdup why didnt you propose the opencode prompt
+
+## Point two allow rules at their scripts under src/
+
+2026-12-21, commit [2aa10b3](https://github.com/zululima/setup/commit/2aa10b395712e517ecf5f530e23123c2144959f6), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: have you run the script, and shall I move the four?)
 > Done, move the four

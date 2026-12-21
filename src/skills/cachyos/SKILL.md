@@ -24,8 +24,9 @@ Mac sent here that no session finished. The `UserPromptSubmit` hook
 `~/.claude/hooks/prompt-inbox.sh` lists those files in the context, and the session, before it
 answers the greeting:
 
-- Leaves a file that a to-do session still runs, and names its tmux session from `tmux ls`.
-- Settles a file whose to-do session the hook calls stopped, one whose transcript has not changed
+- Leaves a file that a to-do session still runs, or that another session took up at a greeting and
+  still runs, and names the tmux session of a to-do session from `tmux ls`.
+- Settles a file whose to-do session the hook calls stopped, one whose transcript has logged no turn
   for 30 minutes, since a session that ended its turn with a file left stays open waiting for input
   nobody types. It reads that session's pane with `tmux capture-pane -p -t <pane>`. A command
   still running there leaves the file as above. Any other pane, such as a finished turn, a dialog,
@@ -64,8 +65,11 @@ greeting, in any session but a to-do session, gets the same check from the hook,
 counts as that day's check too; a task notification, a peer session's message and a session's
 opening prompt from another session do not. When a file waits that no to-do session runs, the session starts a session
 titled hi inbox whose prompt is hi, as the hook's context says, links it in one line of its reply
-and answers its own prompt. With nothing waiting, the hook adds nothing and the reply says nothing
-of the folder.
+and answers its own prompt. Every later prompt typed there, in a session the hook has not told of
+a waiting file yet, gets the files that no session runs offered in its reply's next-step box, and
+on the yes the session starts that same hi inbox session: "holdup why didnt you propose the
+opencode prompt" [2026-12-21]. With nothing waiting, or nothing this session has not heard of, the
+hook adds nothing and the reply says nothing of the folder.
 
 ## Upgrades on the Arch (CachyOS) machine
 

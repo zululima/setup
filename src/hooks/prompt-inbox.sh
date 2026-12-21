@@ -9,14 +9,18 @@
 # alone, such as hi or moi, puts every such file in the context, in name order,
 # with whether a session still runs it and how far its report got, and names the
 # files in mac/ that wait for the Mac, so the greeted session runs what is left.
-# A to-do session whose transcript has not changed for PROMPT_INBOX_IDLE_MIN
+# A to-do session whose transcript has logged no turn for PROMPT_INBOX_IDLE_MIN
 # minutes (default 30) is called stopped, with its tmux pane, since one that
-# ended its turn with a file left waits for input nobody types.
+# ended its turn with a file left waits for input nobody types. Claude Code keeps
+# adding lines with no time, such as the title, to an idle session's transcript,
+# so its last turn is its last line with a time, never the file's own time.
 # The day's first other prompt on Linux, outside a to-do session, gets the same
-# check, and when a file waits that no to-do session runs, the session is told
-# to start a session whose prompt is hi. PROMPT_INBOX_STATE names the file that
-# holds the day of the last check. Any other prompt on Linux lets the prompt
-# through without a word.
+# check, and when a file waits that no session runs, the session is told to
+# start a session whose prompt is hi. Each later prompt a person typed there
+# tells the session of the files it has not heard of yet, so it offers that start.
+# PROMPT_INBOX_STATE names the file that holds the day of the last check; its
+# -told file names the files each session heard of, and its -taken file those
+# each greeted session took up, which no other session starts while it runs.
 # On the Mac, a prompt a person typed moves each file waiting directly in mac/ to
 # mac/started/, so that one session alone claims it, and tells the session to
 # offer a session that runs it. gm, which starts them itself, and a prompt that
@@ -33,8 +37,10 @@ os="${PROMPT_INBOX_OS:-$(uname)}"
 case "$os" in Linux | Darwin) ;; *) exit 0 ;; esac
 command -v jq >/dev/null 2>&1 || exit 0
 # The desktop app puts a system-reminder block in front of the first prompt of a No folder session.
-prompt="$(jq -r '.prompt // "" | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "")
+input="$(cat)"
+prompt="$(printf '%s' "$input" | jq -r '.prompt // "" | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "")
   | gsub("^\\s+|\\s+$"; "")' 2>/dev/null)"
+sid="$(printf '%s' "$input" | jq -r '.session_id // "" | gsub("[^A-Za-z0-9_-]"; "")' 2>/dev/null)"
 word="$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z')"
 greeting=""
 if printf '%s' "$word" | grep -Eqx 'hi+|hey+|hello+|hei+|moi+|moro+|morjens|moikka|heippa|terve' &&
@@ -146,24 +152,63 @@ Start no session for them before the user says yes. Read each file, answer the p
 fi
 
 state="${PROMPT_INBOX_STATE:-$HOME/.local/state/claude-prompt-inbox}"
+told="$state-told"
+taken="$state-taken"
+first=""
 if [ -z "$greeting" ]; then
   [ -z "${CLAUDE_PROMPT_BATCH:-}" ] || exit 0
   case "$prompt" in
-    '<task-notification'* | '<cross-session-message'* | '<agent-message'* | '<teammate-message'* | \
+    '' | '<task-notification'* | '<cross-session-message'* | '<agent-message'* | '<teammate-message'* | \
       'Background (from the session that started this one)'*) exit 0 ;;
   esac
-  [ "$(cat "$state" 2>/dev/null)" != "$today" ] || exit 0
+  [ "$(cat "$state" 2>/dev/null)" = "$today" ] || first=1
 fi
 
 [ -d "$dir" ] || exit 0
-mkdir -p "$(dirname "$state")" && printf '%s\n' "$today" >"$state"
+mkdir -p "$(dirname "$state")" || exit 0
+[ -z "$greeting$first" ] || printf '%s\n' "$today" >"$state"
+
+heard() { grep -qxF "$sid $1" "$told" 2>/dev/null; }
+
+if [ -z "$greeting$first" ]; then
+  new=""
+  for f in "$dir"/started/*.md "$dir"/pending/*.md; do
+    [ -f "$f" ] || continue
+    case "$f" in *-report.md) continue ;; esac
+    heard "$(basename "$(dirname "$f")")/$(basename "$f")" || { new=1; break; }
+  done
+  [ -n "$new" ] || exit 0
+fi
 
 when() {
   { stat -c %y "$1" 2>/dev/null || stat -f %Sm -t '%F %H:%M' "$1" 2>/dev/null; } | cut -c1-16
 }
 
+last_turn() {
+  tail -n 2000 "$1" 2>/dev/null | jq -r 'objects | .timestamp // empty' 2>/dev/null | tail -n 1 |
+    jq -R 'sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601' 2>/dev/null
+}
+
 proc="${PROMPT_INBOX_PROC:-/proc}"
 idle_limit="${PROMPT_INBOX_IDLE_MIN:-30}"
+
+# taker <stage/word.md>: another session that took the file up at a greeting
+# and has logged a turn within the idle limit.
+taker() {
+  local s t at
+  awk -v f="$1" -v me="$sid" '$2 == f && $1 != me { print $1 }' "$taken" 2>/dev/null | sort -u |
+    while IFS= read -r s; do
+      t="$(find "$projects" -maxdepth 2 -name "$s.jsonl" 2>/dev/null | head -n 1)"
+      [ -n "$t" ] || continue
+      at="$(last_turn "$t")"
+      [ $(((now - ${at:-0}) / 60)) -ge "$idle_limit" ] || { printf '%s\n' "$s"; break; }
+    done
+}
+
+record() {
+  [ -n "$sid" ] && [ "${#files[@]}" -gt 0 ] || return 0
+  for f in "${files[@]}"; do printf '%s %s/%s\n' "$sid" "$(basename "$(dirname "$f")")" "$(basename "$f")"; done >>"$1"
+}
 
 live="$(grep -a -o 'CLAUDE_PROMPT_BATCH=[^[:cntrl:]]*' "$proc"/[0-9]*/environ 2>/dev/null |
   sed 's/^.*CLAUDE_PROMPT_BATCH=//')"
@@ -171,8 +216,7 @@ live="$(grep -a -o 'CLAUDE_PROMPT_BATCH=[^[:cntrl:]]*' "$proc"/[0-9]*/environ 2>
 # One line per to-do session's claude process, the one started with --session-id:
 # id|pane|batch. Its children inherit the batch but not the flag.
 runs=""
-for env in "$proc"/[0-9]*/environ; do
-  [ -r "$env" ] || continue
+while IFS= read -r env; do
   batch="$(tr '\0' '\n' 2>/dev/null <"$env" | sed -n 's/^CLAUDE_PROMPT_BATCH=//p')"
   [ -n "$batch" ] || continue
   id="$(tr '\0' ' ' <"$(dirname "$env")/cmdline" 2>/dev/null |
@@ -181,7 +225,7 @@ for env in "$proc"/[0-9]*/environ; do
   pane="$(tr '\0' '\n' <"$env" | sed -n 's/^TMUX_PANE=//p')"
   runs="$runs$id|$pane|$batch
 "
-done
+done < <(grep -l -a 'CLAUDE_PROMPT_BATCH=' "$proc"/[0-9]*/environ 2>/dev/null)
 
 list=""
 waiting=""
@@ -200,8 +244,9 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
     rpane="${run#*|}"
     transcript="$(find "$projects" -maxdepth 2 -name "$rid.jsonl" 2>/dev/null | head -n 1)"
     if [ -n "$transcript" ]; then
-      idle=$(( (now - $(mtime "$transcript")) / 60 ))
-      seen="its transcript last changed $idle minutes ago"
+      at="$(last_turn "$transcript")"
+      idle=$(( (now - ${at:-$(mtime "$transcript")}) / 60 ))
+      seen="its last turn was $idle minutes ago"
     else
       idle=$(( (now - $(mtime "$f")) / 60 ))
       seen="it has written no transcript in the $idle minutes since the file was written"
@@ -220,6 +265,9 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   elif printf '%s\n' "$live" | grep -Eq "$match"; then
     line="$line: a to-do session still runs it, so leave it"
     leave=1
+  elif holder="$(taker "$stage/$name.md")" && [ -n "$holder" ]; then
+    line="$line: session $holder took it up at a greeting and still runs it, so leave it"
+    leave=1
   elif [ "$stage" = pending ]; then
     line="$line: the spawner has not taken it"
   fi
@@ -233,13 +281,31 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   [ -n "$leave" ] || { waiting="$waiting${waiting:+, }$stage/$name.md"; files+=("$f"); }
 done
 
+start="call start_session with initiation \"user_asked\", context \"fresh\", title \"hi inbox\", prompt \"hi\", model claude-opus-5-5 and effort xhigh, as far as this session's own model and effort allow, and detach_session on it in the next message. Its hi runs the files as the Greeting section of the cachyos skill says."
+
 if [ -z "$greeting" ]; then
   [ -n "$waiting" ] || exit 0
-  text="This is the first prompt on this desktop today, and these prompt files from the Mac wait here unfinished: $waiting.
-Before answering the prompt, start a session that runs them: read the limits as the models skill says, whose question comes in place of the start on a tight pace, then call start_session with initiation \"user_asked\", context \"fresh\", title \"hi inbox\", prompt \"hi\", model claude-opus-5-5 and effort xhigh, as far as this session's own model and effort allow, and detach_session on it in the next message. Its hi runs the files as the Greeting section of the cachyos skill says. Link it in one line of the reply, then answer the prompt. If the app refuses the start, say in that line that the next hi here takes them up."
+  if [ -z "$first" ]; then
+    new=""
+    for f in "${files[@]}"; do heard "$(basename "$(dirname "$f")")/$(basename "$f")" || new=1; done
+    [ -n "$new" ] || exit 0
+    record "$told"
+    text="These prompt files from the Mac are not done yet, and the hook has not told this session of all of them before:
+${list}What the user typed on the Mac since each was written:
+$(since_written pending "${files[@]}")
+$dropped
+Start no session for them before the user says yes. Read each file that no session runs and its report, answer the prompt, and offer in the reply's next-step box to start a session that runs them: the question names each file's word, and the reply says in a line what each does and where its report stopped. On the yes, read the limits as the models skill says, then $start The offer is the box's question in this reply, its first button the yes, also when the prompt's own work has a question, which waits for the reply after that answer. A no withdraws them as ~/.claude/on-demand/other-machine.md says."
+  else
+    record "$told"
+    text="This is the first prompt on this desktop today, and these prompt files from the Mac wait here unfinished: $waiting.
+Before answering the prompt, start a session that runs them: read the limits as the models skill says, whose question comes in place of the start on a tight pace, then $start Link it in one line of the reply, then answer the prompt. If the app refuses the start, say in that line that the next hi here takes them up."
+  fi
   jq -n --arg text "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $text}}'
   exit 0
 fi
+
+record "$told"
+record "$taken"
 
 mac=""
 for f in "$dir"/mac/*.md; do

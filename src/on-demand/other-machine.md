@@ -19,10 +19,16 @@ trigger: tool :: . :: claude-prompts :: context
   skill says: "couldnt this go with the hi" [2026-12-09], said
   after a reply offered a new prompt for four files stuck in `started/`, then "lol what ill say it
   when i get there" [2026-12-09], said after a next-step box asked whether they had said hi on the
-  desktop yet. Claude's reading: a reply that finds files stuck there says in one line that the
-  next hi on the desktop takes them up, writes no new prompt for them, and neither lists the
-  greeting among the user's steps nor asks in any reply or next-step box whether it ran. The
-  setup ran on the desktop on 2026-11-09 (`done/setup-spawner-report.md`).
+  desktop yet. Claude's reading: a reply on the M5 Air that finds files stuck there says in one
+  line that the next hi on the desktop takes them up, writes no new prompt for them, and neither
+  lists the greeting among the user's steps nor asks in any reply or next-step box whether it ran.
+  On the desktop a later prompt offers them: "holdup why didnt you propose the opencode prompt"
+  [2026-12-21], said after a desktop session's replies, the last asking to archive it, had named
+  neither `opencode.md`, stuck in `started/` on a sudo password, nor its stopped to-do session.
+  Claude's reading: every prompt typed there, in any session but a to-do session, gets each file
+  that no session runs offered in its reply's next-step box, once per session, and on the yes the
+  session starts one whose prompt is hi, as the `prompt-inbox.sh` hook says. The setup ran on the
+  desktop on 2026-11-09 (`done/setup-spawner-report.md`).
   Since 2026-11-25 these sessions run without Remote Control: "i dont really need these
   notifications like i had nothing to do with remote on my phone" [2026-11-25], said about the
   iPhone's "Remote control enabled: cachyos to-dos" notifications from two of them. A later session
@@ -92,20 +98,5 @@ trigger: tool :: . :: claude-prompts :: context
   a copy both machines changed at once, and the `UserPromptSubmit` hook
   `~/.claude/hooks/sync-conflicts.sh` names each one: merge it into the file it is named after and
   delete it.
-- No folder that Syncthing shares with the M5 Air, `~/.claude` among them, holds two names that
-  differ only in case: "tää pitäis varmaan kirjata jotenkin ettei esim .cachyos tee tuollaisia"
-  [2026-12-10], said after a Mac session trashed sync-conflict copies of five Linux kernel headers,
-  such as `xt_MARK.h` beside `xt_mark.h`, from a 331 MB tree that a desktop session had unpacked
-  into a drafts folder. The Mac's disk ignores case, so such a pair is one file there. Claude's
-  reading: on the CachyOS desktop, or any machine whose disk tells case apart, a file tree that a
-  tool unpacks, clones or builds, such as a package's files, kernel headers or a build's output,
-  goes in `~/.cache/claude-builds/<task>/` in place of the drafts folder `~/.claude/CLAUDE.md`
-  names, and the drafts folder keeps the work's own files, such as a patch, a script or a log.
-  Before any other tree goes into a synced folder, the session lists its case pairs with
-  `find <dir> | LC_ALL=C sort -f | uniq -di`, and a tree with one stays out too.
-- Work topics stay out of replies on the CachyOS desktop: "also dont mention my work stuff at my
-  desktop pls" [2026-11-14], said after the closing reply of a desktop session about moving
-  packages to Arch builds named the unmirrored commits and the two work PRs that still link
-  an older commit. Claude's reading: in a session on the desktop, no reply, list of steps or
-  next-step box names a work item, such as a pull request at work, unless that
-  session's task is that work.
+- Two rules for every session on the desktop alone, on case pairs in synced folders and on work
+  topics, are in `~/.claude/on-demand/cachyos-desktop.md`, which loads at its start.
