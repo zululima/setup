@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Credit the merger, not the PR's author, in a squash's trailers
+## Point two allow rules at their scripts under src/
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: have you run the script, and shall I move the four?)
+> Done, move the four
+
+Reply: All four repositories are moved and pushed. Each now shows only its README, its licences and `src/` at the top. I also fixed every link and note that pointed at the old paths. One allow rule is left for you to swap.
+
+**3.** (answer to: have you run the settings script?)
+> Done
+
+Reply: Both of your scripts landed: lines 67 and 69 of `~/.claude/settings.json` now point at `src/`. I have not committed the file to [an address] yet. Committing it would also publish six other lines that are not this session's.
+
+**4.** (answer to: have you run the script that removes the six wizard    lines?)
+> Done
+
+## Credit the merger, not the PR's author, in a squash's trailers
+
+2026-12-21, commit [4153912](https://github.com/zululima/setup/commit/415391292e8666cf25d0a3b584e80a97b8162f2e), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > [an ask to review a downstream pull request left out]
