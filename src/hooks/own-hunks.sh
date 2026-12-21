@@ -37,7 +37,9 @@ config="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 checkout="$HOME/Projects/setup"
 store="$checkout/.git/own-hunks"
 installs="$checkout/.git/sync-installed.log"
-[ -d "$checkout/.git" ] && [ -f "$checkout/sync.sh" ] || exit 0
+sync="$checkout/src/sync.sh"
+[ -f "$sync" ] || sync="$checkout/sync.sh"
+[ -d "$checkout/.git" ] && [ -f "$sync" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
 event="" session="" call="" scope="" target="" command=""
@@ -73,8 +75,9 @@ pending="$store/pending/$session.$call"
 published() {
   git -C "$checkout" -c core.quotePath=false ls-files 2>/dev/null | LC_ALL=C awk -v config="$config" -v checkout="$checkout" '
     FNR == NR { if ($0 == "mirrored=(") on = 1; else if ($0 == ")") on = 0; else if (on) mirrored[$1] = 1; next }
-    $0 != "PROMPTS.md" { print $0 "\t" ($0 in mirrored ? config : checkout) "/" $0 }
-  ' "$checkout/sync.sh" -
+    { name = $0; sub(/^src\//, "", name) }
+    name != "PROMPTS.md" { print name "\t" (name in mirrored ? config "/" name : checkout "/" $0) }
+  ' "$sync" -
 }
 
 # Succeeds when sync.sh installed file $1 at or after epoch $2.
@@ -122,7 +125,7 @@ case "$event" in
     find "$store" -type f -mtime +14 -delete 2>/dev/null
     watched="$(published | CMD="$command" LC_ALL=C awk -F '\t' -v scope="$scope" -v target="$target" -v checkout="$checkout" '
       function named(path,   base) { base = path; sub(/.*\//, "", base); return index(ENVIRON["CMD"], path) || index(ENVIRON["CMD"], base) }
-      scope == "target" { if (target == $2 || target == checkout "/" $1) print $1 "\t" target; next }
+      scope == "target" { if (target == $2 || target == checkout "/" $1 || target == checkout "/src/" $1) print $1 "\t" target; next }
       scope == "all" || named($1) || (scope == "reflow" && $1 ~ /^((CLAUDE|README)\.md|skills\/pull-requests\/[^\/]*\.md|docs\/[^\/]*\.md)$/)
     ' | while IFS=$'\t' read -r path file; do
       [ ! -f "$file" ] || printf '%s\t%s\n' "$path" "$file"
@@ -153,7 +156,7 @@ case "$event" in
     paste <(printf '%s\n' "$afters") <(printf '%s\n' "$present") | while IFS=$'\t' read -r after before path file; do
       [ "$after" != "$before" ] || continue
       installed_since "$file" "$started" && continue
-      [ "$now" != "$head" ] && [ "$(git -C "$checkout" rev-parse --verify --quiet "$now:$path")" = "$after" ] && continue
+      [ "$now" != "$head" ] && [ "$(git -C "$checkout" rev-parse --verify --quiet "$now:src/$path" || git -C "$checkout" rev-parse --verify --quiet "$now:$path")" = "$after" ] && continue
       read -r from to < <(own_part "$before" "$after" "$path")
       if [ "$from" = "$to" ]; then
         [ "$scope" = target ] || continue

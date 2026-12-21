@@ -48,10 +48,17 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   and agents alike, what it puts where, what it changes and how each part comes out again, with no
   step list written for an agent, and one line of the README points there. What the page describes
   is done here before it is written.
-- A public repository of the user's own that a session starts or publishes keeps everything in
-  `src/`, its sources, build files, resources, the README's pictures, `.gitignore`, build output and
-  local keys alike, and its root holds only `README.md`, the licences and `.github/`, which GitHub
-  reads only from there. Each path and command in the README names the files under `src/` and is run
-  as written before the push. A private repository, and a customer's or an employer's, keeps the
+- Every public repository of the user's own, the setup repository included, keeps everything in
+  `src/`, its sources, build files, resources, docs, scripts, tests, the README's pictures,
+  `.gitignore`, build output and local keys alike, and its root holds only what GitHub renders or
+  reads there: `README.md`, the licences, a contributing guide, a code of conduct, a security or
+  support policy, `CITATION.cff`, `.gitmodules` and `.github/`, so the README shows right under a
+  short file list. This holds for a repository a session starts, publishes or works in: one whose
+  root holds more gets the rest moved into `src/` in a commit of its own, with every path and
+  command that names it. Each path and command in the README names the files under `src/` and is run
+  as written before the push. A repository whose GitHub Pages site builds from its root keeps there
+  the files the site needs. A private repository, and a customer's or an employer's, keeps the
   layout its tool or team uses. A fork the user keeps as a project of their own, rather than for
   pull requests to its parent, is such a repository of their own, in this bullet and those above.
+  The `PreToolUse` hook `~/.claude/hooks/root-rendered-only.sh` stops once a push that adds anything
+  else at the root.

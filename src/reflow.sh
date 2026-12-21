@@ -19,9 +19,10 @@ set -euo pipefail
 
 source_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo="$(dirname "$checkout")"
 
 if [ "$#" -eq 0 ]; then
-  set -- "$checkout/README.md" "$checkout"/docs/*.md
+  set -- "$repo/README.md" "$checkout"/docs/*.md
   for path in CLAUDE.md skills/pull-requests/{SKILL,issues,steps,review,pictures,repository}.md; do
     set -- "$@" "$source_dir/$path" "$checkout/$path"
   done
@@ -33,14 +34,15 @@ trap 'rm -f "$tmp"' EXIT
 for file in "$@"; do
   file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
   case "$file" in
-    "$checkout"/*) path="${file#"$checkout"/}" ;;
-    "$source_dir"/*) path="${file#"$source_dir"/}" ;;
+    "$checkout"/*) path="src/${file#"$checkout"/}" ;;
+    "$repo"/README.md) path=README.md ;;
+    "$source_dir"/*) path="src/${file#"$source_dir"/}" ;;
     *)
-      echo "reflow: $file is in neither $checkout nor $source_dir" >&2
+      echo "reflow: $file is in neither $repo nor $source_dir" >&2
       exit 2
       ;;
   esac
-  changed="$({ git -C "$checkout" show "HEAD:$path" 2>/dev/null || true; } | diff - "$file" | awk '
+  changed="$({ git -C "$repo" show "HEAD:$path" 2>/dev/null || true; } | diff - "$file" | awk '
     /^[0-9]/ {
       split($0, side, /[acd]/); n = split(side[2], r, ",")
       if ($0 ~ /d/) printf "%d,%d,", r[1], r[1] + 1

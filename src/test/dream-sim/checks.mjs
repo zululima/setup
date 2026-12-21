@@ -1,5 +1,5 @@
 // Runs dream.js against the simulation in run.mjs and checks how each mode spends and stops.
-// Usage: node test/dream-sim/checks.mjs [path to dream.js]
+// Usage: node src/test/dream-sim/checks.mjs [path to dream.js]
 import { HISTORY, loadWorkflow, simulate } from './run.mjs'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'

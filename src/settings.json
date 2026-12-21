@@ -654,6 +654,16 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/root-rendered-only.sh\"",
+            "timeout": 20
+          }
+        ]
+      },
+      {
         "matcher": "^mcp__ccd_turn__wrap_up$",
         "hooks": [
           {
@@ -973,7 +983,7 @@
     ]
   },
   "claudeMdExcludes": [
-    "**/setup/CLAUDE.md"
+    "**/setup/src/CLAUDE.md"
   ],
   "enableWorkflows": true,
   "skipWorkflowUsageWarning": true,

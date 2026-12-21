@@ -55,12 +55,17 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
 
 ## The checkout
 
-- The checkout at `~/Projects/setup` holds the mirrored files, each named in the `mirrored` list
-  of `sync.sh`, and its own `README.md`, `docs/`, licence texts and `sync.sh`.
-- The mirrored copy keeps the name `CLAUDE.md`. A session started inside the checkout would load it
-  as project memory on top of the global file, so `settings.json` lists `**/setup/CLAUDE.md` in
-  `claudeMdExcludes`. Claude Code reads no other mirrored file from a repository root, so nothing
-  else needs a different name.
+- The checkout at `~/Projects/setup` keeps under `src/` the mirrored files, each named in the
+  `mirrored` list of `src/sync.sh`, and its own `docs/`, tests, `sync.sh`, `reflow.sh` and the
+  git-ignored lists beside it, and at its root only `README.md`, the licences and `.github/`, as the
+  rule on a repository's root in the `pull-requests` skill says. A plain `sync.sh` run fails on
+  anything else at the root, and a path given to `--commit` may leave out `src/`. Each copy that
+  `sync-mirrors.txt` lists gets what `src/` holds at its own top, with the README's links to
+  `src/` shortened to match.
+- The mirrored copy keeps the name `CLAUDE.md`. A session that reads files inside the checkout
+  would load `src/CLAUDE.md` as project memory on top of the global file, so `settings.json` lists
+  `**/setup/src/CLAUDE.md` in `claudeMdExcludes`. Claude Code reads no other mirrored file from a
+  repository, so nothing else needs a different name.
 - Every file under `~/.claude` that makes up the setup is published, those that hold for the user
   alone included, such as their glossary, the skill for one of their machines or the rules on how
   they want answers: each hook, skill, on-demand rule, rule file, command, agent, list a published
@@ -118,7 +123,7 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   for another.
 - `CLAUDE.md`, `README.md`, the files under `docs/` and the pull-requests skill wrap prose at 100
   columns, a list item's later lines indented under its text, and a plain `sync.sh` run stops on a
-  longer line. After an edit of one of them, run `~/Projects/setup/reflow.sh` bare in place of a
+  longer line. After an edit of one of them, run `~/Projects/setup/src/reflow.sh` bare in place of a
   reflow written for the edit, as a command of its own rather than chained with `sync.sh`, so the
   hook that watches `CLAUDE.md` counts the change as the session's own edit. It fills greedily each
   paragraph that differs from the checkout's last commit, in `~/.claude` and in the checkout, from
@@ -370,9 +375,13 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   outside single quotes and heredoc bodies, where the Bash tool runs zsh, and shows the braced form
   `${ref}:src`. It takes the place of a clause in the zsh rule of Running things in
   `~/.claude/CLAUDE.md`.
-- A `PreToolUse` hook, `~/.claude/hooks/dream-sim-gate.sh`, runs `test/dream-sim/checks.mjs` of the
-  checkout on a `dream.js` that a Workflow call starts by its path and refuses the run while a check
-  fails, and `sync.sh --commit` refuses a commit naming `workflows/dream.js` or a file of
+- A `PreToolUse` hook, `~/.claude/hooks/root-rendered-only.sh`, refuses once a `git push` that adds
+  an entry at the root of a public repository of the gh user's own, not a fork and with no GitHub
+  Pages site, other than one GitHub renders or reads there, against the remote's default branch as
+  last fetched. It backs the rule on a repository's root in the `pull-requests` skill.
+- A `PreToolUse` hook, `~/.claude/hooks/dream-sim-gate.sh`, runs `src/test/dream-sim/checks.mjs` of
+  the checkout on a `dream.js` that a Workflow call starts by its path and refuses the run while a
+  check fails, and `sync.sh --commit` refuses a commit naming `workflows/dream.js` or a file of
   `test/dream-sim/` while a check fails on `~/.claude/workflows/dream.js`. A run started by the name
   dream, as the timers start it, passes unchecked. Both back the rule in Running things of
   `~/.claude/CLAUDE.md` to run the verify command after meaningful edits.

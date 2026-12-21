@@ -45,7 +45,7 @@ if [ -n "$top" ]; then
   while IFS= read -r line || [ -n "$line" ]; do
     [ -n "$line" ] || continue
     case "$(expand "$line" "$config_repo")/" in "$top"/*) exit 0 ;; esac
-  done < <(cat "$config_repo/sync-mirrors.txt" 2>/dev/null)
+  done < <(cat "$config_repo/src/sync-mirrors.txt" 2>/dev/null || cat "$config_repo/sync-mirrors.txt" 2>/dev/null)
 fi
 
 text="$cmd"

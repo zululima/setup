@@ -21,14 +21,14 @@
    a. Take only some pieces (recommended): open Claude Code and give it this prompt.
 
       ```text
-      read ~/Projects/setup/docs/what-you-get.md and the files it links. explain in plain words what each piece would change for me, then copy only the ones i say yes to into ~/.claude and add their settings to my settings.json without removing anything of mine
+      read ~/Projects/setup/src/docs/what-you-get.md and the files it links. explain in plain words what each piece would change for me, then copy only the ones i say yes to into ~/.claude and add their settings to my settings.json without removing anything of mine
       ```
 
    b. Take everything. Each of your own files that it replaces is kept next to it with `.bak` at the
    end, such as `~/.claude/settings.json.bak`.
 
       ```bash
-      ~/Projects/setup/sync.sh --install
+      ~/Projects/setup/src/sync.sh --install
       ```
 
 3. Quit Claude Code and open it again, so it loads the new setup.
@@ -54,9 +54,9 @@ contains one. The command below installs a hook that refuses a commit message wi
 copy and in each folder that `sync-mirrors.txt` lists, replacing any commit-msg hook they have:
 
 ```bash
-for dir in ~/Projects/setup $(sed "s|^~|$HOME|" ~/Projects/setup/sync-mirrors.txt 2>/dev/null); do
+for dir in ~/Projects/setup $(sed "s|^~|$HOME|" ~/Projects/setup/src/sync-mirrors.txt 2>/dev/null); do
   hook="$(git -C "$dir" rev-parse --path-format=absolute --git-path hooks/commit-msg)" &&
-    printf '#!/bin/sh\nexec "$HOME/Projects/setup/sync.sh" --check-message "$1"\n' > "$hook" &&
+    printf '#!/bin/sh\nexec "$HOME/Projects/setup/src/sync.sh" --check-message "$1"\n' > "$hook" &&
     chmod +x "$hook"
 done
 ```

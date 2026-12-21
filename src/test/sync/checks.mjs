@@ -1,19 +1,22 @@
 // Runs sync.sh between a throwaway remote, checkout and configuration directory, in the states a second computer
 // leaves them in when a file sync shares the configuration directory with it, and checks what a run pulls and copies.
 // No real remote is touched: gh is a stub, and every repository lives in the throwaway home folder.
-// Usage: node test/sync/checks.mjs [path to sync.sh]
+// Usage: node src/test/sync/checks.mjs [path to sync.sh]
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-const ROOT = new URL('../..', import.meta.url).pathname
+const ROOT = new URL('../../..', import.meta.url).pathname
 // The sandbox commits under the git identity configured outside it, read at run time so that no file of the checkout names it.
 const gitConfig = key => (spawnSync('git', ['config', '--global', ['user', key].join('.')], { encoding: 'utf8' }).stdout || '').trim()
 const [gitName, gitEmail] = [gitConfig('name'), gitConfig('email')]
 if (!gitName || !gitEmail) { console.error('Set a git user name and email with git config --global first: the sandbox commits under them.'); process.exit(1) }
-const SYNC = path.resolve(process.argv[2] || path.join(ROOT, 'sync.sh'))
+const SYNC = path.resolve(process.argv[2] || path.join(ROOT, 'src/sync.sh'))
 const FILE = 'CLAUDE.md'
+// Where the checkout keeps a file of the configuration directory, and the README GitHub shows at its top.
+const inRepo = file => (file === 'README.md' ? file : `src/${file}`)
+const GFILE = inRepo(FILE)
 const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sync-checks-')))
 const bin = path.join(home, 'bin')
 const ENV = { PATH: `${bin}:${process.env.PATH}`, HOME: home, TMPDIR: path.join(home, 'tmp'), LANG: 'en_US.UTF-8', GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0' }
@@ -48,12 +51,12 @@ const MESSAGE = 'Rewrite rule 6\n\nPrompts behind this commit, as given to Claud
 const seed = path.join(home, 'seed')
 const listed = spawnSync('git', ['-C', ROOT, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
 for (const file of listed.stdout.split('\0').filter(Boolean)) {
-  if (file === 'PROMPTS.md' || !fs.existsSync(path.join(ROOT, file))) continue
+  if (file === 'src/PROMPTS.md' || !/^(src\/|README\.md$|LICENSE)/.test(file) || !fs.existsSync(path.join(ROOT, file))) continue
   fs.mkdirSync(path.dirname(path.join(seed, file)), { recursive: true })
   fs.copyFileSync(path.join(ROOT, file), path.join(seed, file))
 }
-fs.copyFileSync(SYNC, path.join(seed, 'sync.sh'))
-write(path.join(seed, FILE), text(base))
+fs.copyFileSync(SYNC, path.join(seed, 'src/sync.sh'))
+write(path.join(seed, GFILE), text(base))
 sh(`git init -q ${q(seed)} && cd ${q(seed)} && git add -A && git commit -q -m seed && git clone -q --bare ${q(seed)} ${q(seed + '.git')}`)
 
 let scenes = 0
@@ -63,20 +66,20 @@ function scene() {
   const s = { remote: path.join(dir, 'remote.git'), checkout: path.join(dir, 'checkout'), other: path.join(dir, 'other'), config: path.join(dir, 'config') }
   sh(`git clone -q --bare ${q(seed + '.git')} ${q(s.remote)} && git clone -q ${q(s.remote)} ${q(s.checkout)} && git clone -q ${q(s.remote)} ${q(s.other)}`)
   s.local = path.join(s.config, FILE)
-  s.copy = path.join(s.checkout, FILE)
+  s.copy = path.join(s.checkout, GFILE)
   s.lock = path.join(s.checkout, '.git/sync.lock')
   s.first = sync(s)
   return s
 }
 function sync(s, args = [], env = {}) {
-  const r = spawnSync('bash', [path.join(s.checkout, 'sync.sh'), ...args], { cwd: home, env: { ...ENV, CLAUDE_CONFIG_DIR: s.config, ...env }, encoding: 'utf8', timeout: 120000 })
+  const r = spawnSync('bash', [path.join(s.checkout, 'src/sync.sh'), ...args], { cwd: home, env: { ...ENV, CLAUDE_CONFIG_DIR: s.config, ...env }, encoding: 'utf8', timeout: 120000 })
   return { code: r.status, out: r.stdout, err: r.stderr }
 }
 const git = (s, cmd, dir = s.checkout) => sh(`git -C ${q(dir)} ${cmd}`)
 // The file sync brings the other computer's file into the configuration directory.
 const arrives = (s, lines) => write(s.local, text(lines))
 // The other computer commits and pushes.
-const pushes = (s, lines, file = FILE) => { write(path.join(s.other, file), text(lines)); git(s, `commit -q -am ${q('a commit of the other computer')}`, s.other); git(s, 'push -q', s.other) }
+const pushes = (s, lines, file = FILE) => { write(path.join(s.other, inRepo(file)), text(lines)); git(s, `commit -q -am ${q('a commit of the other computer')}`, s.other); git(s, 'push -q', s.other) }
 const pulledAll = s => git(s, 'rev-parse HEAD') === git(s, 'rev-parse HEAD', s.remote)
 const installs = s => read(path.join(s.checkout, '.git/sync-installed.log')).split('\n').filter(l => l.endsWith(` ${s.local}`)).length
 const refusedPull = r => /pull refused/.test(r.err)
@@ -121,9 +124,33 @@ const suites = [
     const s = scene()
     return [
       ['fills the configuration directory from the checkout', () => read(s.local) === text(base) && !refusedPull(s.first) && !fs.existsSync(s.lock)],
-      ['copies a local change into the checkout', () => { arrives(s, apart); sync(s); return read(s.copy) === text(apart) && git(s, `status --porcelain -- ${FILE}`) === `M ${FILE}` }],
+      ['copies a local change into the checkout', () => { arrives(s, apart); sync(s); return read(s.copy) === text(apart) && git(s, `status --porcelain -- ${GFILE}`) === `M ${GFILE}` }],
     ]
   }],
+
+  ['the top of the repository, which holds only what GitHub reads there', () => [
+    ['fails a run once a commit puts a file there, and names it', () => {
+      const s = scene()
+      write(path.join(s.other, 'notes.md'), 'a file at the top\n')
+      git(s, `add notes.md && git -C ${q(s.other)} commit -q -m ${q('a file at the top')} && git -C ${q(s.other)} push -q`, s.other)
+      const r = sync(s)
+      return r.code === 1 && pulledAll(s) && /move these into src\//.test(r.err) && /^  notes\.md$/m.test(r.err) && !fs.existsSync(s.lock)
+    }],
+    ['moves a list file left there into src/', () => {
+      // Built at run time, since the scan reads this file too.
+      const s = scene(), term = ['a', 'term', 'to', 'deny'].join('-')
+      write(path.join(s.checkout, 'sync-deny.txt'), `${term}\n`)
+      const r = sync(s)
+      return r.code === 0 && !fs.existsSync(path.join(s.checkout, 'sync-deny.txt')) &&
+        read(path.join(s.checkout, 'src/sync-deny.txt')) === `${term}\n`
+    }],
+    ['rewrites a commit-msg hook that runs sync.sh from there', () => {
+      const s = scene(), hook = write(path.join(s.checkout, '.git/hooks/commit-msg'), '#!/bin/sh\nexec "$HOME/Projects/setup/sync.sh" --check-message "$1"\n')
+      fs.chmodSync(hook, 0o755)
+      sync(s)
+      return read(hook) === '#!/bin/sh\nexec "$HOME/Projects/setup/src/sync.sh" --check-message "$1"\n' && (fs.statSync(hook).mode & 0o111) !== 0
+    }],
+  ]],
 
   ['a pull that the checkout copy of a mirrored file stands in the way of', () => [
     ['runs when both copies hold the pulled version, and leaves the file clean', () => {
@@ -137,12 +164,12 @@ const suites = [
     ['copies back a hunk the local copy holds on top of the pulled commits', () => {
       const s = scene(), r = ahead(s, apart)
       return r.copied && !refusedPull(r) && !changedBoth(r) && pulledAll(s) && r.kept && read(s.copy) === text(apart) &&
-        git(s, `diff --numstat HEAD -- ${FILE}`) === `1\t1\t${FILE}`
+        git(s, `diff --numstat HEAD -- ${GFILE}`) === `1\t1\t${GFILE}`
     }],
     ['copies back hunks that sit right beside the pulled lines', () => {
       const s = scene(), r = ahead(s, beside)
       return !refusedPull(r) && !changedBoth(r) && pulledAll(s) && r.kept && read(s.copy) === text(beside) &&
-        git(s, `diff --numstat HEAD -- ${FILE}`) === `2\t1\t${FILE}`
+        git(s, `diff --numstat HEAD -- ${GFILE}`) === `2\t1\t${GFILE}`
     }],
     ['runs over two pulled commits', () => {
       const s = scene(), r = ahead(s, apart, [first, pulled])
@@ -172,7 +199,7 @@ const suites = [
       arrives(s, first); sync(s); arrives(s, apart); pushes(s, pulled)
       const r = sync(s)
       return r.code === 0 && !refusedPull(r) && !changedBoth(r) && pulledAll(s) && read(s.local) === text(apart) &&
-        read(s.copy) === text(apart) && git(s, `diff --numstat HEAD -- ${FILE}`) === `1\t1\t${FILE}`
+        read(s.copy) === text(apart) && git(s, `diff --numstat HEAD -- ${GFILE}`) === `1\t1\t${GFILE}`
     }],
     ['stays refused over a change made only in the copy here, its local copy still as committed', () => {
       const s = scene()
@@ -188,7 +215,7 @@ const suites = [
       pushes(s, pulled)
       const r = sync(s)
       return r.code === 1 && refusedPull(r) && !pulledAll(s) && read(s.copy) === text(pulled) && read(s.local) === text(pulled) &&
-        git(s, 'status --porcelain') === `M ${FILE}\n M README.md` && !fs.existsSync(s.lock)
+        git(s, 'status --porcelain') === `M README.md\n M ${GFILE}` && !fs.existsSync(s.lock)
     }],
     ['stays refused when this checkout holds a commit the remote lacks', () => {
       const s = scene()
@@ -202,7 +229,7 @@ const suites = [
       const s = scene(), gone = 'hooks/calendar-free-busy-only.sh', kept = 'hooks/check-not-piped.sh'
       fs.appendFileSync(path.join(s.checkout, 'README.md'), '\nA line a session added here.\n')
       fs.appendFileSync(path.join(s.other, 'README.md'), '\nA line the other computer added.\n')
-      git(s, `rm -q ${gone}`, s.other); pushes(s, pulled)
+      git(s, `rm -q ${inRepo(gone)}`, s.other); pushes(s, pulled)
       for (const file of [gone, kept]) fs.rmSync(path.join(s.config, file))
       const r = sync(s)
       return r.code === 1 && refusedPull(r) && r.out.includes(`sync: ${gone} is gone upstream`) &&
@@ -229,7 +256,7 @@ const suites = [
       pushes(s, pulled)
       const r = sync(s), again = sync(s)
       return r.code === 0 && pulledAll(s) && r.out.includes(`so left out: ${file}`) && again.out.includes(`so left out: ${file}`) &&
-        !fs.existsSync(path.join(s.config, file)) && fs.existsSync(path.join(s.checkout, file)) && git(s, 'status --porcelain') === ''
+        !fs.existsSync(path.join(s.config, file)) && fs.existsSync(path.join(s.checkout, inRepo(file))) && git(s, 'status --porcelain') === ''
     }],
     ['installs a file deleted locally once a pull changes it', () => {
       const s = scene(), file = 'hooks/check-not-piped.sh', lines = ['#!/bin/sh', 'echo the other computer rewrote this']
@@ -241,7 +268,7 @@ const suites = [
     ['installs a file missing locally that the checkout holds uncommitted', () => {
       const s = scene(), file = 'hooks/check-not-piped.sh', lines = ['#!/bin/sh', 'echo a session wrote this in the checkout']
       fs.rmSync(path.join(s.config, file))
-      write(path.join(s.checkout, file), text(lines))
+      write(path.join(s.checkout, inRepo(file)), text(lines))
       const r = sync(s)
       return !r.out.includes('so left out') && read(path.join(s.config, file)) === text(lines)
     }],
@@ -264,8 +291,8 @@ const suites = [
       const message = write(path.join(home, 'message'), MESSAGE)
       const r = sync(s, ['--commit', message, FILE], { CLAUDE_CODE_SESSION_ID: 's1' })
       return !refusedPull(r) && !changedBoth(r) && /pushed/.test(r.out) && pulledAll(s) &&
-        git(s, `show HEAD:${FILE}`, s.remote) === text(apart).trim() && git(s, 'log -1 --format=%s') === 'Rewrite rule 6' &&
-        read(s.copy) === text(both) && read(s.local) === text(both) && git(s, `diff --numstat HEAD -- ${FILE}`) === `1\t1\t${FILE}` &&
+        git(s, `show HEAD:${GFILE}`, s.remote) === text(apart).trim() && git(s, 'log -1 --format=%s') === 'Rewrite rule 6' &&
+        read(s.copy) === text(both) && read(s.local) === text(both) && git(s, `diff --numstat HEAD -- ${GFILE}`) === `1\t1\t${GFILE}` &&
         !fs.existsSync(records) && !fs.existsSync(s.lock)
     }],
   ]],
@@ -276,7 +303,7 @@ const suites = [
       arrives(s, change(base, { 6: ['- Rule 6 as a session rewrote it.'] }))
       const r = sync(s, ['--commit', write(path.join(home, 'message'), 'Rewrite rule 6\n'), FILE])
       return r.code === 2 && /the message has no prompts section/.test(r.err) && /prompt-log\.sh print --commit/.test(r.err) &&
-        git(s, `show HEAD:${FILE}`, s.remote) === text(base).trim() && read(s.copy) === text(base) && !fs.existsSync(s.lock)
+        git(s, `show HEAD:${GFILE}`, s.remote) === text(base).trim() && read(s.copy) === text(base) && !fs.existsSync(s.lock)
     }],
   ]],
 
@@ -295,7 +322,7 @@ const suites = [
       `${Math.floor(Date.now() / 1000)}\n${git(s, 'rev-parse HEAD')}\n${blob(s, seen)}\t${FILE}\t${s.local}\n`)
     const holding = lines => { const s = scene(); arrives(s, lines); sync(s); return s }
     const commit = s => sync(s, ['--commit', write(path.join(home, 'message'), MESSAGE), FILE], { CLAUDE_CODE_SESSION_ID: 's1' })
-    const remote = s => git(s, `show HEAD:${FILE}`, s.remote)
+    const remote = s => git(s, `show HEAD:${GFILE}`, s.remote)
     const refused = (s, r, named = 'session s2') => r.code === 1 && r.err.includes(named) && /nothing committed/.test(r.err) &&
       remote(s) === text(base).trim() && read(s.copy) === read(s.local) && !fs.existsSync(s.lock)
     return [
@@ -303,7 +330,7 @@ const suites = [
         const s = holding(both)
         record(s, 's1', base, own); record(s, 's2', base, theirs)
         const r = commit(s)
-        return r.code === 0 && remote(s) === text(own).trim() && read(s.copy) === text(both)
+        return r.code === 0 && remote(s) === text(own).trim() && read(s.copy) === text(both) && !/Could not access/.test(r.err)
       }],
       ['stops when a line of its own took the other session\'s edit, as one made while a long call of its own ran', () => {
         const s = holding(both)
@@ -350,7 +377,7 @@ const suites = [
       ['commits it once the checks pass', () => {
         write(dream, `${good}// A line a session added.\n`)
         const r = commit()
-        return r.code === 0 && git(s, 'show HEAD:workflows/dream.js', s.remote).endsWith('// A line a session added.')
+        return r.code === 0 && git(s, 'show HEAD:src/workflows/dream.js', s.remote).endsWith('// A line a session added.')
       }],
     ]
   }],
@@ -361,7 +388,7 @@ const suites = [
       const s = scene(), dir = path.dirname(s.checkout)
       s.mirrorRemote = path.join(dir, 'mirror.git'); s.mirror = path.join(dir, 'mirror'); s.peer = path.join(dir, 'mirror-peer')
       sh(`git init -q --bare ${q(s.mirrorRemote)} && git clone -q ${q(s.mirrorRemote)} ${q(s.mirror)} 2>/dev/null && cd ${q(s.mirror)} && git commit -q --allow-empty -m seed && git push -q -u origin main && git clone -q ${q(s.mirrorRemote)} ${q(s.peer)}`)
-      write(path.join(s.checkout, 'sync-mirrors.txt'), `${s.mirror}/me\n`)
+      write(path.join(s.checkout, 'src/sync-mirrors.txt'), `${s.mirror}/me\n`)
       s.mirrored = path.join(s.mirror, 'me', FILE)
       fs.mkdirSync(path.dirname(s.mirrored))
       s.cloneLock = path.join(s.mirror, '.git/claude-clone.lock')
@@ -369,10 +396,17 @@ const suites = [
     }
     const message = () => write(path.join(home, 'message'), MESSAGE)
     const own = change(base, { 6: ['- Rule 6 as a session rewrote it.'] })
+    // The mirror holds what src/ holds at its top, so the README links there without src/.
+    const mirroredReadme = s => read(path.join(s.checkout, 'README.md')).replaceAll('](src/', '](')
     return [
       ['copies into the mirror and lets the clone lock go', () => {
         const s = mirrored(), r = sync(s)
         return r.code === 0 && read(s.mirrored) === text(base) && !fs.existsSync(s.cloneLock) && !fs.existsSync(s.lock)
+      }],
+      ['copies src/ to the top of the mirror and the README with its links to src/ shortened', () => {
+        const s = mirrored(), r = sync(s)
+        return r.code === 0 && fs.existsSync(path.join(s.mirror, 'me/sync.sh')) && !fs.existsSync(path.join(s.mirror, 'me/src')) &&
+          read(path.join(s.checkout, 'README.md')).includes('](src/') && read(path.join(s.mirror, 'me/README.md')) === mirroredReadme(s)
       }],
       ['waits while the hook holds the clone lock, then copies', () => {
         const s = mirrored()
@@ -400,7 +434,7 @@ const suites = [
         const head = git(s, 'rev-parse HEAD', s.mirror)
         arrives(s, own)
         const r = sync(s, ['--commit', message(), FILE])
-        return r.code === 1 && /stopped in .* and is undone/.test(r.err) && git(s, `show HEAD:${FILE}`, s.remote) === text(own).trim() &&
+        return r.code === 1 && /stopped in .* and is undone/.test(r.err) && git(s, `show HEAD:${GFILE}`, s.remote) === text(own).trim() &&
           git(s, 'rev-parse HEAD', s.mirror) === head && !fs.existsSync(path.join(s.mirror, '.git/rebase-merge')) && !fs.existsSync(s.cloneLock) &&
           read(s.mirrored) === text(own)
       }],
@@ -409,7 +443,7 @@ const suites = [
         sync(s)
         git(s, `add -A -- . ':!me/README.md' && git -C ${q(s.mirror)} commit -q -m ${q('the first copy')} && git -C ${q(s.mirror)} push -q`, s.mirror)
         git(s, 'pull -q', s.peer)
-        fs.copyFileSync(path.join(s.checkout, 'README.md'), path.join(s.peer, 'me/README.md'))
+        write(path.join(s.peer, 'me/README.md'), mirroredReadme(s))
         git(s, `add -A && git -C ${q(s.peer)} commit -q -m ${q('a new file the other computer pushed first')} && git -C ${q(s.peer)} push -q`, s.peer)
         arrives(s, own)
         const r = sync(s, ['--commit', message(), FILE])
@@ -427,7 +461,7 @@ const suites = [
         arrives(s, own)
         const r = sync(s, ['--commit', message(), FILE])
         return r.code === 0 && git(s, `show HEAD:me/${FILE}`, s.mirror) === text(own).trim() && git(s, 'stash list', s.mirror) === '' &&
-          read(path.join(s.mirror, 'me/README.md')) === read(path.join(s.checkout, 'README.md')) &&
+          read(path.join(s.mirror, 'me/README.md')) === mirroredReadme(s) &&
           git(s, 'status --porcelain', s.mirror) === 'M me/README.md' && !fs.existsSync(s.cloneLock)
       }],
     ]

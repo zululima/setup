@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Point the setup at src/ and refuse new entries at the top
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.** Quoted under [9132c45](https://github.com/zululima/setup/commit/9132c45d82412245c28fadd7e45f26a076a2a12c).
+
+## Move everything but the README and the licences into src/
+
+2026-12-21, commit [9132c45](https://github.com/zululima/setup/commit/9132c45d82412245c28fadd7e45f26a076a2a12c), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> [pasted: the address of this repository on GitHub] how has this
+> slipped again like this? things should be under src etc and only in
+> root that github renders
+
 ## Have a pay step name what the page shows once paid
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-21, commit [570ae4a](https://github.com/zululima/setup/commit/570ae4acbd9ab04d07c500354d728016fefb8b22), model claude-opus-5-5, effort xhigh.
 
 **7.** Quoted under [5fc6574](https://github.com/zululima/setup/commit/5fc6574eef0a1c9a9662717d36b8695b5fc99f6c).
 

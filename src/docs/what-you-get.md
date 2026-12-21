@@ -291,6 +291,11 @@
 - [`readme-one-screen.sh`](../hooks/readme-one-screen.sh): when Claude writes or edits the README of
   a repository of yours and it comes to more than one screen on GitHub, by an estimate from its text
   and pictures, tells Claude, so it shortens the README and measures it in Chrome.
+- [`root-rendered-only.sh`](../hooks/root-rendered-only.sh): stops a push that puts a new file or
+  folder at the top of a public repository of yours, other than one GitHub renders or reads there,
+  such as the README or a licence, so the README shows right under the file list and the rest goes
+  into `src/`. Forks and GitHub Pages sites are left alone, and the same push a second time goes
+  through.
 - [`share-memories.sh`](../hooks/share-memories.sh): shares Claude's notes about a project with your
   team. It does nothing until you set it up.
 - [`sync-conflicts.sh`](../hooks/sync-conflicts.sh): if you keep `~/.claude` the same on two

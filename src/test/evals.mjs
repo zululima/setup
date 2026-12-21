@@ -1,6 +1,6 @@
 // Runs the evals of this repository and prints their results. With --write it also writes them into docs/evals.md
 // between the evals markers, unless only the dates would change. Exits 1 when a check failed or a suite did not run.
-// Usage: node test/evals.mjs [--write]
+// Usage: node src/test/evals.mjs [--write]
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'

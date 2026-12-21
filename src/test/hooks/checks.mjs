@@ -1,5 +1,5 @@
 // Feeds each hook in hooks/ the JSON Claude Code would send it, inside a throwaway home folder, and checks what it does.
-// Usage: node test/hooks/checks.mjs [path to hooks/]
+// Usage: node src/test/hooks/checks.mjs [path to hooks/]
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -365,6 +365,66 @@ const suites = [
     ['ignores the words inside a heredoc body', () => quiet(run(bash(`cat > notes.md <<'EOF'\ngit -c user.email=x commit --author="Bot <b>"\nGIT_AUTHOR_EMAIL=x git config user.name Bot\nEOF\ngit add notes.md`)))],
   ]],
 
+  ['root-rendered-only.sh', run => {
+    const bin = path.join(home, 'rro-bin'), asked = path.join(home, 'rro-asked')
+    // gh answers for GitHub: me owns tool, site has a Pages site, secret is private, copy is a fork, and theirs is another owner's.
+    write(path.join(bin, 'gh'), `#!/usr/bin/env bash\necho "$*" >> ${q(asked)}\ncase "$*" in
+  'api user --jq .login') echo Me ;;
+  'api repos/me/tool '*|'api repos/me/fresh '*|'api repos/me/blank '*) printf 'false\\tfalse\\tfalse\\tme\\n' ;;
+  'api repos/me/site '*) printf 'false\\tfalse\\ttrue\\tme\\n' ;;
+  'api repos/me/secret '*) printf 'true\\tfalse\\tfalse\\tme\\n' ;;
+  'api repos/me/copy '*) printf 'false\\ttrue\\tfalse\\tme\\n' ;;
+  'api repos/someone/theirs '*) printf 'false\\tfalse\\tfalse\\tsomeone\\n' ;;
+  *) exit 1 ;;
+esac\n`)
+    fs.chmodSync(path.join(bin, 'gh'), 0o755)
+    const env = { PATH: `${bin}:${process.env.PATH}` }
+    const calls = () => fs.existsSync(asked) ? fs.readFileSync(asked, 'utf8').split('\n').filter(Boolean).length : 0
+    // A repository whose origin is on GitHub, its default branch fetched with a README and src/, and nothing fetched for a new one.
+    const repo = (name, url = `https://github.com/me/${name}.git`, fetched = true) => {
+      const dir = path.join(home, `rro-${name}`)
+      sh(`git init -q ${q(dir)} && cd ${q(dir)} && mkdir src && echo a > src/a.txt && echo r > README.md && git add -A && git commit -q -m start && git remote add origin ${q(url)}${fetched ? ' && git update-ref refs/remotes/origin/main HEAD' : ''}`)
+      return dir
+    }
+    const add = (dir, ...files) => sh(`cd ${q(dir)} && for f in ${files.map(q).join(' ')}; do mkdir -p "$(dirname "$f")" && echo x > "$f"; done && git add -A && git commit -q -m more`)
+    const push = (dir, command = 'git push', session_id = 'rr1') => run({ ...bash(command, dir), session_id }, { env })
+    const tool = repo('tool')
+    return [
+      ['lets a push through that adds nothing at the top, and asks gh nothing', () => {
+        add(tool, 'src/b.txt')
+        return quiet(push(tool)) && calls() === 0
+      }],
+      ['refuses a push that adds files and folders at the top, naming each but no licence or contributing guide', () => {
+        add(tool, 'notes.md', 'tools/run.sh', 'LICENSE-MIT', 'CONTRIBUTING.md', '.github/dco.yml')
+        const r = push(tool)
+        const listed = r.err.split('\n').filter(l => l.startsWith('  ')).map(l => l.trim()).sort().join()
+        return refused(r) && r.err.includes('me/tool') && listed === 'notes.md,tools'
+      }],
+      ['lets the same push through the second time', () => quiet(push(tool))],
+      ['refuses again once another entry joins', () => { add(tool, 'Makefile'); const r = push(tool); return refused(r) && r.err.includes('  Makefile') }],
+      ['keeps what gh said for the next push', () => { const before = calls(); push(tool, 'git push', 'rr2'); return calls() === before }],
+      ['finds the repository from git -C and from a cd before the push', () => {
+        const a = repo('fresh'); add(a, 'build.sh')
+        return refused(run({ ...bash(`git -C ${a} push origin HEAD`, home), session_id: 'rr3' }, { env })) &&
+          refused(run({ ...bash(`cd ${a} && git push -u origin main`, home), session_id: 'rr4' }, { env }))
+      }],
+      ['counts every entry of a repository whose default branch was never fetched', () => {
+        const a = repo('blank', address('git', 'github.com:me/blank.git'), false)
+        add(a, 'notes.md')
+        const r = push(a, 'git push -u origin main', 'rr5')
+        return refused(r) && r.err.includes('me/blank') && r.err.split('\n').filter(l => l.startsWith('  ')).join() === '  notes.md'
+      }],
+      ['lets a push through to a Pages site, a private repository, a fork and another owner\'s', () => ['site', 'secret', 'copy'].map(n => repo(n))
+        .concat(repo('theirs', 'https://github.com/someone/theirs.git'))
+        .every(d => { add(d, 'index.html'); return quiet(push(d, 'git push', 'rr6')) })],
+      ['lets a push through to a remote that is not on GitHub', () => {
+        const d = repo('elsewhere', 'https://gitlab.example/me/elsewhere.git'); add(d, 'notes.md')
+        return quiet(push(d, 'git push', 'rr7'))
+      }],
+      ['lets a command through that pushes nothing', () => quiet(push(tool, 'git status && echo push', 'rr8'))],
+    ]
+  }],
+
   ['no-git-checkout.sh', run => [
     ['refuses a branch change with git checkout', () => refused(run(bash('git checkout main')))],
     ['refuses a file restore with git checkout', () => refused(run(bash('git checkout HEAD~1 -- src/a.ts')))],
@@ -431,7 +491,7 @@ const suites = [
       ['still blocks git -C <dir> commit after that edit', () => refused(run(event('PreToolUse', { tool_input: { command: 'git -C repo commit -F msg.txt' } })))],
       ['blocks sync.sh --commit once after an edit', () => {
         write(rules, '- one\n- two\n- three\n- four\n- five\n')
-        return refused(run(event('PreToolUse', { tool_input: { command: 'cd ~/Projects/setup && ./sync.sh --commit msg.txt' } })))
+        return refused(run(event('PreToolUse', { tool_input: { command: '~/Projects/setup/src/sync.sh --commit msg.txt' } })))
       }],
       ['takes a subagent\'s first look as its copy', () => quiet(run({ ...commit, agent_id: 'a1' }))],
       ['takes a copy of the pull-requests skill at session start', () => { write(skill, '- body\n'); return quiet(run(event('SessionStart', { session_id: 'md2' }))) }],
@@ -505,7 +565,7 @@ const suites = [
         return quiet(run({ ...commit, session_id: 'md3' }))
       }],
       ['still blocks when a sync.sh run that keeps no log changed the file', () => {
-        const sync = event('PreToolUse', { session_id: 'md3', tool_name: 'Bash', tool_use_id: 'toolu_4', tool_input: { command: '~/Projects/setup/sync.sh' } })
+        const sync = event('PreToolUse', { session_id: 'md3', tool_name: 'Bash', tool_use_id: 'toolu_4', tool_input: { command: '~/Projects/setup/src/sync.sh' } })
         run(sync); write(rules, '- pulled\n'); run({ ...sync, hook_event_name: 'PostToolUse' })
         const r = run({ ...commit, session_id: 'md3' })
         return refused(r) && r.err.includes('+- pulled')
@@ -517,7 +577,7 @@ const suites = [
         return quiet(run({ ...commit, session_id: 'md3' }))
       }],
       ['still blocks when a sync.sh run installed the file from the checkout', () => {
-        const sync = event('PreToolUse', { session_id: 'md3', tool_name: 'Bash', tool_use_id: 'toolu_9', tool_input: { command: '~/Projects/setup/sync.sh' } })
+        const sync = event('PreToolUse', { session_id: 'md3', tool_name: 'Bash', tool_use_id: 'toolu_9', tool_input: { command: '~/Projects/setup/src/sync.sh' } })
         run(sync); write(rules, '- from the checkout\n'); fs.appendFileSync(installs, `${Math.floor(Date.now() / 1000)} ${rules}\n`)
         run({ ...sync, hook_event_name: 'PostToolUse' })
         const r = run({ ...commit, session_id: 'md3' })
@@ -633,11 +693,18 @@ const suites = [
 
   ['mirror-sync.sh', run => {
     const checkout = path.join(home, 'Projects/setup')
-    const sync = path.join(checkout, 'sync.sh'), lock = path.join(checkout, '.git/sync.lock'), ran = path.join(home, 'sync-ran')
-    const stub = body => { write(sync, `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(sync, 0o755) }
+    const sync = path.join(checkout, 'src/sync.sh'), lock = path.join(checkout, '.git/sync.lock'), ran = path.join(home, 'sync-ran')
+    const stub = (body, file = sync) => { write(file, `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(file, 0o755) }
     const report = (session_id = 'ds1') => run({ hook_event_name: 'UserPromptSubmit', session_id }, { args: ['--report'] })
     return [
       ['does nothing without a checkout', () => { fs.rmSync(sync, { force: true }); return quiet(run({})) && quiet(report()) }],
+      ['runs the sync.sh of a checkout that has not pulled the move to src/ yet', () => {
+        const old = path.join(checkout, 'sync.sh')
+        stub(`echo old > ${q(ran)}`, old)
+        const ok = quiet(run({})) && fs.readFileSync(ran, 'utf8') === 'old\n'
+        fs.rmSync(old); fs.rmSync(ran)
+        return ok
+      }],
       ['runs sync.sh with credential prompts off and prints nothing', () => {
         stub(`echo "$GIT_TERMINAL_PROMPT" > ${q(ran)}; echo stdout`)
         return quiet(run({})) && fs.readFileSync(ran, 'utf8') === '0\n'
@@ -2307,18 +2374,18 @@ esac
         return around(call('Edit', { file_path: rules }, 'toolu_o0'), () => write(rules, '- one\n')) && !fs.existsSync(records)
       }],
       ['records an Edit of a published file with its text before and after', () => {
-        sh(`git init -q ${q(checkout)} && cd ${q(checkout)} && printf 'mirrored=(\\n  CLAUDE.md\\n)\\n' > sync.sh && printf '# Readme\\n' > README.md && cp ${q(rules)} CLAUDE.md && git add -A && git commit -q -m start`)
+        sh(`git init -q ${q(checkout)} && cd ${q(checkout)} && mkdir src && printf 'mirrored=(\\n  CLAUDE.md\\n)\\n' > src/sync.sh && printf '# Readme\\n' > README.md && cp ${q(rules)} src/CLAUDE.md && git add -A && git commit -q -m start`)
         const ok = around(call('Edit', { file_path: rules }, 'toolu_o1'), () => write(rules, '- one\n- two\n'))
         const [[before, after]] = recorded()
         return ok && paths() === 'CLAUDE.md' && blob(before) === '- one\n' && blob(after) === '- one\n- two\n'
       }],
       ['records what reflow.sh rewrapped, after a failed call too', () => {
-        const ok = around(call('Bash', { command: '~/Projects/setup/reflow.sh' }, 'toolu_o2'),
+        const ok = around(call('Bash', { command: '~/Projects/setup/src/reflow.sh' }, 'toolu_o2'),
           () => { write(rules, '- one\n- two\n- three\n'); write(readme, '# Readme\n\nText.\n') }, 'PostToolUseFailure')
-        return ok && paths() === 'CLAUDE.md,CLAUDE.md,README.md'
+        return ok && paths().split(',').sort().join() === 'CLAUDE.md,CLAUDE.md,README.md'
       }],
       ['records nothing for a command that runs sync.sh', () => {
-        const ok = around(call('Bash', { command: 'cd ~/Projects/setup && ./sync.sh --commit msg.txt CLAUDE.md' }, 'toolu_o3'),
+        const ok = around(call('Bash', { command: '~/Projects/setup/src/sync.sh --commit msg.txt CLAUDE.md' }, 'toolu_o3'),
           () => write(rules, '- one\n- two\n- three\n- four\n'))
         return ok && recorded().length === 3
       }],
@@ -2375,8 +2442,8 @@ esac
       }],
       ['records what reflow.sh rewrapped in a file of the pull-requests skill beside SKILL.md', () => {
         const steps = write(path.join(config, 'skills/pull-requests/steps.md'), '# Steps\n')
-        sh(`cd ${q(checkout)} && printf 'mirrored=(\\n  CLAUDE.md\\n  skills/pull-requests/steps.md\\n)\\n' > sync.sh && mkdir -p skills/pull-requests && cp ${q(steps)} skills/pull-requests/steps.md && git add -A && git commit -q -m steps`)
-        const ok = around(call('Bash', { command: '~/Projects/setup/reflow.sh' }, 'toolu_o14', 'oh10'), () => write(steps, '# Steps\n\nRewrapped.\n'))
+        sh(`cd ${q(checkout)} && printf 'mirrored=(\\n  CLAUDE.md\\n  skills/pull-requests/steps.md\\n)\\n' > src/sync.sh && mkdir -p src/skills/pull-requests && cp ${q(steps)} src/skills/pull-requests/steps.md && git add -A && git commit -q -m steps`)
+        const ok = around(call('Bash', { command: '~/Projects/setup/src/reflow.sh' }, 'toolu_o14', 'oh10'), () => write(steps, '# Steps\n\nRewrapped.\n'))
         return ok && paths('oh10') === 'skills/pull-requests/steps.md' && settled()
       }],
     ]
@@ -2566,7 +2633,7 @@ esac
       ['counts characters, not bytes', () => quiet(commit(`Subject\n\n${'ä'.repeat(30)} ${'ö'.repeat(30)}\n`))],
       ['reads the file --file= names', () => refused(commit(`${long}\n`, 'git commit --file=message.txt'))],
       ['reads the heredoc after -F -', () => refused(run(bash(`git commit -F - <<'EOF'\nSubject\n\n${long}\nEOF`, repo)))],
-      ['reads the file sync.sh --commit names', () => refused(commit(`${long}\n`, `~/Projects/setup/sync.sh --commit ${q(message)} CLAUDE.md`, home))],
+      ['reads the file sync.sh --commit names', () => refused(commit(`${long}\n`, `~/Projects/setup/src/sync.sh --commit ${q(message)} CLAUDE.md`, home))],
       ['finds a file named by a variable the command assigns', () => refused(commit(`${long}\n`, `m=${q(message)}; git add -A && git commit -F "$m"`, home))],
       ['finds a relative file in the folder git -C names', () => refused(commit(`${long}\n`, `git -C ${q(repo)} commit -F message.txt`, home))],
       ['does not look at a -m message', () => quiet(run(bash(`git commit -m ${q(long)}`, repo)))],
@@ -2611,7 +2678,7 @@ esac
     write(indexOf('shop'), '- [Stack](stack.md): start the stack with make up\n')
     write(indexOf('setup'), '- [Dream simulation](dream-simulation.md): run test/dream-sim after a dream.js edit\n')
     write(indexOf('big'), `- [Long](long.md): ${'x'.repeat(9700)}\n`)
-    write(path.join(projects, 'setup/sync.sh'), 'mirrored=(\n  CLAUDE.md\n  workflows/dream.js\n)\n')
+    write(path.join(projects, 'setup/src/sync.sh'), 'mirrored=(\n  CLAUDE.md\n  workflows/dream.js\n)\n')
     const log = id => path.join(config, 'projects', 'scratch', `${id}.jsonl`)
     const started = (id, records = [], cwd = elsewhere) => jsonl(log(id), [{ type: 'user', cwd }, ...records])
     const call = (id, tool_name, tool_input, cwd = elsewhere) => run({ hook_event_name: 'PreToolUse', tool_name, tool_input, cwd, session_id: id, transcript_path: log(id) })
@@ -2661,10 +2728,10 @@ esac
     const h = path.join(home, 'oec-home'), cfg = path.join(h, '.claude'), checkout = path.join(h, 'Projects/setup')
     const records = path.join(checkout, '.git/own-hunks')
     const env = { HOME: h, CLAUDE_CONFIG_DIR: cfg }
-    const rules = path.join(cfg, 'CLAUDE.md'), guide = path.join(checkout, 'docs/guide.md')
+    const rules = path.join(cfg, 'CLAUDE.md'), guide = path.join(checkout, 'src/docs/guide.md')
     write(rules, '- one\n')
     write(guide, '# Guide\n')
-    sh(`mkdir -p ${q(checkout)} && cd ${q(checkout)} && git init -q && printf 'mirrored=(\\n  CLAUDE.md\\n)\\n' > sync.sh && cp ${q(rules)} CLAUDE.md && git add -A && git commit -q -m start && mkdir -p .git/own-hunks`)
+    sh(`mkdir -p ${q(checkout)} && cd ${q(checkout)} && git init -q && mkdir -p src && printf 'mirrored=(\\n  CLAUDE.md\\n)\\n' > src/sync.sh && cp ${q(rules)} src/CLAUDE.md && git add -A && git commit -q -m start && mkdir -p .git/own-hunks`)
     const blob = file => sh(`git -C ${q(checkout)} hash-object -w --no-filters ${q(file)}`).trim()
     const edited = (session, file, rel, text) => {
       const before = blob(file)
@@ -2695,7 +2762,7 @@ esac
       }],
       ['lets a turn through whose edit is in HEAD', () => {
         edited('oe4', rules, 'CLAUDE.md', '- committed\n')
-        sh(`cd ${q(checkout)} && cp ${q(rules)} CLAUDE.md && git commit -q -am commit`)
+        sh(`cd ${q(checkout)} && cp ${q(rules)} src/CLAUDE.md && git commit -q -am commit`)
         return quiet(stop('oe4'))
       }],
       ['lets a session with no records through', () => quiet(stop('oe5'))],

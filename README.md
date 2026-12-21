@@ -1,6 +1,6 @@
 My setup and how I work with it, made public so you can borrow from it. Most of it stops a mistake
 Claude Code makes again and again before it happens, and every commit quotes the prompts behind it
-in [`PROMPTS.md`](PROMPTS.md).
+in [`PROMPTS.md`](src/PROMPTS.md).
 
 ```mermaid
 flowchart TD
@@ -11,9 +11,9 @@ flowchart TD
   dream["workflows/<br>weekly review"] -->|when I type /dream| cc
 ```
 
-**Docs:** [how it works](docs/how-it-works.md), [what you get](docs/what-you-get.md), [how I
-work](docs/how-i-work.md), [my Mac](docs/mac.md), [my Linux desktop](docs/linux.md), [my
-iPhone](docs/iphone.md), [evals](docs/evals.md), [install](docs/install.md).
+**Docs:** [how it works](src/docs/how-it-works.md), [what you get](src/docs/what-you-get.md), [how I
+work](src/docs/how-i-work.md), [my Mac](src/docs/mac.md), [my Linux desktop](src/docs/linux.md), [my
+iPhone](src/docs/iphone.md), [evals](src/docs/evals.md), [install](src/docs/install.md).
 
 [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0): `CLAUDE.md`, `PROMPTS.md`, `docs/`, `SKILL.md` files, this
 README. [AGPL-3.0-or-later](LICENSE): the rest.

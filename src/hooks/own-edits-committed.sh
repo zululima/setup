@@ -19,21 +19,25 @@ input="$(cat 2>/dev/null)"
 session="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
 case "$session" in "" | *[!A-Za-z0-9_-]*) exit 0 ;; esac
 records="$checkout/.git/own-hunks/$session"
-[ -s "$records" ] && [ -f "$checkout/sync.sh" ] || exit 0
+sync="$checkout/src/sync.sh"
+[ -f "$sync" ] || sync="$checkout/sync.sh"
+[ -s "$records" ] && [ -f "$sync" ] || exit 0
 
-mirrored="$(awk '/^mirrored=\(/ { on = 1; next } on && /^\)/ { exit } on { print $1 }' "$checkout/sync.sh")"
+mirrored="$(awk '/^mirrored=\(/ { on = 1; next } on && /^\)/ { exit } on { print $1 }' "$sync")"
 left=()
 while IFS=' ' read -r after path; do
   [ -n "$path" ] || continue
   if printf '%s\n' "$mirrored" | grep -qxF -- "$path"; then
     file="$config/$path"
+  elif [ -f "$checkout/src/$path" ]; then
+    file="$checkout/src/$path"
   else
     file="$checkout/$path"
   fi
   [ -f "$file" ] || continue
   now="$(git -C "$checkout" hash-object --no-filters -- "$file" 2>/dev/null)" || continue
   [ "$now" = "$after" ] || continue
-  [ "$now" = "$(git -C "$checkout" rev-parse -q --verify "HEAD:$path" 2>/dev/null)" ] && continue
+  [ "$now" = "$(git -C "$checkout" rev-parse -q --verify "HEAD:src/$path" 2>/dev/null || git -C "$checkout" rev-parse -q --verify "HEAD:$path" 2>/dev/null)" ] && continue
   left+=("$path")
 done < <(awk '{
   p = $0; sub(/^[^ ]+ [^ ]+ /, "", p)
@@ -54,5 +58,5 @@ printf '%s\n' "$set_of" >>"$state"
 
 list="$(printf '%s\n' "${left[@]}" | paste -sd ' ' -)"
 named="$(printf '%s\n' "${left[@]}" | paste -sd , - | sed 's/,/, /g')"
-jq -n --arg r "This turn leaves edits this session made to files published from ~/Projects/setup uncommitted: $named. Load the mirror and commit-messages skills, then commit and push them in this turn with ~/Projects/setup/sync.sh --commit <message file> $list, run as a command of its own. If the edit waits for the user's go or the user declined it, put it back instead, and say which in the reply." \
+jq -n --arg r "This turn leaves edits this session made to files published from ~/Projects/setup uncommitted: $named. Load the mirror and commit-messages skills, then commit and push them in this turn with ~/Projects/setup/src/sync.sh --commit <message file> $list, run as a command of its own. If the edit waits for the user's go or the user declined it, put it back instead, and say which in the reply." \
   '{decision: "block", reason: $r}'

@@ -14,7 +14,9 @@ set -u
 
 checkout="$HOME/Projects/setup"
 failure="$checkout/.git/claude-code-sync-failure"
-[ -x "$checkout/sync.sh" ] || exit 0
+sync="$checkout/src/sync.sh"
+[ -x "$sync" ] || sync="$checkout/sync.sh"
+[ -x "$sync" ] || exit 0
 
 if [ "${1:-}" != --report ]; then
   [ ! -e "$checkout/.git/sync.lock" ] || exit 0
@@ -22,7 +24,7 @@ if [ "${1:-}" != --report ]; then
   if output="$(GIT_TERMINAL_PROMPT=0 \
     GIT_ASKPASS=true \
     GIT_SSH_COMMAND="$ssh_command -o BatchMode=yes" \
-    "$checkout/sync.sh" 2>&1 >/dev/null)"; then
+    "$sync" 2>&1 >/dev/null)"; then
     rm -f "$failure"
   else
     printf '%s\n' "$output" >"$failure"

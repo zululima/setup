@@ -1,6 +1,6 @@
 // Counts how often Claude kept the CLAUDE.md rules that a pattern can check, in the main session transcripts of the
 // last days and in the commits of the repositories those sessions worked in. Prints counts only, never the text.
-// Usage: node test/rules/adherence.mjs [--days 7] [--json | --show], where --show also says where each slip is
+// Usage: node src/test/rules/adherence.mjs [--days 7] [--json | --show], where --show also says where each slip is
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'

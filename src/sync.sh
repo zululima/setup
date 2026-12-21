@@ -58,6 +58,14 @@
 # that holds it. A run between another's pull and its installs would copy the
 # old local file over the pulled one.
 #
+# Layout: this script sits in src/ beside every mirrored file, under the names
+# they have in the configuration directory, so the top of the repository holds
+# only what GitHub reads there: README.md, the licences and .github/. A path
+# after --commit may leave out src/. A tracked file anywhere else at the top
+# fails the checks. The mirrors hold what src/ holds at their own top, with
+# the README's links to src/ shortened to match. A list file or a commit-msg
+# hook left from before src/ is moved or rewritten on the next run.
+#
 # Install log: each file installed into the configuration directory adds a
 # line "<epoch> <path>" to .git/sync-installed.log, so
 # hooks/claude-md-changed.sh can tell an install from a session's own edit.
@@ -139,8 +147,18 @@ set -euo pipefail
 
 source_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-installed_log="$checkout/.git/sync-installed.log"
+repo="$(dirname "$checkout")"
+installed_log="$repo/.git/sync-installed.log"
 { : >> "$installed_log"; } 2>/dev/null || installed_log=/dev/null
+
+# Sets rp to the path in the repository of path $1 of src/, or of one of the
+# files GitHub reads only at the root.
+repo_path() {
+  case "$1" in
+    . | README.md | LICENSE* | .github | .github/*) rp="$1" ;;
+    *) rp="src/$1" ;;
+  esac
+}
 
 message_file=""
 commit_paths=()
@@ -159,8 +177,19 @@ if [ "${1:-}" = "--commit" ]; then
     echo "sync: --commit needs the paths this session changed after the message file" >&2
     exit 2
   fi
-  commit_paths=("$@")
+  for path in "$@"; do
+    path="${path#./}"
+    path="${path#src/}"
+    path="${path%/}"
+    commit_paths+=("${path:-.}")
+  done
 fi
+
+for list in sync-deny.txt sync-mirrors.txt sync-private.txt sync-allow.txt; do
+  if [ ! -e "$checkout/$list" ] && { [ -L "$repo/$list" ] || [ -f "$repo/$list" ]; }; then
+    mv "$repo/$list" "$checkout/$list"
+  fi
+done
 
 deny_args=()
 if [ -f "$checkout/sync-deny.txt" ]; then
@@ -271,6 +300,7 @@ mirrored=(
   hooks/on-demand.sh
   hooks/honeytokens.sh
   hooks/readme-one-screen.sh
+  hooks/root-rendered-only.sh
   on-demand/app-automation.md
   on-demand/away-mode.md
   on-demand/background-runs.md
@@ -448,12 +478,17 @@ install_file() {
   case "$2" in "$source_dir"/*) echo "$(date +%s) $2" >> "$installed_log" ;; esac
 }
 
+# The mirrors hold src/ at their top, so the links of the README lose it.
+to_mirror() {
+  if [ "$1" = README.md ]; then sed 's#](src/#](#g'; else cat; fi
+}
+
 same_file() {
   [ "$(git hash-object "$1" 2>/dev/null)" = "$(git hash-object "$2" 2>/dev/null)" ]
 }
 
 same_as_commit() {
-  [ "$(git rev-parse --verify --quiet "$1:$2")" = "$(git hash-object "$3")" ]
+  [ "$(git rev-parse --verify --quiet "$1:src/$2" || git rev-parse --verify --quiet "$1:$2")" = "$(git hash-object "$3")" ]
 }
 
 git_diff() {
@@ -472,12 +507,13 @@ is_mirrored() {
 # running. Fails when there is none, or when one of them is not a mirrored file
 # whose copy here and local copy hold the same bytes.
 pull_blockers() {
-  local path found=1
+  local path name found=1
   git merge-base --is-ancestor HEAD '@{upstream}' 2>/dev/null || return 1
   while IFS= read -r path; do
     [ -n "$(git status --porcelain -- ":(literal)$path")" ] || continue
-    is_mirrored "$path" && git cat-file -e "HEAD:$path" 2>/dev/null &&
-      [ -f "$checkout/$path" ] && same_file "$checkout/$path" "$source_dir/$path" || return 1
+    name="${path#src/}"
+    [ "$name" != "$path" ] && is_mirrored "$name" && git cat-file -e "HEAD:$path" 2>/dev/null &&
+      [ -f "$checkout/$name" ] && same_file "$checkout/$name" "$source_dir/$name" || return 1
     printf '%s\n' "$path"
     found=0
   done < <(git -c core.quotePath=false diff --name-only --no-renames HEAD '@{upstream}')
@@ -494,7 +530,9 @@ local_over_blockers() {
   git merge-base --is-ancestor HEAD '@{upstream}' 2>/dev/null || return 1
   while IFS= read -r path; do
     [ -n "$(git status --porcelain -- ":(literal)$path")" ] || continue
-    is_mirrored "$path" && git cat-file -e "HEAD:$path" 2>/dev/null &&
+    [ "${path#src/}" != "$path" ] || return 1
+    path="${path#src/}"
+    is_mirrored "$path" && git cat-file -e "HEAD:src/$path" 2>/dev/null &&
       [ -f "$checkout/$path" ] && [ -f "$source_dir/$path" ] || return 1
     same_file "$checkout/$path" "$source_dir/$path" && continue
     same_as_commit HEAD "$path" "$source_dir/$path" && return 1
@@ -514,8 +552,9 @@ local_over_blockers() {
 holds_pulled() {
   local dir held=1
   dir="$(mktemp -d)"
-  git cat-file blob "$1:$2" > "$dir/before" 2>/dev/null || : > "$dir/before"
-  if git cat-file blob "HEAD:$2" > "$dir/pulled" 2>/dev/null &&
+  git cat-file blob "$1:src/$2" > "$dir/before" 2>/dev/null ||
+    git cat-file blob "$1:$2" > "$dir/before" 2>/dev/null || : > "$dir/before"
+  if git cat-file blob "HEAD:src/$2" > "$dir/pulled" 2>/dev/null &&
     git_diff -U0 -- "$dir/before" "$dir/pulled" > "$dir/wrote" &&
     git_diff -U0 -- "$dir/pulled" "$3" > "$dir/kept" &&
     LC_ALL=C awk '
@@ -576,6 +615,16 @@ if [ -f "$checkout/sync-mirrors.txt" ]; then
   done < "$checkout/sync-mirrors.txt"
 fi
 
+# A commit-msg hook written before this script moved into src/ runs it from
+# the root, where it is gone.
+for dir in "$repo" ${mirror_dirs[@]+"${mirror_dirs[@]}"}; do
+  hook="$(git -C "$dir" rev-parse --absolute-git-dir 2>/dev/null)/hooks/commit-msg" || continue
+  if [ -f "$hook" ] && grep -q '/sync\.sh" --check-message' "$hook" && ! grep -q '/src/sync\.sh"' "$hook"; then
+    { sed 's#/sync\.sh" --check-message#/src/sync.sh" --check-message#' "$hook" > "$hook.new" &&
+      chmod +x "$hook.new" && mv "$hook.new" "$hook"; } 2>/dev/null || rm -f "$hook.new" 2>/dev/null || true
+  fi
+done
+
 private=()
 if [ -f "$checkout/sync-private.txt" ]; then
   while IFS= read -r line || [ -n "$line" ]; do
@@ -627,7 +676,7 @@ for path in ${commit_paths[@]+"${commit_paths[@]}"}; do
   fi
 done
 
-lock="$checkout/.git/sync.lock"
+lock="$repo/.git/sync.lock"
 waited=0
 until (set -o noclobber; echo "$$" > "$lock") 2>/dev/null; do
   holder="$(cat "$lock" 2>/dev/null || true)"
@@ -666,18 +715,18 @@ release_clones() {
 stage_dir=""
 trap 'rm -f "$lock"; release_clones; [ -z "$stage_dir" ] || rm -rf "$stage_dir"' EXIT
 
-cd "$checkout"
+cd "$repo"
 before="$(git rev-parse HEAD)"
 failed=0
 if git fetch --quiet 2>/dev/null; then
-  git restore -- PROMPTS.md 2>/dev/null || true
+  git restore -- src/PROMPTS.md 2>/dev/null || true
   refused=0
   merge_error="$(git merge --ff-only --quiet '@{upstream}' 2>&1)" || refused=1
   if [ "$refused" -eq 1 ] &&
     { blockers="$(pull_blockers)" || { local_over_blockers && blockers="$(pull_blockers)"; }; }; then
     while IFS= read -r path; do
       git restore --source=HEAD --staged --worktree -- ":(literal)$path"
-      echo "sync: $path put back to HEAD for the pull, the local copy holds the same bytes"
+      echo "sync: ${path#src/} put back to HEAD for the pull, the local copy holds the same bytes"
     done <<< "$blockers"
     refused=0
     merge_error="$(git merge --ff-only --quiet '@{upstream}' 2>&1)" || refused=1
@@ -697,9 +746,9 @@ for path in "${mirrored[@]}"; do
   repo_file="$checkout/$path"
   if [ ! -f "$local_file" ]; then
     if git rev-parse --verify --quiet '@{upstream}' >/dev/null 2>&1 &&
-      ! git cat-file -e "@{upstream}:$path" 2>/dev/null; then
+      ! git cat-file -e "@{upstream}:src/$path" 2>/dev/null; then
       echo "sync: $path is gone upstream, left out locally"
-    elif ! grep -Fxq -- "$path" "$had_file" 2>/dev/null || ! git diff --quiet "$before" HEAD -- "$path" ||
+    elif ! grep -Fxq -- "$path" "$had_file" 2>/dev/null || ! git diff --quiet "$before" HEAD -- "src/$path" ||
       ! same_as_commit HEAD "$path" "$repo_file"; then
       install_file "$repo_file" "$local_file"
     else
@@ -707,7 +756,7 @@ for path in "${mirrored[@]}"; do
     fi
     continue
   fi
-  if git diff --quiet "$before" HEAD -- "$path"; then
+  if git diff --quiet "$before" HEAD -- "src/$path"; then
     case "$path" in *.json) keep_key_order "$repo_file" "$local_file" ;; esac
     if ! same_file "$local_file" "$repo_file"; then
       if same_as_commit HEAD "$path" "$local_file"; then
@@ -741,8 +790,18 @@ if [ "${#deleted_here[@]}" -gt 0 ]; then
   echo "sync: deleted locally and changed by no pull, so left out: $shown"
 fi
 
+set_public_git() {
+  local path
+  public_git=()
+  for path in ${public_paths[@]+"${public_paths[@]}"}; do
+    repo_path "$path"
+    public_git+=("$rp")
+  done
+}
+
+set_public_git
 if [ -n "$message_file" ] && [ "${commit_paths[*]}" != . ] && { [ "${#public_paths[@]}" -eq 0 ] ||
-  [ -z "$(git status --porcelain -- "${public_paths[@]}" ':(exclude)PROMPTS.md')" ]; }; then
+  [ -z "$(git status --porcelain -- "${public_git[@]}" ':(exclude)src/PROMPTS.md')" ]; }; then
   if [ "${#private_paths[@]}" -eq 0 ]; then
     echo "sync: none of the named paths changed, nothing committed" >&2
     exit 1
@@ -766,10 +825,11 @@ names() {
 }
 
 check_copy() {
+  repo_path "$1"
   if [ -z "$message_file" ]; then
-    printf '%s\n' "$1"
-  elif [ "${#public_paths[@]}" -gt 0 ] && names "$1" && [ -f "$stage_dir/tree/$1" ]; then
-    printf '%s\n' "$stage_dir/tree/$1"
+    printf '%s\n' "$rp"
+  elif [ "${#public_paths[@]}" -gt 0 ] && names "$1" && [ -f "$stage_dir/tree/$rp" ]; then
+    printf '%s\n' "$stage_dir/tree/$rp"
   fi
 }
 
@@ -878,7 +938,8 @@ merge_edit() {
 
 replay() {
   local before after path
-  git cat-file blob "HEAD:$1" > "$stage_dir/own"
+  repo_path "$1"
+  git cat-file blob "HEAD:$rp" > "$stage_dir/own"
   while read -r before after path; do
     [ "$path" = "$1" ] || continue
     if ! git cat-file blob "$before" > "$stage_dir/before" 2>/dev/null ||
@@ -886,7 +947,7 @@ replay() {
       echo "sync: an edit of $1 in $records is gone from the object store, left out" >&2
       continue
     fi
-    if ! merge_edit "$stage_dir/own" "$stage_dir/before" "$stage_dir/after" "$1" > "$stage_dir/next"; then
+    if ! merge_edit "$stage_dir/own" "$stage_dir/before" "$stage_dir/after" "$rp" > "$stage_dir/next"; then
       echo "sync: this edit of $1 changes lines only the work tree holds, so it waits for the commit of the session that wrote them:" >&2
       git_diff -U2 -- "$stage_dir/before" "$stage_dir/after" | sed 1,4d >&2
       echo "sync: when no session will commit them, deleting the lines for $1 in $records commits it whole" >&2
@@ -908,23 +969,24 @@ holds() {
 records=""
 case "${CLAUDE_CODE_SESSION_ID:-}" in
   "" | *[^A-Za-z0-9_-]*) ;;
-  *) records="$checkout/.git/own-hunks/$CLAUDE_CODE_SESSION_ID" ;;
+  *) records="$repo/.git/own-hunks/$CLAUDE_CODE_SESSION_ID" ;;
 esac
 if [ -n "$message_file" ] && [ "${#public_paths[@]}" -gt 0 ]; then
   stage_dir="$(mktemp -d)"
   stage_git read-tree HEAD
-  stage_git add -A -- "${public_paths[@]}"
+  stage_git add -A -- "${public_git[@]}"
   replayed=$'\n'
   case " ${public_paths[*]} " in
     *" . "*) ;;
     *)
       while IFS= read -r path; do
-        names "$path" && git cat-file -e "HEAD:$path" 2>/dev/null &&
-          [ -n "$(stage_git ls-files -- "$path")" ] || continue
+        repo_path "$path"
+        names "$path" && git cat-file -e "HEAD:$rp" 2>/dev/null &&
+          [ -n "$(stage_git ls-files -- "$rp")" ] || continue
         replay "$path" > "$stage_dir/staged" || exit 1
-        mode="$(stage_git ls-files -s -- "$path" | cut -d ' ' -f 1)"
+        mode="$(stage_git ls-files -s -- "$rp" | cut -d ' ' -f 1)"
         blob="$(git hash-object -w --no-filters "$stage_dir/staged")"
-        stage_git update-index --cacheinfo "$mode,$blob,$path"
+        stage_git update-index --cacheinfo "$mode,$blob,$rp"
         replayed="$replayed$path"$'\n'
       done < <([ ! -f "$records" ] || cut -d ' ' -f 3- "$records" | sort -u)
       ;;
@@ -940,10 +1002,11 @@ fi
 
 if [ -n "$message_file" ] && [ "${#public_paths[@]}" -gt 0 ]; then
   others=0
-  while IFS= read -r -d '' path; do
-    git cat-file blob "HEAD:$path" > "$stage_dir/at-head" 2>/dev/null &&
-      stage_git cat-file blob ":$path" > "$stage_dir/to-commit" 2>/dev/null || continue
-    for other in "$checkout/.git/own-hunks"/*; do
+  while IFS= read -r -d '' rp; do
+    path="${rp#src/}"
+    git cat-file blob "HEAD:$rp" > "$stage_dir/at-head" 2>/dev/null &&
+      stage_git cat-file blob ":$rp" > "$stage_dir/to-commit" 2>/dev/null || continue
+    for other in "$repo/.git/own-hunks"/*; do
       [ -f "$other" ] && [ "$other" != "$records" ] && lines="$(grep -F " $path" "$other" 2>/dev/null)" || continue
       while read -r from to edited; do
         [ "$edited" = "$path" ] && holds "$stage_dir/to-commit" "$from" "$to" &&
@@ -957,9 +1020,9 @@ if [ -n "$message_file" ] && [ "${#public_paths[@]}" -gt 0 ]; then
     while IFS= read -r call; do
       watch="$(awk -F '\t' -v p="$path" 'NR > 2 && $2 == p { print $1 "\t" $3; exit }' "$call" 2>/dev/null)" &&
         [ -n "$watch" ] && [ "${watch%%$'\t'*}" != "$(git hash-object --no-filters "${watch#*$'\t'}" 2>/dev/null)" ] || continue
-      echo "sync: $path goes in whole and changed since a tool call began that has not ended, unless a hook refused it: ${call#"$checkout/"}" >&2
+      echo "sync: $path goes in whole and changed since a tool call began that has not ended, unless a hook refused it: ${call#"$repo/"}" >&2
       others=1
-    done < <(find "$checkout/.git/own-hunks/pending" -type f ! -name '*.seen' ! -name "${CLAUDE_CODE_SESSION_ID:-none}.*" -mmin -15 2>/dev/null)
+    done < <(find "$repo/.git/own-hunks/pending" -type f ! -name '*.seen' ! -name "${CLAUDE_CODE_SESSION_ID:-none}.*" -mmin -15 2>/dev/null)
   done < <(stage_git diff --cached --name-only -z HEAD)
   if [ "$others" -ne 0 ]; then
     echo "sync: nothing committed; run again once that session has committed the edit or the call has ended, or once the edit's line, when the edit is this session's own, or the refused call's file is gone" >&2
@@ -971,13 +1034,14 @@ if [ -f "$checkout/PROMPTS.md" ]; then
   if [ -n "$message_file" ] && [ "${#public_paths[@]}" -gt 0 ]; then
     "$checkout/hooks/prompts-md.sh" --message "$message_file"
     case " ${public_paths[*]} " in *" . "* | *" PROMPTS.md "*) ;; *) public_paths+=(PROMPTS.md) ;; esac
-    stage_git add -- PROMPTS.md
+    stage_git add -- src/PROMPTS.md
   else
     "$checkout/hooks/prompts-md.sh"
   fi
 fi
+set_public_git
 if [ -n "$message_file" ] && [ "${#public_paths[@]}" -gt 0 ]; then
-  stage_git ls-files -z -- "${public_paths[@]}" |
+  stage_git ls-files -z -- "${public_git[@]}" |
     stage_git checkout-index -z --stdin --prefix="$stage_dir/tree/"
 fi
 
@@ -995,14 +1059,23 @@ scan_files=()
 while IFS= read -r -d '' path; do
   [ -e "$path" ] || continue
   files+=("$path")
-  case "$path" in LICENSE*|sync-allow.txt) continue ;; esac
+  case "$path" in LICENSE*|src/sync-allow.txt) continue ;; esac
   scan_files+=("$path")
 done < <(git ls-files -z --cached --others --exclude-standard)
 if [ -n "$message_file" ] && [ "${#public_paths[@]}" -gt 0 ]; then
   while IFS= read -r -d '' path; do
-    case "$path" in LICENSE*|sync-allow.txt) continue ;; esac
+    case "$path" in LICENSE*|src/sync-allow.txt) continue ;; esac
     [ ! -f "$stage_dir/tree/$path" ] || scan_files+=("$stage_dir/tree/$path")
-  done < <(stage_git ls-files -z -- "${public_paths[@]}")
+  done < <(stage_git ls-files -z -- "${public_git[@]}")
+fi
+stray="$({
+  git ls-files -z
+  [ -z "$stage_dir" ] || stage_git ls-files -z
+} | tr '\0' '\n' | cut -d / -f 1 | sort -u | grep -v -x -E 'README\.md|LICENSE.*|\.github|src' || true)"
+if [ -n "$stray" ]; then
+  echo "sync: the top of the repository holds only what GitHub reads there, move these into src/:" >&2
+  printf '%s\n' "$stray" | sed 's/^/  /' >&2
+  failed=1
 fi
 held=$'\n'
 if [ "${#scan_files[@]}" -eq 0 ]; then
@@ -1107,11 +1180,11 @@ for path in ${scan_files[@]+"${scan_files[@]}"}; do
 done
 for path in "${mirrored[@]}"; do
   entry="$path"
-  until grep -q -F -e "(../$entry)" -e "(../$entry/" docs/what-you-get.md; do
+  until grep -q -F -e "(../$entry)" -e "(../$entry/" src/docs/what-you-get.md; do
     case "$entry" in
       */*/*) entry="${entry%/*}" ;;
       *)
-        echo "sync: docs/what-you-get.md has no entry for $path" >&2
+        echo "sync: src/docs/what-you-get.md has no entry for $path" >&2
         failed=1
         break
         ;;
@@ -1119,8 +1192,8 @@ for path in "${mirrored[@]}"; do
   done
 done
 long_files=()
-for path in CLAUDE.md README.md docs/*.md skills/pull-requests/*.md; do
-  copy="$(check_copy "$path")"
+for path in CLAUDE.md README.md "$checkout"/docs/*.md "$checkout"/skills/pull-requests/*.md; do
+  copy="$(check_copy "${path#"$checkout/"}")"
   [ -z "$copy" ] || long_files+=("$copy")
 done
 long=""
@@ -1157,20 +1230,20 @@ for path in "${mirrored[@]}"; do
   fi
 done
 
-if [ -f claude-md-budget.txt ]; then
+if [ -f src/claude-md-budget.txt ]; then
   claude_md="$(check_copy CLAUDE.md)"
-  claude_md_size="$(wc -c < "${claude_md:-CLAUDE.md}" | tr -d ' ')"
+  claude_md_size="$(wc -c < "${claude_md:-src/CLAUDE.md}" | tr -d ' ')"
   always_size="$claude_md_size"
   for rule in "$source_dir"/rules/*.md; do
     if [ -f "$rule" ]; then always_size=$((always_size + $(wc -c < "$rule"))); fi
   done
-  claude_md_budget="$(tr -d ' \n' < claude-md-budget.txt)"
+  claude_md_budget="$(tr -d ' \n' < src/claude-md-budget.txt)"
   if [ "$always_size" -gt "$claude_md_budget" ]; then
     printf 'sync: CLAUDE.md and rules/ are %s bytes, %s over claude-md-budget.txt, by part:\n' \
       "$always_size" "$((always_size - claude_md_budget))" >&2
     {
       LC_ALL=C awk '/^## / { name = $0 } name != "" { size[name] += length($0) + 1 }
-        END { for (s in size) printf "  %6d %s\n", size[s], s }' "${claude_md:-CLAUDE.md}"
+        END { for (s in size) printf "  %6d %s\n", size[s], s }' "${claude_md:-src/CLAUDE.md}"
       for rule in "$source_dir"/rules/*.md; do
         if [ -f "$rule" ]; then printf '  %6d rules/%s\n' "$(($(wc -c < "$rule")))" "${rule##*/}"; fi
       done
@@ -1182,13 +1255,13 @@ if [ -f claude-md-budget.txt ]; then
   fi
 fi
 
-if [ -n "$message_file" ] && [ -f test/dream-sim/checks.mjs ] && [ -f "$source_dir/workflows/dream.js" ] \
+if [ -n "$message_file" ] && [ -f src/test/dream-sim/checks.mjs ] && [ -f "$source_dir/workflows/dream.js" ] \
   && command -v node >/dev/null 2>&1; then
   dream_named=0
-  for dream_path in workflows/dream.js test/dream-sim/*; do
-    if names "$dream_path"; then dream_named=1; fi
+  for dream_path in workflows/dream.js "$checkout"/test/dream-sim/*; do
+    if names "${dream_path#"$checkout/"}"; then dream_named=1; fi
   done
-  if [ "$dream_named" -eq 1 ] && ! dream_sim="$(node test/dream-sim/checks.mjs "$source_dir/workflows/dream.js" 2>&1)"; then
+  if [ "$dream_named" -eq 1 ] && ! dream_sim="$(node src/test/dream-sim/checks.mjs "$source_dir/workflows/dream.js" 2>&1)"; then
     printf 'sync: the dream simulation fails on %s:\n' "$source_dir/workflows/dream.js" >&2
     printf '%s\n' "$dream_sim" | grep -E '^[[:space:]]*FAIL' >&2 || printf '%s\n' "$dream_sim" | tail -n 5 | cut -c1-300 >&2
     echo "sync: --commit refuses workflows/dream.js and test/dream-sim/ until its checks pass" >&2
@@ -1218,15 +1291,20 @@ if [ "$failed" -eq 0 ] && [ "${#mirror_dirs[@]}" -gt 0 ]; then
     fi
     for path in "${files[@]}"; do
       case "$held" in *$'\n'"$path"$'\n'*) continue ;; esac
-      install_file "$checkout/$path" "$dir/$path"
+      if [ "$path" = README.md ]; then
+        to_mirror README.md < "$repo/README.md" > "$dir/README.md"
+      else
+        install_file "$repo/$path" "$dir/${path#src/}"
+      fi
     done
     for path in ${private[@]+"${private[@]}"}; do
       if [ -f "$source_dir/$path" ]; then
         install_file "$source_dir/$path" "$dir/$path"
       fi
     done
-    published=$'\n'"$(printf '%s\n' "${files[@]}")"$'\n'
+    published=$'\n'"$(printf '%s\n' "${files[@]#src/}")"$'\n'
     while IFS= read -r path; do
+      path="${path#src/}"
       [ -n "$path" ] || continue
       case "$published" in *$'\n'"$path"$'\n'*) continue ;; esac
       rm -f "$dir/$path"
@@ -1250,7 +1328,7 @@ elif [ -n "$message_file" ]; then
       echo "sync: nothing to commit here" >&2
     else
       stage_git commit -q -F "$message_file"
-      git reset -q -- "${public_paths[@]}"
+      git reset -q -- "${public_git[@]}"
       committed=1
       if [ -f "$records" ]; then
         while IFS= read -r line; do
@@ -1271,7 +1349,7 @@ elif [ -n "$message_file" ]; then
   echo "sync: $hash pushed"
   mirror_message="$(mktemp)"
   if [ "$committed" -eq 1 ]; then
-    awk -v line="Mirrors $(basename "$checkout") $hash." '
+    awk -v line="Mirrors $(basename "$repo") $hash." '
       done == 0 && /^Prompts behind this commit/ { print line; print ""; done = 1 }
       { print }
       END { if (done == 0) { print ""; print line } }
@@ -1288,10 +1366,12 @@ elif [ -n "$message_file" ]; then
         from="$source_dir/$path"
       else
         case "$published" in *$'\n'"$path"$'\n'*) ;; *) continue ;; esac
-        case "$held" in *$'\n'"$path"$'\n'*) continue ;; esac
-        from="$checkout/$path"
+        repo_path "$path"
+        case "$held" in *$'\n'"$rp"$'\n'*) continue ;; esac
+        from="$repo/$rp"
       fi
-      [ -f "$dir/$path" ] && [ -f "$from" ] && same_file "$dir/$path" "$from" || continue
+      [ -f "$dir/$path" ] && [ -f "$from" ] &&
+        [ "$(git hash-object "$dir/$path")" = "$(to_mirror "$path" < "$from" | git hash-object --stdin)" ] || continue
       if git -C "$dir" ls-files --error-unmatch -- ":(literal)$path" > /dev/null 2>&1; then
         git -C "$dir" restore --source=HEAD --staged --worktree -- ":(literal)$path"
       elif git -C "$dir" cat-file -e "@{upstream}:./$path" 2>/dev/null; then
@@ -1307,7 +1387,11 @@ elif [ -n "$message_file" ]; then
       stopped=1
     fi
     for ((i = 0; i < ${#aside[@]}; i += 2)); do
-      install_file "${aside[i]}" "$dir/${aside[i + 1]}"
+      if [ "${aside[i + 1]}" = README.md ]; then
+        to_mirror README.md < "${aside[i]}" > "$dir/README.md"
+      else
+        install_file "${aside[i]}" "$dir/${aside[i + 1]}"
+      fi
     done
     if [ "$stopped" -eq 1 ]; then
       echo "sync: the rebase onto the fetched commits stopped in $dir and is undone, nothing committed there" >&2
@@ -1316,10 +1400,11 @@ elif [ -n "$message_file" ]; then
     fi
     if [ "${#public_paths[@]}" -gt 0 ]; then
       while IFS=$'\t' read -r -d '' object path; do
+        path="${path#src/}"
         mkdir -p "$(dirname "$dir/$path")"
-        git cat-file blob "${object##* }" > "$dir/$path"
+        git cat-file blob "${object##* }" | to_mirror "$path" > "$dir/$path"
         case "$object" in 100755*) chmod +x "$dir/$path" ;; esac
-      done < <(git ls-tree -r -z HEAD -- "${public_paths[@]}")
+      done < <(git ls-tree -r -z HEAD -- "${public_git[@]}")
     fi
     git -C "$dir" add -A -- "${mirror_paths[@]}"
     git -C "$dir" diff --cached --quiet -- "${mirror_paths[@]}" ||
@@ -1334,20 +1419,29 @@ elif [ -n "$message_file" ]; then
     repo_urls=("$(https_url .)")
     pins=("${repo_urls[0]}/tree/$(git rev-parse HEAD)")
     repo_dirs=(.)
+    repo_tops=(src/)
     for dir in ${mirror_dirs[@]+"${mirror_dirs[@]}"}; do
       url="$(https_url "$dir")" || continue
       repo_urls+=("$url")
       repo_dirs+=("$dir")
+      repo_tops+=("")
       pins+=("$url/tree/$(git -C "$dir" rev-parse HEAD)")
     done
     # Succeeds when body $1 links repo_urls[$2] at a commit whose CLAUDE.md and
     # pull-requests and commit-messages skills are the same as at HEAD in
     # repo_dirs[$2], so the rules the body was checked against still stand and
-    # its link stays as it is.
+    # its link stays as it is. A commit from before the move into src/ holds
+    # them at the top.
     rules_stand() {
-      [[ "$1" =~ "${repo_urls[$2]}/tree/"([0-9a-f]{40}) ]] &&
-        git -C "${repo_dirs[$2]}" diff --quiet "${BASH_REMATCH[1]}" HEAD -- \
-          CLAUDE.md skills/pull-requests skills/commit-messages 2>/dev/null
+      local pinned top part
+      [[ "$1" =~ "${repo_urls[$2]}/tree/"([0-9a-f]{40}) ]] || return 1
+      pinned="${BASH_REMATCH[1]}"
+      top="${repo_tops[$2]}"
+      git -C "${repo_dirs[$2]}" cat-file -e "$pinned:${top}CLAUDE.md" 2>/dev/null || top=""
+      for part in CLAUDE.md skills/pull-requests skills/commit-messages; do
+        git -C "${repo_dirs[$2]}" diff --quiet "$pinned:$top$part" "HEAD:${repo_tops[$2]}$part" 2>/dev/null ||
+          return 1
+      done
     }
     stale="$(gh search prs --author @me --state open --limit 100 --json url --jq '.[].url' |
       while IFS= read -r pr; do

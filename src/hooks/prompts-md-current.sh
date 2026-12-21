@@ -79,8 +79,10 @@ fi
 
 top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || exit 0
 [ -n "$top" ] && [ "$top" != "$HOME/Projects/setup" ] || exit 0
-grep -q '^The prompts behind the commits of this repository' "$top/PROMPTS.md" 2>/dev/null || exit 0
-[ -z "$(git -C "$top" status --porcelain -- PROMPTS.md 2>/dev/null)" ] || exit 0
+file=PROMPTS.md
+[ ! -f "$top/src/PROMPTS.md" ] || file=src/PROMPTS.md
+grep -q '^The prompts behind the commits of this repository' "$top/$file" 2>/dev/null || exit 0
+[ -z "$(git -C "$top" status --porcelain -- "$file" 2>/dev/null)" ] || exit 0
 
 branch="$(git -C "$top" branch --show-current 2>/dev/null)"
 remote=origin
@@ -89,8 +91,8 @@ default="$(git -C "$top" symbolic-ref --quiet --short "refs/remotes/$remote/HEAD
 default="${default#"$remote"/}"
 if [ -n "$default" ] && [ "$branch" != "$default" ] &&
   meet="$(git -C "$top" merge-base "$remote/$default" HEAD 2>/dev/null)" &&
-  [ "$(git -C "$top" rev-parse -q --verify "$meet:PROMPTS.md")" = \
-    "$(git -C "$top" rev-parse -q --verify HEAD:PROMPTS.md)" ]; then
+  [ "$(git -C "$top" rev-parse -q --verify "$meet:$file")" = \
+    "$(git -C "$top" rev-parse -q --verify "HEAD:$file")" ]; then
   exit 0
 fi
 

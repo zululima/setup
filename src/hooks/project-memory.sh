@@ -72,10 +72,12 @@ case "$subject $cwd" in
     esac
     ;;
 esac
-if [ -n "$edit" ] && [ -f "$projects/setup/sync.sh" ]; then
+sync="$projects/setup/src/sync.sh"
+[ -f "$sync" ] || sync="$projects/setup/sync.sh"
+if [ -n "$edit" ] && [ -f "$sync" ]; then
   case "$subject" in
     "$config"/*)
-      awk '/^mirrored=\(/ { on = 1; next } on && /^\)/ { exit } on { print $1 }' "$projects/setup/sync.sh" |
+      awk '/^mirrored=\(/ { on = 1; next } on && /^\)/ { exit } on { print $1 }' "$sync" |
         grep -qxF -- "${subject#"$config"/}" && add setup
       ;;
   esac

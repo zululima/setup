@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-# Writes PROMPTS.md at the root of the current git checkout from the prompts
+# Writes PROMPTS.md at the root of the current git checkout, or in its src/
+# when that holds it or holds the files of a root with none, from the prompts
 # section of every commit message, newest first, each entry with its commit and
 # pull request and each prompt with the Reply: line under it, so the file is
 # generated and never kept by hand.
@@ -39,6 +40,8 @@ fi
 top="$(git rev-parse --show-toplevel)"
 prompt_log="$(cd "$(dirname "$0")" && pwd)/prompt-log.sh"
 cd "$top"
+file=PROMPTS.md
+if [ -f src/PROMPTS.md ] || { [ ! -f PROMPTS.md ] && [ -d src ]; }; then file=src/PROMPTS.md; fi
 
 remote=origin
 git remote get-url upstream >/dev/null 2>&1 && remote=upstream
@@ -73,9 +76,9 @@ fi
 current="$(git branch --show-current)"
 if [ "$has_head" -eq 1 ] && [ -n "$current" ] && [ "$current" != "$default" ] &&
   meet="$(git merge-base "$remote/$default" "${heads[@]}" 2>/dev/null)" &&
-  git cat-file -e "$meet:PROMPTS.md" 2>/dev/null; then
-  git show "$meet:PROMPTS.md" >"$top/PROMPTS.md"
-  echo "prompts-md: $current merges into $default through a pull request, so PROMPTS.md is left as $remote/$default had it at $(git rev-parse --short "$meet"); a commit on $default rebuilds it" >&2
+  git cat-file -e "$meet:$file" 2>/dev/null; then
+  git show "$meet:$file" >"$top/$file"
+  echo "prompts-md: $current merges into $default through a pull request, so $file is left as $remote/$default had it at $(git rev-parse --short "$meet"); a commit on $default rebuilds it" >&2
   exit 0
 fi
 
@@ -83,7 +86,7 @@ last=""
 if [ -n "$message" ]; then
   last=pending
 elif [ "$has_head" -eq 1 ]; then
-  last="$(git log -1 --format=%H "${heads[@]}" -- PROMPTS.md)"
+  last="$(git log -1 --format=%H "${heads[@]}" -- "$file")"
 fi
 
 prs="$(mktemp)"
@@ -118,7 +121,7 @@ fi
     printf '\036pending\037pending\037%s\037%s\n' "$(date +%F)" "$(head -n 1 "$message")"
     cat "$message"
   fi
-} | "$prompt_log" mask --quoted | awk -v base="$base" -v branch="$default" -v prs="$prs" -v last="$last" -v branch_pr="$branch_pr" '
+} | "$prompt_log" mask --quoted | awk -v base="$base" -v branch="$default" -v file="$file" -v prs="$prs" -v last="$last" -v branch_pr="$branch_pr" '
 function link(text, path) {
   return base == "" ? text : "[" text "](" base "/" path ")"
 }
@@ -220,7 +223,7 @@ function flush(    i, h, n, line, state, model, k, head, quote, abbr, key, numbe
   else if (full == "pending") pr = branch_pr
 
   if (full == last || full == "pending")
-    text = date ", " link("the commit that last changed this file", "commits/" branch "/PROMPTS.md")
+    text = date ", " link("the commit that last changed this file", "commits/" branch "/" file)
   else
     text = date ", commit " link(short, "commit/" full)
   if (pr != "") text = text ", pull request " link("#" pr, "pull/" pr)
@@ -282,4 +285,4 @@ END {
 }
 ' >"$out"
 
-cat "$out" >"$top/PROMPTS.md"
+cat "$out" >"$top/$file"
