@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Price purchases for Finland with VAT included
+## Have a pay step name what the page shows once paid
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**7.** Quoted under [5fc6574](https://github.com/zululima/setup/commit/5fc6574eef0a1c9a9662717d36b8695b5fc99f6c).
+
+Reply: The total is right, and the earlier figure left out VAT. Step 1 was to click Add credits.
+
+**8.**
+> should i refund
+
+## Price purchases for Finland with VAT included
+
+2026-12-21, commit [5fc6574](https://github.com/zululima/setup/commit/5fc6574eef0a1c9a9662717d36b8695b5fc99f6c), model claude-opus-5-5, effort xhigh.
 
 **1.** to 6.
 > [questions about buying AI model access and setting up a terminal

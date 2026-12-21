@@ -27,3 +27,7 @@ before filling a form, never ask the user for a detail it holds.
 - A form that requires a gendered salutation and offers nothing neutral gets the one that file
   names. Where the form allows it, the session picks a neutral option or leaves the field empty,
   and the user's pronouns in every text a session writes stay as their background files state.
+- A step that has the user pay, such as a click that buys credits, names what the page shows once
+  the payment went through, such as a new row in its list of transactions, for the user to look at
+  before the click, unless the session read that page in the same turn: the user may pay while the
+  turn runs, after the screenshot it works from.
