@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give a wait on another company's fix no timed reads
+## message-drafts: plain text for every email, in any client
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.** (answer to: shall I send the drafted email?)
+> lähetä aina plain text meilejä
+
+## Give a wait on another company's fix no timed reads
+
+2026-12-21, commit [b14fb44](https://github.com/zululima/setup/commit/b14fb447a643741e5d815adf3bf4e8689d1c6e7f), model claude-opus-5-5, effort xhigh.
 
 **8.**
 > they might not answer fast. should i say r here or just start a new

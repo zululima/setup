@@ -23,8 +23,10 @@ another session, such as a line width.
   their newest sent email that starts a thread and read with `get_thread`, since a reply may end
   with a shorter sign-off. No closing phrase or name of the session's own stands above it, and
   the signature is copied as it is, its company form included.
-- An email the user sends from Gmail is plain text, as their sent emails are. `create_draft` stores
-  an HTML part even from `body` alone and turns a bare address, such as a domain, into a Google
+- Every email the user sends is plain text, whatever the mail client, so a session switches each
+  email it drafts in a client, or sends, to plain text before the client saves or sends it. Proton
+  Mail's composer has Plain text in its More options menu, the three dots in its bottom bar. In
+  Gmail, `create_draft` stores an HTML part even from `body` alone and turns a bare address, such as a domain, into a Google
   redirect address in the text, so the session gives `htmlBody` with each link as an `a` element
   whose text is the address, opens the draft in Claude in Chrome and turns on Plain text mode in
   the compose window's More options menu, which saves the draft as plain text with each link's
