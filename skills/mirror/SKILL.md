@@ -300,7 +300,8 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   message, or the recap or question of its next-step box, names a company with its form Oy or Oyj
   outside a table, a text block and a line with a business ID, writes a dash or bullet character,
   a typographic quote, an arrow or an ellipsis character, opens with a Finnish yes word, or points
-  to an earlier reply or to text above, outside code, quotes and links. It backs the Prose rules of
+  to an earlier reply or to text above, outside code, quotes and links, and when a turn with no
+  `wrap_up` call ends on a question over 100 characters. It backs the Prose rules of
   `~/.claude/CLAUDE.md` that a pattern can check.
 - Two hooks back the two stack rules in `~/.claude/on-demand/local-stacks.md` and replace
   neither. A `Stop` hook, `~/.claude/hooks/stop-running-stack.sh`, sends a turn back once when it

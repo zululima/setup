@@ -43,7 +43,9 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   `ask` can carry whole: at most 100 characters, with its task and its picks in their shortest full
   words, such as "Start the build on Fable 5.2 at high effort, or on Opus 5.5 at xhigh?", and how
   long each pick takes and what it costs in the options above it. The app's code holds no test on
-  the question's length, so whether a longer one costs the buttons is not tested.
+  the question's length, so whether a longer one costs the buttons is not tested. The `Stop` hook
+  `~/.claude/hooks/stop-prose-lint.sh` sends back once a turn with no `wrap_up` call whose last line
+  is a question over 100 characters.
 
 - A session read over Remote Control shows the box in another computer's desktop app only when the
   app on the host built one, and the phone apps never show it, as the comments of the open issue

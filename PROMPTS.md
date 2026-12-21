@@ -6,12 +6,14 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Record how a signed shortcut keeps its folder and icon
+## Send back a closing question too long for the box
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-opus-5-5, effort xhigh.
 
-**5.** (answer to: are both files opened and the massage chair automation made?)
-> added both add icons also skip the massage chair just fix airpods
+**1.** to 5. [prompts about a morning routine, hours and a Node version, left out]
+
+**6.**
+> [a yes to starting a session, left out] also fix missing cmd enter
 
 ## Name what a clicks-only Shortcuts grant allows
 

@@ -264,7 +264,7 @@
 - [`stop-prose-lint.sh`](../hooks/stop-prose-lint.sh): sends Claude back when its reply or next-step
   box uses a dash, typographic quote, arrow or ellipsis character, gives a company with its form
   such as Oy, opens a Finnish answer with a yes word such as joo, or points to an earlier reply or
-  to text above that you do not read.
+  to text above that you do not read, or ends on a question too long for the next-step box.
 - [`archive-when-done.sh`](../hooks/archive-when-done.sh): when Claude finishes with nothing left to
   ask or do, makes it ask in the next-step box whether to archive the session, with Archive as the
   first button, or, when it only started another session and handed its task to it, archive itself

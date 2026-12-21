@@ -6,7 +6,9 @@
 # form Oy or Oyj on a line with no business ID, a dash, bullet, typographic
 # quote or apostrophe, angle quote, arrow or ellipsis character, a reply that
 # opens with a Finnish yes word such as joo, or a pointer to an earlier reply
-# or to text above, which the user does not read. Fenced blocks other than text blocks,
+# or to text above, which the user does not read, and, in a turn with no
+# wrap_up call, a question on the last line over 100 characters, the most the
+# next-step box's question holds. Fenced blocks other than text blocks,
 # code spans, URLs, quotes and block quotes are skipped, and the company form is
 # let through in a text block and a table row too.
 
@@ -51,14 +53,17 @@ hits="$(jq -rn --arg last "$last" --arg box "$box" '
       | "opener: " + (split("\n") | first)),
      ($all | lines(false)
       | select(test("\\b(are|is|stays?|stand|still|given) (in|from) my (previous|last|earlier|prior) (reply|message|answer)\\b|\\bfrom my (previous|last|earlier|prior) (reply|message|answer) (still )?(hold|stand|apply)|\\bsee my (previous|last|earlier|prior) (reply|message|answer)\\b|\\b(shown|sent) above\\b|\\b(on|ovat|löytyy|löytyvät|näkyy|näkyvät|kuten) (edellisess|aiemmass)ä (vastaukse|viesti)ss|\\b(edellisen|aiemman) (vastauksen|viestin) \\p{L}+ (pätevät|pysyvät|ovat yhä|ovat edelleen)"; "i"))
-      | "pointer: " + .)]
+      | "pointer: " + .),
+     ($last | select($box == "") | [split("\n")[] | select(test("\\S"))] | last // ""
+      | select(test("\\?[\\s*_]*$") and length > 100)
+      | "box question of \(length) characters: " + .)]
   | map(sub(": \\s+"; ": ") | .[0:200]) | .[0:6] | map("  " + .) | join("\n")
 ' 2>/dev/null)"
 [ -n "$hits" ] || exit 0
 
 {
-  echo "This reply breaks a Prose rule of ~/.claude/CLAUDE.md in:"
+  echo "This reply breaks a Prose rule of ~/.claude/CLAUDE.md, or the box question rule of ~/.claude/on-demand/next-step-box.md, in:"
   printf '%s\n' "$hits"
-  echo "Write the closing message again in full: a company named without Oy, unless the form is what tells two entities apart or is a value to type in, which goes in a code span; a full stop, comma, colon or semicolon in place of a dash; - or * for a bullet; straight quotes and apostrophes; > or the word then in place of an arrow; three dots for an ellipsis; a Finnish answer that opens with the answer itself, never a yes word such as joo; and whatever a pointer to an earlier reply or to text above stands for written out in this message, since the user reads only the closing message. Call wrap_up again first only when the line is in the next-step box's recap or question, with it fixed there."
+  echo "Write the closing message again in full: a company named without Oy, unless the form is what tells two entities apart or is a value to type in, which goes in a code span; a full stop, comma, colon or semicolon in place of a dash; - or * for a bullet; straight quotes and apostrophes; > or the word then in place of an arrow; three dots for an ellipsis; a question on the last line of at most 100 characters, its task and picks in their shortest full words, with what each costs in the options above it; a Finnish answer that opens with the answer itself, never a yes word such as joo; and whatever a pointer to an earlier reply or to text above stands for written out in this message, since the user reads only the closing message. Call wrap_up again first only when the line is in the next-step box's recap or question, with it fixed there."
 } >&2
 exit 2
