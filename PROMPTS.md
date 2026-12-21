@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Drop the lid step for a session's own Chrome tab under a hold
+## Put back how a signed shortcut keeps its folder and icon
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**5.** (answer to: are both files opened and the massage chair automation made?) Quoted under [5976501](https://github.com/zululima/setup/commit/59765013b1f27180628e54b59412fd3a4030b151).
+
+Reply: The AirPods fix is ready on the Mac side. What is left is two changes on the phone, which are yours: an automation exists only in the phone's Shortcuts app, so neither the Mac nor a page in Chrome shows or changes one.
+
+**6.** (answer to: are both automation changes on the phone done?)
+> done but now i use like blank short cut and then add run short cut
+> two times
+
+Reply: That is the right way, and it works the same: a blank automation with two Run Shortcut steps is the form your car automation already has, with its steps listed under Do.
+
+## Drop the lid step for a session's own Chrome tab under a hold
+
+2026-12-21, commit [705baf6](https://github.com/zululima/setup/commit/705baf63da796b3532b8184b4d40d3a2a29eba6a), model claude-fable-5-2, effort high.
 
 **13.** (answer to: shall I change away mode so Chrome stays open while a tab of a session waits on you?)
 > Yes, change it
