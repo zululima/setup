@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep the next-step box question within 100 characters
+## Name a signing certificate for each kind of code
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**19.**
+> those are my own projects so now under my own apple developer team
+> and later in the [an association's name] one
+
+## Keep the next-step box question within 100 characters
+
+2026-12-21, commit [0047d57](https://github.com/zululima/setup/commit/0047d57a470797a54f4c4a977d26359f37881aad), model claude-fable-5-2, effort high.
 
 **18.**
 > [an answer on which model builds an app left out] and you missed
