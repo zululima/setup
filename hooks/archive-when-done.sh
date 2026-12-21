@@ -14,9 +14,11 @@
 # sent back is checked too, since its last message is the one the box is drawn
 # from, and passes once this hook's own feedback stands in the turn. The box call is
 # read from the transcript, whose format Claude Code does not document, so a
-# change there makes this hook quietly pass.
+# change there makes this hook quietly pass. It leaves a Harness chat alone,
+# which the Harness service marks with HARNESS_CHAT.
 
 set -u
+[ -z "${HARNESS_CHAT:-}" ] || exit 0
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"

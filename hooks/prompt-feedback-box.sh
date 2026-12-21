@@ -28,8 +28,12 @@
 # test is a heuristic too. On a spawner prompt it tells Claude that the user
 # typed none of it, so the section stays out of that turn and of every turn
 # that continues it.
+#
+# It leaves a Harness chat alone, which the Harness service marks with
+# HARNESS_CHAT.
 
 set -u
+[ -z "${HARNESS_CHAT:-}" ] || exit 0
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"

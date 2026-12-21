@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Let three desktop app hooks skip a Harness chat
+
+2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2.
+
+**15.** (answer to: mark Harness chats so the three hooks skip them?)
+> Yes, skip them
+
+Reply: The hook change is not made yet: your weekly limit is running short, so your rules have me ask which model makes it before anything starts. [a report on a project left out]
+
+**16.** (answer to: which model and effort for the helper?)
+> fable 5.2 at xhigh
+
+Reply: The helper is running on Fable 5.2 at xhigh effort, as you picked, and the hook change is not finished yet. It should take about 25 minutes, until about 06:40. That is a judgement, since no earlier run of this job exists: it weighs two builds of the service, two real test chats, a full rebuild...
+
+**17.**
+> [a question about a project of the user's left out]
+
 ## usage mod: show the weekly Fable limit after an open book emoji
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-21, commit [ed53904](https://github.com/zululima/setup/commit/ed539049161f21d15a1059c723f665b054423853), model claude-fable-5-2, effort xhigh.
 
 **1.**
 > can the mod show me fable usage as well

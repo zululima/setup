@@ -15,9 +15,11 @@
 # a session that loaded the gm skill, whose Next list asks no such question.
 # The box call is read from the transcript, whose format Claude Code does not
 # document, so a change there makes this hook quietly pass. The step and wait
-# tests are a heuristic.
+# tests are a heuristic. It leaves a Harness chat alone, which the Harness
+# service marks with HARNESS_CHAT.
 
 set -u
+[ -z "${HARNESS_CHAT:-}" ] || exit 0
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
