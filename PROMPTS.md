@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name a signing certificate for each kind of code
+## Say to keep the lid open only while away mode is held
 
 2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/PROMPTS.md), model claude-fable-5-2, effort high.
+
+**12.**
+> [an answer about a step of another project left out] also why not
+> close lid things should work exactly then for claude when lid is
+> closed
+
+## Name a signing certificate for each kind of code
+
+2026-12-21, commit [1d525ae](https://github.com/zululima/setup/commit/1d525ae54554ef27ca566bbc1f42973faf27f188), model claude-fable-5-2, effort high.
 
 **19.**
 > those are my own projects so now under my own apple developer team
