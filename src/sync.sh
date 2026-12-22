@@ -310,6 +310,7 @@ mirrored=(
   on-demand/connector-files.md
   on-demand/connectors.md
   on-demand/cv-review.md
+  on-demand/cvss.md
   on-demand/data-checks.md
   on-demand/desktop-word.md
   on-demand/device-specs.md
