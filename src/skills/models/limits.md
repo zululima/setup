@@ -69,6 +69,12 @@ Part of the `models` skill, whose `SKILL.md` says before which step to read this
   the limit that binds, and an offer to start a session asks the same way. The brief of a session
   started on such a rung says the user picked its model and effort for the pace, so that session
   keeps them and moves no task up.
+- A prompt in this conversation that says usage does not matter for the work, such as "I don't care
+  about usage", or a yes to working until a limit is full, already picks the row over the cheaper
+  rung, and is the yes this section wants for a move up on `tight`. That work starts at once on its
+  row's model and effort, with no question about the limits, and the reply names both and gives what
+  `pace.sh` printed for the limit that binds. The words hold only for the work they were said about:
+  any other work is still asked about.
 - A reply that offers a session reads the limits again first, with `get_usage` and `pace.sh`,
   unless the session read them in the last 10 minutes, and a figure or time the offer or the brief
   gives for a limit is quoted from that read. When it has the 5-hour limit within 5 points of full,
