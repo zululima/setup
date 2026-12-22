@@ -20,8 +20,7 @@
 # change there makes this hook quietly pass. It leaves alone a Harness chat,
 # which the Harness service marks with HARNESS_CHAT, and a session of the prompt
 # spawner, marked with CLAUDE_PROMPT_BATCH, which runs in a terminal where
-# nothing can act on the question. A litteroi reply that waits on its answers
-# page passes too.
+# nothing can act on the question.
 
 set -u
 [ -z "${HARNESS_CHAT:-}" ] || exit 0
@@ -93,20 +92,6 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
     else empty end
 ' "$transcript" 2>/dev/null)"
 [ -n "$kind" ] || exit 0
-
-# The litteroi skill ends a reply that waits on its answers page with no
-# question, since the user answers there and pastes the page's prompt. Such a
-# reply passes in a session that loaded the skill, gm sessions aside, unless
-# its last numbered list opens with a step other than that page, which the box
-# still asks about. The words that name the page are a heuristic.
-if [ "${kind%% *}" = plain ] &&
-  grep -Eq '"skill":"litteroi"|<command-name>/litteroi<' "$transcript" &&
-  printf '%s' "$input" | jq -e '(.last_assistant_message // "") | strings
-    | contains("/Litteroi/vastattavat.html")
-      and ([split("\n")[] | select(test("^\\s*1[.)]\\s"))] | last // "page"
-           | test("\\bpage\\b|address|sivu(?!palk)|osoite"; "i"))' >/dev/null 2>&1; then
-  exit 0
-fi
 
 # One send-back per turn: a turn that another Stop hook sent back runs this hook
 # again with stop_hook_active set, and goes back only while none of this hook's
