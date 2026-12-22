@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Ask whether to fix a security hole in the reply that names it
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> i think they security findings should probably make a cmd enter
+> prompt for fixing them. now they just say hey these dev things use
+> vulnerable code and then it fades away in the convo
+
 ## docs: say poweroff turns off every Hue light that is on
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-22, commit [2c83124](https://github.com/zululima/setup/commit/2c831241de40e35566727a87ac1c2b72bf5fa9e9), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: strip only, or the bedroom light too?) Quoted under [a031a6f](https://github.com/zululima/setup/commit/a031a6f5be4caabd190bcae0ccf85db57be2ffb7).
 
@@ -14933,11 +14942,13 @@ Stop, add it to dotclaude?)
 - cicd: CI/CD, continuous integration and delivery
 - cmd: the Command key
 - co2: carbon dioxide
+- convo: conversation
 - cs: computer science
 - cuz: because
 - Dec: December
 - descr: description
 - dev: developer
+- dev: development
 - dev: the default branch of the repository in question
 - dir: directory
 - docx: the Word document file format

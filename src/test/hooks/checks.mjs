@@ -986,7 +986,7 @@ give "\${url%%&numericFilters*}" "$out"`)
         fs.mkdirSync(feeds, { recursive: true })
         sh(`cd ${q(feeds)} && mkdir -p zip && cp *GHSA-*.json zip/ && python3 -m zipfile -c all.zip zip/*.json && mv all.zip ${q(path.basename(`${osv}/all.zip`.replace(/[^A-Za-z0-9.]/g, '-')))}`)
         const c = shows()
-        return c.includes('First check.') && c.includes('shop: 2 (2 high), and 1 in packages only development uses (1 critical)') && !c.includes('hole GHSA-') && say() === ''
+        return c.includes('First check.') && c.includes('shop: 2 (2 high), and 1 in packages only development uses (1 critical)') && !c.includes('hole GHSA-') && c.includes('asks whether you fix them') && say() === ''
       }],
       ['asks OSV for no package name or version', () => !/left|tool|1\.0\.0/.test(asked())],
       ['shows a new hole in an installed version once, with its fixed version and where it runs', () => {
@@ -999,6 +999,23 @@ give "\${url%%&numericFilters*}" "$out"`)
         publish(hole('GHSA-dev1', 'tool', 1800, '2.2.0', 'CRITICAL'), hole('GHSA-run1', 'left', 1800, '1.4.0', 'LOW'))
         const c = shows()
         return c.includes('2.0.0 in package-lock.json, only for development') && c.indexOf('GHSA-run1') > 0 && c.indexOf('GHSA-run1') < c.indexOf('GHSA-dev1')
+      }],
+      ['has the reply ask whether Claude fixes a hole a newer version closes, and shows one with no fixed version again once there is one', () => {
+        publish(hole('GHSA-open', 'left', 1200))
+        const waits = shows(), known = say() === ''
+        publish(hole('GHSA-open', 'left', 1100, '1.3.5'))
+        const closed = shows()
+        return waits.includes('GHSA-open') && !waits.includes('asks whether you fix them') && known
+          && closed.includes('fixed in 1.3.5') && closed.includes('asks whether you fix them') && say() === ''
+      }],
+      ['brings the items a reply put away back an hour later, once', () => {
+        publish(hole('GHSA-wait', 'left', 1000, '1.3.6'))
+        const id = shows().match(/--later (\d+-\d+)/)[1]
+        const put = call('--later', id), early = shows()
+        const file = fs.readdirSync(state).find(f => f.startsWith('later-'))
+        const due = Number(file.split('-')[1])
+        fs.renameSync(path.join(state, file), path.join(state, file.replace(due, now - 1)))
+        return put.code === 0 && early === '' && due >= now + 3600 && shows().includes('GHSA-wait') && shows() === '' && call('--later', id).code === 1 && call('--later', '../seen').code === 1
       }],
       ['skips a withdrawn entry and one that only says a package is unmaintained', () => {
         const idle = hole('RUSTSEC-idle', 'left', 900)
@@ -1041,7 +1058,7 @@ give "\${url%%&numericFilters*}" "$out"`)
         const story = (title, id) => ({ objectID: id, title, points: 50, created_at_i: now - 3600, url: `https://example.com/${id}` })
         feed('https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1000', JSON.stringify({ hits: [story('Redis vulnerability lets anyone in', 's1'), story('Redis 10 is out', 's2'), story('MySQL vulnerability', 's3')] }))
         const c = shows()
-        return c.includes('- Hacker News, 50 points, names redis: Redis vulnerability lets anyone in') && c.includes('its versions are not compared') && !c.includes('is out') && !c.includes('MySQL')
+        return c.includes('- Hacker News, 50 points, names redis: Redis vulnerability lets anyone in') && c.includes('its versions are not compared') && !c.includes('is out') && !c.includes('MySQL') && !c.includes('asks whether you fix them')
       }],
       ['compares MySQL with the tables of Oracle\'s pages, the holes of a release in one line, and reads a page again only once it is revised', () => {
         keep(entry({ runs: { mysql: '8.4.5' } }))

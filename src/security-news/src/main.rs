@@ -71,6 +71,34 @@ pub struct Item {
     pub dev: bool,
 }
 
+impl Item {
+    /// True for a hole with no fixed version yet for any version installed.
+    fn waits(&self) -> bool {
+        !self.fixes.is_empty() && self.fixes.values().all(Option::is_none)
+    }
+
+    /// What showing it marks as seen. One that waits has marks of its own, so it comes again once
+    /// there is a fixed version.
+    fn marks(&self) -> Vec<String> {
+        let mark = if self.waits() { "^" } else { "" };
+        self.keys.iter().map(|k| format!("{k}{mark}")).collect()
+    }
+
+    /// The marks that each say it was shown.
+    fn known_by(&self) -> HashSet<String> {
+        self.keys.iter().cloned().chain(self.marks()).collect()
+    }
+
+    /// True for a hole that a newer version closes, and for the counts of a first check.
+    fn has_fix(&self) -> bool {
+        match self.kind {
+            Kind::Advisory | Kind::Package => self.status != Status::Unknown && !self.waits(),
+            Kind::Note => self.keys[0].starts_with("first:"),
+            Kind::Hn => false,
+        }
+    }
+}
+
 pub fn rank(name: &str) -> usize {
     RANKS.iter().position(|r| *r == name).unwrap_or(RANKS.len())
 }
@@ -176,14 +204,54 @@ fn seen_keys() -> HashSet<String> {
 fn mark_seen<'a>(items: impl IntoIterator<Item = &'a Item>) -> Res<()> {
     let keys: String = items
         .into_iter()
-        .flat_map(|i| &i.keys)
-        .map(|k| format!("{k}\n"))
+        .flat_map(Item::marks)
+        .map(|k| k + "\n")
         .collect();
     let mut file = OpenOptions::new()
         .append(true)
         .create(true)
         .open(STATE.join("seen"))?;
     Ok(file.write_all(keys.as_bytes())?)
+}
+
+/// Puts the items of a note away for an hour, for a reply that asks something else.
+fn later(id: &str) -> Res<String> {
+    if !re!(r"^[0-9]+-[0-9]+$").is_match(id) {
+        return Err("--later takes the number that the note gives".into());
+    }
+    let due = *NOW + 3600;
+    let to = STATE.join(format!("later-{due}-{id}"));
+    fs::rename(STATE.join(format!("shown-{id}")), to)
+        .map_err(|e| format!("no note {id} to put away: {e}"))?;
+    let at = Local.timestamp_opt(due, 0).single().ok_or("no such time")?;
+    Ok(format!(
+        "The items come back with a prompt typed after about {}.\n",
+        at.format("%H:%M")
+    ))
+}
+
+/// Makes the items new again that were put away over an hour ago, and gives them. What notes
+/// showed is dropped after a day.
+fn put_back() -> Res<Vec<Item>> {
+    let mut back: Vec<Item> = vec![];
+    for file in fs::read_dir(&*STATE)?.flatten() {
+        let name = file.file_name().to_string_lossy().into_owned();
+        let time =
+            |prefix| -> Option<i64> { name.strip_prefix(prefix)?.split('-').next()?.parse().ok() };
+        if time("later-").is_some_and(|due| due <= *NOW) {
+            back.extend(load::<Vec<Item>>(&name));
+        } else if time("shown-").is_none_or(|at| at > *NOW - DAY) {
+            continue;
+        }
+        fs::remove_file(file.path())?;
+    }
+    if !back.is_empty() {
+        let again: HashSet<_> = back.iter().flat_map(Item::known_by).collect();
+        let seen = read("seen");
+        let kept = seen.lines().filter(|k| !again.contains(*k));
+        write("seen", &kept.map(|k| format!("{k}\n")).collect::<String>())?;
+    }
+    Ok(back)
 }
 
 fn save(items: &[&Item]) -> Res<()> {
@@ -193,7 +261,7 @@ fn save(items: &[&Item]) -> Res<()> {
         "keys",
         &items
             .iter()
-            .map(|i| i.keys.join("\t") + "\n")
+            .map(|i| i.known_by().into_iter().collect::<Vec<_>>().join("\t") + "\n")
             .collect::<String>(),
     )
 }
@@ -236,7 +304,13 @@ fn fetch() -> Res<bool> {
 }
 
 fn refresh() -> Res<()> {
-    let (old, seen): (Vec<Item>, _) = (load("items.json"), seen_keys());
+    let mut old: Vec<Item> = load("items.json");
+    for note in put_back()?.into_iter().filter(|i| i.kind == Kind::Note) {
+        if !old.iter().any(|i| i.keys == note.keys) {
+            old.push(note);
+        }
+    }
+    let seen = seen_keys();
     let mut notes: Vec<Item> = old
         .iter()
         .filter(|i| i.kind == Kind::Note && !seen.contains(&i.keys[0]))
@@ -615,7 +689,7 @@ fn show() -> Res<String> {
     let (items, seen): (Vec<Item>, _) = (load("items.json"), seen_keys());
     let new: Vec<_> = items
         .iter()
-        .filter(|i| !i.keys.iter().any(|k| seen.contains(k)))
+        .filter(|i| i.known_by().is_disjoint(&seen))
         .collect();
     if new.is_empty() {
         return Ok(String::new());
@@ -676,6 +750,18 @@ fn show() -> Res<String> {
             script compared version numbers alone, so before calling something urgent read whether the project uses \
             the affected part, and say what is not compared. When the user says the list is wrong, change it as the \
             security-news skill says.";
+    if new.iter().any(|i| i.has_fix()) {
+        let id = format!("{}-{}", *NOW, std::process::id());
+        write(&format!("shown-{id}"), &serde_json::to_string(&new)?)?;
+        out += &format!(
+            " The reply's next-step box asks whether you fix them, the yes first, as in \"Shall I fix the 2 \
+             holes in the web shop?\", also for packages only development uses. The question covers each hole \
+             with a fixed version in what the user or their team builds. Only a question that the work the user \
+             asked for waits on goes before it, and none while a hole is open to attack where it runs. When one \
+             does, leave the items out of the reply and run {SCRIPT} --later {id}, outside the sandbox, which \
+             brings them to a prompt typed an hour later or more."
+        );
+    }
     Ok(out)
 }
 
@@ -983,6 +1069,7 @@ fn main() {
         match command.as_str() {
             "--fetch" => fetch().map(|_| String::new()),
             "--show" => show(),
+            "--later" => later(&std::env::args().nth(2).unwrap_or_default()),
             "" => overview(),
             date => report(date),
         }

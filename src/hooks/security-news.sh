@@ -10,6 +10,8 @@
 #                                   runs this every 15 minutes
 #   security-news.sh --hook         UserPromptSubmit: hand a typed prompt what
 #                                   this machine has not shown yet
+#   security-news.sh --later <id>   put the items of a note away for an hour,
+#                                   for a reply that asks something else
 #
 # The list is ~/.claude/security-news/watch.json, in the form the security-news
 # skill shows. Versions come from the list and from the Dockerfiles and lock
@@ -21,11 +23,14 @@
 # Hacker News stories of 20 points or more with it and a security word in the
 # title.
 #
-# --hook shows each finding once per machine. Holes over 7 days old when an
-# entry is first checked come as one line of counts. It starts a fetch in the
-# background when the last one is over 30 minutes old or older than the list.
+# --hook shows each finding once per machine, and a hole with no fixed version
+# again once there is one. A note with a hole that a newer version closes has
+# the reply end on the question whether Claude fixes it. Holes over 7 days old
+# when an entry is first checked come as one line of counts. It starts a fetch
+# in the background when the last one is over 30 minutes old or older than the
+# list.
 #
-# The work is done by the Rust program in security-news/, which the other three
+# The work is done by the Rust program in security-news/, which the first three
 # commands build first when its source has changed. Building it needs cargo.
 
 set -uo pipefail
@@ -106,5 +111,6 @@ case "${1:-}" in
       exit 1
     fi
     exec "$program" "$@" ;;
-  *) sed -n '3,14p' "$0" >&2; exit 2 ;;
+  --later) exec "$program" "$@" ;;
+  *) sed -n '3,16p' "$0" >&2; exit 2 ;;
 esac

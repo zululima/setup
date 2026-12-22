@@ -85,7 +85,24 @@ them, and sends nothing else of the list anywhere.
 ## Answering from it
 
 - A note that a prompt brings is named after the answer to that prompt, whatever the prompt is
-  about: what the hole is, the version that fixes it, and which service has it.
+  about: what the hole is, the version that fixes it, and which service has it. The next-step box of
+  that reply then asks whether the session fixes the holes, as in "Shall I fix the 2 holes in the
+  web shop?", with the yes first, so that Cmd+Enter starts it, also for packages only development
+  uses. A question whether to archive the session or what to do next gives way to this one.
+- The question covers each hole of the note that has a fixed version and is in what the user or
+  their team builds, one that "may affect" a service, which a new build closes, and the counts of a
+  first check included. It leaves out a hole with no fixed version, which the script shows again
+  once there is one, a service that someone else builds, whose builder the reply names instead, and
+  a Hacker News story. When that leaves nothing, the reply asks nothing about the note.
+- Only a question that the work the user asked for waits on goes before it, and none while a hole is
+  open to attack where it runs. When one does, the reply leaves the items out and the session runs
+  `~/.claude/hooks/security-news.sh --later <id>`, with the id the note gives and outside the
+  sandbox, which brings them to a prompt typed an hour later or more, in any session.
+- Before the question the session reads what requires each package, and the reply says when the fix
+  takes more than an update of the lock file, such as an override or a new major version. On the yes
+  it makes the fix itself in the checkout of the entry, with the lowest version that closes every
+  hole named, tests it and takes it to a pull request as `~/.claude/CLAUDE.md` says. On a no the
+  overview still lists the holes and no reply asks about them again.
 - "May affect" means that the Dockerfile names a line of versions, such as `node:24`, and not one
   version, so only the date of the last build tells. Say so, and who can check it.
 - A hole in a package says that the version is open to it, not that the service can be attacked

@@ -155,7 +155,7 @@ fn node() -> Res<Vec<Advisory>> {
     let xml = String::from_utf8_lossy(&xml);
     let mut posts: BTreeMap<String, Vec<String>> = load("node-posts.json");
     let mut items = vec![];
-    for block in re!(r"(?s)<item>(.*?)</item>").captures_iter(&xml) {
+    for block in re!(r"(?s)<item(?:\s[^>]*)?>(.*?)</item>").captures_iter(&xml) {
         let field = |name: &str| element(&block[1], name);
         let at = DateTime::parse_from_rfc2822(&field("pubDate")?)?.timestamp();
         items.push((field("link")?, at, field("title")?));
@@ -367,7 +367,7 @@ fn tailscale() -> Res<Vec<Advisory>> {
     )?;
     let xml = String::from_utf8_lossy(&xml);
     let mut out = vec![];
-    for post in re!(r"(?s)<item>(.*?)</item>").captures_iter(&xml) {
+    for post in re!(r"(?s)<item(?:\s[^>]*)?>(.*?)</item>").captures_iter(&xml) {
         let field = |name: &str| element(&post[1], name);
         let (id, says) = (field("title")?, plain(&entities(&field("description")?)));
         let fixed: Vec<_> = tailscale_fix(&says).into_iter().collect();
