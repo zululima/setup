@@ -2512,8 +2512,24 @@ esac
         })
         return ok && recorded().length === 3
       }],
-      ['records what a script changed under the session that ran it', () => {
-        const ok = around(call('Bash', { command: 'bash fix.sh' }, 'toolu_o5', 'oh2'), () => write(readme, '# Readme\n\nFixed.\n'))
+      // The user or another session edits a published file while a run of another project goes on.
+      ['records nothing for a change that neither the command nor its script names', () => {
+        write(path.join(home, 'phone/run.sh'), 'echo tapped\n')
+        const kept = fs.readFileSync(readme, 'utf8')
+        const ok = around(call('Bash', { command: 'X=~/phone; "$X/run.sh" taps.txt | tail -n 1' }, 'toolu_o15', 'oh11'), () => write(readme, `${kept}\nElsewhere.\n`))
+        write(readme, kept)
+        return ok && recorded('oh11').length === 0 && settled()
+      }],
+      ['does not take the files a test names for files its run changes', () => {
+        write(path.join(home, 'site/tests/page.spec.ts'), "open('README.md')\n")
+        const kept = fs.readFileSync(readme, 'utf8')
+        const ok = around(call('Bash', { command: 'npx playwright test site/tests/page.spec.ts' }, 'toolu_o16', 'oh12'), () => write(readme, `${kept}\nElsewhere.\n`))
+        write(readme, kept)
+        return ok && recorded('oh12').length === 0 && settled()
+      }],
+      ['records what a script changed when its text names the file, found through a variable of the command', () => {
+        write(path.join(home, 'fixes/fix.sh'), 'printf "\\nFixed.\\n" >> README.md\n')
+        const ok = around(call('Bash', { command: 'S=~/fixes; bash "$S/fix.sh"' }, 'toolu_o5', 'oh2'), () => write(readme, '# Readme\n\nFixed.\n'))
         return ok && paths('oh2') === 'README.md' && recorded().length === 3
       }],
       ['records nothing for a file the checkout does not publish', () => {
@@ -2523,7 +2539,7 @@ esac
       }],
       // Two sessions at once: a test run of one is pending while the other edits a file the run watches.
       ['leaves out of a long call\'s line an edit another session recorded while it ran', () => {
-        const tests = call('Bash', { command: 'node test/hooks/checks.mjs' }, 'toolu_o7', 'oh3')
+        const tests = call('Bash', { command: 'node test/hooks/checks.mjs README.md' }, 'toolu_o7', 'oh3')
         const edit = call('Edit', { file_path: readme }, 'toolu_o8', 'oh4')
         const steps = [run(tests('PreToolUse')), run(edit('PreToolUse'))]
         write(readme, '# Readme\n\nFixed.\n\nEdited.\n')
@@ -2531,7 +2547,7 @@ esac
         return steps.every(quiet) && paths('oh4') === 'README.md' && recorded('oh3').length === 0 && settled()
       }],
       ['keeps the part of such a line that its own call wrote', () => {
-        const script = call('Bash', { command: 'bash fix.sh && node test/hooks/checks.mjs' }, 'toolu_o9', 'oh5')
+        const script = call('Bash', { command: 'bash fix.sh README.md && node test/hooks/checks.mjs' }, 'toolu_o9', 'oh5')
         const edit = call('Edit', { file_path: readme }, 'toolu_o10', 'oh6')
         const start = fs.readFileSync(readme, 'utf8'), scripted = `${start}\nScripted.\n`, edited = `${scripted}\nEdited again.\n`
         const steps = [run(script('PreToolUse'))]
@@ -2544,7 +2560,7 @@ esac
           && other.length === 1 && blob(other[0][0]) === scripted && blob(other[0][1]) === edited && settled()
       }],
       ['records an Edit for both when the long call ends while the Edit is pending, for sync.sh --commit to refuse', () => {
-        const tests = call('Bash', { command: 'node test/hooks/checks.mjs' }, 'toolu_o11', 'oh7')
+        const tests = call('Bash', { command: 'node test/hooks/checks.mjs README.md' }, 'toolu_o11', 'oh7')
         const edit = call('Edit', { file_path: readme }, 'toolu_o12', 'oh8')
         const steps = [run(tests('PreToolUse')), run(edit('PreToolUse'))]
         write(readme, `${fs.readFileSync(readme, 'utf8')}\nRaced.\n`)
