@@ -29,7 +29,7 @@ User services and timers that Claude set up, and what each does:
 | archive banners | `close-archive-banners.service` | closes the Claude app's "Claude archived" banners as they arrive, from [archive-banners](../archive-banners/close-archive-banners.sh) |
 | project keys | `claude-project-keys.path` | links Claude Code's project folders here to the Mac's, from [machine-sync](../machine-sync/link-project-keys.sh) |
 | Syncthing | `syncthing.service` | keeps `~/.claude` and two other folders the same as on the Mac |
-| upgrades | `arch-autoupdate.timer`, a system timer | 15 minutes after boot and every 6 hours scores the pending pacman upgrade against the news and known breakages, stages it for the next boot when it passes, and updates Flatpaks and AUR packages |
+| upgrades | `arch-autoupdate.timer`, a system timer | 15 minutes after boot and every 6 hours scores the pending pacman upgrade against the news and known breakages, stages it for the next boot when it passes, updates Flatpaks and builds AUR updates, which install at that boot too, apart from the Claude app, which installs as soon as it is built |
 | photo copy | `proton-photos-sync.timer` | copies new photos from Proton Drive to the hard disk every 6 hours, by month with a folder per album |
 | light strip | `hue-arrival.service` | turns a Hue light strip off when my iPhone leaves the home Wi-Fi and on when it comes back, and marks me away for the lock listener meanwhile |
 | undim | `undim-on-unlock.service` | undoes KWin's dimming when the screens wake or unlock |

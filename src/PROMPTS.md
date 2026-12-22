@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Say how AUR updates and the Claude app install on the Linux desktop
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**3.** (answer to: have you quit the Claude app and started it again?) Quoted under [372e05f](https://github.com/zululima/setup/commit/372e05f4c34a8d9583d19a268389e9360172c0e9).
+
+Reply: Opus 5.6 is in the restarted app, and Claude Code in the terminal now updates itself every hour. The Claude app's own automatic update is built and pushed, but it is not installed yet: that takes your sudo password once more.
+
+**4.** (answer to: are you ready for the sudo password prompt?)
+> yes
+
 ## Hold the archive question to its one wording
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-22, commit [e9b43ad](https://github.com/zululima/setup/commit/e9b43ad8459140354098a188d8885541278ee2eb), model claude-opus-5-5, effort xhigh.
 
 **14.** (answer to: shall I archive this session?)
 > archive. also fix missing ctrl enter prompt
