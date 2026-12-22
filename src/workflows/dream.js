@@ -121,6 +121,8 @@ const KEEP_WINDOWS = KEEP_GIVEN ? opts.keep : 2
 const WORK_AT = /^([01]?\d|2[0-3]):[0-5]\d$/.test(opts.workAt || '') ? opts.workAt : '08:00'
 // Percentage points per unit of work before anything is measured; deliberately high, replaced by measurements.
 const DEFAULT_COST = { gather: 1, merge: 1, verify: 1, review: 2, scripts: 1, report: 1 }
+// A kind of work that no run on this model has measured counts as this many times what this machine's last runs on any model measured for it, since another model can cost more.
+const OTHER_MODEL_COST = 2
 const DEFAULT_WEEKLY_PER_WINDOW = 20
 const MODES = ['eve', 'final', 'night', 'day']
 const askedMode = MODES.includes(opts.mode) ? opts.mode
@@ -907,7 +909,7 @@ const carriedUnchecked = backlog.unchecked.filter(i => i.key).map(p => ({ ...p, 
 
 const ledger = {}
 const showUsage = u => u.windows.map(w => `${w.label} ${w.percentUsed}%`).join(', ')
-if (usage) log(`Usage at start: ${showUsage(usage)}. Estimating from ${pastRuns.length} earlier runs on ${scout.model}, leaving ${MARGIN} points free, ${POOL} pieces of work at a time`)
+if (usage) log(`Usage at start: ${showUsage(usage)}. Estimating from ${pastRuns.length} earlier runs on ${scout.model}${!pastRuns.length && ownHistory.length ? ` and, at ${OTHER_MODEL_COST} times their cost, from ${ownHistory.length} on other models` : ''}, leaving ${MARGIN} points free, ${POOL} pieces of work at a time`)
 else log('The usage card is not readable here, so the run goes without the usage guard')
 
 const sameWindow = (a, b) => a.label === b.label && Math.abs(Date.parse(a.resetsAt) - Date.parse(b.resetsAt)) < 5 * 60 * 1000
@@ -917,7 +919,7 @@ const foreign = (before, after) => Boolean(before && readable(after)) && after.w
 const FIVE_HOUR_MARGIN = DAY ? MARGIN : 1
 // Eve and final runs stop starting work at a set time, so work the 5-hour limit blocks waits for its reset when it can still finish by then; a night or day run has no such time and would wait into the user's own work.
 const WAITS_FOR_FIVE = (MODE === 'final' && Number.isFinite(weeklyResetMs)) || (MODE === 'eve' && Number.isFinite(workAtMs))
-// No earlier run of this machine measured what work costs on its plan with this model, so the defaults may be several times too low.
+// No earlier run of this machine measured what work costs on its plan with this model, so the estimates may be several times too low.
 const UNMEASURED_RUN = !pastRuns.length
 const measured = kind => Boolean(ledger[kind] && Object.values(ledger[kind]).some(e => e.units))
 // Set once work starts whose room for what it keeps lies in later 5-hour windows, as fitsSpread decides: the run spreads from then on.
@@ -942,16 +944,18 @@ function binds(w) {
 
 // What the earlier runs' ledgers give for a unit of a kind, 0 when they measured none.
 function pastEstimate(kind, label) {
+  const has = r => r.ledger[kind] && r.ledger[kind][label] && r.ledger[kind][label].units
+  const other = !pastRuns.some(has)
   let units = 0
   let delta = 0
-  for (const r of pastRuns) {
+  for (const r of other ? ownHistory.filter(has).slice(-HISTORY_RUNS) : pastRuns) {
     const entry = r.ledger[kind] && r.ledger[kind][label]
     if (entry) {
       units += entry.units
       delta += entry.delta
     }
   }
-  return units ? Math.max(delta, 1) / units : 0
+  return units ? (other ? OTHER_MODEL_COST : 1) * Math.max(delta, 1) / units : 0
 }
 
 // How many times over the work this run has measured cost what those ledgers gave for it, never under 1: a run that spreads raises its estimates of the kinds it has not measured yet by as much.
@@ -972,7 +976,7 @@ function estimate(kind, label) {
   const own = ledger[kind] && ledger[kind][label]
   if (own && own.units) return Math.max(own.delta, 1) / own.units
   const past = pastEstimate(kind, label)
-  if (past) return spreading ? past * drift(label) : past
+  if (past) return spreading || UNMEASURED_RUN ? past * drift(label) : past
   // Until a kind is measured in such a run, it counts as the dearest kind measured so far. So does a kind no run has measured in a run that spreads, apart from the scripts where a check's cost is known.
   if (UNMEASURED_RUN || (spreading && !(kind === 'scripts' && known('verify')))) {
     // A kind whose default is above theirs, as a review's is, keeps that proportion to them.
@@ -2637,7 +2641,7 @@ Not written to the backlog, as JSON (backlogWritten false means none of this run
 ${JSON.stringify({ backlogWritten: backlogSaved, proposals: unwritten.map(u => ({ key: u.key, title: u.title, list: u.list })) })}
 
 Usage, as JSON (windows are plan limits in percent used, ledger is percentage points and units of work measured this run per kind):
-${JSON.stringify(startUsage ? { start: startUsage.windows, beforeReport: usage ? usage.windows : null, ledger, reserveForTomorrow: MODE === 'eve' ? RESERVE : null, estimatesFrom: pastRuns.length ? `${pastRuns.length} earlier runs` : 'defaults and this run' } : null)}
+${JSON.stringify(startUsage ? { start: startUsage.windows, beforeReport: usage ? usage.windows : null, ledger, reserveForTomorrow: MODE === 'eve' ? RESERVE : null, estimatesFrom: pastRuns.length ? `${pastRuns.length} earlier runs` : ownHistory.length ? `${ownHistory.length} runs on other models, at ${OTHER_MODEL_COST} times their cost, and this run` : 'defaults and this run' } : null)}
 
 Pace, as JSON (weekly percentage points, hours from the start of the run to this report, the cutoff in local time):
 ${JSON.stringify(pace)}

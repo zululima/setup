@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## perf(recall): print the hits first and embed afterwards
+## fix(dream): keep measured costs when the model changes
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** Quoted under [e1a6ab6](https://github.com/zululima/setup/commit/e1a6ab67cebce925d7d5c36d573d46c9c0f68e66).
+
+## perf(recall): print the hits first and embed afterwards
+
+2026-12-22, commit [0ea80e5](https://github.com/zululima/setup/commit/0ea80e5caed302459b758031975cd42c3a2755fa), model claude-opus-5-6, effort xhigh.
 
 **8.** Quoted under [e1a6ab6](https://github.com/zululima/setup/commit/e1a6ab67cebce925d7d5c36d573d46c9c0f68e66).
 

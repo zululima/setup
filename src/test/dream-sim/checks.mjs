@@ -111,6 +111,8 @@ const everyScript = r => r.plan.length > 0 && r.plan.every(p => p.endsWith(' run
 const proLedger = part => JSON.stringify({ date: '2026-11-19', time: '2026-11-19T13:58:35Z', model: 'claude-opus-5-5', effort: 'xhigh', sources: ['transcripts'], pending: [], ledger: Object.fromEntries(Object.entries({ gather: [3, 11.7], merge: [2, 9], verify: [4, 10.8], scripts: [4, 13.5], report: [1, 18] }).map(([kind, [units, cost]]) => [kind, { '5-hour limit': { units, delta: units * cost * part }, 'Weekly · all models': { units, delta: units * cost * part / 8 } }])) })
 // A ledger that puts a merge at 40 points of the 5-hour limit, so a run that waits for no reset has no room to start one.
 const dearMerge = JSON.stringify({ ...JSON.parse(HISTORY), ledger: { ...JSON.parse(HISTORY).ledger, merge: { '5-hour limit': { units: 1, delta: 40 }, 'Weekly · all models': { units: 1, delta: 1 } } } })
+// What runs on an older model measured, each kind as its units and the weekly points they cost.
+const olderModel = JSON.stringify({ ...JSON.parse(HISTORY), model: 'claude-older', ledger: Object.fromEntries(Object.entries({ gather: [38, 9.5], merge: [9, 1.3], verify: [114, 16.5], scripts: [32, 1], report: [5, 2] }).map(([kind, [units, points]]) => [kind, { '5-hour limit': { units, delta: points * 5.9 }, 'Weekly · all models': { units, delta: points } }])) })
 const scenarios = [
   ['eve on a small plan, the 5-hour window too small for a piece and the checks it keeps room for', nov19pro, [
     ['waits for the 20:50 reset instead of dropping the work', st => waited(st)],
@@ -608,6 +610,17 @@ const scenarios = [
   ['a later run on that machine', notOverdue({ ...wed, week: 30, sessions: 20, machine: 'desk', history: [on('mac', HISTORY), on('desk', HISTORY)] }, 'mac'), [
     ['estimates from its own run alone', st => st.logs.some(l => /Estimating from 1 earlier runs/.test(l))],
     ['and starts seven pieces of work at once', st => { const starts = st.started.filter(work); return starts.filter(s => s.at === starts[0].at).length === 7 }],
+  ]],
+  ['first run on a new model, 8 points above its margin', { ...thu, args: { mode: 'eve', keep: 0 }, week: 87, history: [olderModel] }, [
+    ['estimates from the runs on the older model', st => st.logs.some(l => /Estimating from 0 earlier runs on \S+ and, at 2 times their cost, from 1 on other models/.test(l))],
+    ['reads something and checks what it found', st => st.started.some(work) && st.started.some(s => s.label.startsWith('evidence '))],
+    ['starts nothing beside its first piece of work', st => { const [first, second] = st.started.filter(work); return Boolean(second) && second.at > first.at }],
+    ['keeps the week under its margin', st => st.maxWeek <= 95 + 1],
+    noHits,
+  ]],
+  ['the same run on a model that costs twice as much', { ...thu, args: { mode: 'eve', keep: 0 }, week: 87, costScale: 2, history: [olderModel] }, [
+    ['keeps the week under its margin', st => st.maxWeek <= 95 + 1],
+    noHits,
   ]],
   ['weekly readings of two machines', { ...wed, week: 30, sessions: 4, weekLines: [on('desk', weekRow('final', '2026-10-09T05:00:00Z', '2026-10-09T04:50:00Z', 80, 0)), on('mac', weekRow('final', '2026-10-10T13:59:59Z', '2026-10-10T12:00:00Z', 70, 5))] }, [
     ['the recap counts this machine\'s weeks alone', (st, r) => r.weekly.lastWeek.endsAt === '2026-10-10T14:00:00.000Z' && r.weekly.month.weeks === 1 && r.weekly.loggedSince === '2026-10-10T14:00:00.000Z'],
