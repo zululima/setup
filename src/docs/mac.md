@@ -246,6 +246,8 @@ read from the Mac itself:
   sleep kept off, and keeps it on but dimmed while a Claude session works, so the Mac does not lock.
 - [display-maximise](../display-maximise/install.sh) and [dock-gap](../dock-gap/install.sh) from
   this repository.
+- [archive-banners](../archive-banners/install.sh), which closes the Claude app's "Claude archived"
+  banners and leaves its other notifications, added on 22 December 2026.
 - Local dreaming: while it is on, a local model with no internet reads Claude transcripts and
   transcribes recorded meetings, as [the local-dream skill](../skills/local-dream/SKILL.md) says.
 - A training queue that runs queued model training one job at a time, lid open or shut, and says how

@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Fix a security hole in a session of its own
+## Close the desktop app's archive banners on macOS too
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> are archive notifications necessary on mac?
+
+Reply: No. The "Claude archived" banner only tells you that a session was archived and can be unarchived, and nothing in your setup depends on it.
+
+**2.** (answer to: shall I turn off all of the Claude app's notifications?)
+> Only archive banners
+
+## Fix a security hole in a session of its own
+
+2026-12-22, commit [150b621](https://github.com/zululima/setup/commit/150b6215cb02e93cc0ed1a374019354841a3a0bb), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > these prompts to fix something should spawn a new session cuz now it

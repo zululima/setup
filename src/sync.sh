@@ -386,6 +386,7 @@ mirrored=(
   presence/lock-listener-kde.sh
   archive-banners/install.sh
   archive-banners/close-archive-banners.sh
+  archive-banners/close-archive-banners.swift
   lid-sleep/lid-sleep.sh
   lid-sleep/display-black.swift
   lid-sleep/black-screens
