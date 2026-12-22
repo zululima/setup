@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## docs: say poweroff turns off every Hue light that is on
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: strip only, or the bedroom light too?) Quoted under [a031a6f](https://github.com/zululima/setup/commit/a031a6f5be4caabd190bcae0ccf85db57be2ffb7).
+
 ## rustdesk-at-login: open RustDesk hidden at login on the Mac
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-22, commit [5af1a94](https://github.com/zululima/setup/commit/5af1a94a43aca9b09ebfc1e5fc98a044b73d35f9), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > put rustdesk to my startup programs in this macbook
