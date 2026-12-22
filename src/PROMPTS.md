@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## settings: let sandboxed commands write the dream folders
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** Quoted under [c354897](https://github.com/zululima/setup/commit/c3548972a2cab01b2821d3e67c4f31a384341ec0).
+
+Reply: Claude isn't dreaming after all: the run stopped at 09:25, before it reviewed anything. Don't press the reset yet, so my 09:50 deadline no longer holds. The weekly limit is at 86%.
+
+**3.** (answer to: have you run the command, so I can start Claude's dream    run again?)
+> Done, start it
+
 ## Say how AUR updates and the Claude app install on the Linux desktop
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-22, commit [0bbbf4f](https://github.com/zululima/setup/commit/0bbbf4faa4c2229e4c27b471d05934dbe37bd67b), model claude-fable-5-2, effort xhigh.
 
 **3.** (answer to: have you quit the Claude app and started it again?) Quoted under [372e05f](https://github.com/zululima/setup/commit/372e05f4c34a8d9583d19a268389e9360172c0e9).
 
