@@ -86,9 +86,11 @@ them, and sends nothing else of the list anywhere.
 
 - A note that a prompt brings is named after the answer to that prompt, whatever the prompt is
   about: what the hole is, the version that fixes it, and which service has it. The next-step box of
-  that reply then asks whether the session fixes the holes, as in "Shall I fix the 2 holes in the
-  web shop?", with the yes first, so that Cmd+Enter starts it, also for packages only development
-  uses. A question whether to archive the session or what to do next gives way to this one.
+  that reply then asks whether to fix the holes in a session of their own, as in "Shall I fix the 2
+  holes in the web shop in a new session?" with that session's model and effort named as the
+  `models` skill says, and with the yes first, so that Cmd+Enter starts it, also for packages only
+  development uses. A question whether to archive the session or what to do next gives way to this
+  one.
 - The question covers each hole of the note that has a fixed version and is in what the user or
   their team builds, one that "may affect" a service, which a new build closes, and the counts of a
   first check included. It leaves out a hole with no fixed version, which the script shows again
@@ -101,10 +103,17 @@ them, and sends nothing else of the list anywhere.
 - Before the question the session reads what requires each package, and the reply says when the fix
   takes more than an update of the lock file, such as an override or a new major version. The number
   of holes with a fixed version is the script's count less the ones it gives "with no fixed version
-  yet", and the reply names the packages of those. On the yes
-  it makes the fix itself in the checkout of the entry, with the lowest version that closes every
-  hole named, tests it and takes it to a pull request as `~/.claude/CLAUDE.md` says. On a no the
-  overview still lists the holes and no reply asks about them again.
+  yet", and the reply names the packages of those. On a no the overview still lists the holes and no
+  reply asks about them again.
+- On the yes the fix runs in a new session, never in the one that asked, whatever that one is about
+  and however small the fix is. The turn the yes opens starts it as the `models` skill says, with
+  `start_session`, "user_asked", `context` "fresh", `cwd` the entry's `checkout` and a title that
+  names the fix, one session for each checkout with holes. It has seen nothing of this
+  conversation, so its brief gives the question and the user's answer word for word, each hole with
+  its link, its package and the version that fixes it, what requires the package and what the
+  session already ruled out. The brief has it make the fix with the lowest version that closes every
+  hole named, test it and take it to a pull request as `~/.claude/CLAUDE.md` says. The session that
+  asked moves to no other folder, keeps the title of its own work and links the new one.
 - "May affect" means that the Dockerfile names a line of versions, such as `node:24`, and not one
   version, so only the date of the last build tells. Say so, and who can check it.
 - A hole in a package says that the version is open to it, not that the service can be attacked

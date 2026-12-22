@@ -1000,13 +1000,13 @@ give "\${url%%&numericFilters*}" "$out"`)
         const c = shows()
         return c.includes('2.0.0 in package-lock.json, only for development') && c.indexOf('GHSA-run1') > 0 && c.indexOf('GHSA-run1') < c.indexOf('GHSA-dev1')
       }],
-      ['has the reply ask whether Claude fixes a hole a newer version closes, and shows one with no fixed version again once there is one', () => {
+      ['has the reply ask whether Claude fixes a hole a newer version closes in a session of its own, and shows one with no fixed version again once there is one', () => {
         publish(hole('GHSA-open', 'left', 1200))
         const waits = shows(), known = say() === '', none = '; 1 with no fixed version yet)', counted = call().out.includes(none)
         publish(hole('GHSA-open', 'left', 1100, '1.3.5'))
         const closed = shows()
         return waits.includes('GHSA-open') && !waits.includes('asks whether you fix them') && known && counted && !call().out.includes(none)
-          && closed.includes('fixed in 1.3.5') && closed.includes('asks whether you fix them') && say() === ''
+          && closed.includes('fixed in 1.3.5') && closed.includes('asks whether you fix them in a session of their own') && closed.includes('fix nothing in this one') && say() === ''
       }],
       ['brings the items a reply put away back an hour later, once', () => {
         publish(hole('GHSA-wait', 'left', 1000, '1.3.6'))

@@ -25,10 +25,10 @@
 #
 # --hook shows each finding once per machine, and a hole with no fixed version
 # again once there is one. A note with a hole that a newer version closes has
-# the reply end on the question whether Claude fixes it. Holes over 7 days old
-# when an entry is first checked come as one line of counts. It starts a fetch
-# in the background when the last one is over 30 minutes old or older than the
-# list.
+# the reply end on the question whether Claude fixes it in a session of its
+# own. Holes over 7 days old when an entry is first checked come as one line of
+# counts. It starts a fetch in the background when the last one is over 30
+# minutes old or older than the list.
 #
 # The work is done by the Rust program in security-news/, which the first three
 # commands build first when its source has changed. Building it needs cargo.

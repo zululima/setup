@@ -51,6 +51,11 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   its first button always name the model and effort of the task's row, also when the pace is
   `tight`; then its second button starts the task on the rung Stepping down gives, with the limits
   in mind.
+- A job the session asks about that is no part of the work the user gave it, such as the fix for a
+  security hole that a hook's note names, is offered as a session of its own, however small it is.
+  On the yes this session starts that one in the folder the job concerns, with `cwd` and `context`
+  "fresh", does none of the job itself and goes on with its own work. The bullet below on a task
+  running where it is typed is about the user's own prompts, not about such a job.
 - No reply suggests a task, as an offer, a next step or a job named for later, that another session
   has already suggested to the user or already works on. In the turn of the suggestion, before it,
   the session reads `list_sessions` for a session on that task and, with `list_events`, which wakes

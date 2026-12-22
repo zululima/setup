@@ -762,12 +762,13 @@ fn show() -> Res<String> {
         let id = format!("{}-{}", *NOW, std::process::id());
         write(&format!("shown-{id}"), &serde_json::to_string(&new)?)?;
         out += &format!(
-            " The reply's next-step box asks whether you fix them, the yes first, as in \"Shall I fix the 2 \
-             holes in the web shop?\", also for packages only development uses. The question covers each hole \
-             with a fixed version in what the user or their team builds. Only a question that the work the user \
-             asked for waits on goes before it, and none while a hole is open to attack where it runs. When one \
-             does, leave the items out of the reply and run {SCRIPT} --later {id}, outside the sandbox, which \
-             brings them to a prompt typed an hour later or more."
+            " The reply's next-step box asks whether you fix them in a session of their own, the yes first, as in \
+             \"Shall I fix the 2 holes in the web shop in a new session?\" with its model and effort, also for \
+             packages only development uses. On the yes start that session as the security-news skill says and \
+             fix nothing in this one. The question covers each hole with a fixed version in what the user or \
+             their team builds. Only a question that the work the user asked for waits on goes before it, and none \
+             while a hole is open to attack where it runs. When one does, leave the items out of the reply and run \
+             {SCRIPT} --later {id}, outside the sandbox, which brings them to a prompt typed an hour later or more."
         );
     }
     Ok(out)

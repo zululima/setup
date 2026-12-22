@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Fix a security hole in a session of its own
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> these prompts to fix something should spawn a new session cuz now it
+> just continued on this switch session
+
 ## Read a background run's result from its own log
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-22, commit [6acf5dd](https://github.com/zululima/setup/commit/6acf5ddcdd660642a00a1700372758ff5e925996), model claude-fable-5-2, effort xhigh.
 
 **5.** (answer to: shall I build a test program for a hobby project?)
 > yes. also fix missing cmd enter prompt
