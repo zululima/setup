@@ -377,8 +377,10 @@
   you open it after the run is done. Type `/switch opus xhigh` in any session, even while it works,
   and it moves to that model and effort once the turn ends, or ask Claude to switch another session,
   on either of your machines, which takes effect at that session's next message without waking it.
-  The tokens and what they would cost show once a week instead, in the report of the last `/dream`
-  run before the weekly reset.
+  Turn `ultracode` on or off in `settings.json` and every open session follows within seconds of
+  being idle, where Claude Code alone reads it only as a session starts. The tokens and what they
+  would cost show once a week instead, in the report of the last `/dream` run before the weekly
+  reset.
 - [`mods/archive-files`](../mods/archive-files): when you archive a session in the desktop app, the
   files it made for you move within seconds, on macOS and on Linux: its drafts folder to
   `~/.claude/archive/`, and its folder in `~/Downloads`, the finished work, to `~/Archive/`, where

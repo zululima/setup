@@ -786,6 +786,26 @@ const queueSwitch = async ($: EngineInterface, wanted: Switch, by: string, id?: 
   return (await checkSwitch($)) ?? `${describeSwitch(merged)} waits.`
 }
 
+// Claude Code reads ultracode from settings.json only as a session starts, so an
+// open session follows a change to it through /effort. The last value followed
+// stays in a file, so a reload does not turn back on what the user turned off
+// in one session, and a session that never followed an on is left as it is.
+const followUltracode = async ($: EngineInterface) => {
+  const dir = await configDir($)
+  if (dir === undefined) return
+  const settings = JSON.parse(await $.fs.read(`${dir}/settings.json`)) as { ultracode?: unknown }
+  const path = `${dir}/model-switch/ultracode/${await $.session.id()}`
+  const followed = await $.fs.read(path).then(text => text.split('\n')[0], () => 'off')
+  const wanted = settings.ultracode === true ? 'on' : 'off'
+  if (followed === wanted) return
+  const answer = await runCommand($, 'effort', wanted === 'on' ? 'ultracode' : 'ultracode off')
+  await $.fs.write(path, `${wanted}\n${answer}\n`)
+}
+
+const checkUltracode = ($: EngineInterface) => {
+  switching = switching.then(() => followUltracode($)).catch(() => undefined)
+}
+
 const startSwitch = async ($: EngineInterface) => {
   await $.command
     .register({
@@ -815,10 +835,13 @@ const startSwitch = async ($: EngineInterface) => {
       searchHint: 'switch model effort after turn end session',
     })
     .catch(() => undefined)
-  if (!isBusy) void checkSwitch($)
-  $.clock.every(SWITCH_TICK, () => {
-    if (!isBusy) void checkSwitch($)
-  })
+  const check = () => {
+    if (isBusy) return
+    void checkSwitch($)
+    checkUltracode($)
+  }
+  check()
+  $.clock.every(SWITCH_TICK, check)
 }
 
 export const register: Register = on => {
@@ -915,6 +938,7 @@ export const register: Register = on => {
     if (e.agentId === undefined) {
       isBusy = false
       void checkSwitch($)
+      checkUltracode($)
       await show($)
       void retitle($)
     }

@@ -1317,6 +1317,48 @@ test('switches through /model and /effort outside the app, and /switch cancel dr
   expect(files.has(SWITCH_FILE)).toBe(false)
 })
 
+test('follows ultracode in settings.json while idle, and leaves a session alone between changes', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const FOLLOWED = '/config/model-switch/ultracode/abc'
+  const files = new Map<string, string>([['/config/settings.json', '{}']])
+  switchWorld(on, files)
+  on('ui.status', () => ({ value: undefined }))
+  on('mcp.call', ($, e) => (e.server === 'ccd_session_mgmt' ? said('{}', true) : layoutOf(false)))
+  const ran: string[] = []
+  on('command.run', { command: 'effort' }, ($, e) => {
+    ran.push(e.args)
+    return { text: 'done' }
+  })
+
+  await $.session.start(START)
+  await settle()
+  expect(ran).toEqual([])
+  expect(files.has(FOLLOWED)).toBe(false)
+
+  files.set('/config/settings.json', '{"ultracode": true}')
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(10_000)
+  await settle()
+  expect(ran).toEqual([])
+
+  await $.turn.complete(TURN)
+  await settle()
+  await clock.advance(20_000)
+  await settle()
+  expect(ran).toEqual(['ultracode'])
+  expect(files.get(FOLLOWED)).toBe('on\ndone\n')
+
+  files.set('/config/settings.json', '{')
+  await clock.advance(10_000)
+  await settle()
+  expect(ran).toEqual(['ultracode'])
+
+  files.set('/config/settings.json', '{}')
+  await clock.advance(20_000)
+  await settle()
+  expect(ran).toEqual(['ultracode', 'ultracode off'])
+})
+
 test('refuses a switch it cannot read', async ($, on) => {
   mock.clock(on, { now: NOW })
   switchWorld(on, new Map())

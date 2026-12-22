@@ -269,6 +269,11 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   its `.jsonl` under `~/.claude/projects`, and what the app answered lands in
   `~/.claude/model-switch/done/`. A switch wakes no session: the new model writes the context
   again at the next prompt.
+- The mod also has every open session follow the `ultracode` key of `~/.claude/settings.json`, which
+  Claude Code itself reads only as a session starts. Within 10 seconds of a change while the session
+  is idle, or once its turn ends, the mod runs `/effort ultracode` or `/effort ultracode off` in it
+  and keeps the value it followed, with the answer, in `~/.claude/model-switch/ultracode/<transcript
+  id>`. So `/effort ultracode off` typed in one session holds there until the key changes again.
 - The desktop app cuts the line at about 40 characters, so it stays within that, and no hook adds
   it to the transcript as a notice.
 - The mod and its scripts run on macOS and on Linux alike. The app keeps its session records in
