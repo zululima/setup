@@ -12,7 +12,8 @@
 # when that line asks to archive the session in any words but the one question
 # known to give a reply button, since the app's box can turn such a question into
 # its own archive action in place of a reply. Only an archive_session call on self
-# ends a turn without the question, never one that archived another session.
+# ends a turn without the question, also beside a box with a recap alone, as the
+# models skill has a spawner end, never one that archived another session.
 # A turn that another Stop hook already
 # sent back is checked too, since its last message is the one the box is drawn
 # from, and passes once this hook's own feedback stands in the turn. The box call is
@@ -74,20 +75,20 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
       | select(.type == "tool_use" and .name == "Skill" and (.input.skill? // "") == "gm")]
      | length) as $gm
   | (if $gm > 0 then "gm" else "plain" end) as $who
-  | if $call != null then
+  | if $archived > 0 then empty
+    elif $call != null then
       (if (($call.input.ask // "") | tostring | length) == 0
           and (($call.input.actions // []) | length) == 0
        then "\($who) box" else empty end)
-    elif $archived == 0 and ($text | test("\\S"))
+    elif ($text | test("\\S"))
       and (($text | split("\n") | map(select(test("\\S"))) | last)
            | test("\\?[*_`)\\s]*$") | not)
     then "\($who) line"
-    elif $archived == 0
-      and (($text | split("\n") | map(select(test("\\S"))) | last // "")
-           | (test("archiv\\w* (this|the) session(?![\\w\u0027])"; "i")
-              or test("\\b(this|the) session(?![\\w\u0027]).*archiv"; "i"))
-             and (gsub("^[\\s*_`>]+|[\\s*_`]+$"; "")
-                  != "Shall I archive this session now that its handoff is written?"))
+    elif ($text | split("\n") | map(select(test("\\S"))) | last // "")
+         | (test("archiv\\w* (this|the) session(?![\\w\u0027])"; "i")
+            or test("\\b(this|the) session(?![\\w\u0027]).*archiv"; "i"))
+           and (gsub("^[\\s*_`>]+|[\\s*_`]+$"; "")
+                != "Shall I archive this session now that its handoff is written?")
     then "archive line"
     else empty end
 ' "$transcript" 2>/dev/null)"
