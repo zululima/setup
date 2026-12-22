@@ -347,6 +347,12 @@ const suites = [
     ['lets a fixed-string offset search through', () => quiet(run(bash('LC_ALL=C grep -a -b -o -F NAME ./claude | cut -d: -f1')))],
     ['lets a window through without -a', () => quiet(run(bash(`grep -o '.{0,40}error' build.log`)))],
     ['ignores the words inside quotes', () => quiet(run(bash(`echo 'grep -a .{0,9}x'`)))],
+    ['refuses a window on each side of a word', () => refused(run(bash(`cd logs && grep -rhoiE ".{0,160}($1).{0,220}" src | sort -u`)))],
+    ['refuses such windows with escaped braces after an assignment', () => refused(run(bash(`LC_ALL=C grep -o '.\\{0,80\\}NAME[^"]\\{0,300\\}' f`)))],
+    ['refuses such a grep in a substitution inside double quotes', () => refused(run(bash(`echo "== $(grep -oE '.{0,80}(a|b).{0,80}' f | head -1)"`)))],
+    ['names rg -o for them', () => run(bash(`grep -oE '.{0,200}NAME.{0,200}' f`)).err.includes("rg -o '.{0,200}NAME.{0,200}'")],
+    ['lets them through with -P, rg and /usr/bin/grep', () => quiet(run(bash(`grep -oP '.{0,200}NAME.{0,200}' f; rg -o '.{0,200}NAME.{0,200}' f; /usr/bin/grep -oE '.{0,200}NAME.{0,200}' f`)))],
+    ['lets short windows and one window per alternative through', () => quiet(run(bash(`grep -oE '.{0,20}NAME.{0,20}' f; grep -oE 'one.{0,80}|two.{0,80}' f`)))],
   ]],
 
   ['no-identity-override.sh', run => [
