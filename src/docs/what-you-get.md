@@ -191,6 +191,7 @@
   [`local-stacks.md`](../on-demand/local-stacks.md),
   [`meeting-dates.md`](../on-demand/meeting-dates.md),
   [`memory-sharing.md`](../on-demand/memory-sharing.md),
+  [`missing-box.md`](../on-demand/missing-box.md),
   [`next-step-box.md`](../on-demand/next-step-box.md), [`no-folder.md`](../on-demand/no-folder.md),
   [`notifications.md`](../on-demand/notifications.md),
   [`program-options.md`](../on-demand/program-options.md),
@@ -271,7 +272,8 @@
 - [`stop-prose-lint.sh`](../hooks/stop-prose-lint.sh): sends Claude back when its reply or next-step
   box uses a dash, typographic quote, arrow or ellipsis character, gives a company with its form
   such as Oy, opens a Finnish answer with a yes word such as joo, or points to an earlier reply or
-  to text above that you do not read, or ends on a question too long for the next-step box.
+  to text above that you do not read, or ends on a question too long for the next-step box or on one
+  about merging a pull request that would leave Cmd+Enter without a button.
 - [`archive-when-done.sh`](../hooks/archive-when-done.sh): when Claude finishes with nothing left to
   ask or do, makes it ask in the next-step box whether to archive the session, in the one wording
   known to give a reply button, with Archive as the first button, or, when it only started another

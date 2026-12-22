@@ -2161,6 +2161,15 @@ esac
         '', '| Name | Form |', '| --- | --- |', '| Esimerkki Oy | Oy |', '', 'Esimerkki Media Oy, 1234567-8.',
         '', '```text', 'Acme Works Oy', '```',
       ].join('\n'))))],
+      ['sends back a merge question with no sentence on the merge button', () => {
+        const r = run(stop('The checks pass.\n\nShall I merge pull request 12, the test fix, into `main`?'))
+        return refused(r) && r.err.includes('merge question:') && r.err.includes('"Yes, merge it"') && refused(run(stop('Testit menivät läpi.\n\nYhdistänkö pull requestin 12?')))
+      }],
+      ['lets a merge question through under that sentence, in a box or on a finished merge', () =>
+        quiet(run(stop('The app has no merge button for this pull request, so answer "Yes, merge it" or "Not yet".\n\nShall I merge pull request 12, the test fix, into `main`?')))
+        && quiet(run(stop('Shall I merge the two notes into one?')))
+        && quiet(run(stop('Shall I merge pull request 12?', { transcript_path: box('Pushed to main.') })))
+        && quiet(run(stop('Pull request 12 is merged.\n\nShall I start on issue 13?')))],
       ['checks the characters inside a text block', () => refused(run(stop('Paste:\n\n```text\nGo \u2192 Settings\n```')))],
       ['lets the second stop of a turn through', () => quiet(run(stop('Kyllä \u2014 Acme Works Oy.', { stop_hook_active: true })))],
     ]

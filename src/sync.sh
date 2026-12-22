@@ -334,6 +334,7 @@ mirrored=(
   on-demand/meeting-dates.md
   on-demand/memory-sharing.md
   on-demand/microphone.md
+  on-demand/missing-box.md
   on-demand/next-step-box.md
   on-demand/no-folder.md
   on-demand/notifications.md

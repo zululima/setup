@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## next-step-box: say when the box shows over Remote Control
+## next-step-box: keep Cmd+Enter on a merge question
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> [a yes to a merge in another project left out] also fix no cmd enter
+> showing up
+
+## next-step-box: say when the box shows over Remote Control
+
+2026-12-22, commit [5dd1170](https://github.com/zululima/setup/commit/5dd1170936f963ad4dd02ae5661e734afd8ae7ec), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > you said remote control cant do cmd/ctrl enters but sometimes i think

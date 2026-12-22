@@ -8,9 +8,11 @@
 # opens with a Finnish yes word such as joo, or a pointer to an earlier reply
 # or to text above, which the user does not read, and, in a turn with no
 # wrap_up call, a question on the last line over 100 characters, the most the
-# next-step box's question holds. Fenced blocks other than text blocks,
-# code spans, URLs, quotes and block quotes are skipped, and the company form is
-# let through in a text block and a table row too.
+# next-step box's question holds, or one that asks to merge a pull request with
+# no sentence on the app's own merge button, which it draws only on an approved
+# pull request, so that Cmd+Enter would press nothing. Fenced blocks other than
+# text blocks, code spans, URLs, quotes and block quotes are skipped, and the
+# company form is let through in a text block and a table row too.
 
 set -u
 
@@ -56,7 +58,11 @@ hits="$(jq -rn --arg last "$last" --arg box "$box" '
       | "pointer: " + .),
      ($last | select($box == "") | [split("\n")[] | select(test("\\S"))] | last // ""
       | select(test("\\?[\\s*_]*$") and length > 100)
-      | "box question of \(length) characters: " + .)]
+      | "box question of \(length) characters: " + .),
+     ($last | select($box == "") | select(test("merge button|yhdistämispainik"; "i") | not)
+      | [split("\n")[] | select(test("\\S"))] | last // ""
+      | select(test("\\?[\\s*_]*$") and test("pull request|\\bPRs?\\b"; "i") and test("\\b(merge|squash)\\b|(?<!\\p{L})yhdistä(n|nkö|mmekö|ä)(?!\\p{L})"; "i"))
+      | "merge question: " + .)]
   | map(sub(": \\s+"; ": ") | .[0:200]) | .[0:6] | map("  " + .) | join("\n")
 ' 2>/dev/null)"
 [ -n "$hits" ] || exit 0
@@ -64,6 +70,6 @@ hits="$(jq -rn --arg last "$last" --arg box "$box" '
 {
   echo "This reply breaks a Prose rule of ~/.claude/CLAUDE.md, or the box question rule of ~/.claude/on-demand/next-step-box.md, in:"
   printf '%s\n' "$hits"
-  echo "Write the closing message again in full: a company named without Oy, unless the form is what tells two entities apart or is a value to type in, which goes in a code span; a full stop, comma, colon or semicolon in place of a dash; - or * for a bullet; straight quotes and apostrophes; > or the word then in place of an arrow; three dots for an ellipsis; a question on the last line of at most 100 characters, its task and picks in their shortest full words, with what each costs in the options above it; a Finnish answer that opens with the answer itself, never a yes word such as joo; and whatever a pointer to an earlier reply or to text above stands for written out in this message, since the user reads only the closing message. Call wrap_up again first only when the line is in the next-step box's recap or question, with it fixed there."
+  echo "Write the closing message again in full: a company named without Oy, unless the form is what tells two entities apart or is a value to type in, which goes in a code span; a full stop, comma, colon or semicolon in place of a dash; - or * for a bullet; straight quotes and apostrophes; > or the word then in place of an arrow; three dots for an ellipsis; a question on the last line of at most 100 characters, its task and picks in their shortest full words, with what each costs in the options above it; right above a question that asks to merge a pull request, unless that one is approved with green checks, the sentence The app has no merge button for this pull request, so answer \"Yes, merge it\" or \"Not yet\"., without which Cmd+Enter presses nothing; a Finnish answer that opens with the answer itself, never a yes word such as joo; and whatever a pointer to an earlier reply or to text above stands for written out in this message, since the user reads only the closing message. Call wrap_up again first only when the line is in the next-step box's recap or question, with it fixed there."
 } >&2
 exit 2
