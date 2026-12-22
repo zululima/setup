@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Answer every cost that doing part of a job later can change
+## Close the desktop app's archive banners on KDE Plasma
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> no need to send notifications on desktop either when you archive
+> sessions
+
+Reply: I can't turn this off with a setting. The "Claude archived: \<title>" banner on the desktop is posted by the desktop app itself, and none of its settings control it. Stopping it means one of the options at the end.
+
+**2.** (answer to: shall I build the script that closes "Claude archived" banners on the desktop?)
+> Yes, build it
+
+## Answer every cost that doing part of a job later can change
+
+2026-12-22, commit [5c22910](https://github.com/zululima/setup/commit/5c229106d8aa9b39c1687fe98509feecf3f6ada4), model claude-opus-5-5, effort xhigh.
 
 **17.**
 > no i meant by installing it on a later visit to a mecanic. [an ask

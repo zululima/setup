@@ -382,6 +382,16 @@
   sweep turns itself off. It reads the app's own list of archived sessions, which is not documented
   and may change in an update. If files stop moving, `~/Library/Logs/claude-archive-files.log` on a
   Mac, or `~/.local/state/claude-archive-files.log` on Linux, shows the last time it worked.
+- [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
+  archived" banner each time Claude archives a session that no window shows, and none of its
+  settings turns that off. On Linux with KDE Plasma,
+  [`close-archive-banners.sh`](../archive-banners/close-archive-banners.sh) watches the session bus
+  and closes each such banner about 10 ms after Plasma gets it. Claude's other notifications stay. A
+  closed banner also leaves Plasma's notification history, and an app update that renames the title
+  stops it with no warning. This starts it at every login as a systemd user service:
+  ```bash
+  ~/.claude/archive-banners/install.sh
+  ```
 - [`presence`](../presence/install.sh): my phone gets Claude's pushes, such as a question waiting
   for an answer, only while the computer is locked or its displays are off, or on Linux while I have
   left it on and gone out. [`lock-listener.swift`](../presence/lock-listener.swift) on a Mac and
