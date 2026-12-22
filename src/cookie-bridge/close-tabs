@@ -21,7 +21,13 @@ send() {
     python3 -I -c 'import socket,sys
 s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect(sys.argv[1])
 s.sendall(sys.argv[2].encode()+b"\n"); s.close()' "$sock" "$1"
-  fi || { echo "close-tabs: no Chrome-mode host; is Chrome open with the bridge loaded?" >&2; exit 1; }
+  fi || {
+    why="no Chrome-mode host; is Chrome open with the bridge loaded?"
+    [ -z "${SANDBOX_RUNTIME:-}" ] ||
+      why="the sandbox refuses the bridge's socket; run this bare, in a Bash call of its own"
+    echo "close-tabs: $why" >&2
+    exit 1
+  }
 }
 send "{\"ungroup\":[$ids]}"
 sleep 1

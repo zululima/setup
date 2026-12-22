@@ -56,7 +56,8 @@
 # Lock: hooks/mirror-sync.sh runs this on every prompt of every session, so
 # a run takes .git/sync.lock, holding its process id, and waits for another
 # that holds it. A run between another's pull and its installs would copy the
-# old local file over the pulled one.
+# old local file over the pulled one. Where .git cannot be written, as in the
+# Bash tool's sandbox, the run stops at once instead of waiting on the lock.
 #
 # Layout: this script sits in src/ beside every mirrored file, under the names
 # they have in the configuration directory, so the top of the repository holds
@@ -702,6 +703,10 @@ for path in ${commit_paths[@]+"${commit_paths[@]}"}; do
 done
 
 lock="$repo/.git/sync.lock"
+if [ ! -w "$repo/.git" ]; then
+  echo "sync: $repo/.git is not writable, as in the Bash tool's sandbox; run sync.sh bare, in a Bash call of its own" >&2
+  exit 1
+fi
 waited=0
 until (set -o noclobber; echo "$$" > "$lock") 2>/dev/null; do
   holder="$(cat "$lock" 2>/dev/null || true)"

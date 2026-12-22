@@ -128,6 +128,17 @@ const suites = [
     ]
   }],
 
+  ['a checkout whose .git cannot be written, as in the sandbox of the Bash tool', () => [
+    ['stops at once, says why and copies nothing', () => {
+      const s = scene(), dir = path.dirname(s.lock)
+      arrives(s, apart)
+      fs.chmodSync(dir, 0o555)
+      const r = sync(s)
+      fs.chmodSync(dir, 0o755)
+      return r.code === 1 && /\.git is not writable/.test(r.err) && read(s.copy) === text(base)
+    }],
+  ]],
+
   ['the top of the repository, which holds only what GitHub reads there', () => [
     ['fails a run once a commit puts a file there, and names it', () => {
       const s = scene()

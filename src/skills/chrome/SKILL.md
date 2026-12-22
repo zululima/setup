@@ -156,6 +156,8 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   groups closed earlier while Chrome is out of sight. That mod works on macOS alone. On Linux the
   app's own close at archive leaves the group saved and nothing deletes it, so
   `chrome-background.sh` turns off the tab groups on the browser's bookmarks bar before each start.
+  `close-tabs` and `front-tab` each run bare, in a Bash call with no other command, pipe or
+  redirect, since only then do they leave the sandbox, which refuses the bridge's socket.
 - Chrome opens its next window at the size of the last one, so a session that resized a Chrome
   window, with `resize_window` or otherwise, makes it fill the screen less the menu bar and the
   Dock again before the reply, never only the size it read before its first resize: other sessions
