@@ -42,6 +42,10 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   is `archive_session` with `self`, seconds after the click. The app posts a "Claude archived"
   banner when auto mode approves that call while the user views another session, checking no
   notification setting, as its code shows in claude-desktop 19.39161.4.
+- The archive question waits while the closing message names a part of the task as still open, such
+  as a security hole it lists as left. That part is left to do until its fix was tried here and
+  failed, or the user declined it: the session tries it in that turn, and asks about it when only
+  the user can settle it.
 - A turn that asks the user anything calls the box with that question, a short answer or a question
   about what a word meant included, since the app draws no buttons for a question in the text
   alone. A question still open from an earlier reply, such as whether to archive the session, goes

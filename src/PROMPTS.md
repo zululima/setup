@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(mods): drop the blue circle from Fable's limit
+## docs(rules): try each open hole before asking to archive
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> you gave 5 holes but you ask for archive?
+
+## feat(mods): drop the blue circle from Fable's limit
+
+2026-12-22, commit [2fbad0f](https://github.com/zululima/setup/commit/2fbad0f986a6186a054b05775af1e5cdf58db21e), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > dont show fable blue just show it as book emoji

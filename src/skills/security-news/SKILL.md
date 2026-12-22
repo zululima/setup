@@ -105,6 +105,11 @@ them, and sends nothing else of the list anywhere.
   of holes with a fixed version is the script's count less the ones it gives "with no fixed version
   yet", and the reply names the packages of those. On a no the overview still lists the holes and no
   reply asks about them again.
+- A session that fixes holes calls one held back by another package, such as a framework that pins
+  the old version, only after it raised the package past the pin, with an override or a small adapter
+  for names that changed, and the build or the tests failed with it. The reply and the commit then
+  name that failure. A version range or a pin alone shows only what the other package asks for, never
+  what it works with, and a hole nobody tried to close is open work.
 - On the yes the fix runs in a new session, never in the one that asked, whatever that one is about
   and however small the fix is. The turn the yes opens starts it as the `models` skill says, with
   `start_session`, "user_asked", `context` "fresh", `cwd` the entry's `checkout` and a title that
