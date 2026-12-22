@@ -42,6 +42,17 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   depends on runs end to end with each event path firing at least once, such as by a click the
   session waits for over the window under test.
 
+# A fault with one cause in several places
+
+- A fault the user reports in one place of a game, its mods or its controller is fixed in that turn
+  everywhere its cause reaches. Before building the fix, the session lists each other place the
+  cause acts, from the code, the log or the guide a setting came from, such as every change of
+  trigger effect or every row of a settings table. The reply names the places it fixed and those it
+  left, with the reason, and the next-step box asks about one whose fix would undo something the
+  user asked for. This is Claude's reading of "also switching weapons gives this weird vibration too
+  like the phone did" [2026-11-30], said 36 minutes after a fix for the phone alone whose own code
+  comment named the cause, any change of effect, then "start menu creates the haptic" [2026-12-01].
+
 # Resolutions under Proton
 
 - A game under Proton draws only at a size in Wine's mode list: the screen's size, a fixed set of
