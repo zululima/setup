@@ -211,6 +211,7 @@ if [ "${1:-}" = --since ]; then
     IFS= read -r head || exit 1
     set -- $head
     printf 'From %s to %s:\n' "$(when "${11%.*}" '+%a %d.%m. %H:%M')" "$(when "${12%.*}" '+%a %d.%m. %H:%M')"
+    echo "Counts only the responses logged on this machine."
     { echo "$head"; cat; } | summarise
   }
   exit 0

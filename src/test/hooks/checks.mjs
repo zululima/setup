@@ -2445,6 +2445,16 @@ esac
     ]
   }],
 
+  ['usage.sh --since', () => {
+    const at = Date.UTC(2026, 9, 20, 10) / 1000
+    const own = path.join(home, 'usage-since')
+    jsonl(path.join(own, 'usage-log/2026-10.jsonl'), [{ id: 'msg_1', at, model: 'claude-opus-5-5', busy: 5, geo: null, input: 10, w5m: 0, w1h: 0, read: 0, output: 5 }])
+    const r = spawnSync('bash', [USAGE_SH, '--since', '2026-10-20T00:00:00Z'], { env: { ...ENV, CLAUDE_CONFIG_DIR: own }, encoding: 'utf8' })
+    return [
+      ['says under the period that it counts this machine\'s responses only', () => /^From .+:\nCounts only the responses logged on this machine\.\n/.test(r.stdout)],
+    ]
+  }],
+
   ['usage.sh --status', () => {
     const t = path.join(config, 'projects/-signin/s.jsonl'), fake = path.join(home, 'fake-pgrep')
     fs.chmodSync(write(path.join(fake, 'pgrep'), '#!/bin/sh\nexit 0\n'), 0o755)
