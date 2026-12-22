@@ -1037,7 +1037,6 @@
     "**/setup/src/CLAUDE.md"
   ],
   "enableWorkflows": true,
-  "ultracode": true,
   "skipWorkflowUsageWarning": true,
   "workflowKeywordTriggerEnabled": false,
   "cleanupPeriodDays": 90,
@@ -1124,7 +1123,11 @@
       "systemctl *",
       "ollama *",
       "python3 ~/.claude/skills/recall/recall.py *",
-      "~/.claude/skills/local-dream/local-dream.sh *"
+      "~/.claude/skills/local-dream/local-dream.sh *",
+      "~/Projects/setup/src/sync.sh *",
+      "~/Projects/setup/src/reflow.sh *",
+      "~/.claude/cookie-bridge/close-tabs *",
+      "~/.claude/cookie-bridge/front-tab *"
     ],
     "network": {
       "allowLocalBinding": true,
@@ -1159,5 +1162,6 @@
         "~/.cache/claude-builds"
       ]
     }
-  }
+  },
+  "ultracode": true
 }
