@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Describe the models skill in the docs as it now works
+## Correct five hooks that misread a command, a model or a call
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
+
+## Describe the models skill in the docs as it now works
+
+2026-12-22, commit [f7ed1a0](https://github.com/zululima/setup/commit/f7ed1a05e5d3ace97139c5849349288687cbe76c), model claude-opus-5-6, effort xhigh.
 
 **10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
 

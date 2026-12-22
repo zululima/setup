@@ -2,9 +2,10 @@
 
 # Claude Code PostToolUse hook for Skill. When the models skill loads, it reads
 # the model list in the system prompt the transcript last recorded, such as
-# Opus 5.6: 'claude-opus-5-6', and names each version that no file of the skill
-# mentions. Such a model came out after the skill's last edit, so a pick made
-# from the table alone can be a model behind.
+# Opus 5.6: 'claude-opus-5-6', and names each version above the highest one the
+# skill's files give for its family. Such a model came out after the skill's last
+# edit, so a pick made from the table alone can be a model behind. An older
+# Claude Code lists older versions, which say nothing about the table.
 
 set -u
 
@@ -15,7 +16,12 @@ folder="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/models"
 
 missing=""
 while IFS= read -r name; do
-  cat "$folder"/*.md | grep -wF -- "$name" >/dev/null || missing="${missing:+$missing, }$name"
+  version="${name##* }"
+  newest="$(cat "$folder"/*.md | grep -owE "${name% *} [0-9]+([.][0-9]+)?" |
+    sed 's/.* //' | sort -V | tail -n 1)"
+  [ "$version" != "$newest" ] || continue
+  [ "$(printf '%s\n' "$newest" "$version" | sort -V | tail -n 1)" = "$version" ] || continue
+  missing="${missing:+$missing, }$name"
 done < <(grep -F '"type":"prompt_snapshot"' "$transcript" | tail -n 1 |
   grep -oE "[A-Z][a-z]+ [0-9.]+: 'claude-[a-z0-9-]+'" | sed 's/: .*//' | sort -u)
 [ -n "$missing" ] || exit 0

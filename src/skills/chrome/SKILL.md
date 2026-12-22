@@ -101,7 +101,10 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   hook `~/.claude/hooks/no-tab-during-call.sh` reads from macOS's log whether Chrome holds the
   camera or the microphone and refuses such a call of Claude in Chrome's tools while it does, so the
   session runs no check of its own. A refused step waits until the call ends, and so do `close-tabs`
-  and quitting Chrome, which the hook does not see.
+  and quitting Chrome, which the hook does not see. When a page the session opened holds them, such
+  as a Teams join form, and the user is in no call, the session turns the camera and microphone off
+  on that page, and when that does not free them, asks the user to close that tab. That turning them
+  off there frees Chrome is not tested.
 - Claude in Chrome reaches only the tabs of its own group and opens no `chrome://` page: its
   `navigate` turns `chrome://webrtc-internals` into `https://chrome//webrtc-internals`. Such a page,
   like a tab of the user's outside the group, is a step for the user: the reply gives its address in

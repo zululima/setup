@@ -59,7 +59,9 @@ esac
 reason="Chrome holds the camera or the microphone, so the user is in a call there, and a tab \
 opened, loaded or closed now can take the call's place on their screen. Do the work that needs \
 no tab first, then make this call again. When the call is still on by then, name the step in the \
-reply as waiting for it to end."
+reply as waiting for it to end. When a page this session opened holds them, such as a Teams join \
+form, and the user is in no call, turn its camera and microphone off on that page, and when that \
+does not free them, ask the user to close that tab."
 
 jq -n --arg reason "$reason" '{hookSpecificOutput: {hookEventName: "PreToolUse",
   permissionDecision: "deny", permissionDecisionReason: $reason}}'

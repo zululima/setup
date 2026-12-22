@@ -172,11 +172,12 @@ the 20,000 a compaction gives back whole.
   row as it would read, with the scores behind it. The research and chart rows still compare Fable
   5.2 with Opus 5.5: the Opus 5.6 launch page gives no score on their benchmarks. A change of the
   software row also goes into the `hi inbox` line of `~/.claude/hooks/prompt-inbox.sh`.
-- A model can come out after this skill's last edit. When the model list in the system prompt names a
-  version that no file of this skill mentions, the session reads that model's launch page in the same
-  turn, before it says which model or effort is best or starts or offers work on one, and answers
-  from the scores there beside the table's. In that turn it also brings this skill up to date
-  without asking, as the rule on a wrong or stale fact in `~/.claude/CLAUDE.md` says, and names the
-  model here even when no row changes. The reply says what the table lacked and names the commit. A
-  subagent or workflow agent changes nothing and names the gap in its report. The `PostToolUse`
-  hook `~/.claude/hooks/models-current.sh` lists such versions when this skill loads.
+- A model can come out after this skill's last edit. When the model list in the system prompt names
+  a higher version than this skill's files give for its family, or a family they lack, the session
+  reads that model's launch page in the same turn, before it says which model or effort is best or
+  starts or offers work on one, and answers from the scores there beside the table's. In that turn
+  it also brings this skill up to date without asking, as the rule on a wrong or stale fact in
+  `~/.claude/CLAUDE.md` says, and names the model here even when no row changes. The reply says what
+  the table lacked and names the commit. A subagent or workflow agent changes nothing and names the
+  gap in its report. The `PostToolUse` hook `~/.claude/hooks/models-current.sh` lists such versions
+  when this skill loads.

@@ -68,7 +68,8 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
        elif $stored == "stored" and $first.action then "the first button is an action of the app, \($first.action)"
        elif $stored == "stored" and $report.far then "unexplained: this computer stored the box, the other device showed no button"
        elif $stored == "stored" then "unexplained: the app stored the box"
-       elif ($line | test("archiv"; "i")) and $line != "Shall I archive this session now that its handoff is written?"
+       elif ($line | test("archiv\\w* (this|the) session(?![\\w\u0027])"; "i") or test("\\b(this|the) session(?![\\w\u0027]).*archiv"; "i"))
+           and $line != "Shall I archive this session now that its handoff is written?"
          then "perhaps the wording: an archive question in other words than next-step-box.md gives"
        elif $tokens >= $window - 36000 then "near the compaction limit: check side-question-no-compact.sh"
        elif $failed then "the side question failed, as main.log says"

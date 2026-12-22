@@ -82,6 +82,12 @@ const suites = [
       ['lets it through once the turn read the skill', () => { jsonl(t, [human('port it'), uses('Read', { file_path: skill })]); return quiet(asked()) }],
       ['lets it through when the turn read flags.md, which holds the move to Sonnet 5.5 at xhigh', () => { jsonl(t, [human('port it'), uses('Read', { file_path: skill.replace('limits', 'flags') })]); return quiet(box('Switch to Sonnet 5.5 at xhigh?', ['Switch'])) }],
       ['counts a read of the skill in a shell command', () => { jsonl(t, [human('port it'), uses('Bash', { command: `sed -n 1,40p ${skill}` })]); return quiet(asked()) }],
+      ['counts a read of it in braces, by a glob, after a cd and in a loop', () => [
+        'cat ~/.claude/skills/models/{SKILL,limits,flags}.md', 'cat ~/.claude/skills/models/*.md',
+        'cd ~/.claude/skills/models && cat SKILL.md limits.md', 'for f in SKILL limits; do cat ~/.claude/skills/models/$f.md; done',
+      ].every(command => { jsonl(t, [human('port it'), uses('Bash', { command })]); return quiet(asked()) })],
+      ['sends it back when a command read only SKILL.md', () => ["cat ~/.claude/skills/models/SKILL.md | grep -E 'a.*b'", "grep -n 'flags' ~/.claude/skills/models/SKILL.md"]
+        .every(command => { jsonl(t, [human('port it'), uses('Bash', { command })]); return refused(asked()) })],
       ['sends it back when the read came before the latest prompt', () => { jsonl(t, [human('hi'), uses('Read', { file_path: skill }), human('port it')]); return refused(asked()) }],
       ['lets a question through that names a model and no effort', () => { jsonl(t, [human('port it')]); return quiet(box('Keep Opus 5.5 for this?', ['Yes'])) }],
       ['lets a question through that names no model', () => { jsonl(t, [human('port it')]); return quiet(box('Commit it?', ['Yes, high priority'])) }],
@@ -105,6 +111,8 @@ const suites = [
       ['names a listed model the skill lacks, and only that one', () => { const c = context(load([listed(old, now)])); return c.includes('lists: Opus 5.6.') && c.includes('launch page') }],
       ['stays quiet when the skill names every listed model', () => quiet(load([listed(old)]))],
       ['takes a model that a file beside SKILL.md names as known', () => quiet(load([listed(old, small)]))],
+      ['stays quiet on a version older than those the skill names', () => quiet(load([listed(['Opus 5.4', 'claude-opus-5-4'], ['Haiku 4.5', 'claude-haiku-4-5'])]))],
+      ['names a version that is higher only as a number, and a family the skill lacks', () => context(load([listed(['Opus 5.10', 'claude-opus-5-10'], ['Fable 5.2', 'claude-fable-5-2'])])).includes('lists: Fable 5.2, Opus 5.10.')],
       ['goes by the latest system prompt', () => quiet(load([listed(now), listed(old)]))],
       ['stays quiet without a recorded system prompt', () => quiet(load([human('hi')]))],
       ['leaves other skills alone', () => quiet(load([listed(now)], 'mirror'))],
@@ -2207,6 +2215,7 @@ esac
       }],
       ['takes no task notification for the prompt the reply answered', () => check(far('yes'), human('<task-notification>\n<task-id>a1</task-id>\n</task-notification>'), asks, human('no cmd enter')).includes('cause: Remote Control')],
       ['names an archive question in other words', () => check(human('yes'), says('Shall I write the handoff and archive this session?'), human('no cmd enter')).includes('cause: perhaps the wording')],
+      ['takes a question that only holds the word archive for no archive question', () => /^cause: unexplained$/m.test(check(human('yes'), says('Do I fix the archive-files mod too?'), human('no cmd enter')))],
       ['stops on a session with no transcript', () => run('', { args: ['b2'] }).code === 1],
     ]
   }],
@@ -2846,6 +2855,7 @@ esac
     }
     return [
       ['refuses a tab while Chrome holds the microphone', () => { log([line([]), line(meet)]); return decision(run(open, { env })) === 'deny' }],
+      ['says what frees Chrome when a page of the session holds them and the user is in no call', () => run(open, { env }).out.includes('turn its camera and microphone off on that page')],
       ['refuses a navigate inside a batch', () => decision(run(tool('browser_batch', { actions: [{ name: 'find', input: {} }, { name: 'navigate', input: {} }] }), { env })) === 'deny'],
       ['refuses a tab list that would open a tab', () => decision(run(tool('tabs_context_mcp', { createIfEmpty: true }), { env })) === 'deny'],
       ['lets a plain tab list and a batch of reads through', () => quiet(run(tool('tabs_context_mcp'), { env })) && quiet(run(tool('browser_batch', { actions: [{ name: 'find', input: {} }] }), { env }))],

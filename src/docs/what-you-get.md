@@ -121,8 +121,8 @@
   one the first button takes.
 - [`models-current.sh`](../hooks/models-current.sh): when the `models` skill loads, it compares the
   model versions the session's system prompt lists with those the skill's files mention. For one
-  they lack, such as a model that came out the day before, it tells Claude to read the launch page
-  before it says which model is best or offers work on one, and to bring the skill up to date.
+  newer than those, such as a model that came out the day before, it tells Claude to read the launch
+  page before it says which model is best or offers work on one, and to bring the skill up to date.
 - [`skills-lost.sh`](../hooks/skills-lost.sh): when Claude Code compacts a long session, it gives
   back each skill the session loaded cut to its first 20,000 characters, and leaves out one loaded
   since the compaction before if the session restarted in between. Some builds then tell Claude
