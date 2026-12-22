@@ -2156,6 +2156,39 @@ esac
     ]
   }],
 
+  ['missing-box-check.sh', run => {
+    const transcript = path.join(config, 'projects/p/b1.jsonl')
+    const log = path.join(config, `archive/next-step-box/missing-box/checks-${os.type()}.jsonl`)
+    const record = answerBox => write(path.join(home, '.config/Claude/claude-code-sessions/a/local_1.json'), JSON.stringify({ cliSessionId: 'b1', answerBox }))
+    const far = content => ({ ...human(content), queueSkipSlashCommands: true })
+    const asks = says('Shall I start the build?')
+    const check = (...rows) => {
+      jsonl(transcript, rows.map((r, i) => ({ ...r, uuid: `u${i}`, timestamp: `2026-12-22T10:0${i}:00.000Z` })))
+      return run('', { args: ['b1'], env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '300000' } }).out
+    }
+    return [
+      ['names Remote Control for a reply to a prompt from another device', () => check(far('yes'), asks, human('no cmd enter')).includes('cause: Remote Control')],
+      ['names a last line that is no question', () => check(human('yes'), says('It is built.'), human('no cmd enter')).includes('cause: the last line of the reply is no question')],
+      ['names the compaction limit', () => check(human('yes'), { type: 'assistant', message: { ...asks.message, usage: { cache_read_input_tokens: 265000, output_tokens: 100 } } }, human('no cmd enter')).includes('cause: near the compaction limit')],
+      ['names an action of the app as the first button', () => {
+        record({ afterUuid: 'u1', recap: 'Built.', actions: [{ action: 'merge' }] })
+        return check(human('yes'), asks, human('no cmd enter')).includes('cause: the first button is an action of the app, merge')
+      }],
+      ['takes the box of another reply for none of this one', () => {
+        record({ afterUuid: 'u9', recap: 'Built.', actions: [{ action: 'merge' }] })
+        return /^cause: unexplained$/m.test(check(human('yes'), asks, human('no cmd enter')))
+      }],
+      ['passes over a command of the app between the reply and the report', () => check(far('yes'), asks, human('<command-name>/model</command-name>'), human('no cmd enter')).includes('cause: Remote Control')],
+      ['logs a reply once and none of its text', () => {
+        const text = fs.readFileSync(log, 'utf8')
+        return text.trim().split('\n').length === 1 && !text.includes('build?')
+      }],
+      ['takes no task notification for the prompt the reply answered', () => check(far('yes'), human('<task-notification>\n<task-id>a1</task-id>\n</task-notification>'), asks, human('no cmd enter')).includes('cause: Remote Control')],
+      ['names an archive question in other words', () => check(human('yes'), says('Shall I write the handoff and archive this session?'), human('no cmd enter')).includes('cause: perhaps the wording')],
+      ['stops on a session with no transcript', () => run('', { args: ['b2'] }).code === 1],
+    ]
+  }],
+
   ['stop-links-whole.sh', run => {
     const stop = (last, active = false) => ({ session_id: 's1', stop_hook_active: active, last_assistant_message: last })
     const pr = 'https://github.com/o/r/pull/343'

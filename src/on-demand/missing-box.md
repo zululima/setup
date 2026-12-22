@@ -9,6 +9,14 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   reads the reply before it, and when that reply's last line is no question, says so and writes the
   closing message again with one.
 
+- For a missing box the session first runs `~/.claude/hooks/missing-box-check.sh`, which makes the
+  checks of the bullets below in one call for the reply before its last prompt and prints what each
+  read, then the cause or `unexplained`. It logs each miss in
+  `~/.claude/archive/next-step-box/missing-box/`. An unexplained one is reported as that and left to
+  the log. A cold `claude -p` run of the side question tests only its wording, never the wait: in
+  live test chats of about 65,000 tokens the answer took 0.8 to 3.2 seconds, and 4.8 to 12.7 with a
+  compaction inside it.
+
 - A session with no `wrap_up` tool, as every session on the CachyOS desktop, gets its box from a
   side question the desktop app asks Claude Code once the turn ends and drops after 10 seconds, as
   the app's code shows in claude-desktop 19.9903.1. The box comes from the turn's last message
@@ -64,11 +72,16 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   the CachyOS desktop on 2026-12-22 none of the 109 boxes those records stored followed a prompt
   with that mark. For a missing box the session reads that mark on the prompt the reply answered,
   and with it names this gate as the cause and says that a prompt typed on the host brings the box
-  back. Another computer's desktop app draws the box the host did build, and a button pressed there
-  is itself a prompt from another device, so over Remote Control the buttons work once after each
-  prompt typed on the host. That is Claude's inference from six answers in December 2026, such as
-  "Yes, back it up", and a comment of the open issue
+  back. Another computer's desktop app can draw the box the host did build, and a button pressed
+  there is itself a prompt from another device, so over Remote Control the buttons work at most once
+  after each prompt typed on the host. That is Claude's inference from six answers in December 2026,
+  such as "Yes, back it up", and a comment of the open issue
   [https://github.com/anthropics/claude-code/issues/106279](https://github.com/anthropics/claude-code/issues/106279)
-  reports the box on a second Windows computer. The phone apps never show it, as its other comments
+  reports the box on a second Windows computer. On 2026-12-22 a question to archive the session, in
+  the wording `~/.claude/on-demand/next-step-box.md` gives, showed no button on the other device all
+  the same, with two reply buttons in the host's record, and the cause is open. Two more misses
+  there, on 2026-12-18 and 2026-12-22, had asked in other words, which may be their cause and is not
+  tested. No hook or wording rule changes for a miss on another device before the host's
+  `answerBox.actions` is read. The phone apps never show the box, as the issue's other comments
   report. When the user says the box is missing on a remote session, the reply covers each device
   without asking which it was, and files no new issue for any.

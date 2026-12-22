@@ -302,6 +302,10 @@
   Cmd+Enter button from going missing under a reply in a long chat. The desktop app waits 10 seconds
   for them, and a chat about to be compacted took longer, so the hook has the question answered
   first and the chat compacted at your next prompt.
+- [`missing-box-check.sh`](../hooks/missing-box-check.sh): when you say that the question or its
+  Cmd+Enter button was missing under a reply, checks every known cause in one go, such as a prompt
+  you sent from another device, and logs the misses that none of them explains. Claude runs it
+  itself.
 - [`detach-started-session.sh`](../hooks/detach-started-session.sh): when Claude starts another
   session, reminds it to move that session to the top of the sidebar instead of under its own, and
   to archive itself right after when handing the task on was all it had left.
