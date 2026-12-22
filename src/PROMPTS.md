@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read whole skills in the dream audit and name the machine counted
+## Name each reply that may end without a question
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
+
+## Read whole skills in the dream audit and name the machine counted
+
+2026-12-22, commit [b5d5ce3](https://github.com/zululima/setup/commit/b5d5ce3a267f854a3b477c0010ef5bfcec720fec), model claude-opus-5-6, effort xhigh.
 
 **10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
 

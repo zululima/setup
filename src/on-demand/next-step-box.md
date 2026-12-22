@@ -26,24 +26,27 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   is no question gets none, and that is no app fault. Every reply of every session ends on its box
   question: one that only reports a read or a finished action, one that a `Stop` hook sent back and
   one for which the app's own instructions say a turn with nothing pending ends without a question
-  included. The only exception, which the `Stop` hook `~/.claude/hooks/archive-when-done.sh` lets
-  through, is a reply of a prompt spawner's session, which runs in a terminal that draws no box.
-  When nothing else is left, the question asks whether to archive the session. The question on that
-  last line is one decision the `ask` can carry whole: at most 100 characters, with its task and its
-  picks in their shortest full words, such as "Start the build on Fable 5.2 at high effort, or on
-  Opus 5.5 at xhigh?", and how long each pick takes and what it costs in the options above it. The
-  app's code holds no test on the question's length, so whether a longer one costs the buttons is
-  not tested. The `Stop` hook `~/.claude/hooks/stop-prose-lint.sh` sends back once a turn with no
-  `wrap_up` call whose last line is a question over 100 characters.
+  included. The exceptions, which the `Stop` hook `~/.claude/hooks/archive-when-done.sh` lets
+  through, are a started session's first reply `ready`, a turn that ends with a background run in
+  flight, a turn that archives its own session, and a reply of a prompt spawner's session, which
+  runs in a terminal that draws no box. When nothing else is left, the question asks whether to
+  archive the session. The question on that last line is one decision the `ask` can carry whole: at
+  most 100 characters, with its task and its picks in their shortest full words, such as "Start the
+  build on Fable 5.2 at high effort, or on Opus 5.5 at xhigh?", and how long each pick takes and
+  what it costs in the options above it. The app's code holds no test on the question's length, so
+  whether a longer one costs the buttons is not tested. The `Stop` hook
+  `~/.claude/hooks/stop-prose-lint.sh` sends back once a turn with no `wrap_up` call whose last line
+  is a question over 100 characters.
 
 - The question whether to archive the session reads "Shall I archive this session now that its
   handoff is written?", with Archive as a reply button first and Not yet second, and no button is
   the app's `archive` action. The app turns that action, or a bare question to archive the session,
   into a control of its own that Cmd+Enter does not press, and the box then shows its question with
-  no button to press. The session writes its handoff before it asks, so on Archive its first call
-  is `archive_session` with `self`, seconds after the click. The app posts a "Claude archived"
-  banner when auto mode approves that call while the user views another session, checking no
-  notification setting, as its code shows in claude-desktop 19.39161.4.
+  no button to press. A reply in Finnish asks "Arkistoinko tämän session?", with "Kyllä, arkistoi"
+  first and "Ei vielä" second, which the app draws as replies. The session writes its handoff before
+  it asks, so on Archive its first call is `archive_session` with `self`, seconds after the click.
+  The app posts a "Claude archived" banner when auto mode approves that call while the user views
+  another session, checking no notification setting, as its code shows in claude-desktop 19.39161.4.
 - The archive question waits while the closing message names a part of the task as still open, such
   as a security hole it lists as left. That part is left to do until its fix was tried here and
   failed, or the user declined it: the session tries it in that turn, and asks about it when only
