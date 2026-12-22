@@ -49,6 +49,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   refusal says so, and for a folder that Syncthing's `config.xml` shares, or `~/.claude` and
   `~/Misc` when it names none, that Syncthing carries them to the other machine. It backs the rule
   in `~/.claude/CLAUDE.md` on commands that run in another directory.
+- A `PreToolUse` hook, `~/.claude/hooks/no-tab-during-call.sh`, refuses on macOS a Claude in Chrome
+  call that opens, loads or closes a tab while the system log shows Chrome holding the camera or the
+  microphone. It backs the rule in the `chrome` skill on a call in a Chrome tab.
 - A `PreToolUse` hook, `~/.claude/hooks/no-identity-override.sh`, refuses `-c user.name=` and `-c
   user.email=`, the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` name and email variables and `git commit
   --author`, and asks the user before `git config` sets or unsets a name or address. It backs the

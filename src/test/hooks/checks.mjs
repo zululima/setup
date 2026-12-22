@@ -2771,6 +2771,37 @@ esac
     ]
   }],
 
+  ['no-tab-during-call.sh', run => {
+    const bin = path.join(home, 'log-bin'), copies = path.join(config, 'mic-log')
+    const env = { PATH: `${bin}:${ENV.PATH}` }
+    const tool = (name, input = {}) => ({ hook_event_name: 'PreToolUse', tool_name: `mcp__claude-in-chrome__${name}`, tool_input: input })
+    const open = tool('navigate', { url: 'https://example.com', newTab: true })
+    const line = apps => `2026-01-02 10:00:00.000 Df ControlCenter[1:1] Active activity attributions changed to ${JSON.stringify(apps)}`
+    const meet = ['mic:com.google.Chrome', 'cam:com.google.Chrome']
+    // Stands in for macOS's log command, with a header line as the real one prints, or none when it is refused.
+    const log = (lines, header = 'Timestamp               Ty Process[PID:TID]') => {
+      fs.rmSync(path.join(ENV.TMPDIR, 'claude-no-call-in-chrome'), { force: true })
+      fs.rmSync(copies, { recursive: true, force: true })
+      write(path.join(bin, 'log'), `#!/bin/sh\ncat <<'END'\n${[header, ...lines].filter(Boolean).join('\n')}\nEND\n`)
+      fs.chmodSync(path.join(bin, 'log'), 0o755)
+    }
+    const copy = (apps, age) => {
+      write(path.join(copies, '2026-01-02.log'), `2026-01-02 09:00:00.000\t${JSON.stringify(apps)}\n`)
+      write(path.join(copies, '.last'), `${Math.floor(Date.now() / 1000) - age}\n`)
+    }
+    return [
+      ['refuses a tab while Chrome holds the microphone', () => { log([line([]), line(meet)]); return decision(run(open, { env })) === 'deny' }],
+      ['refuses a navigate inside a batch', () => decision(run(tool('browser_batch', { actions: [{ name: 'find', input: {} }, { name: 'navigate', input: {} }] }), { env })) === 'deny'],
+      ['refuses a tab list that would open a tab', () => decision(run(tool('tabs_context_mcp', { createIfEmpty: true }), { env })) === 'deny'],
+      ['lets a plain tab list and a batch of reads through', () => quiet(run(tool('tabs_context_mcp'), { env })) && quiet(run(tool('browser_batch', { actions: [{ name: 'find', input: {} }] }), { env }))],
+      ['lets a tab open once the call has ended', () => { log([line(meet), line([])]); return quiet(run(open, { env })) }],
+      ['lets a tab open during a call in another app', () => { log([line(['mic:com.tinyspeck.slackmacgap'])]); return quiet(run(open, { env })) }],
+      ['refuses during a call that began before the query, from the copies', () => { log([]); copy(meet, 600); return decision(run(open, { env })) === 'deny' }],
+      ['takes no call from copies that stopped hours ago', () => { log([]); copy(meet, 5 * 3600); return quiet(run(open, { env })) }],
+      ['says so when the log cannot be read', () => { log([], ''); return decision(run(open, { env })) === '' && context(run(open, { env })).includes('could not read') }],
+    ]
+  }],
+
   ['commit-message-width.sh', run => {
     const repo = path.join(home, 'width-repo'), message = path.join(repo, 'message.txt')
     const long = 'This line of a commit message runs well past the seventy-two columns that git log shows.'

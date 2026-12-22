@@ -97,11 +97,11 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   viewer, read page by page from zoomed screenshots, since the viewer's frame blocks scripts.
 - A reply calls a file unreadable only after both routes fail, and says how many tries each took.
 - While the user is in a call in a Chrome tab, such as Google Meet, no session opens, loads or
-  closes a tab in Chrome, since its tab can take the call's place on the screen. Chrome holds the
-  camera or the microphone then, so before its first browser step the session reads
-  `/usr/bin/log show --last 5m --predicate 'process == "ControlCenter" AND eventMessage BEGINSWITH
-  "Active activity attributions changed to "'`, whose latest line lists `cam:com.google.Chrome` or
-  `mic:com.google.Chrome` while the call runs.
+  closes a tab in Chrome, since its tab can take the call's place on the screen. The `PreToolUse`
+  hook `~/.claude/hooks/no-tab-during-call.sh` reads from macOS's log whether Chrome holds the
+  camera or the microphone and refuses such a call of Claude in Chrome's tools while it does, so the
+  session runs no check of its own. A refused step waits until the call ends, and so do `close-tabs`
+  and quitting Chrome, which the hook does not see.
 - Claude in Chrome reaches only the tabs of its own group and opens no `chrome://` page: its
   `navigate` turns `chrome://webrtc-internals` into `https://chrome//webrtc-internals`. Such a page,
   like a tab of the user's outside the group, is a step for the user: the reply gives its address in

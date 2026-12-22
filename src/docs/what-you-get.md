@@ -28,6 +28,9 @@
 - [`no-own-chrome.sh`](../hooks/no-own-chrome.sh): stops Claude from starting a Chrome of its own,
   headless or with another profile, to turn a page into a PDF or an image, and sends it to Claude in
   Chrome in your own browser instead.
+- [`no-tab-during-call.sh`](../hooks/no-tab-during-call.sh): on a Mac, stops Claude from opening,
+  loading or closing a tab in Chrome while you are in a call there, such as Google Meet, so no tab
+  takes the call's place on your screen.
 - [`no-built-in-browser-skill.sh`](../hooks/no-built-in-browser-skill.sh): stops Claude from loading
   the skill for the desktop app's built-in browser pane, which this setup keeps out of every
   session, and sends it to the chrome skill, so browsing runs in Claude in Chrome in your own
