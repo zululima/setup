@@ -2,7 +2,7 @@
 trigger: tool :: ^Bash$ :: ollama[[:space:]]+pull|(docker|podman)[[:space:]]+(image[[:space:]]+)?pull|(hf|huggingface-cli)[[:space:]]+download :: block
 trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_.-])(wget|aria2c)[[:space:]]|curl[^|;&]*[[:space:]](-[[:alpha:]]*o|--output|--remote-name)|brew[[:space:]]+(install|upgrade|fetch)|playwright[[:space:]]+install|git[[:space:]]+clone :: context
 trigger: prompt :: download|lataa|ladata|lataus|hotspot|mobiilidata|mobile data|tether
-trigger: reply-words :: download|downloads|downloading|lataan|ladata|ladataan|ladataanko|lataus|latauksen :: 1
+trigger: reply :: (^|[^[:alpha:]])((shall|should|may|can) (i|we) (download|pull) |want me to (download|pull) |lataanko)
 ---
 
 # Downloads

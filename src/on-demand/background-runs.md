@@ -1,5 +1,7 @@
 ---
-trigger: tool :: ^Bash$ :: "run_in_background":true :: block
+trigger: tool :: ^(Bash|Monitor|Agent|Workflow)$ :: "description":"~[0-9.]+ (s|min|h), to [0-9]{2}:[0-9]{2}: :: context
+trigger: tool :: ^(Bash|Agent)$ :: "run_in_background":true :: block
+trigger: tool :: ^Agent$ :: "subagent_type":"web-fetch" :: skip
 trigger: tool :: ^(Monitor|Agent|Workflow)$ :: . :: block
 trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
 ---
@@ -14,7 +16,8 @@ trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
   an earlier run's log, leaving out a run that hung, and the clock time comes from `date`. A job with
   no earlier run of its own takes the time of the closest earlier job, such as the first job of the
   same kind with the new step's time added, and only a job like no earlier one opens with `no
-  estimate:` instead.
+  estimate:` instead. A `web-fetch` agent the turn waits for is no such run: its name needs no
+  length, and it gets no tasks pane.
 - The reply that offers such a run, its question and options included, and the reply that starts it
   give the same length and end time in words, such as "about 60 minutes, until about 12:50", with
   the earlier runs it was measured on and their times. A time taken from a closer or a different job

@@ -1,6 +1,6 @@
 ---
-trigger: tool :: ^(Write|Edit|MultiEdit)$ :: \.claude/projects/[^/]+/memory/ :: block
-trigger: tool :: ^Bash$ :: (>|tee |sed -i|perl -i|cp |mv )[^|;&]*\.claude/projects/[^/]+/memory/ :: block
+trigger: tool :: ^(Write|Edit|MultiEdit)$ :: \.claude/projects/[^/]+/memory/ :: block-shared
+trigger: tool :: ^Bash$ :: (>|tee |sed -i|perl -i|cp |mv )[^|;&]*\.claude/projects/[^/]+/memory/ :: block-shared
 trigger: prompt :: share-memories|shared-memories|share: no
 ---
 

@@ -182,7 +182,9 @@
   `~/.claude/on-demand/` says in its first lines when it applies, and the hook adds it to the
   session the first time that happens, or holds a tool call once when the rule has to come before
   it. A test run or build sent beside an edit it holds waits too, since it would run on the old
-  files. The files here: [`app-automation.md`](../on-demand/app-automation.md),
+  files. After a compaction it brings back at once the rules that would otherwise send a finished
+  reply back or hold a call a second time. The files here:
+  [`app-automation.md`](../on-demand/app-automation.md),
   [`background-runs.md`](../on-demand/background-runs.md),
   [`connector-files.md`](../on-demand/connector-files.md),
   [`connectors.md`](../on-demand/connectors.md), [`cvss.md`](../on-demand/cvss.md),

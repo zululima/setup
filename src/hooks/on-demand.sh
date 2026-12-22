@@ -9,7 +9,8 @@
 #   trigger: start :: <regex>                     on "cwd=<dir> os=<uname> source=<how>"
 #   trigger: prompt :: <regex>                    anywhere in the prompt
 #   trigger: prompt-words :: <word regex> :: <n>  n words of the prompt, each matched whole
-#   trigger: tool :: <tool regex> :: <input regex> :: context|block
+#   trigger: tool :: <tool regex> :: <input regex> :: context|block|block-shared|skip
+#   trigger: reply :: <regex>                     anywhere in the turn's closing message
 #   trigger: reply-words :: <word regex> :: <n>   n words of what the turn wrote
 #
 # Regexes are extended and case-insensitive, and the tool's input is matched as
@@ -22,11 +23,24 @@
 # draws the reply buttons from the turn's last message, so a turn sent back
 # writes its closing message again whole, and one whose question is gone from
 # the end after that goes back once more. A file comes once per session, and
-# again after a compaction or a clear. Hook output over 10,000 characters reaches
-# Claude only as a preview, so a file that does not fit beside the others is
-# named for Claude to read instead. At a start other than after a compaction,
-# such a file waits for the first prompt's hook, which comes before Claude
-# acts, unless it is too long to fit even alone.
+# again after a clear or a compaction. A compaction drops the rules in the
+# middle of a turn, so the hook then brings back at once those the session had
+# that would send the reply back or refuse the next call: each that had refused
+# a call and each with a reply trigger, one that counts several words only when
+# it came with the turn's prompt or Claude's last five messages hold them. One
+# of these that does not fit comes with the next tool call or prompt. Hook
+# output over 10,000 characters reaches Claude only as a preview, so any other
+# file that does not fit beside the rest is named for Claude to read instead. At
+# a start other than after a compaction, such a file waits for the first
+# prompt's hook, which comes before Claude acts, unless it is too long to fit
+# even alone.
+#
+# A file's triggers are tried in the order they stand, so a context trigger
+# above a block one lets a call run that already has the form the file asks
+# for. A skip trigger leaves the file out of the call it matches, and a later
+# call can still bring it. A block-shared trigger blocks a call that writes a
+# memory note share-memories.sh would copy to colleagues, and passes over any
+# other call.
 #
 # A prompt that a hook holds back, as safeguard-flag-suggest.sh does, takes the
 # files that came with it along, so those come again with the next prompt.
@@ -35,8 +49,11 @@
 # build sent beside it would run on the files as they were. The first such run is
 # refused too, unless PostToolBatch has said that the message's calls are done.
 #
-# A task notification comes in as a prompt but fires no prompt trigger: no one
-# typed its tags, the path of its output file or the result it relays.
+# A prompt trigger reads what was typed, so a system-reminder block, such as the
+# one the desktop app puts in front of a No folder session's first prompt, is cut
+# out first. A task notification and a subagent's report come in as prompts but
+# fire no prompt trigger, since no one typed them. A message from another session
+# does, since it can ask for work.
 
 set -u
 
@@ -63,6 +80,8 @@ asks() {
 
 tool=""
 can_wait=""
+had=""
+back=""
 # A command that tests, builds or runs a script, bare or after a wrapper.
 runs='(^|[;&|(]|(^|[[:space:]])(do|then|else|npx|nice|time|env|exec)[[:space:]])[[:space:]]*'
 runs+='([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*([^[:space:];&|()<>"]*/)?'
@@ -73,7 +92,10 @@ runs+='|(bash|sh|zsh|node|python3?)[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*"?[^-
 case "$event" in
   SessionStart)
     source="$(field .source)"
-    case "$source" in compact|clear) rm -f "$state" "$state.next" "$state.prompt" ;; esac
+    case "$source" in
+      compact) had=" $(cat "$state" "$state.next" 2>/dev/null | tr '\n' ' ')"; rm -f "$state" "$state.next" ;;
+      clear) rm -f "$state" "$state.next" "$state.prompt" "$state.blocked" ;;
+    esac
     [ "$source" = compact ] || can_wait=1
     find "$state_dir" -type f -mtime +14 -exec rm -f {} + 2>/dev/null
     kinds="start"
@@ -81,8 +103,8 @@ case "$event" in
     ;;
   UserPromptSubmit)
     kinds="prompt prompt-words"
-    subject="$(field .prompt)"
-    case "$subject" in '<task-notification>'*) kinds="" ;; esac
+    subject="$(field '.prompt // "" | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | gsub("^\\s+"; "")')"
+    case "$subject" in '<task-notification>'* | '<agent-message '*) kinds="" ;; esac
     if [ -s "$state.prompt" ] && tail -n 20 "$(field .transcript_path)" 2>/dev/null | jq -Rn -e '
       [inputs | fromjson? | select(.type == "user" or .type == "assistant" or .type == "system") | .content] | last
       | strings | startswith("UserPromptSubmit operation blocked by hook:")' >/dev/null 2>&1; then
@@ -115,7 +137,7 @@ case "$event" in
       exit 2
     fi
     rm -f "$state.asked"
-    kinds="reply-words"
+    kinds="reply reply-words"
     ;;
   PostToolBatch) rm -f "$state.refused"; exit 0 ;;
   *) exit 0 ;;
@@ -134,6 +156,28 @@ words() {
 }
 prose() {
   printf '%s\n' "$1" | LC_ALL=C sed -E 's#https?://[^[:space:])>"`]*# #g; s#(^|[^[:alnum:]])(~|[$]HOME)?/[^[:space:])>"`]*# #g'
+}
+# Whether the call names the memory folder of a checkout whose origin is under
+# an owner in shared-memories.conf, read as share-memories.sh reads it. A folder
+# name in a command that the shell still has to fill in counts as one. A file
+# sync can bring a folder named after the home folder on the other system.
+shared_note() {
+  local owners root key user origin call
+  owners="$(sed -n 's/^owners=//p' "$config/shared-memories.conf" 2>/dev/null | head -n 1)"
+  [ -n "$owners" ] || return 1
+  call="$subject"
+  [ "$tool" = Bash ] || call="$(field .tool_input.file_path)"
+  root="$(git -C "${CLAUDE_PROJECT_DIR:-$(field .cwd)}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+  user="${HOME##*/}"
+  for root in "${root%/.git}" "$HOME"/Projects/*; do
+    [ -n "$root" ] || continue
+    key="${root#"$HOME"}"
+    key="${root//[^A-Za-z0-9]/-}|-(Users|home)-${user//[^A-Za-z0-9]/-}${key//[^A-Za-z0-9]/-}"
+    [[ $call =~ \.claude/projects/($key)/memory/ ]] || continue
+    origin="$(git -C "$root" remote get-url origin 2>/dev/null | sed -E 's#^(git@[^:]+:|ssh://[^/]+/|https?://[^/]+/)##')"
+    case " $owners " in *" ${origin%%/*} "*) return 0 ;; esac
+  done
+  [ "$tool" = Bash ] && [[ $call =~ \.claude/projects/[^/]*[^/A-Za-z0-9-][^/]*/memory/ ]]
 }
 turn_text=""
 turn_read=""
@@ -159,12 +203,13 @@ written() {
 
 picked=""
 blocking=""
+skipped=""
 while IFS=$'\t' read -r name kind a b c; do
   case " $kinds " in *" $kind "*) ;; *) continue ;; esac
-  case " $picked " in *" $name "*) continue ;; esac
+  case " $picked $skipped " in *" $name "*) continue ;; esac
   grep -qxF -- "$name" "$state" 2>/dev/null && continue
   case "$kind" in
-    start|prompt)
+    start|prompt|reply)
       [[ $subject =~ $a ]] || continue
       ;;
     prompt-words)
@@ -179,35 +224,54 @@ while IFS=$'\t' read -r name kind a b c; do
     tool)
       [[ $tool =~ $a ]] || continue
       [[ $subject =~ ${b:-.} ]] || continue
-      [ "$c" = block ] && blocking=1
+      case "$c" in
+        skip) skipped="$skipped $name"; continue ;;
+        block-shared) shared_note || continue ;;
+      esac
+      case "$c" in block*) blocking=1; printf '%s\n' "$name" >> "$state.blocked" ;; esac
       ;;
   esac
   picked="$picked $name"
 done <<EOF
 $triggers
 EOF
+if [ -n "$had" ]; then
+  said="$(LC_ALL=C grep -F '"type":"assistant"' "$(field .transcript_path)" 2>/dev/null | LC_ALL=C grep -F '"type":"text"' | tail -n 5 |
+    jq -r '.message.content[]? | select(.type == "text") | .text' 2>/dev/null)"
+  while IFS=$'\t' read -r name kind a b c; do
+    case "$had" in *" $name "*) ;; *) continue ;; esac
+    case " $picked $back " in *" $name "*) continue ;; esac
+    if ! grep -qxF -- "$name" "$state.blocked" 2>/dev/null; then
+      case "$kind" in reply | reply-words) ;; *) continue ;; esac
+      [ "$kind" = reply ] || [ "${b:-1}" -le 1 ] || grep -qxF -- "$name" "$state.prompt" 2>/dev/null ||
+        [ "$(words "$a" "$(prose "$said")")" -ge "$b" ] || continue
+    fi
+    back="$back $name"
+  done <<<"$triggers"
+fi
 case "$event" in UserPromptSubmit | PreToolUse)
-  if [ -s "$state.next" ]; then
+  if mv -f "$state.next" "$state.next.$$" 2>/dev/null; then
     while IFS= read -r name; do
       [ -f "$dir/$name" ] || continue
       grep -qxF -- "$name" "$state" 2>/dev/null && continue
-      case " $picked " in *" $name "*) ;; *) picked="$picked $name" ;; esac
-    done < "$state.next"
-    rm -f "$state.next"
+      case " $picked $back " in *" $name "*) continue ;; esac
+      if [ "$event" = PreToolUse ]; then back="$back $name"; else picked="$picked $name"; fi
+    done < "$state.next.$$"
+    rm -f "$state.next.$$"
   fi
   ;;
 esac
-[ -n "$picked" ] || exit 0
+[ -n "$picked$back" ] || exit 0
 
+by_size() { for name in "$@"; do printf '%s %s\n' "$(wc -c < "$dir/$name")" "$name"; done | sort -rn | awk '{ print $2 }'; }
 body=""
 late=""
-largest_first="$(for name in $picked; do printf '%s %s\n' "$(wc -c < "$dir/$name")" "$name"; done | sort -rn | awk '{ print $2 }')"
-for name in $largest_first; do
+for name in $(by_size $picked) $(by_size $back); do
   text="$(awk 'NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { fm = 0; next } !fm && (seen || $0 != "") { seen = 1; print }' "$dir/$name")"
   chunk="From ~/.claude/on-demand/$name:"$'\n\n'"$text"
   if [ $(( ${#body} + ${#chunk} )) -le 9600 ]; then
     body="$body${body:+$'\n\n'}$chunk"
-  elif [ -n "$can_wait" ] && [ "${#chunk}" -le 9600 ]; then
+  elif { [ -n "$can_wait" ] || [[ " $back " == *" $name "* ]]; } && [ "${#chunk}" -le 9600 ]; then
     printf '%s\n' "$name" >> "$state.next"
     continue
   else

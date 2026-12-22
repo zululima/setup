@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say that the model effort picker is the models skill
+## fix(hooks): load on-demand rules only where they apply
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?)
+> Yes, apply them
+
+## Say that the model effort picker is the models skill
+
+2026-12-22, commit [b06f510](https://github.com/zululima/setup/commit/b06f510acb5509eb1183f3f937ed263a0f0aa594), model claude-opus-5-6, effort xhigh.
 
 **2.** Quoted under [9dee008](https://github.com/zululima/setup/commit/9dee00895b861882577912901db8d4b28793ee3c).
 

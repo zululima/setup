@@ -3284,12 +3284,18 @@ suites.push(['on-demand.sh', run => {
   const rule = (name, triggers, text) => write(path.join(dir, `${name}.md`), `---\n${triggers.map(t => `trigger: ${t}\n`).join('')}---\n\n# ${name}\n\n- ${text}\n`)
   rule('folder-rule', ['start :: cwd=.*scratch-space'], 'Folder rule text.')
   rule('word-rule', ['prompt :: (^|[^[:alpha:]])widget([^[:alpha:]]|$)'], 'Widget rule text.')
+  rule('first-rule', ['prompt :: ^morning([^[:alpha:]]|$)'], 'First word text.')
   rule('count-rule', ['prompt-words :: alpha|beta|gamma :: 2', 'reply-words :: alpha|beta|gamma :: 3'], 'Count rule text.')
   rule('tool-block', ['tool :: ^Bash$ :: frobnicate :: block'], 'Block rule text.')
   rule('tool-context', ['tool :: ^mcp__demo__open$ :: . :: context'], 'Context rule text.')
+  rule('form-rule', ['tool :: ^(Bash|Agent)$ :: "description":"~[0-9.]+ (s|min|h), to [0-9]{2}:[0-9]{2}: :: context', 'tool :: ^(Bash|Agent)$ :: "run_in_background":true :: block', 'tool :: ^Agent$ :: "subagent_type":"web-fetch" :: skip', 'tool :: ^Agent$ :: . :: block'], 'Form rule text.')
+  rule('note-rule', ['tool :: ^(Write|Bash)$ :: \\.claude/projects/[^/]+/memory/ :: block-shared'], 'Note rule text.')
+  rule('ask-rule', ['prompt :: gizmo', 'reply :: shall i start '], 'Reply rule text.')
   rule('big-rule', ['prompt :: hugeword'], 'y'.repeat(9700))
   rule('wide-start', ['start :: cwd=.*wide-space'], 'w'.repeat(9500))
   rule('narrow-start', ['start :: cwd=.*wide-space'], 'Narrow start text.')
+  const real = path.join(home, 'real-rules')
+  for (const f of ['downloads.md', 'estimates.md', 'finnish-terms.md', 'finnish-words.md']) write(path.join(real, 'on-demand', f), fs.readFileSync(path.join(ROOT, 'on-demand', f), 'utf8'))
   rule('in-place-edits', ['tool :: ^(Bash|Edit)$ :: held-file :: block'], 'Edit rule text.')
   const start = (session_id, cwd, source = 'startup') => ({ hook_event_name: 'SessionStart', session_id, cwd, source })
   const prompt = (session_id, text) => ({ hook_event_name: 'UserPromptSubmit', session_id, prompt: text })
@@ -3302,6 +3308,12 @@ suites.push(['on-demand.sh', run => {
     ['adds a rule with a prompt that names its word', () => context(run(prompt('d3', 'build a widget'))).includes('Widget rule text.')],
     ['adds it once per session', () => quiet(run(prompt('d3', 'another widget')))],
     ['fires no prompt trigger on a task notification, and does on the next prompt', () => quiet(run(prompt('d16', '<task-notification> <output-file>/tmp/widget.output</output-file> <summary>Build a widget</summary> </task-notification>'))) && context(run(prompt('d16', 'build a widget'))).includes('Widget rule text.')],
+    ['matches no word of a reminder block the app adds', () => quiet(run(prompt('d31', '<system-reminder>\nBuild a widget.\n</system-reminder>\n\n\nhello')))],
+    ['matches the typed words behind such a block, from the first one on', () => {
+      const c = context(run(prompt('d32', '<system-reminder>\nNo folder.\n</system-reminder>\n\n\nmorning, a widget')))
+      return c.includes('First word text.') && c.includes('Widget rule text.')
+    }],
+    ['fires no prompt trigger on a subagent\'s report, and does on a message from another session', () => quiet(run(prompt('d33', '<agent-message from="a1">\n[Subagent hand-back] Build a widget.\n</agent-message>'))) && context(run(prompt('d33', '<cross-session-message from="s1">\nBuild a widget.\n</cross-session-message>'))).includes('Widget rule text.')],
     ['leaves the word inside another word alone', () => quiet(run(prompt('d4', 'widgets and gadgetwidget')))],
     ['counts whole words for a word trigger', () => quiet(run(prompt('d5', 'alphabet beta'))) && context(run(prompt('d6', 'alpha, beta'))).includes('Count rule text.')],
     ['holds a matching tool call once', () => decision(run(bash('frobnicate --all'))) === 'deny'],
@@ -3327,6 +3339,29 @@ suites.push(['on-demand.sh', run => {
       return decision(r) === '' && context(r).includes('Context rule text.')
     }],
     ['lets other tools through', () => quiet(run(tool('d7', 'Read', { file_path: '/tmp/a.ts' })))],
+    ['lets a call run that already has the form a rule asks for, with the rule as context', () => {
+      const r = run(tool('d42', 'Bash', { command: 'make', description: '~8 min, to 15:01: build the site', run_in_background: true }))
+      return decision(r) === '' && context(r).includes('Form rule text.')
+    }],
+    ['holds a call without that form', () => ['build the site', 'no estimate: build the site'].every((description, i) =>
+      decision(run(tool(`d43-${i}`, 'Bash', { command: 'make', description, run_in_background: true }))) === 'deny')],
+    ['passes over a call a skip trigger matches and still holds a later one', () =>
+      quiet(run(tool('d44', 'Agent', { subagent_type: 'web-fetch', description: 'Read a page', prompt: 'x' })))
+        && decision(run(tool('d44', 'Agent', { subagent_type: 'general-purpose', description: 'Read the code', prompt: 'x' }))) === 'deny'],
+    ['holds a call that a trigger above the skip one matches', () =>
+      decision(run(tool('d45', 'Agent', { subagent_type: 'web-fetch', description: 'Read a page', prompt: 'x', run_in_background: true }))) === 'deny'],
+    ['holds a memory note of a shared project, or of a folder the shell fills in, and no other', () => {
+      write(path.join(config, 'shared-memories.conf'), `dir=${path.join(home, 'shared')}\nowners=acme\nhandle=me\n`)
+      const checkout = name => path.join(home, 'Projects', name)
+      for (const [name, owner] of [['team-app', 'acme'], ['own-app', 'someone']]) sh(`git init -q ${q(checkout(name))} && git -C ${q(checkout(name))} remote add origin https://github.com/${owner}/${name}.git`)
+      const key = name => checkout(name).replace(/[^A-Za-z0-9]/g, '-')
+      const folder = name => path.join(config, 'projects', name, 'memory')
+      const note = (id, name, content = 'x') => run({ ...tool(id, 'Write', { file_path: path.join(folder(name), 'n.md'), content }), cwd: home })
+      const copy = (id, name) => run({ ...tool(id, 'Bash', { command: `cp n.md ~/.claude/projects/${name}/memory/` }), cwd: home })
+      const other = name => `-home-${path.basename(home)}-Projects-${name}`.replace(/[^A-Za-z0-9]/g, '-')
+      return decision(note('d46', key('team-app'))) === 'deny' && decision(note('d59', other('team-app'))) === 'deny' && quiet(note('d49', other('own-app'))) && decision(copy('d47', key('team-app'))) === 'deny' && decision(copy('d48', '$K')) === 'deny'
+        && quiet(note('d49', key('own-app'))) && quiet(copy('d49', key('own-app'))) && quiet(note('d49', '-tmp-nowhere')) && quiet(note('d49', key('own-app'), 'cp n.md ~/.claude/projects/$K/memory/'))
+    }],
     ['sends a turn back once when its reply holds enough of the words', () => context(run(stop('d8', 'alpha beta gamma'))).includes('Count rule text.') && quiet(run(stop('d8', 'alpha beta gamma')))],
     ['leaves a turn that a stop hook already sent back alone', () => quiet(run(stop('d9', 'alpha beta gamma', { stop_hook_active: true })))],
     ['has a turn sent back write its closing message again, also when nothing breaks the rules', () => {
@@ -3373,12 +3408,63 @@ suites.push(['on-demand.sh', run => {
       run(start('d11', path.join(home, 'project'), 'compact'))
       return context(run(prompt('d11', 'a widget'))).includes('Widget rule text.')
     }],
+    ['gives a reply rule that came with the turn\'s prompt back at a compaction, so the reply is not sent back', () => {
+      run(prompt('d34', 'alpha beta'))
+      return context(run(start('d34', path.join(home, 'project'), 'compact'))).includes('Count rule text.')
+        && quiet(run(stop('d34', 'alpha beta gamma')))
+    }],
+    ['gives a reply rule back there when the last replies hold its words, and leaves it out when they do not', () => {
+      const compact = (id, said) => {
+        run(prompt(id, 'alpha beta'))
+        run(prompt(id, 'go on'))
+        return run({ ...start(id, path.join(home, 'project'), 'compact'), transcript_path: jsonl(path.join(home, `on-demand-${id}.jsonl`), [human('alpha beta gamma'), says(said)]) })
+      }
+      return context(compact('d35', 'alpha beta gamma')).includes('Count rule text.') && quiet(compact('d36', 'Done.'))
+        && context(run(stop('d36', 'alpha beta gamma'))).includes('Count rule text.')
+    }],
+    ['gives a rule on the closing message back there', () => {
+      run(prompt('d37', 'a gizmo'))
+      return context(run(start('d37', path.join(home, 'project'), 'compact'))).includes('Reply rule text.') && quiet(run(stop('d37', 'Shall I start the gizmo?')))
+    }],
+    ['gives a rule that refused a call back there, so the next such call goes through', () => {
+      const call = () => run(tool('d38', 'Bash', { command: 'frobnicate' }))
+      const compact = () => context(run(start('d38', path.join(home, 'project'), 'compact'))).includes('Block rule text.')
+      return decision(call()) === 'deny' && compact() && quiet(call()) && compact() && quiet(call())
+    }],
+    ['holds no test run after a compaction for a call refused before it', () => {
+      run(tool('d39', 'Bash', { command: 'frobnicate' }))
+      run(start('d39', path.join(home, 'project'), 'compact'))
+      return quiet(run(tool('d39', 'Bash', { command: 'npx playwright test' })))
+    }],
+    ['adds one that does not fit there with the next tool call', () => {
+      const call = () => run(tool('d40', 'Bash', { command: 'frobnicate' }))
+      call()
+      const first = context(run(start('d40', path.join(home, 'wide-space', 'a'), 'compact')))
+      const next = context(run(tool('d40', 'Read', { file_path: '/tmp/a.ts' })))
+      return first.includes('wwww') && !first.includes('tool-block') && next.includes('Block rule text.') && quiet(call())
+    }],
+    ['forgets at a clear which rules refused a call', () => {
+      const call = () => run(tool('d41', 'Bash', { command: 'frobnicate' }))
+      const begin = source => quiet(run(start('d41', path.join(home, 'project'), source)))
+      return decision(call()) === 'deny' && begin('clear') && begin('compact') && decision(call()) === 'deny'
+    }],
     ['makes a start rule that does not fit wait for the first prompt', () => {
       const first = context(run(start('d13', path.join(home, 'wide-space', 'a'))))
       const next = context(run(prompt('d13', 'hello')))
       return first.includes('wwww') && !first.includes('narrow-start.md')
         && next.includes('Narrow start text.') && !next.includes('wwww')
     }],
+    ...[
+      ['an update step named Download and Install', 'Open Settings > General > Software Update > Download and Install.', ''],
+      ['a run\'s estimated length', 'The search runs in the background. My estimate is about 10 minutes.', ''],
+      ['an English reply that names a Finnish town eight times', Array(8).fill('The train stops in Äänekoski.').join(' '), ''],
+      ['a question that asks leave to download', 'Should I pull the 669 MB image and measure the headers there?', 'downloads.md'],
+      ['work counted in hours of coding', 'It takes roughly 5 to 6 hours of coding, then the review.', 'estimates.md'],
+      ['a short Finnish draft', 'Moi, korjaus on nyt testissä ja sen saa kokeiltua heti. Kerro, jos jokin ei toimi, niin katson.', 'finnish-words.md'],
+    ].map(([what, last, file], i) => [`${file ? 'sends back' : 'lets through'} ${what}`, () => {
+      const r = run(stop(`real${i}`, last), { env: { CLAUDE_CONFIG_DIR: real } })
+      return file ? context(r).includes(`on-demand/${file}`) : quiet(r)
+    }]),
     ['still names it after a compaction', () => context(run(start('d14', path.join(home, 'wide-space', 'a'), 'compact'))).includes('on-demand/narrow-start.md')],
     ['names a rule too long to fit for Claude to read', () => {
       const c = context(run(prompt('d12', 'hugeword')))
