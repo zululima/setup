@@ -23,8 +23,10 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
 
 - The M5 Air's app, claude-desktop 19.39161.7 as read from its `app.asar`, builds the box the same
   way. After each turn that ends normally it runs the side question, only when a feature flag, a CLI
-  of 2.1.325 or later and some session-state checks that were not traced let it, and a new message
-  of the turn, such as a `Stop` hook's send-back, cancels the run. The model answers with one JSON
+  of 2.1.325 or later and the session's state let it: the gate stays shut for a session driven over
+  Remote Control, as the bullet on Remote Control below says, and while a send of the session is
+  deferred, waits for its echo or is held. A new message of the turn, such as a `Stop` hook's
+  send-back, cancels the run. The model answers with one JSON
   object whose `ask` is the question its last message ends on, one decision of at most 100
   characters; a last message that puts no decision gets no `ask`, and the box then shows only the
   recap. The app drops the run after 10 seconds. It logs only a request that throws, as
@@ -38,9 +40,9 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   `~/.claude/hooks/side-question-no-compact.sh` holds that compaction for the side question alone,
   so the chat compacts at the next prompt instead. For a missing box the session adds up the last
   message's `usage` in the transcript, its input, cache reads, cache writes and output: from about
-  214,000 up, it checks that hook first, with a chat of its own at the limit. Under that, the miss
-  is named as one no test has explained, never with a guessed cause. Some of those are in chats
-  driven from another device over Remote Control.
+  214,000 up, it checks that hook first, with a chat of its own at the limit. Under that, it checks
+  the Remote Control gate of the bullet below, and a miss that neither explains is named as one no
+  test has explained, never with a guessed cause.
 
 - The box is drawn from the last line of the turn's last message alone, so a reply whose last line
   is no question gets none, and that is no app fault. Every reply of every session ends on its
@@ -58,11 +60,24 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   `~/.claude/hooks/stop-prose-lint.sh` sends back once a turn with no `wrap_up` call whose last line
   is a question over 100 characters.
 
-- A session read over Remote Control shows the box in another computer's desktop app only when the
-  app on the host built one, and the phone apps never show it, as the comments of the open issue
+- A reply to a prompt that came from another device over Remote Control gets no box on any device.
+  The app on the host, claude-desktop 19.39161.7 as read from its `app.asar`, skips the side
+  question while Remote Control is on for the session and its latest prompt came from another
+  device, or the session was started over Remote Control and no prompt has come from the host's own
+  app yet. No setting opens that gate, and a prompt typed in the host's own app opens it again. The
+  transcript row of a prompt from another device carries `queueSkipSlashCommands`, and the session's
+  record `local_<id>.json` among the app's session records then holds `steeredByRemoteClient`: on
+  the CachyOS desktop on 2026-12-22 none of the 109 boxes those records stored followed a prompt
+  with that mark. For a missing box the session reads that mark on the prompt the reply answered,
+  and with it names this gate as the cause and says that a prompt typed on the host brings the box
+  back. Whether another computer's desktop app draws a box the host did build is not settled: a
+  comment of the open issue
   [https://github.com/anthropics/claude-code/issues/106279](https://github.com/anthropics/claude-code/issues/106279)
-  report. When the user says the box is missing on a remote session, the reply covers both without
-  asking which device it was, and files no new issue for either.
+  reports one on a second Windows computer, and by the user's word of 2026-12-22 the M5 Air had no
+  Cmd+Enter button under a reply whose box the desktop had built. The phone apps never show the
+  box, as that issue's other comments report. When the user says the box is missing on a remote
+  session, the reply covers each device without asking which it was, and files no new issue for
+  any.
 
 - The question whether to archive the session reads "Shall I archive this session now that its
   handoff is written?", with Archive as a reply button first and Not yet second, and no button is
