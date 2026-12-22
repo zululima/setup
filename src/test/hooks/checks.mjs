@@ -2814,10 +2814,11 @@ esac
     const projects = path.join(home, 'Projects'), elsewhere = path.join(home, 'scratch')
     const key = p => path.join(projects, p).replace(/[^A-Za-z0-9]/g, '-')
     const indexOf = p => path.join(config, 'projects', key(p), 'memory/MEMORY.md')
-    for (const p of ['shop', 'setup', 'big', 'bare']) fs.mkdirSync(path.join(projects, p), { recursive: true })
+    for (const p of ['shop', 'setup', 'big', 'wide', 'bare']) fs.mkdirSync(path.join(projects, p), { recursive: true })
     write(indexOf('shop'), '- [Stack](stack.md): start the stack with make up\n')
     write(indexOf('setup'), '- [Dream simulation](dream-simulation.md): run test/dream-sim after a dream.js edit\n')
-    write(indexOf('big'), `- [Long](long.md): ${'x'.repeat(9700)}\n`)
+    write(indexOf('big'), `- [${'Long '.repeat(20)}](long.md): ${'x'.repeat(100)}\n`.repeat(120))
+    write(indexOf('wide'), Array.from({ length: 70 }, (_, i) => `- [Note ${i}](note-${i}.md): when to open it, ${'then its history '.repeat(20)}\n`).join(''))
     write(path.join(projects, 'setup/src/sync.sh'), 'mirrored=(\n  CLAUDE.md\n  workflows/dream.js\n)\n')
     const log = id => path.join(config, 'projects', 'scratch', `${id}.jsonl`)
     const started = (id, records = [], cwd = elsewhere) => jsonl(log(id), [{ type: 'user', cwd }, ...records])
@@ -2854,7 +2855,13 @@ esac
         run({ hook_event_name: 'SessionStart', source: 'compact', session_id: 'pm10', transcript_path: log('pm10') })
         return first.includes('make up') && context(read('pm10', shop)).includes('make up')
       }],
-      ['names an index past 9,600 characters to read instead', () => {
+      ['cuts the lines of an index past 9,600 characters to fit', () => {
+        started('pm14')
+        const c = context(read('pm14', path.join(projects, 'wide/notes.md')))
+        return c.length < 10000 && c.includes('cut short') && !c.includes('Too long to show here') &&
+          Array.from({ length: 70 }, (_, i) => `- [Note ${i}](note-${i}.md): when to open it,`).every(line => c.includes(line))
+      }],
+      ['names an index too long even with its lines cut to read instead', () => {
         started('pm11')
         const c = context(read('pm11', path.join(projects, 'big/notes.md')))
         return c.includes('Too long to show here') && c.includes(key('big')) && !c.includes('x'.repeat(100))
