@@ -3,6 +3,14 @@ trigger: tool :: ^WebSearch$ :: . :: context
 trigger: tool :: ^Bash$ :: curl[^|]*(support|help|docs|faq)[./-] :: context
 ---
 
+# What a service claims in general and what one item has
+
+- A feature that a service's page claims in general, such as a ranking or a kind of netcode on a
+  platform with many games, is no source for the one item a reply is about, such as a single game.
+  Before a reply or a report says that the item has it, the session reads the item's own entry,
+  such as its row in the list of games or recent matches that the site's public pages load. A
+  feature that no such entry shows is given as the service's general claim.
+
 # Help articles and the version they describe
 
 - A help article that a reply rests on for how an app or service works, such as how to restore it
