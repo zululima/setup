@@ -6,9 +6,28 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cachyos: wait for every session's turn before a poweroff
+## pull-requests: say an unattended run posts no GitHub comment
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**3.**
+> [a go to submit an issue left out] also github tends to close my
+> issues on claude code after "inactivity". can we remedy this somehow?
+> maybe commetnign happens on version x too when claude code updates?
+
+Reply: [a report on the submitted issue left out] Offered a weekly task that re-checks each open issue and comments "happens on version x too" on a stale one that still happens.
+
+**4.** (answer to: shall I set up the weekly re-check (a)?)
+> Yes, set it up
+
+Reply: I've set up the weekly re-check, and its first run is going now in its own session: the re-check run. I'm waiting for its report and will tell you the result when it's written. That's at most 45 minutes, until about 23:25. There's no earlier run to estimate from.
+
+**5.**
+> continue
+
+## cachyos: wait for every session's turn before a poweroff
+
+2026-12-22, commit [1f23c1a](https://github.com/zululima/setup/commit/1f23c1acdcccda20f129ac97e0e9a98017b84f08), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > yeah no im not too sure if you waited enough when i said poweroff for
