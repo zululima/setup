@@ -80,8 +80,9 @@ Part of the `models` skill, whose `SKILL.md` says before which step to read this
   gives for a limit is quoted from that read. When it has the 5-hour limit within 5 points of full,
   the question gives the reset time `pace.sh` printed and names the model and effort the task takes
   in the new window: its row's, or its rung's when a weekly limit is tight too. Its first button
-  starts the task at that reset and its second starts it now, on the rung. On the first, the turn
-  makes a one-time task under Scheduled for a minute after the reset in place of `start_session`.
+  starts the task at that reset and its second starts it now, on the rung. The reply says that the
+  sidebar rows the user keeps under More show while that start waits. On the first, the turn makes a
+  one-time task under Scheduled for a minute after the reset in place of `start_session`.
   The scheduling tool takes a model but no effort, so the task's prompt holds the brief and has
   the session it opens start the brief's session on that model and effort as a spawner, with no
   question, since the user said yes.

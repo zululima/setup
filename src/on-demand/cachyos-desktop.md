@@ -21,14 +21,12 @@ trigger: start :: os=Linux
   an older commit. Claude's reading: in a session on the desktop, no reply, list of steps or
   next-step box names a work item, such as a pull request at work, unless that
   session's task is that work.
-- Work set for later or on repeat is a systemd user timer here, in place of the task under Scheduled
-  that `~/.claude/CLAUDE.md` names: "omg no the plugins, your libarrty etc are here again :sob: just
-  because i have one thing scheduled?" [2026-12-21], said after a desktop session put a weekly check
-  there, then "Yes, do both" [2026-12-22], which moved it to a timer. Claude's reading: one enabled
-  task brings back every sidebar row the user keeps under More, and a cloud routine may, which is
-  untested. The timer, in `~/.config/systemd/user` with `Persistent=true` where a late run still
-  helps, writes a prompt into `~/Misc/claude-prompts/pending/`, as `claude-issue-recheck.timer`
-  does, and a one-time timer's prompt ends by removing it. The reply says that a run shows only as a
-  report in `~/Misc/claude-prompts/done/`. A task or routine is made only on the user's yes to a
-  reply that says the rows come back while it is on, such as the `models` skill's start at a limit
-  reset.
+- Work set for later or on repeat is a systemd user timer here, as `~/.claude/CLAUDE.md` says: "omg
+  no the plugins, your libarrty etc are here again :sob: just because i have one thing scheduled?"
+  [2026-12-21], said after a desktop session put a weekly check under Scheduled in the app, then
+  "Yes, do both" [2026-12-22], which moved it to a timer. Claude's reading: one enabled task brings
+  back every sidebar row the user keeps under More, and a cloud routine may, which is untested. The
+  timer, in `~/.config/systemd/user` with `Persistent=true` where a late run still helps, writes a
+  prompt into `~/Misc/claude-prompts/pending/`, as `claude-issue-recheck.timer` does, and a one-time
+  timer's prompt ends by removing it. The reply says that a run shows only as a report in
+  `~/Misc/claude-prompts/done/`.

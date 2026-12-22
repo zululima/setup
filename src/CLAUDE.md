@@ -461,11 +461,11 @@ apply to one repository belong in that repository's project memory.
   with the reason. A draft built from memory notes alone states what was true when they were
   written. A `retry` or `r`, or another ask to redo an answer, reads its sources again, other
   sessions and git logs too, as the user's work moves on.
-- Work set for later is a task under Scheduled in the app's sidebar, which survives an archive,
-  never `CronCreate` or `ScheduleWakeup`, which die with the session. A reply whose turn adds,
-  changes or removes anything that runs unattended on a schedule or trigger, such as a scheduled
-  task, local or cloud, a launchd agent or a cron entry, names it, when and where it runs and what
-  it does, and each reply until a one-time one runs names it and its time.
+- Work set for later is a LaunchAgent or a systemd user timer, never `CronCreate`, `ScheduleWakeup`
+  or, without the user's yes, a task under Scheduled in the app. A reply whose turn adds, changes or
+  removes anything that runs unattended on a schedule or trigger, such as a scheduled task, local or
+  cloud, a launchd agent or a cron entry, names it, when and where it runs and what it does, and
+  each reply until a one-time one runs names it and its time.
 - No session waits in the background on a step the user takes by hand, such as plugging in a drive:
   the reply gives the step, and the session goes on once the user says done. A sudo password is such
   a step, asked once: the session puts the task's sudo commands in one script, asks in the next-step
