@@ -327,6 +327,7 @@ mirrored=(
   on-demand/in-place-edits.md
   on-demand/iphone-photos.md
   on-demand/iphone-shortcuts.md
+  on-demand/later-costs.md
   on-demand/local-stacks.md
   on-demand/machine-settings.md
   on-demand/meeting-dates.md
