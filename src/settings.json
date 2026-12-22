@@ -725,6 +725,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "^mcp__claude-in-chrome__(navigate|tabs_create_mcp|tabs_close_mcp|tabs_context_mcp|browser_batch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/no-tab-during-call.sh\"",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "Stop": [
