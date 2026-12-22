@@ -30,11 +30,13 @@ description: One local search over what earlier Claude Code sessions said, typed
   that way, with `--around` widened as needed, before a reply quotes it or rests on it, since a
   later message may settle or reverse it.
 - Embedding runs at about 19 chunks a second on a laptop's GPU with nothing else on it, so a first
-  build over a few months of sessions takes about half an hour. A search therefore embeds new text
-  for 30 seconds at most (`RECALL_BUDGET`), newest first, and says how many chunks still wait;
-  those match by keywords until `recall.py index`, run in the background, embeds them all. A search
-  starts `ollama serve` when it is not running and stops it when done. Without Ollama or the model
-  a search runs on keywords alone and says so.
+  build over a few months of sessions takes about half an hour. A search therefore prints its hits
+  first, with new text matched by keywords alone, says how many chunks that was, and leaves a
+  background process that embeds them for 30 seconds at most (`RECALL_BUDGET`), newest first. The
+  same search run again after that finds them by meaning too, and `recall.py index`, run in the
+  background, embeds what still waits. A search starts `ollama serve` when it is not running, and it
+  stops once the embedding is done. Without Ollama or the model a search runs on keywords alone and
+  says so.
 - Where the index cannot be written, as in the Bash tool's sandbox, a search reads it as it stands,
   without adding or embedding anything, and names the time of the newest text it holds.
 - A search that ended in an error, or whose errors went to `/dev/null`, found nothing out: a reply

@@ -11,15 +11,16 @@ model in a local Ollama) and by regex.
   recall.py index                   add what changed and embed everything left
   recall.py status                  what the index holds
 
-A search first adds what changed since the last run, then embeds new text for
-up to RECALL_BUDGET seconds (default 30), newest first. RECALL_MODEL names the
-embedding model (default qwen3-embedding:0.6b); without Ollama or the model a
-search runs on keywords alone. Where the index cannot be written, as in a
-sandbox, a search reads it as it stands and says so. Meaning hits under RECALL_MIN_SIMILARITY (cosine,
-default 0.45) are dropped, and RECALL_DEBUG=1 prints each hit's scores. The
-index lives in ~/.claude/state/recall and
-never leaves this machine. sources.txt beside this script may list more files,
-one "<kind> <glob>" per line.
+A search first adds what changed since the last run and prints its hits, new
+text matched by keywords alone. Then a process it leaves behind embeds new text
+for up to RECALL_BUDGET seconds (default 30, 0 for none), newest first.
+RECALL_MODEL names the embedding model (default qwen3-embedding:0.6b); without
+Ollama or the model a search runs on keywords alone. Where the index cannot be
+written, as in a sandbox, a search reads it as it stands and says so. Meaning
+hits under RECALL_MIN_SIMILARITY (cosine, default 0.45) are dropped, and
+RECALL_DEBUG=1 prints each hit's scores. The index lives in
+~/.claude/state/recall and never leaves this machine. sources.txt beside this
+script may list more files, one "<kind> <glob>" per line.
 """
 
 import atexit
@@ -281,9 +282,12 @@ def update(db, verbose=False):
 
 
 class Ollama:
-    def __init__(self):
+    def __init__(self, pid=0):
         self.proc = None
         self.ready = None
+        self.pid = pid  # a server that the search before this process started
+        if pid:
+            atexit.register(self.down)
 
     def call(self, route, body=None, timeout=300):
         data = json.dumps(body).encode() if body is not None else None
@@ -329,6 +333,12 @@ class Ollama:
         return True
 
     def down(self):
+        pid, self.pid = self.pid, 0
+        if pid:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
         if self.proc and self.proc.poll() is None:
             self.proc.terminate()
             try:
@@ -336,11 +346,15 @@ class Ollama:
             except subprocess.TimeoutExpired:
                 self.proc.kill()
 
-    def embed(self, texts):
+    def embed(self, texts, again=True):
         try:
             return self.call("/api/embed", {"model": MODEL, "input": texts, "truncate": True,
                                             "keep_alive": "60s"})["embeddings"]
         except Exception as e:
+            # The run that started the server may have stopped it under this one.
+            self.ready = None
+            if again and self.up():
+                return self.embed(texts, False)
             self.ready = False
             self.why = "Ollama did not embed (%s)" % e
             return None
@@ -395,6 +409,16 @@ def with_lock(block):
         return None
 
 
+def embed_later(ollama, lock):
+    """Embeds what waits in a process of its own, which takes over the lock and the server."""
+    pid = ollama.proc.pid if ollama.proc and ollama.proc.poll() is None else 0
+    with open(os.path.join(STATE, "embed.log"), "w") as log:
+        subprocess.Popen([sys.executable, os.path.realpath(__file__), "--embed-rest", str(pid)],
+                         pass_fds=[lock.fileno()], stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                         start_new_session=True)
+    ollama.proc = None
+
+
 def filters(args):
     conds, params = [], []
     if args["kind"]:
@@ -437,7 +461,7 @@ def snippet(text, terms, width=300):
     return ("..." if start else "") + out + ("..." if start + width < len(flat) else "")
 
 
-def search(db, ollama, args):
+def search(db, ollama, args, later=False):
     where, params = filters(args)
     query, terms, lists, notes, cosine = args["query"], [], [], [], {}
     rx = re.compile(args["regex"], re.I) if args["regex"] else None
@@ -468,8 +492,9 @@ def search(db, ollama, args):
             lists.append([i for s, i in top if s >= VEC_MIN])
             left = waiting(db)
             if left:
-                notes.append("%d newer chunks wait for embeddings and match by keywords only;"
-                             " recall.py index embeds them" % left)
+                notes.append("%d newer chunks matched by keywords only; %s" % (
+                    left, "a background process embeds them now, for up to %d seconds" % BUDGET
+                    if later else "recall.py index embeds them"))
         else:
             notes.append("keywords only: " + ollama.why)
     if READ_ONLY:
@@ -573,6 +598,9 @@ def main(argv):
             print("not embedded: " + ollama.why, file=sys.stderr)
         status(db)
         return
+    if argv and argv[0] == "--embed-rest":
+        embed_pending(db, Ollama(int(argv[1])), budget=BUDGET)
+        return
     if argv and argv[0] == "status":
         status(db)
         return
@@ -597,9 +625,10 @@ def main(argv):
     lock = None if READ_ONLY else with_lock(False)
     if lock:
         update(db)
-        embed_pending(db, ollama, budget=BUDGET)
-        lock.close()
-    search(db, ollama, args)
+    later = bool(lock) and BUDGET > 0
+    search(db, ollama, args, later)
+    if later and ollama.ready is not False and waiting(db):
+        embed_later(ollama, lock)
 
 
 if __name__ == "__main__":
