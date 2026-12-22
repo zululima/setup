@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask to control Notification Center alone on macOS 27.3
+## Ask for the whole Mac in the Mac banner closer
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.** (answer to: have you allowed close-archive-banners to control    Notification Center?)
+> Done
+
+Reply: Almost there: System Settings now lists `close-archive-banners` with "1 app", but macOS still tells the closer it isn't allowed. I restarted it at 13:52:59 and it got the same answer.
+
+**6.** (answer to: is Notification Center set to Always for    close-archive-banners?)
+> Done
+
+## Ask to control Notification Center alone on macOS 27.3
+
+2026-12-22, commit [ab8f264](https://github.com/zululima/setup/commit/ab8f264be497f02601b2dddf11a0835dc843abec), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: shall I install it and bring up the macOS prompt?)
 > yes

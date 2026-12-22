@@ -20,3 +20,10 @@ trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: contex
   list is expanded. A count that matches the items expected is no such reading, since rows the app
   leaves out, such as old ones, and rows nobody expected, such as ones the app found on its own,
   can cancel out.
+- On macOS 27.3 and later, access to chosen apps alone does not work for Notification Center: System
+  Settings saves it and `AXIsProcessTrustedWithOptions` answers yes for it, but each request is
+  refused, since `tccd` "does not accept the target com.apple.notificationcenterui, which is signed
+  by Apple". So a program that reads or closes banners needs access to the whole Mac, and no step
+  sends the user to choose Notification Center. Before a step has the user choose another app signed
+  by Apple, the reply says that macOS may refuse it the same way. A yes from that check is no proof
+  of access: only a request the app answers is, such as reading its windows.
