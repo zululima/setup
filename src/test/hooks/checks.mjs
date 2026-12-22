@@ -267,6 +267,11 @@ const suites = [
     ['still refuses a mkdir without -p', () => refused(run(bash('mkdir made/d && cd made/d; ls')))],
     ['still refuses a mkdir -p under a folder it cannot write', () => refused(run(bash('mkdir -p /nonexistent-dir/sub && cd /nonexistent-dir/sub; ls')))],
     ['refuses a cd into an unquoted command substitution', () => refused(run(bash('cd $(pwd)/nonexistent-dir; ls')))],
+    ['lets a cd into $TMPDIR through', () => (fs.mkdirSync(`/tmp/claude-${process.getuid()}`, { recursive: true, mode: 0o700 }), true) && quiet(run(bash('cd "$TMPDIR" && ls; pwd'))) && quiet(run(bash('cd ${TMPDIR}; ls')))],
+    ['lets a cd through that a mkdir -p under $TMPDIR makes', () => quiet(run(bash('mkdir -p "$TMPDIR/hook-checks-none" && cd "$TMPDIR/hook-checks-none" && ls; pwd')))],
+    ['still refuses a folder under $TMPDIR that does not exist, and a glob there', () => refused(run(bash('cd "$TMPDIR/hook-checks-none"; ls'))) && refused(run(bash('cd "$TMPDIR"/*; ls')))],
+    ['still refuses $TMPDIR in a command that sets it', () => refused(run(bash('TMPDIR=$(mktemp -d); cd "$TMPDIR"; ls')))],
+    ['still refuses $TMPDIR in a call outside the sandbox', () => refused(run({ ...bash(''), tool_input: { command: 'cd "$TMPDIR"; ls', dangerouslyDisableSandbox: true } }))],
   ]],
 
   ['cd-into-synced-folder.sh', hookRun => {

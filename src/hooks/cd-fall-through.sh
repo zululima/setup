@@ -7,9 +7,10 @@
 # plain cd after set -e, and a cd into a directory that exists already, or that
 # a mkdir -p of the same path earlier in its && chain creates inside a writable
 # directory, go through. The cd target and plain assignments are read as the
-# shell reads a word, backslashes and quotes included, assignments are resolved
-# in the target, and heredoc bodies are not looked at. The parsing is a
-# heuristic.
+# shell reads a word, backslashes and quotes included. Assignments, $HOME and
+# $TMPDIR are resolved in the target, $TMPDIR as the sandbox sets it, so not in
+# a call outside the sandbox or in one that sets it. Heredoc bodies are not
+# looked at. The parsing is a heuristic.
 
 set -u
 
@@ -141,12 +142,18 @@ targets="$(printf '%s' "$cmd" | awk '
   }')"
 [ -n "$targets" ] || exit 0
 
+tmp="/tmp/claude-$(id -u)"
+case "$cmd" in *TMPDIR=*) tmp='$TMPDIR' ;; esac
+printf '%s' "$input" | jq -e '.tool_input.dangerouslyDisableSandbox == true' >/dev/null 2>&1 && tmp='$TMPDIR'
+
 risky=""
 while IFS= read -r t; do
   made="${t%%$'\t'*}"
   t="${t#*$'\t'}"
   d="${t//\$\{HOME\}/$HOME}"
   d="${d//\$HOME/$HOME}"
+  d="${d//\$\{TMPDIR\}/$tmp}"
+  d="${d//\$TMPDIR/$tmp}"
   case "$d" in
     *'$'* | *'`'* | *'*'* | *'?'* | -) risky="$t"; break ;;
   esac
