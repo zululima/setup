@@ -3,6 +3,7 @@ trigger: prompt :: (^|[^[:alpha:]])(how long|kauanko|kuinka kauan|estimate|estim
 trigger: prompt :: (^|[^[:alpha:]])(how much|paljonko|kuinka paljon)([^[:alpha:]]|$)
 trigger: prompt :: (should|shall|could) (we|i) (build|make|write)|(build|make) (our|my) own|own version|(local|own|custom) ([[:alpha:]]+ )?(app|client|player|tool)|kannattaako (rakentaa|tehdä)|tehdäänkö oma|rakennetaanko
 trigger: reply :: ((hours?|days?|weeks?|months?) of ((my|your|our|hand) )?(work|coding|development)|(tunnin|tuntia|päivän|päivää|viikon|viikkoa) (työ|työtä|koodaus|koodausta))([^[:alpha:]]|$)
+trigger: reply :: (minutes|hours?|days?|weeks?|months?)[^.?!]{0,60}, (my|an) estimate|my (earlier )?estimate of [0-9]+ (to [0-9]+ )?(minutes|hours?|days?|weeks?|months?)([^[:alpha:]]|$)
 ---
 
 # Estimates of the user's own work

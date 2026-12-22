@@ -3576,6 +3576,9 @@ suites.push(['on-demand.sh', run => {
       ['an English reply that names a Finnish town eight times', Array(8).fill('The train stops in Äänekoski.').join(' '), ''],
       ['a question that asks leave to download', 'Should I pull the 669 MB image and measure the headers there?', 'downloads.md'],
       ['work counted in hours of coding', 'It takes roughly 5 to 6 hours of coding, then the review.', 'estimates.md'],
+      ['a time called an estimate', 'It takes over the mouse for about 5 minutes, my estimate.', 'estimates.md'],
+      ['an estimate given as a span', 'The build is measured, not my earlier estimate of 3 to 5 hours.', 'estimates.md'],
+      ['a past estimate with no unit', 'The job took 44 minutes against my estimate of 35.', ''],
       ['a short Finnish draft', 'Moi, korjaus on nyt testissä ja sen saa kokeiltua heti. Kerro, jos jokin ei toimi, niin katson.', 'finnish-words.md'],
     ].map(([what, last, file], i) => [`${file ? 'sends back' : 'lets through'} ${what}`, () => {
       const r = run(stop(`real${i}`, last), { env: { CLAUDE_CONFIG_DIR: real } })
