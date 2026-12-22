@@ -27,3 +27,8 @@ trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: contex
   sends the user to choose Notification Center. Before a step has the user choose another app signed
   by Apple, the reply says that macOS may refuse it the same way. A yes from that check is no proof
   of access: only a request the app answers is, such as reading its windows.
+- On macOS 27.3 and later, a program with access to the whole Mac brings up a blue pill with a count
+  in the menu bar each time it uses that access, until the "Live Activity" switch in its own info
+  sheet under System Settings > Privacy & Security > System & App Protection Override is off. A
+  reply that asks the user to allow such a program names the pill as part of the cost, and the steps
+  that allow it end with turning that switch off, which macOS has the user approve.

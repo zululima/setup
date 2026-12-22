@@ -399,8 +399,9 @@
   Notification Center and closed test banners in about 0.3 seconds, so a banner may flash, and a
   sound it comes with still plays. The Mac one needs the same Accessibility permission as
   `dock-gap`, for the whole Mac: System Settings on macOS 27.3 also lets you choose Notification
-  Center alone, but macOS then refuses the closer's requests and no banner closes. It takes an
-  optional `signing-identity` file as `dock-gap` does, and logs each close to
+  Center alone, but macOS then refuses the closer's requests and no banner closes. Until its Live
+  Activity switch there is off, macOS shows a blue pill in the menu bar each time it reads a banner.
+  It takes an optional `signing-identity` file as `dock-gap` does, and logs each close to
   `~/Library/Logs/close-archive-banners.log`. Claude's other notifications stay. A closed banner
   also leaves the notification history, and an app update that renames the title stops the closer
   with no warning. This starts it at every login, as a systemd user service on Linux and a
