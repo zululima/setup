@@ -115,7 +115,10 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
 - Delete the head branch of every PR a session merges, on GitHub and in the local checkout: `gh pr
   merge` gets `--delete-branch`. A local branch the merge leaves behind, such as when it ran with
   `--repo` outside the checkout, goes with `git branch -D` once the PR shows as merged, and the
-  reply names its last hash, so `git branch <name> <hash>` brings it back.
+  reply names its last hash, so `git branch <name> <hash>` brings it back. Before that merge, each
+  open PR that `gh pr list --base <head branch>` lists moves to the base of the PR being merged,
+  with `gh pr edit <n> --base <base>`: `--delete-branch` closes the PRs based on the branch it
+  deletes instead of moving them.
 - A check a repository runs before a merge on the branch with the default branch merged in, on a PR
   another author opened, runs on a local merge commit that is never pushed, since no session pushes
   to that author's branch. GitHub's squash merge lands the same tree when it reports no conflict.
