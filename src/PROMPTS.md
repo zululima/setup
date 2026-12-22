@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## local-dream: use the limit reset before the run, not during it
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** Quoted under [c354897](https://github.com/zululima/setup/commit/c3548972a2cab01b2821d3e67c4f31a384341ec0).
+
+Reply: Claude isn't dreaming after all: the run stopped at 09:25, before it reviewed anything. Don't press the reset yet, so my 09:50 deadline no longer holds. The weekly limit is at 86%.
+
+**3.** (answer to: have you run the command, so I can start Claude's dream    run again?) Quoted under [7ff270a](https://github.com/zululima/setup/commit/7ff270aa0abf0d28b93c8d334926cc9302ab4252).
+
+Reply: Claude is dreaming now, and this run is past the write that stopped the last one.
+
 ## Name the boot step that updates the Claude app in the Linux page
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-22, commit [e34b525](https://github.com/zululima/setup/commit/e34b525121b502fc52fa4498ec9c5a2f3e80b6d9), model claude-fable-5-2, effort xhigh.
 
 **5.** (answer to: build a, b or c for the open app?)
 > a
