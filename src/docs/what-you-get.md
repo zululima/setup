@@ -184,7 +184,7 @@
   it. A test run or build sent beside an edit it holds waits too, since it would run on the old
   files. After a compaction it brings back at once the rules that would otherwise send a finished
   reply back or hold a call a second time. The files here:
-  [`app-automation.md`](../on-demand/app-automation.md),
+  [`app-automation.md`](../on-demand/app-automation.md), [`app-code.md`](../on-demand/app-code.md),
   [`background-runs.md`](../on-demand/background-runs.md),
   [`connector-files.md`](../on-demand/connector-files.md),
   [`connectors.md`](../on-demand/connectors.md), [`cvss.md`](../on-demand/cvss.md),

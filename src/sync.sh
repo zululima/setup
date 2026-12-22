@@ -303,6 +303,7 @@ mirrored=(
   hooks/readme-one-screen.sh
   hooks/root-rendered-only.sh
   on-demand/app-automation.md
+  on-demand/app-code.md
   on-demand/away-mode.md
   on-demand/background-runs.md
   on-demand/cachyos-desktop.md
