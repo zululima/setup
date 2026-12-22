@@ -1,24 +1,62 @@
 #!/bin/bash
-# Turns the Hue strip off at once, then powers this desktop off once every
-# Claude Code session here has ended its turn and its background work, on two
-# reads 30 seconds apart, or after the given minutes, 60 when run bare. With
-# reboot after the minutes it reboots instead and leaves the strip on. Each
-# live session's process keeps its status in ~/.claude/sessions/<pid>.json; a
-# busy one whose status and transcript have not changed for 15 minutes counts
-# as stopped, such as one held by an approval prompt or a usage limit. Started
+# Turns off at once every Hue light the bridge reports on and reachable, then
+# powers this desktop off once every Claude Code session here has ended its
+# turn and its background work, on two reads 30 seconds apart, or after the
+# given minutes, 60 when run bare. With reboot after the minutes it reboots
+# instead and leaves the lights as they are. Run as back, it stops the
+# claude-poweroff unit and turns back on the lights it turned off. Each live
+# session's process keeps its status in ~/.claude/sessions/<pid>.json; a busy
+# one whose status and transcript have not changed for 15 minutes counts as
+# stopped, such as one held by an approval prompt or a usage limit. Started
 # with systemd-run --user, so it outlives the session that starts it and logs
 # to the user journal.
 
 set -u
+dir=${CLAUDE_SESSIONS_DIR:-$HOME/.claude/sessions}
+lit=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/claude-poweroff-lights
+stall=900
+
+lights() {
+  . "${HUE_ENV:-$HOME/.config/hue-strip/env}" || return 1
+  api="http://$HUE_BRIDGE/api/$HUE_KEY/lights"
+}
+
+switch() {
+  curl -s -m 5 -X PUT "$api/$1/state" -d "{\"on\":$2}" | grep -q success &&
+    echo "$(date +%T) light $1 $( [ "$2" = true ] && echo on || echo off)"
+}
+
+lights_off() {
+  local reply on l
+  lights || return
+  for _ in 1 2 3 4 5; do
+    reply=$(curl -s -m 5 "$api")
+    jq -e 'type == "object"' <<<"$reply" >/dev/null 2>&1 && break
+    reply=""
+    sleep 3
+  done
+  [ -n "$reply" ] || { echo "$(date +%T) no light list from the bridge"; return; }
+  on=$(jq -r 'to_entries[] | select(.value.state.on and .value.state.reachable) | .key' \
+    <<<"$reply")
+  [ -n "$on" ] || { echo "$(date +%T) no light is on"; return; }
+  printf '%s\n' "$on" >>"$lit"
+  for l in $on; do switch "$l" false; done
+}
+
+if [ "${1:-}" = back ]; then
+  systemctl --user stop claude-poweroff 2>/dev/null
+  if [ -s "$lit" ] && lights; then
+    for l in $(sort -u "$lit"); do switch "$l" true; done
+  fi
+  rm -f "$lit"
+  exit 0
+fi
+
 minutes=${1:-60}
 action=${2:-poweroff}
 cap=$(( $(date +%s) + minutes * 60 ))
-dir=${CLAUDE_SESSIONS_DIR:-$HOME/.claude/sessions}
-stall=900
 
-if [ "$action" = poweroff ]; then
-  "${HUE_STRIP:-$HOME/.local/bin/hue-strip}" off && echo "$(date +%T) strip off"
-fi
+[ "$action" = poweroff ] && lights_off
 
 bare() { LC_ALL=C sed -E 's/^(([^ -~]+|[0-9]+m|<1m) )+//' <<<"$1"; }
 

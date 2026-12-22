@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## cachyos: turn off every Hue light at poweroff, not only the strip
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**2.** (answer to: strip only, or the bedroom light too?)
+> both if either is on
+
 ## Answer how-much questions with the total first
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-22, commit [8b6fc56](https://github.com/zululima/setup/commit/8b6fc569d4bd5926e21439d841bac405bdb4fcf9), model claude-opus-5-6, effort xhigh.
 
 **2.**
 > per token? why? i just wanna know the total amount. [an ask about
