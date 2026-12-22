@@ -3,12 +3,12 @@
 # Moves what an archived desktop session left behind, its drafts folder to
 # ~/.claude/archive/<task>/ and the ~/Downloads folder and files named after it
 # to ~/Archive/<task>/, where Finder shows them, and rewrites the memory notes,
-# background files and prompt files still waiting in ~/Misc/claude-prompts
-# that name an old path. The
-# archive-files mod runs it whenever the desktop app rewrites its index of
-# archived sessions. That index and the session records beside it are the
-# app's own undocumented files, so an app update can stop this without an
-# error; the log then shows no runs after an archive.
+# background files, every task's handoff files and the prompt files still
+# waiting in ~/Misc/claude-prompts that name an old path. The archive-files mod
+# runs it whenever the desktop app rewrites its index of archived sessions.
+# That index and the session records beside it are the app's own undocumented
+# files, so an app update can stop this without an error; the log then shows no
+# runs after an archive.
 #
 # A session's tasks are the ~/.claude/drafts/<task> folders its tool calls
 # name. A task moves when the session changed its folder, its ~/Downloads/<task>
@@ -126,17 +126,30 @@ named_by_open_session() {
   return 1
 }
 
+# A handoff's time moves on by one second only, since a task whose files
+# changed during a session moves with that session. The litteroi skill writes to
+# ~/Downloads/litteroi again after a move, so only paths of files in it change.
 rewrite_notes() {
-  local old=$1 new=$2 f
-  for f in "$HOME"/.claude/projects/*/memory/*.md "$HOME"/.claude/rules/*.md "$HOME"/.claude/about-me/*.md \
+  local old=$1 new=$2 end='(?![A-Za-z0-9_-]|\.[A-Za-z0-9._-])' f
+  [ "$old" != "$HOME/Downloads/litteroi" ] || end='(?=/[A-Za-z0-9_-])'
+  grep -lF -e "~/${old#"$HOME"/}" -e "$old" \
+    "$HOME"/.claude/projects/*/memory/*.md "$HOME"/.claude/rules/*.md "$HOME"/.claude/about-me/*.md \
     "$HOME"/.claude/machine-setups/*.md "$HOME"/.claude/*.md \
-    "$HOME"/Misc/claude-prompts/{mac,pending,started}/*.md; do
-    [ -f "$f" ] && [ "$f" != "$HOME/.claude/CLAUDE.md" ] || continue
-    grep -qF -e "~/${old#"$HOME"/}" -e "$old" "$f" || continue
-    cp "$f" "$work/note"
-    OLD="~/${old#"$HOME"/}" NEW="~/${new#"$HOME"/}" perl -pi -e 's{\Q$ENV{OLD}\E(?![A-Za-z0-9._-])}{$ENV{NEW}}g' "$f"
-    OLD="$old" NEW="$new" perl -pi -e 's{\Q$ENV{OLD}\E(?![A-Za-z0-9._-])}{$ENV{NEW}}g' "$f"
-    cmp -s "$f" "$work/note" || say "  rewrote ${f/#$HOME/~}"
+    "$HOME"/.claude/{archive,drafts}/{*,*/*}/handoff*.md \
+    "$HOME"/Misc/claude-prompts/{mac,pending,started}/*.md /dev/null 2>/dev/null | while IFS= read -r f; do
+    [ "$f" != "$HOME/.claude/CLAUDE.md" ] || continue
+    cp -p "$f" "$work/note"
+    END="$end" OLD="~/${old#"$HOME"/}" NEW="~/${new#"$HOME"/}" perl -pi -e 's{\Q$ENV{OLD}\E$ENV{END}}{$ENV{NEW}}g' "$f"
+    END="$end" OLD="$old" NEW="$new" perl -pi -e 's{\Q$ENV{OLD}\E$ENV{END}}{$ENV{NEW}}g' "$f"
+    if cmp -s "$f" "$work/note"; then
+      touch -r "$work/note" "$f"
+      continue
+    fi
+    case $f in
+      "$HOME"/.claude/archive/* | "$HOME"/.claude/drafts/*)
+        perl -e 'my @t = stat $ARGV[0]; utime $t[8], $t[9] + 1, $ARGV[1]' "$work/note" "$f" ;;
+    esac
+    say "  rewrote ${f/#$HOME/~}"
   done
 }
 
