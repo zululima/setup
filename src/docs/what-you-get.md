@@ -159,7 +159,8 @@
   reply.
 - [`prompts-md.sh`](../hooks/prompts-md.sh): builds a `PROMPTS.md` file that lists those prompts per
   commit, like the one in this repo. A branch for a pull request leaves the file as the main branch
-  has it, so two open pull requests never conflict over it.
+  has it, so two open pull requests never conflict over it. A `PROMPTS.md` you wrote yourself is
+  never written over.
 - [`prompts-md-current.sh`](../hooks/prompts-md-current.sh): stops a commit once when Claude did not
   rebuild that file for it, in a repository that keeps one.
 - [`no-meta-prompts.sh`](../hooks/no-meta-prompts.sh): keeps prompts about Claude's own setup out of

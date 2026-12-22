@@ -1781,9 +1781,10 @@ esac`)
       }],
       ['lists the commits a merge in progress brings in, as the merge commit will', () => {
         const merge = path.join(home, 'pm-merge'), mergeFile = path.join(merge, 'PROMPTS.md')
+        const made = word => `printf 'The prompts behind the commits of this repository\\n${word}\\n' > PROMPTS.md`
         const [base, side, main, msg] = [body('Add the base', 'add a base'), body('Add the side', 'add a side'), body('Add the main', 'add a main'), 'Merge branch side\n']
           .map((text, i) => write(path.join(home, `pm-merge-${i}.txt`), text))
-        sh(`git init -q ${q(merge)} && cd ${q(merge)} && echo base > PROMPTS.md && git add PROMPTS.md && git commit -q -F ${q(base)} && git switch -q -c side && echo side > PROMPTS.md && git commit -q -a -F ${q(side)} && git switch -q main && echo main > PROMPTS.md && git commit -q -a -F ${q(main)} && { git merge -q --no-commit side >/dev/null 2>&1 || true; }`)
+        sh(`git init -q ${q(merge)} && cd ${q(merge)} && ${made('base')} && git add PROMPTS.md && git commit -q -F ${q(base)} && git switch -q -c side && ${made('side')} && git commit -q -a -F ${q(side)} && git switch -q main && ${made('main')} && git commit -q -a -F ${q(main)} && { git merge -q --no-commit side >/dev/null 2>&1 || true; }`)
         const r = run('', { cwd: merge, args: ['--message', msg] })
         const during = fs.readFileSync(mergeFile, 'utf8')
         sh(`cd ${q(merge)} && git add PROMPTS.md && git commit -q -F ${q(msg)}`)
@@ -1791,6 +1792,12 @@ esac`)
         return r.code === 0 && during.includes('> add a side') && during === fs.readFileSync(mergeFile, 'utf8')
       }],
       ['stops on a missing message file', () => run('', { cwd: work, args: ['--message', path.join(home, 'none.txt')] }).code === 2],
+      ['leaves a PROMPTS.md written by hand as it is', () => {
+        const hand = path.join(home, 'pm-hand')
+        sh(`git init -q ${q(hand)} && cd ${q(hand)} && mkdir src && echo 'How it was made' > src/PROMPTS.md && git add src && git commit -q -F ${q(path.join(home, 'pm-1.txt'))}`)
+        const r = run('', { cwd: hand })
+        return r.code === 1 && r.err.includes('src/PROMPTS.md') && fs.readFileSync(path.join(hand, 'src/PROMPTS.md'), 'utf8') === 'How it was made\n'
+      }],
     ]
   }],
 

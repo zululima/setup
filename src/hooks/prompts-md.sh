@@ -43,6 +43,13 @@ cd "$top"
 file=PROMPTS.md
 if [ -f src/PROMPTS.md ] || { [ ! -f PROMPTS.md ] && [ -d src ]; }; then file=src/PROMPTS.md; fi
 
+# A file there that this script did not write, such as a story of the project
+# told by hand, is never written over.
+if [ -s "$file" ] && ! grep -q '^The prompts behind the commits of this repository' "$file"; then
+  echo "prompts-md: $file is not one this script wrote, so it stays as it is; commit without running this script" >&2
+  exit 1
+fi
+
 remote=origin
 git remote get-url upstream >/dev/null 2>&1 && remote=upstream
 url="$(git remote get-url "$remote" 2>/dev/null || true)"
