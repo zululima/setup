@@ -231,7 +231,8 @@ These procedures sit beside the Public configuration repository rules in `~/.cla
   before it a keycap five emoji with the same for the 5-hour limit on a plan that has one, and
   after it an open book emoji with the same for the weekly limit of Fable on a plan whose usage
   card shows one, each until it resets. The circle is blue, yellow from 75% and red from 90%, where
-  the app's usage bars turn those two colours. Before them stand a cookie emoji and the minutes left
+  the app's usage bars turn those two colours, and Fable's shows only once it is yellow or red, the
+  book standing alone before that. Before them stand a cookie emoji and the minutes left
   of a sign-in in the session's Chrome tabs while one lasts. The limits come from what a turn's
   responses report and from the app's usage card, which one session of the machine asks once a
   minute and which alone gives the Fable limit, and every session keeps them in

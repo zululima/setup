@@ -155,7 +155,10 @@ const plan = (now: number) =>
     const w = limits.find(l => l.label === label && l.resetsEpoch * 1000 > now)
     if (!w) return []
     const percent = Math.round(w.percentUsed)
-    return [`${short} ${level(percent)} ${percent}%`.trimStart()]
+    const circle = level(percent)
+    // The book stands in for Fable's blue circle, not for a yellow or red one.
+    const marks = short === BOOK && circle === BLUE ? [short] : [short, circle]
+    return [[...marks, `${percent}%`].filter(Boolean).join(' ')]
   }).join(', ')
 
 const line = async ($: EngineInterface) => {

@@ -254,7 +254,7 @@ test('shows the 5-hour, weekly and Fable limits of the usage card, asked once a 
 
   await $.session.start(START)
   expect(asked).toBe(1)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 78%, ${YELLOW} 89%, ${BOOK} ${BLUE} 51%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 78%, ${YELLOW} 89%, ${BOOK} 51%`)
   expect(JSON.parse(files.get(LIMITS) ?? '{}')).toEqual({
     machine: 'mac',
     writtenAt: secs(NOW),
@@ -277,13 +277,13 @@ test('shows the 5-hour, weekly and Fable limits of the usage card, asked once a 
   files.set(LIMITS, JSON.stringify({ ...file, checkedEpoch: (NOW + 50_000) / 1000, windows }))
   await clock.advance(15_000)
   expect(asked).toBe(1)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} ${BLUE} 51%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} 51%`)
 
   // A minute after that it asks, and an older figure of the same window does
   // not set the one on file back.
   await clock.advance(60_000)
   expect(asked).toBe(2)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} ${BLUE} 51%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} 51%`)
 
   // After an early reset the card is far under the figure on file, which it
   // replaces, while the 5-hour figure two points over the card's stays.
@@ -292,7 +292,7 @@ test('shows the 5-hour, weekly and Fable limits of the usage card, asked once a 
   files.set(LIMITS, JSON.stringify({ ...before, windows: stale }))
   await clock.advance(60_000)
   expect(asked).toBe(3)
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} ${BLUE} 51%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 80%, ${YELLOW} 89%, ${BOOK} 51%`)
   expect(JSON.parse(files.get(LIMITS) ?? '{}').windows[1].percentUsed).toBe(89.4)
 
   // A turn reports the other two windows, and the figure only the card gives
@@ -305,7 +305,15 @@ test('shows the 5-hour, weekly and Fable limits of the usage card, asked once a 
     ],
     changed: ['rateLimits'],
   })
-  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 81%, ${RED} 90%, ${BOOK} ${BLUE} 51%`)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 81%, ${RED} 90%, ${BOOK} 51%`)
+
+  // Fable's figure gets a circle beside the book from 75%.
+  const last = JSON.parse(files.get(LIMITS) ?? '{}')
+  const high = [last.windows[0], last.windows[1], { ...last.windows[2], percentUsed: 75 }]
+  files.set(LIMITS, JSON.stringify({ ...last, windows: high }))
+  await clock.advance(15_000)
+  expect(asked).toBe(3)
+  expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 81%, ${RED} 90%, ${BOOK} ${YELLOW} 75%`)
 })
 
 test('marks a limit a turn measures blue, yellow from 75% and red from 90%, and drops it at its reset', async ($, on) => {

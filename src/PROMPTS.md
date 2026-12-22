@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let sandboxed commands write to drafts and builds
+## feat(mods): drop the blue circle from Fable's limit
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> dont show fable blue just show it as book emoji
+
+## Let sandboxed commands write to drafts and builds
+
+2026-12-22, commit [8973f9c](https://github.com/zululima/setup/commit/8973f9c7a19a966efc7c8fc5da1d08ce922d8d5e), model claude-opus-5-6, effort xhigh.
 
 **9.** (answer to: Should Claude's sandboxed commands be allowed to write to your drafts, archive and build folders?)
 > Yes, ran it
