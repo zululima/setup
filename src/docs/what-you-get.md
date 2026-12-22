@@ -743,7 +743,8 @@
   next run on a computer that may read them. Once a week it also reads the feeds listed in
   [`dream/idea-feeds.txt`](../dream/idea-feeds.txt) for practical ideas from people who build with
   AI, and the repositories in [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth
-  borrowing from.
+  borrowing from. From those feeds it also picks up to three posts for you to read yourself, and the
+  next review shows them with a line on why and a link.
 
   The video shows one night of it, from the evening to the morning report, and how it works.
 

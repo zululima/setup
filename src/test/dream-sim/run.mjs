@@ -73,7 +73,7 @@ export async function simulate(wf, sc) {
   })
   function respond(label, prompt) {
     st.prompts[label] = prompt
-    if (label === 'review setup') return { today: sc.now.slice(0, 10), report: '~/.claude/dream/2026-10-17.md', backlog: sc.backlog || { valid: true, open: [], closed: [], unchecked: [] }, shown: sc.shown || '', weeklyResetsAt: new Date(st.weekReset).toISOString(), machine: sc.machine || 'mac', resetsRecord: sc.resetsRecord || '' }
+    if (label === 'review setup') return { today: sc.now.slice(0, 10), report: '~/.claude/dream/2026-10-17.md', backlog: sc.backlog || { valid: true, open: [], closed: [], unchecked: [] }, shown: sc.shown || '', weeklyResetsAt: new Date(st.weekReset).toISOString(), machine: sc.machine || 'mac', resetsRecord: sc.resetsRecord || '', newPosts: sc.newPosts || 0 }
     if (label === 'scout') {
       const backlog = sc.backlog || { valid: true, open: [], closed: [], unchecked: [] }
       return {

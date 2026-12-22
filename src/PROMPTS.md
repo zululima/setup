@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add the docs and the Node feed check that 141f218 left out
+## dream: show the three best posts from the idea feeds
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> and has any of those 14 idea feeds been useful for me for now? i
+> think this was the linkedin substitute thingy
+
+Reply: Yes, but only one of the 14 so far: DEV Community. Four ideas from its posts are now in your setup, and the other 13 feeds have led to no change. Dream has read the feeds three times, once on 10 December and twice in the 17 December runs.
+
+**5.** (answer to: shall I make dream show you the three best posts each time it reads the feeds?)
+> Yes, show them
+
+## Add the docs and the Node feed check that 141f218 left out
+
+2026-12-22, commit [5e1ec43](https://github.com/zululima/setup/commit/5e1ec43693e92e252aaddf97a86b9ce73837680c), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [141f218](https://github.com/zululima/setup/commit/141f218d3749b518eb8254d427dfbef34ca78f55).
 
