@@ -464,17 +464,6 @@ const suites = [
           read(path.join(s.mirror, 'me/README.md')) === mirroredReadme(s) &&
           git(s, 'status --porcelain', s.mirror) === 'M me/README.md' && !fs.existsSync(s.cloneLock)
       }],
-    ]
-  }],
-]
-
-let failed = 0
-let total = 0
-for (const [name, make] of suites) {
-  console.log(`== ${name}`)
-  let checks = []
-  try { checks = make() } catch (e) { checks = [['sets up', () => { throw e }]] }
-      }],
       ['leaves a link of an open PR to the mirror while the rules there stand, and pins it once they change', () => {
         const s = mirrored(), stub = path.join(home, `gh-${scenes}`), url = s.mirrorRemote.replace(/\.git$/, '')
         sync(s)
@@ -490,6 +479,17 @@ for (const [name, make] of suites) {
         const rules = commit(FILE)
         return other.code === 0 && moved && left && !/pinned before a change/.test(other.out) && rules.code === 0 &&
           read(path.join(stub, 'edited')) === body.replace(old, git(s, 'rev-parse HEAD', s.mirrorRemote)).trimEnd()
+      }],
+    ]
+  }],
+]
+
+let failed = 0
+let total = 0
+for (const [name, make] of suites) {
+  console.log(`== ${name}`)
+  let checks = []
+  try { checks = make() } catch (e) { checks = [['sets up', () => { throw e }]] }
   for (const [desc, check] of checks) {
     let pass = false, note = ''
     try { pass = Boolean(check()) } catch (e) { note = `\n    ${String(e.message).split('\n').join('\n    ')}` }

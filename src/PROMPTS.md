@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep Claude's Chrome window up behind gn's black
+## Put the new link check inside its suite
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
+
+## Keep Claude's Chrome window up behind gn's black
+
+2026-12-23, commit [2e07e3c](https://github.com/zululima/setup/commit/2e07e3c04b1d5f82a54d0d206e781da2634051db), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [319e02a](https://github.com/zululima/setup/commit/319e02a034e401be850cf1b9e4b2a1065daf2872).
 
