@@ -43,7 +43,8 @@
   background `gh run watch` per run, which wakes it when the run ends.
 - [`no-slow-binary-grep.sh`](../hooks/no-slow-binary-grep.sh): stops a search inside a large program
   file, such as Claude Code itself, that would run for minutes, and shows Claude a way that takes
-  under a second.
+  under a second. It also stops a `grep` for a word with a counted stretch of text on each side of
+  it, which the `grep` of Claude's Bash tool gives up on with no match, and names `rg -o` instead.
 - [`zsh-colon-modifier.sh`](../hooks/zsh-colon-modifier.sh): stops a command that puts a colon right
   after an unbraced variable, as in `$ref:src/app.php`, where the Bash tool runs zsh, which reads
   the colon and the letter after it as a modifier, and shows the braced form.
