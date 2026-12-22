@@ -75,7 +75,8 @@ if [[ $state != *'"AppleClamshellState" = Yes'* || $state != *'"AppleClamshellCa
   [[ -e $saved ]] && ~/bin/display-brightness $(<$saved) && rm -f $saved
   exit 0
 fi
-hotspot_on && keep_on "the hotspot watcher, pid $(<$awake)"
+# cat here, since zsh -n opens the file of a top-level $(<file) though it runs no line.
+hotspot_on && keep_on "the hotspot watcher, pid $(cat $awake)"
 external_display && keep_on "an external display"
 /usr/bin/pmset displaysleepnow
 [[ -e ~/Library/Caches/local.claude.lid-sleep.shut ]] && exit 0
