@@ -11,8 +11,9 @@
 # the first change. An index comes once per session and project, and again
 # after a compaction or a clear, unless the transcript read it since the last
 # compaction. One past 9,600 characters, more than hook output shows in full,
-# has its longer lines cut to the widest that fits, and is named to read
-# instead only when lines cut to 90 characters do not fit either.
+# has its longer lines cut to the widest that fits and is named to read in full
+# before work there, since a cut line can lose the words that say when its note
+# applies. When lines cut to 90 characters do not fit either, it is only named.
 
 set -u
 
@@ -112,7 +113,7 @@ for p in $names; do
   chunk="The memory index of ~/Projects/$p, $shown:"$'\n\n'"$text"
   width=400
   while [ $(( ${#body} + ${#chunk} )) -gt 9600 ] && [ "$width" -ge 90 ]; do
-    chunk="The memory index of ~/Projects/$p, $shown, each line past $width characters cut short, so open its note for the rest:"$'\n\n'"$(
+    chunk="The memory index of ~/Projects/$p, $shown, each line past $width characters cut short, so read the file in full before work in this project:"$'\n\n'"$(
       LC_ALL=C awk -v w="$width" 'length($0) > w {
           link = index($0, "):") + 1
           cut = substr($0, 1, w - 4)

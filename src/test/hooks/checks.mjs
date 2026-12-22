@@ -2959,7 +2959,7 @@ esac
       ['cuts the lines of an index past 9,600 characters to fit', () => {
         started('pm14')
         const c = context(read('pm14', path.join(projects, 'wide/notes.md')))
-        return c.length < 10000 && c.includes('cut short') && !c.includes('Too long to show here') &&
+        return c.length < 10000 && c.includes('cut short, so read the file in full') && !c.includes('Too long to show here') &&
           Array.from({ length: 70 }, (_, i) => `- [Note ${i}](note-${i}.md): when to open it,`).every(line => c.includes(line))
       }],
       ['names an index too long even with its lines cut to read instead', () => {
