@@ -70,14 +70,14 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   the CachyOS desktop on 2026-12-22 none of the 109 boxes those records stored followed a prompt
   with that mark. For a missing box the session reads that mark on the prompt the reply answered,
   and with it names this gate as the cause and says that a prompt typed on the host brings the box
-  back. Whether another computer's desktop app draws a box the host did build is not settled: a
-  comment of the open issue
+  back. Another computer's desktop app draws the box the host did build, and a button pressed there
+  is itself a prompt from another device, so over Remote Control the buttons work once after each
+  prompt typed on the host. That is Claude's inference from six answers in December 2026, such as
+  "Yes, back it up", and a comment of the open issue
   [https://github.com/anthropics/claude-code/issues/106279](https://github.com/anthropics/claude-code/issues/106279)
-  reports one on a second Windows computer, and by the user's word of 2026-12-22 the M5 Air had no
-  Cmd+Enter button under a reply whose box the desktop had built. The phone apps never show the
-  box, as that issue's other comments report. When the user says the box is missing on a remote
-  session, the reply covers each device without asking which it was, and files no new issue for
-  any.
+  reports the box on a second Windows computer. The phone apps never show it, as its other comments
+  report. When the user says the box is missing on a remote session, the reply covers each device
+  without asking which it was, and files no new issue for any.
 
 - The question whether to archive the session reads "Shall I archive this session now that its
   handoff is written?", with Archive as a reply button first and Not yet second, and no button is

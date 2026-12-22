@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## next-step-box: say when the box shows over Remote Control
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> you said remote control cant do cmd/ctrl enters but sometimes i think
+> it works. which way is it now?
+
 ## next-step-box: name the Remote Control gate behind a missing box
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-22, commit [1f46bb8](https://github.com/zululima/setup/commit/1f46bb876bc8cad12ecff219625b0768e4bf041f), model claude-fable-5-2, effort xhigh.
 
 **8.**
 > fix no cmd enter as i remote control this
