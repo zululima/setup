@@ -17,11 +17,15 @@
 # sent back is checked too, since its last message is the one the box is drawn
 # from, and passes once this hook's own feedback stands in the turn. The box call is
 # read from the transcript, whose format Claude Code does not document, so a
-# change there makes this hook quietly pass. It leaves a Harness chat alone,
-# which the Harness service marks with HARNESS_CHAT.
+# change there makes this hook quietly pass. It leaves alone a Harness chat,
+# which the Harness service marks with HARNESS_CHAT, and a session of the prompt
+# spawner, marked with CLAUDE_PROMPT_BATCH, which runs in a terminal where
+# nothing can act on the question. A litteroi reply that waits on its answers
+# page passes too.
 
 set -u
 [ -z "${HARNESS_CHAT:-}" ] || exit 0
+[ -z "${CLAUDE_PROMPT_BATCH:-}" ] || exit 0
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
@@ -89,6 +93,20 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
     else empty end
 ' "$transcript" 2>/dev/null)"
 [ -n "$kind" ] || exit 0
+
+# The litteroi skill ends a reply that waits on its answers page with no
+# question, since the user answers there and pastes the page's prompt. Such a
+# reply passes in a session that loaded the skill, gm sessions aside, unless
+# its last numbered list opens with a step other than that page, which the box
+# still asks about. The words that name the page are a heuristic.
+if [ "${kind%% *}" = plain ] &&
+  grep -Eq '"skill":"litteroi"|<command-name>/litteroi<' "$transcript" &&
+  printf '%s' "$input" | jq -e '(.last_assistant_message // "") | strings
+    | contains("/Litteroi/vastattavat.html")
+      and ([split("\n")[] | select(test("^\\s*1[.)]\\s"))] | last // "page"
+           | test("\\bpage\\b|address|sivu(?!palk)|osoite"; "i"))' >/dev/null 2>&1; then
+  exit 0
+fi
 
 # One send-back per turn: a turn that another Stop hook sent back runs this hook
 # again with stop_hook_active set, and goes back only while none of this hook's

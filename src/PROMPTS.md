@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have open sessions follow the ultracode setting
+## fix(hooks): let two replies end without the archive question
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
+
+## Have open sessions follow the ultracode setting
+
+2026-12-22, commit [ce79dfc](https://github.com/zululima/setup/commit/ce79dfcc8b8b89b7c85a2facc8a6150f87bbbb57), model claude-opus-5-6, effort xhigh.
 
 **3.** Quoted under [9dee008](https://github.com/zululima/setup/commit/9dee00895b861882577912901db8d4b28793ee3c).
 

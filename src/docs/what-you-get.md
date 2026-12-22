@@ -288,7 +288,9 @@
   still left, it makes Claude ask in the next-step box whether it is done, with Done as the first
   button. It checks a turn that another hook already sent back too, and sends it back once more only
   until its own feedback stands in the turn. A session started from another one passes when it only
-  answers `ready` before its task arrives.
+  answers `ready` before its task arrives. A reply that sends you to the meeting transcriber's
+  answers page passes too, unless another step of yours comes first, and so does a session that runs
+  prompt files in a terminal, where nothing can act on the question.
 - [`stop-done-first-button.sh`](../hooks/stop-done-first-button.sh): when Claude's steps for you end
   with a reply to give about something it does next, after steps you carry out by hand, makes the
   next-step box's first button say Done together with its recommended reply, such as "Done, request

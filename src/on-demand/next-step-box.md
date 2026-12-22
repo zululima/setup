@@ -26,13 +26,16 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   is no question gets none, and that is no app fault. Every reply of every session ends on its box
   question: one that only reports a read or a finished action, one that a `Stop` hook sent back and
   one for which the app's own instructions say a turn with nothing pending ends without a question
-  included. When nothing else is left, the question asks whether to archive the session. The
-  question on that last line is one decision the `ask` can carry whole: at most 100 characters, with
-  its task and its picks in their shortest full words, such as "Start the build on Fable 5.2 at high
-  effort, or on Opus 5.5 at xhigh?", and how long each pick takes and what it costs in the options
-  above it. The app's code holds no test on the question's length, so whether a longer one costs the
-  buttons is not tested. The `Stop` hook `~/.claude/hooks/stop-prose-lint.sh` sends back once a turn
-  with no `wrap_up` call whose last line is a question over 100 characters.
+  included. The only exceptions, which the `Stop` hook `~/.claude/hooks/archive-when-done.sh` lets
+  through, are a `litteroi` reply whose steps start at its answers page, where the user answers, and
+  each reply of a prompt spawner's session, which runs in a terminal that draws no box. When nothing
+  else is left, the question asks whether to archive the session. The question on that last line is
+  one decision the `ask` can carry whole: at most 100 characters, with its task and its picks in
+  their shortest full words, such as "Start the build on Fable 5.2 at high effort, or on Opus 5.5 at
+  xhigh?", and how long each pick takes and what it costs in the options above it. The app's code
+  holds no test on the question's length, so whether a longer one costs the buttons is not tested.
+  The `Stop` hook `~/.claude/hooks/stop-prose-lint.sh` sends back once a turn with no `wrap_up` call
+  whose last line is a question over 100 characters.
 
 - The question whether to archive the session reads "Shall I archive this session now that its
   handoff is written?", with Archive as a reply button first and Not yet second, and no button is
