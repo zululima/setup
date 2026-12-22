@@ -697,6 +697,11 @@
   greeting there also says when to type dream for the week to end at about 99% used at the weekly
   reset, which [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the machine's own
   limits and dream run history.
+- [`skills/gn`](../skills/gn/SKILL.md): good night on [my Linux desktop](linux.md).
+  [`gn.sh`](../skills/gn/gn.sh) turns the Hue lights off, asks two system units of the desktop's own
+  for dark RAM lights and covers every screen in black without powering it off, so Chrome and
+  running sessions go on. The first key press or mouse move from 05:00 on, or a gm typed to Claude
+  Code on either computer, brings the lights that show colours back.
 - [`skills/pages`](../skills/pages/SKILL.md): where a page Claude makes for you goes, and the check
   that a page meant for a glance fits one laptop screen.
 - [`skills/emoji-and-stickers`](../skills/emoji-and-stickers/SKILL.md): when you add stickers or

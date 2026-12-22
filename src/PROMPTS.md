@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep later work out of the app's Scheduled list
+## Add gn, good night on the Linux desktop
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> okay another command for you gn which means turn off lights, screens
+> black (so that chrome etc can work) and ram lights off too. actually
+> you can put the rgb lights back on when im done sleeping irl
+
+Reply: I'll look at how the lights, the screens and the hi and gm commands are set up on this machine before building gn.
+
+**2.**
+> do the gn when youre done. im heading to sleep and i want lights off
+
+## Keep later work out of the app's Scheduled list
+
+2026-12-23, commit [8814c69](https://github.com/zululima/setup/commit/8814c69a03357ee6be5bb75385ee69b822d9b20f), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > same problem here now theres plugins, proejctse tc although i only
@@ -15626,6 +15640,7 @@ Stop, add it to dotclaude?)
 - gm: good morning, the morning routine skill
 - gm: good morning, the start-of-day command
 - gn: good night, the end-of-day routine skill
+- gn: good night, the skill this commit adds
 - GPU: graphics processing unit
 - h1: HTML heading level 1
 - HN: Hacker News

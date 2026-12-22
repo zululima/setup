@@ -1,0 +1,33 @@
+---
+name: gn
+description: Good night on the Linux desktop: Hue lights and RAM lights off, every screen black but still powered, and the RGB lights back on when the user is up. Load when the user types gn or good night, says they go to sleep, or says they are up while gn runs.
+---
+
+# Good night
+
+The user, 2026-12-22: "okay another command for you gn which means turn off lights, screens black
+(so that chrome etc can work) and ram lights off too. actually you can put the rgb lights back on
+when im done sleeping irl", then "do the gn when youre done. im heading to sleep and i want lights
+off" [2026-12-23].
+
+- At gn, the session's first tool call on the desktop is `~/.claude/skills/gn/gn.sh start`, outside
+  the sandbox, which blocks the user bus. It asks nothing first. Then `gn.sh status` shows that the
+  unit is active and what it switched, and the reply names each light that did not go off.
+- gn stops no work: sessions, downloads and Chrome go on under the black screens. Work the same
+  prompt asks for goes on after that first call. With the word poweroff in the prompt, the power-off
+  of the `cachyos` skill runs in place of gn, since it turns the lights off too.
+- The night ends by itself, as the head of `gn.sh` says: the first key press or mouse move from
+  05:00 on, or a gm, wake up, good morning or huomenta typed to Claude Code on either computer.
+  Input before 05:00 lifts the black for as long as it is used and 5 minutes more, with the lights
+  left off. The 05:00 is Claude's own choice, from the user's typed prompts of the five weeks before
+  2026-12-23, which show none between 00:00 and 05:00 on other nights and the earliest at 05:36.
+- When the user says on the desktop that they are up and the lights are still off, or takes a gn
+  back, the session runs `gn.sh back` outside the sandbox.
+- While a night runs, no session opens or raises a window to show the user something, and none turns
+  a light on.
+- gn typed on another computer than the desktop goes there as a prompt file whose text is gn, as
+  `~/.claude/on-demand/other-machine.md` says for the desktop, and the reply says so.
+- White lights stay off in the morning, since the user asked for the RGB lights back.
+- A program that turns the Hue lights on by itself, such as one that watches for the phone, first
+  reads `$XDG_RUNTIME_DIR/gn-until` and leaves them off while that time, in epoch seconds, lies
+  ahead.

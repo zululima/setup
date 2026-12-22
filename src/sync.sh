@@ -467,6 +467,8 @@ mirrored=(
   skills/cachyos/poweroff-after.sh
   skills/cachyos/poweroff-when-idle.sh
   skills/cachyos/dream-when.sh
+  skills/gn/SKILL.md
+  skills/gn/gn.sh
   skills/emoji-and-stickers/SKILL.md
   skills/pages/SKILL.md
   skills/portfolio-work/SKILL.md
