@@ -2189,14 +2189,16 @@ esac
   }],
 
   ['missing-box-check.sh', run => {
+    // A home of its own, since the script reads ~/.config/Claude only where no suite made the Mac app's folder.
+    const own = path.join(home, 'missing-box')
     const transcript = path.join(config, 'projects/p/b1.jsonl')
     const log = path.join(config, `archive/next-step-box/missing-box/checks-${os.type()}.jsonl`)
-    const record = answerBox => write(path.join(home, '.config/Claude/claude-code-sessions/a/local_1.json'), JSON.stringify({ cliSessionId: 'b1', answerBox }))
+    const record = answerBox => write(path.join(own, '.config/Claude/claude-code-sessions/a/local_1.json'), JSON.stringify({ cliSessionId: 'b1', answerBox }))
     const far = content => ({ ...human(content), queueSkipSlashCommands: true })
     const asks = says('Shall I start the build?')
     const check = (...rows) => {
       jsonl(transcript, rows.map((r, i) => ({ ...r, uuid: `u${i}`, timestamp: `2026-12-22T10:0${i}:00.000Z` })))
-      return run('', { args: ['b1'], env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '300000' } }).out
+      return run('', { args: ['b1'], env: { HOME: own, CLAUDE_CODE_AUTO_COMPACT_WINDOW: '300000' } }).out
     }
     return [
       ['names Remote Control for a reply to a prompt from another device', () => check(far('yes'), asks, human('no cmd enter')).includes('cause: Remote Control')],
