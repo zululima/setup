@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Close the desktop app's archive banners on macOS too
+## Ask to control Notification Center alone on macOS 27.3
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: shall I install it and bring up the macOS prompt?)
+> yes
+
+Reply: The banner closer is installed and running, but it can't close anything yet: macOS never showed the permission prompt.
+
+**4.**
+> [a screenshot of the System Settings dialog that offers Choose Apps
+> or Override System Protections for close-archive-banners, no words]
+
+## Close the desktop app's archive banners on macOS too
+
+2026-12-22, commit [b3bd8a3](https://github.com/zululima/setup/commit/b3bd8a36d21fccba508ea60283dd43923c58f9db), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > are archive notifications necessary on mac?

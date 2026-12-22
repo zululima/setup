@@ -8,9 +8,10 @@
 #
 # macOS: builds close-archive-banners.swift and runs it as a LaunchAgent, logging to
 # ~/Library/Logs/close-archive-banners.log. Needs swiftc from Xcode or its command line tools.
-# Closing a banner needs Accessibility permission, which macOS ties to the signature. It signs with
-# the code signing identity named on the one line of signing-identity beside this script, so a
-# rebuild keeps the permission, or ad hoc without that file, so each rebuild asks again.
+# Closing a banner needs permission to control Notification Center, or Accessibility before macOS
+# 27.3, which macOS ties to the signature. It signs with the code signing identity named on the one
+# line of signing-identity beside this script, so a rebuild keeps the permission, or ad hoc without
+# that file, so each rebuild asks again.
 #
 #   install.sh               install and start it
 #   install.sh --uninstall   stop and remove it

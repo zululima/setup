@@ -1,5 +1,6 @@
 // Closes the Claude app's "Claude archived" banners on macOS and no other notification.
-// Built and started at login by install.sh. Needs Accessibility, which it asks for at start.
+// Built and started at login by install.sh. Needs permission to control Notification Center, which it
+// asks for at start.
 // Usage: close-archive-banners [app name shown on the banner, "Claude" when left out]
 import AppKit
 import ApplicationServices
@@ -48,11 +49,17 @@ func scan(_ element: AXUIElement) {
     children(element).forEach(scan)
 }
 
-guard AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
-else {
-    log("waiting for Accessibility in System Settings > Privacy & Security")
-    while !AXIsProcessTrusted() { sleep(5) }
-    log("Accessibility granted, restarting")
+// macOS 27.3 and later can allow a program to control chosen apps only.
+var permission: [String: Any] = [:]
+if #available(macOS 27.3, *) {
+    permission[kAXTrustedCheckOptionTargetBundleIdentifier as String] = notificationCenter
+}
+let ask = permission.merging([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]) { $1 }
+
+guard AXIsProcessTrustedWithOptions(ask as CFDictionary) else {
+    log("waiting for permission to control Notification Center")
+    while !AXIsProcessTrustedWithOptions(permission as CFDictionary) { sleep(5) }
+    log("permission granted, restarting")
     exit(1)
 }
 
