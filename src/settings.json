@@ -1133,7 +1133,9 @@
       "allowWrite": [
         "~/.claude/dream",
         "~/.cache/claude-dream",
-        "~/.cache/claude-builds/dream"
+        "~/.claude/drafts",
+        "~/.claude/archive",
+        "~/.cache/claude-builds"
       ]
     }
   }

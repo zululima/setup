@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): watch only the published files a call names
+## Let sandboxed commands write to drafts and builds
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.** (answer to: Should Claude's sandboxed commands be allowed to write to your drafts, archive and build folders?)
+> Yes, ran it
+
+## fix(hooks): watch only the published files a call names
+
+2026-12-22, commit [b017573](https://github.com/zululima/setup/commit/b017573c23e7abc0181a4cb5971112852cdf7859), model claude-opus-5-6, effort xhigh.
 
 **8.** Quoted under [e1a6ab6](https://github.com/zululima/setup/commit/e1a6ab67cebce925d7d5c36d573d46c9c0f68e66).
 
