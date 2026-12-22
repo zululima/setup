@@ -217,8 +217,9 @@
   [`dream-backlog.md`](../on-demand/dream-backlog.md) for the count of dream proposals that wait for
   my answer, [`downloads.md`](../on-demand/downloads.md) for downloads, which run without asking and
   name the network they ran over, [`estimates.md`](../on-demand/estimates.md) for estimates of my
-  own work, [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training run through a
-  queue, which the session that queued it waits for as a background task,
+  own work and for how-much questions, which get the total first,
+  [`fine-tune-queue.md`](../on-demand/fine-tune-queue.md) for model training run through a queue,
+  which the session that queued it waits for as a background task,
   [`finnish-terms.md`](../on-demand/finnish-terms.md), my glossary of Finnish words for terms from
   English and of the terms that keep their English word, with the Finnish words in
   [`finnish-words.md`](../on-demand/finnish-words.md) and its Nostr, MLS and White Noise entries in

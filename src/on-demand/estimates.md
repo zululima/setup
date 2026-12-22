@@ -1,5 +1,6 @@
 ---
 trigger: prompt :: (^|[^[:alpha:]])(how long|kauanko|kuinka kauan|estimate|estimates|arvio|arvioi|arvioida|työmäärä)([^[:alpha:]]|$)
+trigger: prompt :: (^|[^[:alpha:]])(how much|paljonko|kuinka paljon)([^[:alpha:]]|$)
 trigger: prompt :: (should|shall|could) (we|i) (build|make|write)|(build|make) (our|my) own|own version|(local|own|custom) ([[:alpha:]]+ )?(app|client|player|tool)|kannattaako (rakentaa|tehdä)|tehdäänkö oma|rakennetaanko
 trigger: reply-words :: estimate|estimates|estimated|arvio|arvion|arvioni :: 1
 ---
@@ -20,3 +21,12 @@ shouldnt be a 6h coding", said after a reply put four small changes at 5 to 6 ho
   to buy each month, also counts the user's recent pace: the hours they logged and the pull requests
   they merged per month, the latest month apart from the earlier ones, and whether they worked alone
   or with others. The reply gives those counts beside the estimate.
+
+# How much of something
+
+The user, 2026-12-22: "per token? why? i just wanna know the total amount", said after a reply to a
+how-much question closed by asking which way another report should calculate its figure.
+
+- Claude's reading: a reply to a how-much question opens with the one total asked for and its range.
+  How it was worked out takes only the lines that explain the range or an assumption the user can
+  correct, and no closing question asks about a method the user did not bring up.

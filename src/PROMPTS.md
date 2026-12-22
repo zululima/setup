@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Answer how-much questions with the total first
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.**
+> per token? why? i just wanna know the total amount. [an ask about
+> the rest of the month left out]
+
 ## pull-requests: say an unattended run posts no GitHub comment
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-22, commit [a00ef5e](https://github.com/zululima/setup/commit/a00ef5e02ba4f6235fbc5a8694985ef8a70bc74f), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > [a go to submit an issue left out] also github tends to close my
