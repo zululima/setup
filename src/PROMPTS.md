@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say the banner closer needs its Live Activity off
+## Give software and everything else to Opus 5.6 at xhigh
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> are you sure opus 5.6 xhigh is the best for this task? i have resets
+> so i can use fable max ultracode even. also why no cmd enter prompt
+
+## Say the banner closer needs its Live Activity off
+
+2026-12-22, commit [4ad6a14](https://github.com/zululima/setup/commit/4ad6a14af3796ed2cda3a1600dab771b2b6fa5f4), model claude-opus-5-6, effort xhigh.
 
 **8.** (answer to: have you allowed the override for    close-archive-banners?)
 > Yes, allowed
