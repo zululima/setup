@@ -11,4 +11,6 @@ trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-[a
 - A replacement of more than one line, or of code, goes through the Edit tool, which refuses an old
   text that does not match exactly once, in place of a regex that replaces whatever it matches.
 - After an in-place substitution in code, the file is parsed or built before the next step, such
-  as `node --check` for JavaScript or the project's build, and its `git diff` is read.
+  as `node --check` for JavaScript or the project's build, and its `git diff` is read. The test run
+  or build that checks an edit stands after it in the same Bash call, joined with `&&`, or goes in
+  the next message, since a refused edit does not stop the other calls of its message.

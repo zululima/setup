@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(rules): recommend no option that misses the goal
+## feat(hooks): hold a test run sent beside an edit that was refused
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** Quoted under [e1a6ab6](https://github.com/zululima/setup/commit/e1a6ab67cebce925d7d5c36d573d46c9c0f68e66).
+
+## fix(rules): recommend no option that misses the goal
+
+2026-12-22, commit [e312875](https://github.com/zululima/setup/commit/e312875dc0dcface4467bc96857fcc75fe9257ff), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [an ask about extension cords at home left out]

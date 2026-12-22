@@ -3274,6 +3274,7 @@ suites.push(['on-demand.sh', run => {
   rule('big-rule', ['prompt :: hugeword'], 'y'.repeat(9700))
   rule('wide-start', ['start :: cwd=.*wide-space'], 'w'.repeat(9500))
   rule('narrow-start', ['start :: cwd=.*wide-space'], 'Narrow start text.')
+  rule('in-place-edits', ['tool :: ^(Bash|Edit)$ :: held-file :: block'], 'Edit rule text.')
   const start = (session_id, cwd, source = 'startup') => ({ hook_event_name: 'SessionStart', session_id, cwd, source })
   const prompt = (session_id, text) => ({ hook_event_name: 'UserPromptSubmit', session_id, prompt: text })
   const stop = (session_id, last, extra = {}) => ({ hook_event_name: 'Stop', session_id, stop_hook_active: false, last_assistant_message: last, ...extra })
@@ -3289,6 +3290,22 @@ suites.push(['on-demand.sh', run => {
     ['counts whole words for a word trigger', () => quiet(run(prompt('d5', 'alphabet beta'))) && context(run(prompt('d6', 'alpha, beta'))).includes('Count rule text.')],
     ['holds a matching tool call once', () => decision(run(bash('frobnicate --all'))) === 'deny'],
     ['then lets the same call through', () => quiet(run(bash('frobnicate --all')))],
+    ...(() => {
+      const edit = id => run(tool(id, 'Edit', { file_path: '/tmp/held-file.ts' }))
+      const call = (id, command) => run(tool(id, 'Bash', { command }))
+      const suite = '(cd /tmp/x && npx playwright test a.spec.ts > a.log 2>&1); tail -3 a.log'
+      const held = r => decision(r) === 'deny' && r.out.includes('in the same message was refused')
+      return [
+        ['holds a test run sent beside an edit it refused, once', () => decision(edit('d25')) === 'deny' && held(call('d25', suite)) && quiet(call('d25', suite))],
+        ['holds a script run beside a refused sed -i too', () => decision(call('d26', "sed -i '' s#a#b# held-file")) === 'deny' && held(call('d26', 'for n in 1 2; do bash "$TMPDIR/run.sh" $n; done'))],
+        ['lets the run through once the calls of that message are done', () => {
+          edit('d27')
+          return quiet(run({ hook_event_name: 'PostToolBatch', session_id: 'd27' })) && quiet(call('d27', suite))
+        }],
+        ['lets a read beside a refused edit through', () => { edit('d28'); return quiet(call('d28', 'grep -rn "playwright test" docs; cat run.sh')) }],
+        ['holds no run beside a refused call that edits nothing', () => decision(call('d29', 'frobnicate')) === 'deny' && quiet(call('d29', suite))],
+      ]
+    })(),
     ['adds context with a matching tool\'s result', () => {
       const r = run(tool('d7', 'mcp__demo__open'))
       return decision(r) === '' && context(r).includes('Context rule text.')

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-# Claude Code hook for SessionStart, UserPromptSubmit, PreToolUse and Stop. A
-# rule that matters only around one tool, command, kind of prompt or kind of
-# session lives in a file of ~/.claude/on-demand/ instead of CLAUDE.md or
+# Claude Code hook for SessionStart, UserPromptSubmit, PreToolUse, PostToolBatch
+# and Stop. A rule that matters only around one tool, command, kind of prompt or
+# kind of session lives in a file of ~/.claude/on-demand/ instead of CLAUDE.md or
 # rules/, which load into every session. The file's frontmatter names its
 # triggers, one per line, with " :: " between the fields:
 #
@@ -30,6 +30,10 @@
 #
 # A prompt that a hook holds back, as safeguard-flag-suggest.sh does, takes the
 # files that came with it along, so those come again with the next prompt.
+#
+# A refused edit does not stop the other calls of its message, so a test run or
+# build sent beside it would run on the files as they were. The first such run is
+# refused too, unless PostToolBatch has said that the message's calls are done.
 #
 # A task notification comes in as a prompt but fires no prompt trigger: no one
 # typed its tags, the path of its output file or the result it relays.
@@ -59,6 +63,13 @@ asks() {
 
 tool=""
 can_wait=""
+# A command that tests, builds or runs a script, bare or after a wrapper.
+runs='(^|[;&|(]|(^|[[:space:]])(do|then|else|npx|nice|time|env|exec)[[:space:]])[[:space:]]*'
+runs+='([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*([^[:space:];&|()<>"]*/)?'
+runs+='(playwright|vitest|jest|pytest|tsc|eslint|xcodebuild|soffice|swiftc|gradlew?|ninja|make|cargo'
+runs+='|(npm|pnpm|yarn|bun)[[:space:]]+(run|test|t)|(go|swift|docker|cmake)[[:space:]]+(build|test|run|vet|--build)'
+runs+='|node[[:space:]]+--(test|check)'
+runs+='|(bash|sh|zsh|node|python3?)[[:space:]]+(-[[:alnum:]]+[[:space:]]+)*"?[^-[:space:]][^[:space:]]*\.(sh|[cm]?js|ts|py))([[:space:]"]|$)'
 case "$event" in
   SessionStart)
     source="$(field .source)"
@@ -79,12 +90,20 @@ case "$event" in
       grep -vxFf "$state.prompt" "$state" > "$state.kept" 2>/dev/null
       mv -f "$state.kept" "$state"
     fi
-    rm -f "$state.prompt"
+    rm -f "$state.prompt" "$state.refused"
     ;;
   PreToolUse)
     kinds="tool"
     tool="$(field .tool_name)"
     subject="$(printf '%s' "$input" | jq -c '.tool_input // {}' 2>/dev/null)"
+    if [ "$tool" = Bash ] && [ -f "$state.refused" ]; then
+      command="$(field .tool_input.command)"
+      if printf '%s\n' "${command%%<<*}" | grep -Eq -- "$runs"; then
+        rm -f "$state.refused"
+        jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "Refused by ~/.claude/hooks/on-demand.sh: the edit sent before this call in the same message was refused, so this run would test or build the files as they were. Make the edit first, then run this after && in the same Bash call or in the next message. A run that does not need the edit goes through when sent again."}}'
+        exit 0
+      fi
+    fi
     ;;
   Stop)
     subject="$(field .last_assistant_message)"
@@ -98,6 +117,7 @@ case "$event" in
     rm -f "$state.asked"
     kinds="reply-words"
     ;;
+  PostToolBatch) rm -f "$state.refused"; exit 0 ;;
   *) exit 0 ;;
 esac
 
@@ -201,6 +221,9 @@ done
 case "$event" in
   PreToolUse)
     if [ -n "$blocking" ]; then
+      case "$tool $picked " in
+        Edit\ * | Write\ * | MultiEdit\ * | NotebookEdit\ * | *" in-place-edits.md "*) : > "$state.refused" ;;
+      esac
       jq -n --arg r "This call waits once for rules that load only when they apply, and they apply to it. Make the call again as they say, or the call they ask for in its place."$'\n\n'"$body" \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $r}}'
     else
