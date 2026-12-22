@@ -24,6 +24,7 @@ User services and timers that Claude set up, and what each does:
 | prompt spawner | `claude-prompts.path` | starts a Claude Code session in tmux for each batch of prompt files the Mac puts in `~/Misc/claude-prompts/pending`, and the session ends itself once each file has its report in `done/` |
 | dream timers | `dream-eve.timer`, `dream-final.timer` | queue a [`/dream`](../workflows/dream.js) run as a prompt file on Thursdays at 16:30 and Fridays at 06:50 |
 | Remote Control | `claude-remote-control.service` | keeps Claude's Remote Control server running from boot, so claude.ai/code and the Claude app can start sessions here |
+| Claude Code updates | `claude-update.timer` | runs `claude update` at boot, before the Remote Control server starts, and every hour, since neither that server nor the Claude app's sessions update Claude Code in the terminal |
 | lock listener | `claude-presence.service` | tells Claude Code sessions whether the screen is unlocked and I am home, from [presence](../presence/lock-listener-kde.sh) |
 | archive banners | `close-archive-banners.service` | closes the Claude app's "Claude archived" banners as they arrive, from [archive-banners](../archive-banners/close-archive-banners.sh) |
 | project keys | `claude-project-keys.path` | links Claude Code's project folders here to the Mac's, from [machine-sync](../machine-sync/link-project-keys.sh) |
