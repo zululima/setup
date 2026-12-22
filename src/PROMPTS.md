@@ -6,9 +6,34 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(rules): try each open hole before asking to archive
+## Turn ultracode on until the Friday reset
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> explain ultracode
+
+Reply: Ultracode is a Claude Code setting that makes Claude split work across many agents at once instead of doing it alone, step by step. It isn't a model or an effort level.
+
+**2.**
+> so my model effort picker will automatically use ultracode/workflow
+> when it needs it?
+
+Reply: No. The effort picker only sets how hard Claude thinks on a task. Picking a level, even the highest, never turns ultracode on or off.
+
+**3.**
+> can you put ultracode on until the friday reset on all sessions and
+> new sessions?
+
+Reply: Ultracode is now in the settings file for new sessions. Next I'm checking whether the sessions already open picked it up too.
+
+**4.**
+> will model effort picker remember to notify me to turn it off if
+> ultracode is bad idea like in [another session's task]?
+
+## docs(rules): try each open hole before asking to archive
+
+2026-12-22, commit [f18b69d](https://github.com/zululima/setup/commit/f18b69dd7b83c7d3dd41e543d84509b5c3b6b666), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > you gave 5 holes but you ask for archive?

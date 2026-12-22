@@ -38,12 +38,20 @@ description: Which Claude model and effort each kind of work runs on, when a tas
   copy or another endpoint: auto mode refuses to start such work as unauthorized access, whatever
   its model. The brief asks for each page the agent could not read to be named, and the session
   reads those in Claude in Chrome, where the user's own sign-ins hold, or names them as not read.
-- A multi-agent workflow starts only when the user asks for one or runs a workflow command.
-  Propose one, with a rough token cost, only for read-only work across a wide area: a deep
-  review of a large diff, research across several read-only sources, or a sweep of a codebase
-  against one rule. Never propose one for work that needs the local stack or the shared
-  checkout. `workflowKeywordTriggerEnabled` is `false` in `settings.json`, so the word
-  ultracode in a prompt opts in to nothing.
+- A multi-agent workflow starts only when the user asks for one or runs a workflow command, or
+  while ultracode is on, by `"ultracode": true` in `settings.json` or `/effort ultracode`, which is
+  that ask for every task a workflow suits. With ultracode off, propose one, with a rough token
+  cost, only for a task it suits. `workflowKeywordTriggerEnabled` is `false` in `settings.json`, so
+  the word ultracode in a prompt opts in to nothing.
+- A workflow suits read-only work across a wide area: a deep review of a large diff, research
+  across several read-only sources, or a sweep of a codebase against one rule. It does not suit
+  work that needs the local stack or the shared checkout, changes to one source tree or one build,
+  timed runs that need a quiet machine, steps that each need the one before, or a saved workflow
+  such as dream, which starts its own agents. While ultracode is on, such a task runs without a
+  workflow, and the closing message of the turn that starts it tells the user to turn ultracode off
+  in that session, why it would make this task worse, and gives `/effort ultracode off` in a `text`
+  block, once a session. A task that a few tool calls settle runs without a workflow too and gets
+  no such line.
 - An offer to start a session is a question in the next-step box, never a `start_session` card,
   neither an "own_initiative" proposal nor an "offer": the question names the task with the
   session's model and effort in full, its first button, which one shortcut presses, is the yes,

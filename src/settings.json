@@ -1017,6 +1017,7 @@
     "**/setup/src/CLAUDE.md"
   ],
   "enableWorkflows": true,
+  "ultracode": true,
   "skipWorkflowUsageWarning": true,
   "workflowKeywordTriggerEnabled": false,
   "cleanupPeriodDays": 90,
