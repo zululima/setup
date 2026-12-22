@@ -99,7 +99,9 @@ them, and sends nothing else of the list anywhere.
   `~/.claude/hooks/security-news.sh --later <id>`, with the id the note gives and outside the
   sandbox, which brings them to a prompt typed an hour later or more, in any session.
 - Before the question the session reads what requires each package, and the reply says when the fix
-  takes more than an update of the lock file, such as an override or a new major version. On the yes
+  takes more than an update of the lock file, such as an override or a new major version. The number
+  of holes with a fixed version is the script's count less the ones it gives "with no fixed version
+  yet", and the reply names the packages of those. On the yes
   it makes the fix itself in the checkout of the entry, with the lowest version that closes every
   hole named, tests it and takes it to a pull request as `~/.claude/CLAUDE.md` says. On a no the
   overview still lists the holes and no reply asks about them again.

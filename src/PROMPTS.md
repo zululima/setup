@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## settings: let sandboxed commands write the dream folders
+## security-news: count the holes no version closes
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: [a question whether to fix the package holes of a work    project])
+> Yes, fix them
+
+## settings: let sandboxed commands write the dream folders
+
+2026-12-22, commit [7ff270a](https://github.com/zululima/setup/commit/7ff270aa0abf0d28b93c8d334926cc9302ab4252), model claude-opus-5-6, effort xhigh.
 
 **2.** Quoted under [c354897](https://github.com/zululima/setup/commit/c3548972a2cab01b2821d3e67c4f31a384341ec0).
 

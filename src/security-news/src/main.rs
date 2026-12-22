@@ -517,18 +517,26 @@ fn counts(found: &[&Item]) -> String {
         .join(", ")
 }
 
-/// Counts by severity, with what only development uses apart.
+/// Counts by severity and how many no newer version closes, with what only development uses apart.
 fn split(found: &[&Item]) -> String {
+    let rated = |of: &[&Item]| match of
+        .iter()
+        .filter(|f| f.fixes.values().any(Option::is_none))
+        .count()
+    {
+        0 => counts(of),
+        n => format!("{}; {n} with no fixed version yet", counts(of)),
+    };
     let (dev, runs): (Vec<&Item>, Vec<&Item>) = found.iter().partition(|f| f.dev);
     let mut out = vec![];
     if !runs.is_empty() || dev.is_empty() {
-        out.push(format!("{} ({})", runs.len(), counts(&runs)));
+        out.push(format!("{} ({})", runs.len(), rated(&runs)));
     }
     if !dev.is_empty() {
         out.push(format!(
             "{} in packages only development uses ({})",
             dev.len(),
-            counts(&dev)
+            rated(&dev)
         ));
     }
     out.join(", and ")

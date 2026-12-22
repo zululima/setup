@@ -1002,10 +1002,10 @@ give "\${url%%&numericFilters*}" "$out"`)
       }],
       ['has the reply ask whether Claude fixes a hole a newer version closes, and shows one with no fixed version again once there is one', () => {
         publish(hole('GHSA-open', 'left', 1200))
-        const waits = shows(), known = say() === ''
+        const waits = shows(), known = say() === '', none = '; 1 with no fixed version yet)', counted = call().out.includes(none)
         publish(hole('GHSA-open', 'left', 1100, '1.3.5'))
         const closed = shows()
-        return waits.includes('GHSA-open') && !waits.includes('asks whether you fix them') && known
+        return waits.includes('GHSA-open') && !waits.includes('asks whether you fix them') && known && counted && !call().out.includes(none)
           && closed.includes('fixed in 1.3.5') && closed.includes('asks whether you fix them') && say() === ''
       }],
       ['brings the items a reply put away back an hour later, once', () => {
