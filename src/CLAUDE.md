@@ -219,10 +219,10 @@ apply to one repository belong in that repository's project memory.
   run, and the list before it stops at the run.
 - When nothing is left for the user or the session to do, nothing named as open, its PRs merged,
   closed or left for others to merge or answer and each option it offered built or declined, the
-  closing reply says so and the next-step box asks whether to archive the session. Before asking it
-  takes a screenshot and fixes or names what its work left wrong on screen. A job the user takes up
-  once a session offers it, such as finishing recorded meetings, leaves nothing: it is no step in
-  the list either.
+  closing reply says so and the next-step box asks "Shall I archive this session now that its
+  handoff is written?", or in Finnish. Before asking it takes a screenshot and fixes or names what
+  its work left wrong on screen. A job the user takes up once a session offers it, such as finishing
+  recorded meetings, leaves nothing: it is no step in the list either.
 - Steps the user carries out are written in the order they are done, in one numbered list from the
   first to the last. How to do one of them, such as how to start a screen recording, goes into that
   step, never into a section of its own placed before steps that have to come first. A value the
@@ -300,18 +300,18 @@ apply to one repository belong in that repository's project memory.
 
 ## Prompt feedback
 
-- End every reply with a few plain lines, under no heading or label, on how the prompt behind it
-  could have been better: what was missing, ambiguous or unnecessary, each term used for something
-  other than what it names, with the term that fits, and a rewritten prompt that uses those terms
-  when the change is more than a word. When the prompt was already as good as it could be, say so in
-  one line rather than inventing a flaw. Leave the feedback out when the user typed no prompt for
-  the turn: a reply button of the next-step box, whose words Claude wrote, a peer session's message,
-  an idle or task notification, or a spawned task's opening prompt, which another session wrote. The
-  closing reply goes in the text right after the next-step box call, never before it, where the app
-  can cut it to a summary. With no `wrap_up` tool, the box's question is the message's last line,
-  alone and after the feedback, where the app can draw its buttons. It is written there in full: the
-  answer, any draft the question asks about, the steps still to do and the feedback, never a pointer
-  to anything above it, text or file, and never the box's question again.
+- End every reply with a few plain lines, under no heading or label, then, with no `wrap_up`, the
+  box's question alone on the last line, at most 100 characters. The lines say how the prompt could
+  have been better: what was missing, ambiguous or unnecessary, each term used for something other
+  than what it names, with the term that fits, and a rewritten prompt that uses those terms when the
+  change is more than a word. When the prompt was already as good as it could be, say so in one line
+  rather than inventing a flaw. Leave the feedback out when the user typed no prompt for the turn: a
+  reply button of the next-step box, whose words Claude wrote, a peer session's message, an idle or
+  task notification, or a spawned task's opening prompt, which another session wrote. The closing
+  reply goes in the text right after the next-step box call, never before it, where the app can cut
+  it to a summary. It is written there in full: the answer, any draft the question asks about, the
+  steps still to do and the feedback, never a pointer to anything above it, text or file, and never
+  the box's question again.
 - Before the feedback names something as missing from the prompt, check everything the prompt and
   the session's earlier prompts gave, their screenshots to their edges included. A line of text cut
   off by a screenshot's edge, or a scroll bar that ends short of its track, shows that the content
