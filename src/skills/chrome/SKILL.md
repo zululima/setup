@@ -137,17 +137,17 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   `~/.claude/cookie-bridge/close-tabs <tab id>...`, which takes each out of its group before it
   closes it, since Chrome saves a group on the bookmarks bar when its last tab closes and deletes
   it when its last tab leaves it, and loads `about:blank` in a tab that is its window's last one
-  rather than closing it, so Chrome keeps running. On macOS, when no other open session names a tab
-  either, as the `archive-files` mod reads it from their transcripts, and no other session is
-  running a turn, as `list_sessions` called right before the quit shows, since a turn that started
-  after the last read can be driving Chrome, the session then also quits Chrome wholly before the
-  reply with `osascript -e 'quit app "Google Chrome"'`, which leaves Chrome behind, and
-  `chrome-background.sh` starts it again for the next browser step. On Linux the browser, Chrome
-  or Chromium, stays running, since Claude in Chrome signs in again only about 3 minutes after each
-  start. A session that must restart it there, such
-  as for a setting the browser reads only at start, ungroups its tabs the same way and sends SIGTERM
-  to its browser process, the one without `--type=`, which Chromium records as a session end and
-  so shows no restore bar, then runs `chrome-background.sh`. Archiving a session closes every Chrome
+  rather than closing it, so Chrome keeps running. The browser runs only while a session needs it,
+  and nothing starts it at login: when no other open session names a tab either, as their
+  transcripts show it, the way the `archive-files` mod reads them, and no other session is running
+  a turn, as `list_sessions` called right before the quit shows, since a turn that started after
+  the last read can be driving Chrome, the session then also quits the browser wholly before the
+  reply, and `chrome-background.sh` starts it again for the next browser step. On macOS the quit is
+  `osascript -e 'quit app "Google Chrome"'`, which leaves Chrome behind. On Linux the session
+  ungroups its tabs the same way and sends SIGTERM to the browser process, Chrome's or Chromium's,
+  the one without `--type=`, which Chromium records as a session end and so shows no restore bar.
+  A session that must restart the browser there, such as for a setting it reads only at start,
+  quits it that way, then runs `chrome-background.sh`. Archiving a session closes every Chrome
   tab no open session names, the user's own too, through the app and the `archive-files` mod, which
   first takes those tabs out of their tab groups so Chrome deletes the saved groups, and deletes
   groups closed earlier while Chrome is out of sight. That mod works on macOS alone. On Linux the

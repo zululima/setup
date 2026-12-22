@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Close the desktop app's archive banners on KDE Plasma
+## chrome: run the browser only while a session needs it
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> pls dont run chrome in the most behind the windows as possible
+
+**2.**
+> when its necessary
+
+## Close the desktop app's archive banners on KDE Plasma
+
+2026-12-22, commit [cde8a97](https://github.com/zululima/setup/commit/cde8a97a8388f8f1bb2a76f225c2a6cd560bbd07), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > no need to send notifications on desktop either when you archive
