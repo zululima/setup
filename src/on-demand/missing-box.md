@@ -38,13 +38,13 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   or a closed gate leave no line, and the outcome goes to the app's telemetry alone.
 
 - One cause of a box missing under a correct last line, with no such log line, is known. In a chat
-  just under the auto-compact limit, about 217,000 tokens with the window of 250,000 that
+  just under the auto-compact limit, about 267,000 tokens with the window of 300,000 that
   `settings.json` sets, the side question itself passes the limit, and Claude Code compacts before
   it answers, which takes longer than the app waits. The `PreCompact` hook
   `~/.claude/hooks/side-question-no-compact.sh` holds that compaction for the side question alone,
   so the chat compacts at the next prompt instead. For a missing box the session adds up the last
   message's `usage` in the transcript, its input, cache reads, cache writes and output: from about
-  214,000 up, it checks that hook first, with a chat of its own at the limit. Under that, it checks
+  264,000 up, it checks that hook first, with a chat of its own at the limit. Under that, it checks
   the box's first button and the Remote Control gate, as the next two bullets say, and a miss that
   none of them explains is named as one no test has explained, never with a guessed cause.
 

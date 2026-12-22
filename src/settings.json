@@ -1040,7 +1040,7 @@
     "CLAUDE_CLIENT_PRESENCE_FILE": "/tmp/claude-client-present",
     "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1",
     "CLAUDE_CODE_MAX_RETRIES": "15",
-    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "250000",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "300000",
     "SSL_CERT_FILE": "/etc/ssl/cert.pem"
   },
   "switchModelsOnFlag": false,
