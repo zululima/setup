@@ -943,6 +943,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "^Skill$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/models-current.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUseFailure": [

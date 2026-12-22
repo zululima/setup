@@ -89,6 +89,28 @@ const suites = [
     ]
   }],
 
+  ['models-current.sh', run => {
+    const t = path.join(home, 'models-current.jsonl')
+    const listed = (...ids) => ({ type: 'attachment', attachment: { type: 'prompt_snapshot', systemPrompt: [`# Environment\n - Model IDs: ${ids.map(([name, id]) => `${name}: '${id}'`).join(', ')}.`] } })
+    const [old, now, small] = [['Opus 5.5', 'claude-opus-5-5'], ['Opus 5.6', 'claude-opus-5-6'], ['Haiku 5.5', 'claude-haiku-5-5']]
+    const load = (records, skill = 'models') => {
+      write(path.join(config, 'skills/models/SKILL.md'), '| Software | Opus 5.5 (`opus`) | xhigh |\n')
+      write(path.join(config, 'skills/models/limits.md'), '- A listing runs on Haiku 5.5.\n')
+      jsonl(t, records)
+      const r = run({ hook_event_name: 'PostToolUse', tool_name: 'Skill', transcript_path: t, tool_input: { skill } })
+      fs.rmSync(path.join(config, 'skills/models'), { recursive: true })
+      return r
+    }
+    return [
+      ['names a listed model the skill lacks, and only that one', () => { const c = context(load([listed(old, now)])); return c.includes('lists: Opus 5.6.') && c.includes('launch page') }],
+      ['stays quiet when the skill names every listed model', () => quiet(load([listed(old)]))],
+      ['takes a model that a file beside SKILL.md names as known', () => quiet(load([listed(old, small)]))],
+      ['goes by the latest system prompt', () => quiet(load([listed(now), listed(old)]))],
+      ['stays quiet without a recorded system prompt', () => quiet(load([human('hi')]))],
+      ['leaves other skills alone', () => quiet(load([listed(now)], 'mirror'))],
+    ]
+  }],
+
   ['ask-recall.sh', run => {
     const searched = path.join(home, 'ask-recall-searched')
     const search = cosine => write(path.join(home, 'bin', `search-${cosine}`), `#!/bin/bash\necho "$1" >> ${q(searched)}\necho '${JSON.stringify({ hits: [{ id: 7, kind: 'prompt', time: '2026-11-01T10:00:00Z', project: 'demo', cosine, snippet: 'i test on the pixel 7' }] })}'\n`)

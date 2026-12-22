@@ -64,6 +64,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   that ended its turn without archiving, and the rule in `~/.claude/CLAUDE.md` that a session with
   nothing left asks in its next-step box whether to archive it. It also checks a turn that another
   `Stop` hook sent back, and sends it back once more only until its own feedback stands in the turn.
+- A `PostToolUse` hook, `~/.claude/hooks/models-current.sh`, adds, when the `models` skill loads, the
+  models the session's system prompt lists and no file of that skill mentions. It backs the rule in
+  that skill on a model that came out after its last edit.
 - A `PreToolUse` hook, `~/.claude/hooks/no-session-cards.sh`, refuses a `start_session` card, an
   "own_initiative" proposal or an "offer", and names the next-step box question in its place. It
   backs the rule in the `models` skill on offering a session.
