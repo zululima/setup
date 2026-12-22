@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: use the limit reset before the run, not during it
+## local-dream: dream to 100% before a limit reset is used
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> just keep dreaming until we hit 100%
+
+## local-dream: use the limit reset before the run, not during it
+
+2026-12-22, commit [9184867](https://github.com/zululima/setup/commit/9184867536a82609e6d657e31d1ce17c8570f83e), model claude-opus-5-6, effort xhigh.
 
 **2.** Quoted under [c354897](https://github.com/zululima/setup/commit/c3548972a2cab01b2821d3e67c4f31a384341ec0).
 

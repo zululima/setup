@@ -55,13 +55,13 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   only the local model dreams, with the workflow's reason. When it stopped for lack of room and
   `~/.claude/dream/claude-resets.json` lists a limit reset that has not ended, that reply also names
   the reset and its last day, and its next-step box asks whether Claude dreams on it too. On a yes,
-  or when the user says so unasked, the reply gives the step of using the reset, and the session
-  starts the workflow only once `get_usage` shows the limit refilled, bare, so the run still keeps
-  back what the user's own work needs. A run started before the reset is used can drop every
-  transcript at once: it reads one only when more is left than it holds for its checks and report.
-  Otherwise it says that Claude dreams too, in the mode that the comment under the meta block of
-  `~/.claude/workflows/dream.js` gives for the day of the weekly reset, and the weekly limit for all
-  models at the start.
+  or when the user says so unasked, the session starts the workflow at once with
+  `{mode: "eve", keep: 0, margin: 0}`, which spends what is left up to 100% of the weekly limit, and
+  starts it again while a run ends below that. The user uses the reset only once the limit is full,
+  since what is left before it lapses with it. The reply that starts the run gives that step, as
+  every session, this one included, stops answering at a full limit. Otherwise it says that Claude
+  dreams too, in the mode that the comment under the meta block of `~/.claude/workflows/dream.js`
+  gives for the day of the weekly reset, and the weekly limit for all models at the start.
 - Claude dreams on what the week would otherwise leave unused. On the day before the weekly reset
   and on the reset day that is what is left. On any other day the workflow first keeps back what
   the user's own work would use by the reset, at the highest own pace per day of this week and the
