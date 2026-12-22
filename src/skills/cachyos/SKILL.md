@@ -248,12 +248,21 @@ already. fix for future". The prompt at 06:53 had asked for a power-off once the
 07:06 a command that rewrote a commit stopped for the user's approval, and the session waited on it
 until the user approved it at 15:30, home again, with the desktop still on.
 
-- At a prompt that asks for a power-off once the work is done, the turn's first tool call arms it:
-  `~/.claude/skills/cachyos/poweroff-after.sh <minutes>` with the Bash tool's `run_in_background`.
-  A background job runs on while a tool call waits for approval, so a permission prompt, a usage
-  limit or a hung command cannot keep the machine on. The minutes are the time the work should take
-  plus a margin, 60 when the prompt names no time. A session still working as the deadline nears
-  stops the job and arms a new one.
+- At a prompt that asks for a power-off once the work is done, the turn's first tool call starts
+  `systemd-run --user --unit=claude-poweroff --collect
+  ~/.claude/skills/cachyos/poweroff-when-idle.sh <minutes>` outside the sandbox, which blocks the
+  user bus. It turns the Hue strip off at once, then powers off once every Claude Code session on
+  this desktop, the one that started it included, has ended its turn and its background work, and
+  logs each session it waits for to the user journal under that unit. The user, 2026-12-22: "yeah
+  no im not too sure if you waited enough when i said poweroff for the sessions. also when i say
+  poweroff you can already shut down lights as you wait for the sessions to end their turns". The
+  unit runs outside the session, so a permission prompt, a usage limit or a hung command cannot keep
+  the machine on past the minutes, which cap the wait: the time the work should take plus a margin,
+  60 when the prompt names no time. A session busy with no change for 15 minutes, such as one held
+  by an approval prompt, counts as stopped. When `systemctl --user is-active claude-poweroff` says
+  it runs already, as after poweroff in another session, the session leaves it. A session still
+  working as the cap nears runs `systemctl --user stop claude-poweroff` and starts the unit again
+  with more minutes.
 - The word poweroff asks for this, alone or beside other words, in a prompt or in a message sent
   mid-turn: the user, 2026-11-29: "poweroff means poweroff when youre done with your turn.
   poweroff", sent while a session was still working on another task. Claude's reading: the session
@@ -266,20 +275,19 @@ until the user approved it at 15:30, home again, with the desktop still on.
   after a session went on past "poweroff" to a `git config` change and `gh repo create --public`.
 - Poweroff also archives the session: the user, 2026-12-16: "and from here on out archive this
   session if i say poweroff". Once `handoff.md` holds what a later session needs for any work this
-  one leaves open, as the archive rule in `~/.claude/CLAUDE.md` says, the session stops the armed
-  job with TaskStop and starts `systemd-run --user --unit=claude-poweroff --collect
-  ~/.claude/skills/cachyos/poweroff-after.sh 2`, which runs outside the session, since archiving
-  stops the session's process and refuses a session with live background work. Its last message
-  holds the closing reply and then its last call, `archive_session` with `self`, since the
-  conversation ends at that call's result. A wrap-up call, when the turn has one, comes after the
-  job starts and before the archive, so its question shows: the user, 2026-12-02: "why no ctrl
-  enter question prompt?", after a session put its question in the next-step box, then started the
-  power-off, and the box showed no question.
+  one leaves open, as the archive rule in `~/.claude/CLAUDE.md` says, the session archives itself:
+  the unit started at the first call runs outside the session, which archiving stops, and counts
+  this session done once its process ends. Its last message holds the closing reply and then its
+  last call, `archive_session` with `self`, since the conversation ends at that call's result. A
+  wrap-up call, when the turn has one, comes before the archive, so its question shows: the user,
+  2026-12-02: "why no ctrl enter question prompt?", after a session put its question in the
+  next-step box, then started the power-off, and the box showed no question.
 - Claude's reading: a prompt saying the user is back at the machine ends the ask, so the session
-  stops the job and powers nothing off.
-- For a reboot or a suspend, the session arms the same job with `systemctl reboot` or
-  `systemctl suspend` in place of the last line, in a copy of the script in the work's drafts
-  folder.
+  runs `systemctl --user stop claude-poweroff` and `~/.local/bin/hue-strip on`, and powers nothing
+  off.
+- A reboot waits the same way, with `reboot` after the minutes, and leaves the strip on. For a
+  suspend, the session arms `~/.claude/skills/cachyos/poweroff-after.sh <minutes> suspend` with the
+  Bash tool's `run_in_background`.
 - What holds a shutdown here, read from Plasma 6.8.2's KWin and the Claude app's code on
   2026-12-06: Plasma's Shut Down closes every window first, and KWin lists the apps that did not
   close and logs out anyway after 2 minutes, or at once on its Log Out Anyway button. The Claude

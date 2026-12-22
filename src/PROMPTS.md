@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## chrome: run the browser only while a session needs it
+## cachyos: wait for every session's turn before a poweroff
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**1.**
+> yeah no im not too sure if you waited enough when i said poweroff for
+> the sessions. also when i say poweroff you can already shut down
+> lights as you wait for the sessions to end their turns
+
+## chrome: run the browser only while a session needs it
+
+2026-12-22, commit [91ae9e6](https://github.com/zululima/setup/commit/91ae9e6a77b1ecc9fb0bff37f9a5708bcda0cc9b), model claude-opus-5-5, effort xhigh.
 
 **1.**
 > pls dont run chrome in the most behind the windows as possible

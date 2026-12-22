@@ -5,8 +5,8 @@
 # app writes lastTurnEdgeAt into a session's record when a turn starts or ends
 # and lastActivityAt while it works, so a session counts as idle once the two
 # lie within 2 seconds of each other on two reads 30 seconds apart. A turn that
-# ended with background work still running looks idle there, so a title that
-# the usage mod starts with its gear emoji counts as working. The record is
+# ended with background work still running looks idle there, so a title whose
+# usage mod marks include its gear emoji counts as working. The record is
 # flushed with a lag, so list_sessions stays the check before the restart: this
 # only says when to make it. Exits 0 once all are idle, 2 after 16 hours.
 
@@ -20,7 +20,7 @@ record() {
 
 state() {
   jq -r 'if .isArchived == true then "archived"
-    elif ((.title // "") | startswith("⚙")) then "working"
+    elif ((.title // "") | test("^([^ ]+ )*⚙")) then "working"
     elif ((.lastActivityAt // 0) - (.lastTurnEdgeAt // 0)) < 2000
     then "idle \(.lastTurnEdgeAt)" else "working" end' "$(record "$1")"
 }

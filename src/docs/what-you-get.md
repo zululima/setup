@@ -636,11 +636,13 @@
   upgrades vetted and staged by a timer, AUR packages built from plain git clones, the packages that
   look unused, one sudo prompt per task, screenshots that never take over an open Spectacle, config
   files that hold keys read by their key names alone, and a power-off once the work is done, which
-  [`poweroff-after.sh`](../skills/cachyos/poweroff-after.sh) arms before anything can stop for an
-  approval and which archives the session. A greeting there also says when to type dream for the
-  week to end at about 99% used at the weekly reset, which
-  [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the machine's own limits and
-  dream run history.
+  archives the session. [`poweroff-when-idle.sh`](../skills/cachyos/poweroff-when-idle.sh), started
+  outside the session before anything can stop for an approval, turns the light strip off at once,
+  waits until every session on the machine has ended its turn and its background work, and then runs
+  [`poweroff-after.sh`](../skills/cachyos/poweroff-after.sh), which closes Steam and powers off. A
+  greeting there also says when to type dream for the week to end at about 99% used at the weekly
+  reset, which [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the machine's own
+  limits and dream run history.
 - [`skills/pages`](../skills/pages/SKILL.md): where a page Claude makes for you goes, and the check
   that a page meant for a glance fits one laptop screen.
 - [`skills/emoji-and-stickers`](../skills/emoji-and-stickers/SKILL.md): when you add stickers or
