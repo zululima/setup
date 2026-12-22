@@ -21,7 +21,7 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   try at the box, as any new prompt does, "no cmd enter" included: that is what the user can say
   after such a failure, and whether a second try succeeds after a failed one is not tested.
 
-- The M5 Air's app, claude-desktop 19.39161.4 as read from its `app.asar`, builds the box the same
+- The M5 Air's app, claude-desktop 19.39161.7 as read from its `app.asar`, builds the box the same
   way. After each turn that ends normally it runs the side question, only when a feature flag, a CLI
   of 2.1.325 or later and some session-state checks that were not traced let it, and a new message
   of the turn, such as a `Stop` hook's send-back, cancels the run. The model answers with one JSON
@@ -29,9 +29,18 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   characters; a last message that puts no decision gets no `ask`, and the box then shows only the
   recap. The app drops the run after 10 seconds. It logs only a request that throws, as
   `[AnswerBox] side question failed`; a timeout, a missing `ask` or a closed gate leave no line, and
-  the outcome goes to the app's telemetry alone. A box missing under a correct last line, with no
-  such log line, is therefore named as one of those and as not told apart, never as a cause: the
-  effort setting making the answer slower than 10 seconds is a guess no test has shown.
+  the outcome goes to the app's telemetry alone.
+
+- One cause of a box missing under a correct last line, with no such log line, is known. In a chat
+  just under the auto-compact limit, about 217,000 tokens with the window of 250,000 that
+  `settings.json` sets, the side question itself passes the limit, and Claude Code compacts before
+  it answers, which takes longer than the app waits. The `PreCompact` hook
+  `~/.claude/hooks/side-question-no-compact.sh` holds that compaction for the side question alone,
+  so the chat compacts at the next prompt instead. For a missing box the session adds up the last
+  message's `usage` in the transcript, its input, cache reads, cache writes and output: from about
+  214,000 up, it checks that hook first, with a chat of its own at the limit. Under that, the miss
+  is named as one no test has explained, never with a guessed cause. Some of those are in chats
+  driven from another device over Remote Control.
 
 - The box is drawn from the last line of the turn's last message alone, so a reply whose last line
   is no question gets none, and that is no app fault. Every reply of every session ends on its

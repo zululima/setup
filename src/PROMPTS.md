@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## hooks: answer the next-step box question before compacting
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.**
+> archive. also fix cmd enter not exitsitng
+
 ## Give a test app its settings folder by its own option
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-22, commit [db5d3c5](https://github.com/zululima/setup/commit/db5d3c5fccd04f3461874ab1ba85f99717dd845f), model claude-fable-5-2, effort xhigh.
 
 **1.**
 > [an ask for research on a hobby project left out] you can tell me if

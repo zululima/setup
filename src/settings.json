@@ -980,6 +980,18 @@
           }
         ]
       }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/side-question-no-compact.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "claudeMdExcludes": [

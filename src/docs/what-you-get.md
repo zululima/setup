@@ -283,6 +283,10 @@
   with a reply to give about something it does next, after steps you carry out by hand, makes the
   next-step box's first button say Done together with its recommended reply, such as "Done, request
   the review", so one Cmd+Enter ends your steps and gives the go.
+- [`side-question-no-compact.sh`](../hooks/side-question-no-compact.sh): keeps the question and its
+  Cmd+Enter button from going missing under a reply in a long chat. The desktop app waits 10 seconds
+  for them, and a chat about to be compacted took longer, so the hook has the question answered
+  first and the chat compacted at your next prompt.
 - [`detach-started-session.sh`](../hooks/detach-started-session.sh): when Claude starts another
   session, reminds it to move that session to the top of the sidebar instead of under its own, and
   to archive itself right after when handing the task on was all it had left.

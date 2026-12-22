@@ -2101,6 +2101,17 @@ esac
     ]
   }],
 
+  ['side-question-no-compact.sh', run => {
+    const compact = (extra = {}) => run({ session_id: 's1', hook_event_name: 'PreCompact', trigger: 'auto', custom_instructions: null, ...extra })
+    return [
+      ['holds the compaction a side question sets off', () => refused(compact({ agent_id: 'a1' }))],
+      ["lets the chat's own compaction run", () => quiet(compact())],
+      ['lets a subagent and a forked agent compact', () => quiet(compact({ agent_id: 'a1', agent_type: 'reader' })) && quiet(compact({ agent_id: 'a1', agent_type: 'fork' }))],
+      ['lets a compaction the user asks for run', () => quiet(compact({ trigger: 'manual' })) && quiet(compact({ trigger: 'manual', agent_id: 'a1' }))],
+      ['lets a compaction run on input it cannot read', () => quiet(run('not json'))],
+    ]
+  }],
+
   ['stop-links-whole.sh', run => {
     const stop = (last, active = false) => ({ session_id: 's1', stop_hook_active: active, last_assistant_message: last })
     const pr = 'https://github.com/o/r/pull/343'
