@@ -1,5 +1,8 @@
 ---
-trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-[a-zA-Z0-9]*i :: block
+trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-[a-zA-Z0-9]*i.*[^[:alpha:]]s\|[^'|]*\|[^'|]*\|[^'|]*\| :: block
+trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-[a-zA-Z0-9]*i.*[^[:alpha:]/]s[#/|@,!{][^']*\\\\n :: block
+trigger: tool :: ^Bash$ :: perl[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-([a-zA-Z0-9]*i[a-zA-Z0-9[:space:].-]*0|[a-zA-Z]*0[a-zA-Z0-9[:space:]-]*i) :: block
+trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-[a-zA-Z0-9]*i :: context
 ---
 
 # In-place edits with perl and sed
