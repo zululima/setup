@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Read a background run's result from its own log
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**5.** (answer to: shall I build a test program for a hobby project?)
+> yes. also fix missing cmd enter prompt
+
 ## next-step-box: keep Cmd+Enter on a merge question
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-22, commit [2e90bd7](https://github.com/zululima/setup/commit/2e90bd7ca7c418836b9cde7f507a42fd6b7e90bc), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > [a yes to a merge in another project left out] also fix no cmd enter

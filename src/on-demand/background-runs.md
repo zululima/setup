@@ -32,3 +32,10 @@ trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
   message that starts it, and in each later message calling a tool and before each reply while it
   goes on, which says the run is in the tasks pane. The turn that learns its last run ended, a task
   notification's too, calls `close_pane` with `tasks` once before the reply.
+- A status line or a reply gives a background run's result, or how far it has got, only from what
+  the run's own output shows at that moment: the exit code the job wrote into its log, or a count
+  of the jobs its batch log lists as finished. The exit status a task reports belongs to the last
+  part of its command line, such as a `tail`, so a job whose result matters writes its own exit
+  code into its log. Nothing a run reads while it goes on, such as the binary it started from, is
+  rebuilt or changed before it ends. A reply that calls the machine idle for a timed run gives the
+  load `uptime` printed at its start and end.
