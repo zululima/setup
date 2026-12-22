@@ -234,8 +234,9 @@
   build for it, [`machine-settings.md`](../on-demand/machine-settings.md) for settings and the
   Claude app's own state on the Mac and the Linux desktop,
   [`microphone.md`](../on-demand/microphone.md) for my microphones, which come on only once I say
-  yes, [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux desktop that
-  share `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working hours.
+  yes, [`one-liners.md`](../on-demand/one-liners.md) for what I mean by a one-liner,
+  [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux desktop that share
+  `~/.claude`, and [`schedule.md`](../on-demand/schedule.md) for my working hours.
 - [`project-memory.sh`](../hooks/project-memory.sh): a session loads the memory of the folder it
   started in alone, so when one started elsewhere first reads, runs a command in or edits a project
   under `~/Projects`, this hook gives it that project's memory index, once per session and again

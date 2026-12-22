@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(archive-banners): close the top level banners too
+## feat: read a word that means something as typed
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> onko [an association's] ry julkisesti saatavilla
+
+Reply: [an answer about a program's code, left out]
+
+**2.**
+> tarkoitin ry. [an ask about an association's minutes and rules left
+> out]
+
+## feat(archive-banners): close the top level banners too
+
+2026-12-22, commit [f388430](https://github.com/zululima/setup/commit/f38843032fb19e0da9855c30d92df509de26b039), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > i dont need notifications about moving sessions to top level either
@@ -15291,6 +15304,7 @@ Stop, add it to dotclaude?)
 - repo: repository
 - rest: REST, an HTTP API style
 - rn: right now
+- ry: rekisteröity yhdistys, a registered association
 - sat: Saturday
 - sh: shell script
 - sod: start of day

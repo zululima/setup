@@ -30,11 +30,6 @@
   checked yet. Say plainly when something was not found.
 - For a simple need give a practical tool, not an architecture overview. Fix code minimally and
   keep its structure ("without nuking").
-- A one-liner is one short command the user can type: "nope the script has to be oneliner readable so
-  that i can type it" [2026-11-29], said after a reply answered "a shell script that easily
-  readable onelienr" with a 40-line script file. Claude's reading: when one line cannot do the
-  whole job readably, the reply gives as few short lines as it takes, each tested in the shell it
-  runs in, such as bash on the CachyOS desktop, and says in a sentence why it is more than one.
 - Verify before claiming: challenges numbers they cannot trace and catches stale facts such as old
   model names. Use the context they give and carry earlier findings forward: "[name] hr was also
   there" [2026-10-31], said about a meeting of 29 Oct, then "[name] oli siis paikanpäälla"
@@ -110,6 +105,11 @@
   by the term the authority's own texts use, such as perustamiskirja or toiminnantarkastaja, never
   by an English stand-in. A term that `~/.claude/on-demand/finnish-terms.md` keeps in English stays
   English.
+- A word that means something as typed is read as typed: "tarkoitin ry" [2026-12-22], said after a
+  session took ry, a registered association, for a typo of a program's name from another session.
+  Claude's reading: a word is called a typo only when no meaning of it fits the prompt, never
+  because other work holds one spelled nearly the same, and a session still in doubt asks with
+  both readings, lettered, before it answers.
 - Writes a brand name as it sounds in Finnish: "what. vepasto is a car heater" [2026-11-23], said
   after a session read vepasto, the user's spelling of Webasto, the parking heater, as a vape shop and
   searched for that. Claude's reading: a word in a prompt that no dictionary or search defines is

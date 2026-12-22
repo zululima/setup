@@ -339,6 +339,7 @@ mirrored=(
   on-demand/next-step-box.md
   on-demand/no-folder.md
   on-demand/notifications.md
+  on-demand/one-liners.md
   on-demand/other-machine.md
   on-demand/program-options.md
   on-demand/programs.md
