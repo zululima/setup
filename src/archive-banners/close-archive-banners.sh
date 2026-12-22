@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
-# Closes the Claude desktop app's "Claude archived" banners the moment KDE
-# Plasma gets them. The app posts one through org.freedesktop.Notifications
-# when a session archives without an approval card while no window shows it,
-# and no setting of its own stops it. Plasma lets any client close a
-# notification by its id, so this watches Notify calls for that title, reads the
-# id from Plasma's reply and closes it. The systemd user unit that install.sh
-# writes runs it with the graphical session.
+# Closes the Claude desktop app's "Claude archived" and "Claude moved to top
+# level" banners the moment KDE Plasma gets them. The app posts them through
+# org.freedesktop.Notifications when Claude archives or detaches a session
+# without an approval card, and no setting of its own stops them. Plasma lets
+# any client close a notification by its id, so this watches Notify calls for
+# those titles, reads the id from Plasma's reply and closes it. The systemd user
+# unit that install.sh writes runs it with the graphical session.
 
 set -u
 
@@ -17,7 +17,8 @@ stdbuf -oL busctl --user monitor --json=short \
   --match="type='method_return',sender='org.freedesktop.Notifications'" |
   jq --unbuffered -r '
     if .type == "method_call" and .member == "Notify"
-       and ((.payload.data[3] // "") | tostring | test("^Claude archived(: | a session$)"))
+       and ((.payload.data[3] // "") | tostring
+         | test("^Claude (archived(: | a session$)|moved (to top level: |a session to top level$))"))
     then "call \(.sender) \(.cookie) \(.payload.data[3])"
     elif .type == "method_return" and .payload.type == "u"
     then "return \(.destination) \(.reply_cookie) \(.payload.data[0])"

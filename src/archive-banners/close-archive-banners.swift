@@ -1,4 +1,5 @@
-// Closes the Claude app's "Claude archived" banners on macOS and no other notification.
+// Closes the Claude app's banners for a session archived or moved to top level on macOS, and no
+// other notification.
 // Built and started at login by install.sh. Needs Accessibility, which it asks for at start.
 // Usage: close-archive-banners [app name shown on the banner, "Claude" when left out]
 import AppKit
@@ -6,6 +7,8 @@ import ApplicationServices
 
 let sender = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "Claude"
 let notificationCenter = "com.apple.notificationcenterui"
+let titlesWithSession = ["Claude archived: ", "Claude moved to top level: "]
+let titlesWithout = ["Claude archived a session", "Claude moved a session to top level"]
 
 func log(_ text: String) {
     print("\(Date().formatted(.iso8601)) \(text)")
@@ -22,29 +25,32 @@ func children(_ element: AXUIElement) -> [AXUIElement] {
     attribute(element, kAXChildrenAttribute) ?? []
 }
 
-func isArchiveBanner(_ element: AXUIElement) -> Bool {
+func unwantedTitle(_ element: AXUIElement) -> String? {
     guard let description: String = attribute(element, kAXDescriptionAttribute),
         description.hasPrefix("\(sender), ")
-    else { return false }
+    else { return nil }
     let title = children(element).first {
         (attribute($0, kAXIdentifierAttribute) as String?) == "title"
     }
-    guard let title, let text: String = attribute(title, kAXValueAttribute) else { return false }
-    return text.hasPrefix("Claude archived: ") || text == "Claude archived a session"
+    guard let title, let text: String = attribute(title, kAXValueAttribute) else { return nil }
+    return titlesWithSession.contains(where: text.hasPrefix) || titlesWithout.contains(text) ? text : nil
 }
 
 // A stack of banners has "Clear All" in place of "Close", so a stack is never closed.
-func close(_ element: AXUIElement) {
+func close(_ element: AXUIElement, _ title: String) {
     var names: CFArray?
     AXUIElementCopyActionNames(element, &names)
-    guard let action = (names as? [String])?.first(where: { $0.hasPrefix("Name:Close\n") || $0 == "Close" })
-    else { return log("an archive banner had no Close action") }
+    let actions = names as? [String] ?? []
+    guard let action = actions.first(where: { $0.hasPrefix("Name:Close\n") || $0 == "Close" }) else {
+        if !actions.contains(where: { $0.contains("Clear All") }) { log("no Close action on: \(title)") }
+        return
+    }
     let result = AXUIElementPerformAction(element, action as CFString)
-    log(result == .success ? "closed an archive banner" : "Close failed with \(result.rawValue)")
+    log(result == .success ? "closed: \(title)" : "Close failed with \(result.rawValue) on: \(title)")
 }
 
 func scan(_ element: AXUIElement) {
-    if isArchiveBanner(element) { return close(element) }
+    if let title = unwantedTitle(element) { return close(element, title) }
     children(element).forEach(scan)
 }
 
@@ -93,6 +99,6 @@ exitWatch.setEventHandler {
 }
 exitWatch.resume()
 
-log("watching for archive banners from \(sender)")
+log("watching for archive and top level banners from \(sender)")
 scanSoon()
 CFRunLoopRun()

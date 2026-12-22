@@ -393,8 +393,9 @@
   and may change in an update. If files stop moving, `~/Library/Logs/claude-archive-files.log` on a
   Mac, or `~/.local/state/claude-archive-files.log` on Linux, shows the last time it worked.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
-  archived" banner each time Claude archives a session that no window shows, and none of its
-  settings turns that off. On Linux with KDE Plasma,
+  archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
+  top level" banner each time it moves such a session out from under the one that started it. None
+  of its settings turns those off. On Linux with KDE Plasma,
   [`close-archive-banners.sh`](../archive-banners/close-archive-banners.sh) watches the session bus
   and closes each such banner about 10 ms after Plasma gets it. On a Mac,
   [`close-archive-banners.swift`](../archive-banners/close-archive-banners.swift) watches
@@ -405,9 +406,9 @@
   Activity switch there is off, macOS shows a blue pill in the menu bar each time it reads a banner.
   It takes an optional `signing-identity` file as `dock-gap` does, and logs each close to
   `~/Library/Logs/close-archive-banners.log`. Claude's other notifications stay. A closed banner
-  also leaves the notification history, and an app update that renames the title stops the closer
-  with no warning. This starts it at every login, as a systemd user service on Linux and a
-  LaunchAgent on a Mac:
+  also leaves the notification history, and an app update that renames a title stops the closer for
+  that banner with no warning. This starts it at every login, as a systemd user service on Linux and
+  a LaunchAgent on a Mac:
   ```bash
   ~/.claude/archive-banners/install.sh
   ```

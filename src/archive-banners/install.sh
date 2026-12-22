@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-# Closes the Claude desktop app's "Claude archived" banners from every login on.
+# Closes the Claude desktop app's "Claude archived" and "Claude moved to top level" banners from
+# every login on.
 # Run it again after moving this folder or changing a file in it.
 #
 # Linux with KDE Plasma: runs close-archive-banners.sh as the systemd user service
@@ -33,7 +34,7 @@ install_linux() {
   mkdir -p "$(dirname "$unit")"
   cat >"$unit" <<EOF
 [Unit]
-Description=Close the Claude desktop app's "Claude archived" banners as they arrive
+Description=Close the Claude desktop app's archive and top level banners as they arrive
 PartOf=graphical-session.target
 After=graphical-session.target
 
