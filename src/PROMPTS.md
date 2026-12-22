@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Rename sessions as their open work changes
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**17.**
+> [an ask about a car left out] also you should update the titles more
+> often i think sessions. [an item named in the title] is already
+> bought
+
 ## Leave a step another live session asks about to that session
 
-2026-12-21, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-21, commit [b9ac67f](https://github.com/zululima/setup/commit/b9ac67f2adfa02d22bda687f4da914c2b7da3ed5), model claude-opus-5-5, effort xhigh.
 
 **3.**
 > ok then what do i say to fix if the build failed. also why do you ask

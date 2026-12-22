@@ -529,17 +529,18 @@ apply to one repository belong in that repository's project memory.
   over, so its question also says that and for about how long. When such work, or a window asked
   about, is done, the session opens its own link from `get_session` with `self`, which brings the
   app back on its session.
-- In the desktop app, every turn that answers a prompt from the user renames its own session
-  with `set_session_title` and `self`, to a title for what the whole session has done so far, not
-  for the latest prompt alone. The call comes with the turn's first tool calls and again at its end,
-  skipped when the current title still fits. An issue or pull request in a title is IS or PR and its
-  number, as in IS 176 or PR 220, never a bare #176, which says neither, and a session with both
-  names both, issue first, as in IS 291 PR 294 kellot. A title stays within what the machine's
-  sidebar shows. The `usage` mod refuses a rename to a longer title, and to one that Cmd+K would
-  list another session for as well: every word of it part of another session's title or earlier
-  title, archived ones included, or every word of another session's title part of it. When the user
-  set the title by hand, the app asks before each rename, and a title the user declines to change
-  stays for the rest of the session.
+- In the desktop app, every turn that answers a prompt from the user renames its own session with
+  `set_session_title` and `self`, to a title for the session's work as it now stands: each part
+  still open, the latest prompt's among them, never the latest prompt alone. A done part, such as an
+  order placed or a PR merged, gives its place to an open one. The call comes with the turn's first
+  tool calls and again at its end, skipped only when the title names every open part and no done
+  one. An issue or pull request in a title is IS or PR and its number, as in IS 176 or PR 220, never
+  a bare #176, which says neither, and a session with both names both, issue first, as in IS 291 PR
+  294 kellot. A title stays within what the machine's sidebar shows. The `usage` mod refuses a
+  rename to a longer title, and to one that Cmd+K would list another session for as well: every word
+  of it part of another session's title or earlier title, archived ones included, or every word of
+  another session's title part of it. When the user set the title by hand, the app asks before each
+  rename, and a title the user declines to change stays for the rest of the session.
 - A step the session can take itself is never handed to the user, in a browser or anywhere else. A
   step on another of the user's computers is a prompt for Claude Code there, never a command, saved
   as `<word>.md` in the folder synced there that `~/.claude/on-demand/` names, if any, so the user

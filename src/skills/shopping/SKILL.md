@@ -62,6 +62,8 @@ description: Finding, comparing and buying products and parts in Finland: review
   whose cart the session did not read is called not checked for fees. A size given as one figure,
   such as 240 cm, is read as width or length from the product page or the maker's own range before
   a reply rests on it, and one no page settles is called not confirmed.
+- A price for something the user buys is what a consumer in Finland pays: a seller's price before
+  tax gets the VAT rate on Vero's current page, its fees in the base.
 - A variant offered in place of the product picked, such as a special edition, another colour, a
   bundle or a used item, is compared with the pick line by line on both product pages: the maker's
   part code, the box contents and each spec the pick rested on, such as the receiver, the polling
