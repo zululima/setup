@@ -717,16 +717,18 @@
   runs of its own computer, since their plans may differ.
   [`dream/projects.sh`](../dream/projects.sh) lists each computer's checkouts under `~/Projects` and
   `~/src` in `~/.claude/dream/projects/`, and a run audits a project that only the other computer
-  has checked out from a partial clone of its origin under `~/.cache/claude-builds/dream/`. On a
-  Mac, [`dream/mac-copies.sh`](../dream/mac-copies.sh) copies the PowerLog rows, `pmset` logs and
-  energy sampler files of the last days and the output of `claude doctor` into
-  `~/.claude/dream/mac/`, so a run on the other computer reads the Mac's battery use and install
-  from them and the Mac's next run starts where that reading ended. When one of them signs in to an
-  account that may not read work, list the others' host names in `~/.claude/dream/work-hosts.txt`:
-  there [`dream/work.sh`](../dream/work.sh) keeps out the repositories of the owners on the
-  `owners=` line of `~/.claude/shared-memories.conf`, their memory and the sessions run on another
-  computer or in their checkouts, and hands those sessions to the next run on a computer that may
-  read them. Once a week it also reads the feeds listed in
+  has checked out from a partial clone of its origin under `~/.cache/claude-builds/dream/`. Before
+  your sessions, each run reads the two pieces of project work, such as an audit or a comparison
+  with a template, that have waited longest, once that is about a week, so a run short of usage
+  still gets to them. On a Mac, [`dream/mac-copies.sh`](../dream/mac-copies.sh) copies the PowerLog
+  rows, `pmset` logs and energy sampler files of the last days and the output of `claude doctor`
+  into `~/.claude/dream/mac/`, so a run on the other computer reads the Mac's battery use and
+  install from them and the Mac's next run starts where that reading ended. When one of them signs
+  in to an account that may not read work, list the others' host names in
+  `~/.claude/dream/work-hosts.txt`: there [`dream/work.sh`](../dream/work.sh) keeps out the
+  repositories of the owners on the `owners=` line of `~/.claude/shared-memories.conf`, their memory
+  and the sessions run on another computer or in their checkouts, and hands those sessions to the
+  next run on a computer that may read them. Once a week it also reads the feeds listed in
   [`dream/idea-feeds.txt`](../dream/idea-feeds.txt) for practical ideas from people who build with
   AI, and the repositories in [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth
   borrowing from.

@@ -90,13 +90,16 @@ const readings = st => Object.entries(st.prompts).filter(([k]) => /^usage \d/.te
 const weekRead = (weekEnds, readAt, used, dreamSpent = 0) => JSON.stringify({ weekEnds, readAt, runId: readAt.slice(0, 10), machine: 'mac', mode: 'day', windows: [{ label: 'Weekly · all models', percentUsed: used }], dreamSpent })
 const marker = JSON.stringify({ machine: 'desk', runId: '2026-10-14', started: '2026-10-14T13:30:00Z', alive: '2026-10-14T17:48:00Z', aliveEpoch: 1 })
 // Work the pool starts, as against readings, listings and the scout.
-const work = s => /^(transcripts|prompt feedback|config|github|battery)( |$)/.test(s.label)
+const work = s => /^(transcripts|prompt feedback|config|github|battery|project|shared library|upstream)( |$)/.test(s.label)
 // The weekly sources as a run that read them days before a scenario's time records them. Read 8 days before, they are due again but not a week past their cadence, so they keep their place behind tier 1.
 const WEEKLY = ['rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'feeds', 'finnish', 'skills']
 const ranWeekly = (time, more = {}) => JSON.stringify({ date: time.slice(0, 10), time, model: 'claude-opus-5-5', effort: 'xhigh', ledger: {}, sources: WEEKLY, ...more })
 const daysBefore = (sc, days) => new Date(Date.parse(sc.now) - days * 24 * 3600000).toISOString()
 const notOverdue = (sc, machine) => ({ ...sc, earlierHistory: [machine ? on(machine, ranWeekly(daysBefore(sc, 8))) : ranWeekly(daysBefore(sc, 8))] })
 const firstRead = st => (st.started.find(s => /^(transcripts \d|token waste$|harness overlap$)/.test(s.label)) || {}).label
+// A run that read all project work, or only the given pieces of it, 2 days before a scenario's time, within that work's cadence.
+const readProjects = (sc, pieces) => ranWeekly(daysBefore(sc, 2), pieces ? { sources: [], pieces } : { sources: ['projects', 'library', 'upstreams'] })
+const projectWork = st => st.started.filter(s => /^(project|shared library|upstream)( |$)/.test(s.label)).map(s => s.label)
 
 // The eve run of 19 Nov on the desktop's Pro plan: 15:56 local, the 5-hour limit at 5% until 20:50, the week at 35% until 07:00, no earlier run measured, and work that costs about nine times what it does on the Mac, where a full 5-hour window moves the week about 12.5 points.
 const nov19pro = { five: 5, fiveReset: '2026-11-19T18:50:00Z', week: 35, weekReset: '2026-11-20T05:00:00Z', now: '2026-11-19T13:56:00Z', since: '2026-11-14T10:24:00Z', utcOffset: '+0200', sessions: 125, history: [], costScale: 9, ratio: 8 }
@@ -601,16 +604,36 @@ const scenarios = [
     ['reads the record before the scout', st => (st.prompts['usage before the scout'] || '').includes('cat ~/.claude/dream/claude-resets.json 2>/dev/null')],
     ['has the session check the limit resets first, on the local day', (st, r) => r.forTheSession.startsWith('Before anything else, check the limit resets the user can use') && r.forTheSession.includes('set checked to 2026-10-14')],
   ]],
-  ['a final run with room for two pieces, no weekly source read yet', { ...sat, week: 94, sessions: 200 }, [
+  ['a final run with room for two pieces, nothing read yet', { ...sat, week: 94, sessions: 200 }, [
+    ['reads two pieces of project work, the source of one piece first', st => JSON.stringify(projectWork(st)) === '["shared library","project ~/Projects/r1"]'],
+    ['and neither weekly pieces nor transcripts', st => !firstRead(st)],
+    ['records the pieces it read', st => JSON.stringify(recorded(st).pieces) === '["shared library","project ~/Projects/r1"]'],
+    noHits,
+  ]],
+  ['the same run with three pieces of project work read 2 days ago', { ...sat, week: 94, sessions: 200, earlierHistory: [readProjects(sat, ['shared library', 'project ~/Projects/r1', 'project ~/Projects/r2'])] }, [
+    ['reads the next two', st => JSON.stringify(projectWork(st)) === '["project ~/Projects/r3","project ~/Projects/r4"]'],
+  ]],
+  ['the same run on a machine that reads copies of two checkouts the other one holds', { ...sat, week: 94, sessions: 200, repos: [1, 2, 3].map(i => ({ path: i < 3 ? `~/.cache/copies/r${i}` : '~/Projects/r3', checkout: `~/Projects/r${i}`, host: 'mac', projectDirs: [`-r${i}`], owner: 'o' })), earlierHistory: [readProjects(sat, ['shared library', 'project ~/Projects/r1'])] }, [
+    ['counts a checkout the other machine read as read', st => JSON.stringify(projectWork(st)) === '["project ~/.cache/copies/r2","project ~/Projects/r3"]'],
+    ['records a copy under its checkout', st => JSON.stringify(recorded(st).pieces) === '["project ~/Projects/r2","project ~/Projects/r3"]'],
+  ]],
+  ['a night run with room for more, the weekly sources but token waste read 8 days ago', { ...wed, week: 30, sessions: 4, earlierHistory: [ranWeekly(daysBefore(wed, 8), { sources: WEEKLY.filter(s => s !== 'waste') })] }, [
+    ['starts two pieces of project work, then the overdue weekly one, then the transcripts', st => {
+      const [library, project, waste, transcripts] = ['shared library', 'project ~/Projects/r1', 'token waste', 'transcripts 1/1'].map(label => st.started.findIndex(s => s.label === label))
+      return library >= 0 && library < project && project < waste && waste < transcripts
+    }],
+    ['names both in its log', st => st.logs.includes('Project work read first: shared library, project ~/Projects/r1') && st.logs.includes('Overdue, so read before the transcripts: token waste')],
+  ]],
+  ['a final run with room for two pieces, no weekly source read yet', { ...sat, week: 94, sessions: 200, earlierHistory: [readProjects(sat)] }, [
     ['reads weekly pieces and no transcripts', st => firstRead(st) === 'token waste' && !st.started.some(s => s.label.startsWith('transcripts '))],
     ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, harness overlap, doctor, anthropic changes, hacker news, idea feeds, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
     ['records the pieces it read', st => JSON.stringify(recorded(st).pieces) === '["token waste","harness overlap"]'],
     noHits,
   ]],
-  ['the same run with the weekly sources read 8 days ago', notOverdue({ ...sat, week: 94, sessions: 200 }), [
+  ['the same run with the weekly sources read 8 days ago', { ...sat, week: 94, sessions: 200, earlierHistory: [ranWeekly(daysBefore(sat, 8)), readProjects(sat)] }, [
     ['keeps them behind the transcripts', st => !st.logs.some(l => l.startsWith('Overdue')) && firstRead(st) === 'transcripts 1/50'],
   ]],
-  ['the same run with the rules read 20 days ago and three of their sections 2 days ago', { ...sat, week: 94, sessions: 200, earlierHistory: [ranWeekly(daysBefore(sat, 20)), ranWeekly(daysBefore(sat, 2), { sources: WEEKLY.filter(s => s !== 'rules'), pieces: ['rules: Git', 'rules: Remote', 'rules: Commands'] })] }, [
+  ['the same run with the rules read 20 days ago and three of their sections 2 days ago', { ...sat, week: 94, sessions: 200, earlierHistory: [readProjects(sat), ranWeekly(daysBefore(sat, 20)), ranWeekly(daysBefore(sat, 2), { sources: WEEKLY.filter(s => s !== 'rules'), pieces: ['rules: Git', 'rules: Remote', 'rules: Commands'] })] }, [
     ['reads the sections no run read since', st => st.started.some(s => s.label === 'rules: Commits') && !st.started.some(s => /^rules: (Git|Remote|Commands)$/.test(s.label))],
   ]],
 ]

@@ -6,9 +6,25 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## dream: read the two longest-unread project pieces first
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> lets recap again what dream does. like what sources do it read and in
+> what priority order
+
+Reply: Dream reads what you and Claude did since its last run, turns problems it finds into proposed setup changes, and checks each one before writing a report. The run itself changes none of your setup. The review afterwards applies the proposals and asks you only about some, such as security or...
+
+**2.** (answer to: shall I change dream so the two longest-unread project pieces go first in each run?)
+> Yes, change it
+
+**3.**
+> 14 idea feeds?
+
 ## cachyos: turn off every Hue light at poweroff, not only the strip
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+2026-12-22, commit [a031a6f](https://github.com/zululima/setup/commit/a031a6f5be4caabd190bcae0ccf85db57be2ffb7), model claude-opus-5-5, effort xhigh.
 
 **2.** (answer to: strip only, or the bedroom light too?)
 > both if either is on

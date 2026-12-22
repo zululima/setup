@@ -6,7 +6,7 @@ export const meta = {
     { title: 'Scout', detail: 'time window, mode, due sources, transcripts, pull requests, backlog, usage and its history' },
     { title: 'Recent', detail: 'tier 1: the window\'s transcripts newest first, config, GitHub reviews, battery use and up to 12 findings of the local model, merged and checked first' },
     { title: 'Weekly', detail: 'tier 2: rule effectiveness, how hooks and skills help, token waste, harness, doctor, Anthropic, Hacker News, Finnish terms and skill repositories; a piece a week past its cadence goes ahead of tier 1' },
-    { title: 'Work', detail: 'tier 3: project audits, what derived projects should take over from their upstreams, reviews of open pull requests and, in a final run, a Monday brief' },
+    { title: 'Work', detail: 'tier 3: project audits, what derived projects should take over from their upstreams, reviews of open pull requests and, in a final run, a Monday brief; the two project audits, upstreams or shared library longest unread go first in each run' },
     { title: 'Older', detail: 'tier 4, eve and final runs: the findings of the local model left after tier 1, 12 at a time, then subagent transcripts, then older transcripts a week at a time, newest first' },
     { title: 'Usage', detail: 'readings of the plan usage card as work finishes and as one agent is left working alone, and timers for checks that run long' },
     { title: 'Report', detail: 'order and test the scripts, write the report and the backlog, record what the run cost' },
@@ -78,6 +78,7 @@ const CADENCE_HOURS = { transcripts: 0, config: 0, github: 20, battery: 20, loca
 // In eve and final runs a weekly source is due once per weekend, so a final run picks up what the eve run had no usage for.
 const WEEKEND_CADENCE_HOURS = 36
 const OVERDUE_HOURS = 7 * 24
+const PROJECTS_FIRST = 2
 const LOOKBACK_DAYS = 7
 const HN_FIRST_DAYS = 30
 const HN_MIN_POINTS = 150
@@ -1888,6 +1889,8 @@ for (const r of only.includes('projects') ? scout.repos.filter(r => !isWork(r.ow
     source: 'projects',
     tier: 3,
     label: `project ${r.path}`,
+    // The path can be a copy that only this machine reads, so the time goes under the user's checkout.
+    piece: `project ${r.checkout || r.path}`,
     prompt: `Audit how Claude Code is set up for the repository ${r.path} against the code as it stands, read only.${r.checkout && r.checkout !== r.path ? ` ${r.path} is a copy of the default branch of its origin, which ${PROJECTS_SH} keeps for the user's checkout ${r.checkout} on ${r.host || 'another machine'}: it holds none of their uncommitted work or other branches, and a finding for a repository file targets that file in ${r.checkout}.` : ''}
 - Read its CLAUDE.md, AGENTS.md and .claude/ folder, and the project memory in ${r.projectDirs.map(d => `~/.claude/projects/${d}/memory/`).join(', ') || 'its ~/.claude/projects folder'} (the directory names start with a dash, so use ./name or absolute paths).
 - Check that every command they name exists: package.json scripts, Makefile targets, compose services, script files and CLI flags, with --help where needed. Never run a build, a test, an install or anything that starts a service.
@@ -2078,7 +2081,7 @@ function gatherTier(n, list) {
     reserve: { merge: 1, report: 1 },
     run: () => dreamAgent(t.prompt, { label: t.label, phase: t.phase || TIER_PHASE[n], schema: FINDINGS }),
   }).then(result => {
-    if (t.weekly && result && !result.skipped) piecesRead.push(t.label)
+    if (t.keepsTime && result && !result.skipped) piecesRead.push(t.piece || t.label)
     return { task: t, result }
   })))
 }
@@ -2220,16 +2223,21 @@ tierRuns.push(...carriedUnchecked.map(p => submit({
   if (r && r.skipped) unchecked.push({ ...p, why: r.reason })
   else if (r) verified.push(r)
 })))
-// A weekly piece of work a week past its source's cadence, or never read, goes ahead of the transcripts, the longest unread first and a source of one piece before a larger one, so a run with room for little else still reaches it. Each piece keeps its own time, since a source of many pieces seldom finishes in such a run.
-const readAt = t => Math.max(lastRan[t.source] || 0, lastRead[t.label] || 0)
+// Two pieces of project work past their source's cadence, or never read, go ahead of the rest of the tasks, and after them each weekly piece a week past its cadence, or never read, so a run with room for little else still reaches them. Both go the longest unread first and a source of one piece before a larger one. Each piece keeps its own time, since a source of many pieces seldom finishes in such a run.
+const readAt = t => Math.max(lastRan[t.source] || 0, lastRead[t.piece || t.label] || 0)
 const piecesOf = s => tasks.filter(t => t.source === s).length
-for (const t of tasks) if (t.tier === 2) t.weekly = true
-const overdue = tasks
-  .filter(t => t.weekly && nowMs - readAt(t) > (CADENCE_HOURS[t.source] + OVERDUE_HOURS) * 3600 * 1000)
+const longestUnread = (tier, extraHours) => tasks
+  .filter(t => t.tier === tier && nowMs - readAt(t) > (CADENCE_HOURS[t.source] + extraHours) * 3600 * 1000)
   .sort((a, b) => readAt(a) - readAt(b) || piecesOf(a.source) - piecesOf(b.source))
+for (const t of tasks) if (t.tier === 2 || t.tier === 3) t.keepsTime = true
+const projectsFirst = longestUnread(3, 0).slice(0, PROJECTS_FIRST)
+const overdue = longestUnread(2, OVERDUE_HOURS)
+for (const t of projectsFirst) Object.assign(t, { tier: 1, phase: TIER_PHASE[3] })
 for (const t of overdue) Object.assign(t, { tier: 1, phase: TIER_PHASE[2] })
+if (projectsFirst.length) log(`Project work read first: ${projectsFirst.map(t => t.label).join(', ')}`)
 if (overdue.length) log(`Overdue, so read before the transcripts: ${overdue.map(t => t.label).join(', ')}`)
-addTier(1, overdue.concat(tasks.filter(t => t.tier === 1 && !overdue.includes(t))))
+const ahead = projectsFirst.concat(overdue)
+addTier(1, ahead.concat(tasks.filter(t => t.tier === 1 && !ahead.includes(t))))
 addTier(2, tasks.filter(t => t.tier === 2))
 
 if (only.includes('brief')) {
