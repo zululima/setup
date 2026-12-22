@@ -1458,14 +1458,15 @@ elif [ -n "$message_file" ]; then
       url="$(https_url "$dir")" || continue
       repo_urls+=("$url")
       repo_dirs+=("$dir")
-      repo_tops+=("")
+      repo_tops+=("$(git -C "$dir" rev-parse --show-prefix)")
       pins+=("$url/tree/$(git -C "$dir" rev-parse HEAD)")
     done
     # Succeeds when body $1 links repo_urls[$2] at a commit whose CLAUDE.md and
     # pull-requests and commit-messages skills are the same as at HEAD in
     # repo_dirs[$2], so the rules the body was checked against still stand and
-    # its link stays as it is. A commit from before the move into src/ holds
-    # them at the top.
+    # its link stays as it is. repo_tops[$2] is the folder that holds them in
+    # that repository: src/, or the one a mirror lies in. A commit from before
+    # the move into src/ holds them at the top.
     rules_stand() {
       local pinned top part
       [[ "$1" =~ "${repo_urls[$2]}/tree/"([0-9a-f]{40}) ]] || return 1

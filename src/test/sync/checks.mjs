@@ -474,6 +474,22 @@ for (const [name, make] of suites) {
   console.log(`== ${name}`)
   let checks = []
   try { checks = make() } catch (e) { checks = [['sets up', () => { throw e }]] }
+      }],
+      ['leaves a link of an open PR to the mirror while the rules there stand, and pins it once they change', () => {
+        const s = mirrored(), stub = path.join(home, `gh-${scenes}`), url = s.mirrorRemote.replace(/\.git$/, '')
+        sync(s)
+        git(s, `add -A && git -C ${q(s.mirror)} commit -q -m ${q('the first copy')} && git -C ${q(s.mirror)} push -q`, s.mirror)
+        const old = git(s, 'rev-parse HEAD', s.mirrorRemote), body = `A change.\n\n${url}/tree/${old}/me\n`
+        write(path.join(stub, 'body'), body)
+        write(path.join(stub, 'gh'), '#!/bin/sh\nd="$(dirname "$0")"\ncase "$1 $2" in\n  "search prs") echo https://github.invalid/o/r/pull/1 ;;\n  "pr view") cat "$d/body" ;;\n  "pr edit") cat > "$d/edited" ;;\nesac\n')
+        fs.chmodSync(path.join(stub, 'gh'), 0o755)
+        const commit = file => sync(s, ['--commit', message(), file], { PATH: `${stub}:${ENV.PATH}` })
+        fs.appendFileSync(path.join(s.checkout, 'README.md'), '\nA line a session added.\n')
+        const other = commit('README.md'), left = !fs.existsSync(path.join(stub, 'edited')), moved = git(s, 'rev-parse HEAD', s.mirrorRemote) !== old
+        arrives(s, own)
+        const rules = commit(FILE)
+        return other.code === 0 && moved && left && !/pinned before a change/.test(other.out) && rules.code === 0 &&
+          read(path.join(stub, 'edited')) === body.replace(old, git(s, 'rev-parse HEAD', s.mirrorRemote)).trimEnd()
   for (const [desc, check] of checks) {
     let pass = false, note = ''
     try { pass = Boolean(check()) } catch (e) { note = `\n    ${String(e.message).split('\n').join('\n    ')}` }

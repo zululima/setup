@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add gn, good night on the Linux desktop
+## Leave a PR's link to a mirror while the rules there stand
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
+
+## Add gn, good night on the Linux desktop
+
+2026-12-23, commit [319e02a](https://github.com/zululima/setup/commit/319e02a034e401be850cf1b9e4b2a1065daf2872), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > okay another command for you gn which means turn off lights, screens
