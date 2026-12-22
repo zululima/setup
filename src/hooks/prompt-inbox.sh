@@ -281,7 +281,7 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   [ -n "$leave" ] || { waiting="$waiting${waiting:+, }$stage/$name.md"; files+=("$f"); }
 done
 
-start="call start_session with initiation \"user_asked\", context \"fresh\", title \"hi inbox\", prompt \"hi\", model claude-opus-5-5 and effort xhigh, as far as this session's own model and effort allow, and detach_session on it in the next message. Its hi runs the files as the Greeting section of the cachyos skill says."
+start="call start_session with initiation \"user_asked\", context \"fresh\", title \"hi inbox\", prompt \"hi\", model claude-opus-5-6 and effort xhigh, as far as this session's own model and effort allow, and detach_session on it in the next message. Its hi runs the files as the Greeting section of the cachyos skill says."
 
 if [ -z "$greeting" ]; then
   [ -n "$waiting" ] || exit 0

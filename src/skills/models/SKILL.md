@@ -163,11 +163,12 @@ the 20,000 a compaction gives back whole.
 | Research across many web sources and collecting data from them | Fable 5.2 (`fable`) | medium | WANDR: medium matches Opus 5.5's top score for about 40% of its cost per task |
 | Reading charts, figures and screenshots | Fable 5.2 (`fable`) | medium | Chartography: 66.4 at medium, Opus 5.5 64.4 at max, for under a tenth of the cost |
 | Everything else: writing, drafts, documents, planning and questions | Opus 5.6 (`opus`) | xhigh | AA Intelligence Index v5.1: 62 at xhigh, Fable 5.2 59 and Opus 5.5 54 at xhigh, for 22% and 53% of their cost per task, and 65 at max for three times the cost |
-| A bounded step that needs judgement, such as summarising one file | Sonnet 5.5 (`sonnet`) | medium | Anthropic: move down to Sonnet or Haiku when a task is simpler |
+| A bounded step that needs judgement, such as summarising one file | Sonnet 5.6 (`sonnet`) | medium | FrontierCode 2.0: 47 at medium for $0.59 a task, Sonnet 5.5 15 for $0.37. Anthropic: move down to Sonnet or Haiku when a task is simpler |
 | A mechanical step: a lookup, a listing, reading one value, a format check | Haiku 5.5 (`haiku`) | low | The same guidance |
 
 - The table changes only when newer benchmarks back another pick, or when two or more independent
   trackers that rerun a fixed test on live models show a row's model has dropped. The dream
   workflow's `anthropic` source reads each model launch page and those trackers, and proposes the
   row as it would read, with the scores behind it. The research and chart rows still compare Fable
-  5.2 with Opus 5.5: the Opus 5.6 launch page gives no score on their benchmarks.
+  5.2 with Opus 5.5: the Opus 5.6 launch page gives no score on their benchmarks. A change of the
+  software row also goes into the `hi inbox` line of `~/.claude/hooks/prompt-inbox.sh`.
