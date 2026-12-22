@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(rules): say how LibreOffice converts outside the sandbox
+## docs(rules): name open parts in the rule on asking to archive
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.** Quoted under [f18b69d](https://github.com/zululima/setup/commit/f18b69dd7b83c7d3dd41e543d84509b5c3b6b666).
+
+Reply: All 5 remaining holes are closed in a draft pull request, and npm finds none in the site's packages.
+
+## feat(rules): say how LibreOffice converts outside the sandbox
+
+2026-12-22, commit [b3f4318](https://github.com/zululima/setup/commit/b3f4318c5f560223c841db663eb4b836eb6ef12b), model claude-opus-5-6, effort xhigh.
 
 **10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
 
