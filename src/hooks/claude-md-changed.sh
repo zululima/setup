@@ -3,7 +3,7 @@
 # Claude Code hook for SessionStart, UserPromptSubmit, and PreToolUse and
 # PostToolUse on Bash, Edit, Write and MultiEdit.
 # A session reads CLAUDE.md and the pull-requests, commit-messages and models
-# skills once, the pull-requests skill's SKILL.md and the five files beside it
+# skills once, each skill's SKILL.md and the rule files that stand beside it
 # alike, so an edit made from another session while it runs stays
 # invisible to it. This keeps a copy of each file per session and, once one
 # differs from its copy, adds the diff to the next prompt or to the next
@@ -61,8 +61,11 @@ mkdir -p "$dir" 2>/dev/null || exit 0
 files=("$config/CLAUDE.md" "$config/skills/pull-requests/SKILL.md" "$config/skills/commit-messages/SKILL.md" "$config/skills/models/SKILL.md")
 pr_parts=(issues steps review pictures repository)
 for part in "${pr_parts[@]}"; do files+=("$config/skills/pull-requests/$part.md"); done
+model_parts=(limits flags)
+for part in "${model_parts[@]}"; do files+=("$config/skills/models/$part.md"); done
 suffixes=("" ".pull-requests" ".commit-messages" ".models")
 for part in "${pr_parts[@]}"; do suffixes+=(".pull-requests-$part"); done
+for part in "${model_parts[@]}"; do suffixes+=(".models-$part"); done
 installs="$HOME/Projects/setup/.git/sync-installed.log"
 
 # Succeeds when an earlier prompt or call showed only part of a diff.
@@ -212,6 +215,10 @@ check "~/.claude/CLAUDE.md" "${files[0]}" "${suffixes[0]}" "$guarded"
 check "~/.claude/skills/pull-requests/SKILL.md" "${files[1]}" "${suffixes[1]}" "$pr"
 check "~/.claude/skills/commit-messages/SKILL.md" "${files[2]}" "${suffixes[2]}" "$guarded"
 check "~/.claude/skills/models/SKILL.md" "${files[3]}" "${suffixes[3]}" false
+for i in "${!model_parts[@]}"; do
+  n=$((4 + ${#pr_parts[@]} + i))
+  check "~/.claude/skills/models/${model_parts[$i]}.md" "${files[$n]}" "${suffixes[$n]}" false
+done
 for i in "${!pr_parts[@]}"; do
   check "~/.claude/skills/pull-requests/${pr_parts[$i]}.md" "${files[$((i + 4))]}" "${suffixes[$((i + 4))]}" "$pr"
 done

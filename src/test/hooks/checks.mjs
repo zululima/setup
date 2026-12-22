@@ -74,12 +74,13 @@ const suites = [
 
   ['models-reread.sh', run => {
     const t = path.join(home, 'models-reread.jsonl')
-    const skill = path.join(config, 'skills/models/SKILL.md')
+    const skill = path.join(config, 'skills/models/limits.md')
     const box = (ask, labels = []) => run({ hook_event_name: 'PreToolUse', tool_name: 'mcp__ccd_turn__wrap_up', transcript_path: t, tool_input: { recap: 'r', ask, actions: labels.map(label => ({ label })) } })
     const asked = () => box('Start the port on which model?', ['Opus 5.5 at high', 'Sonnet 5.5 at medium'])
     return [
-      ['sends back a question naming a model and an effort when the turn read no skill', () => { jsonl(t, [human('port it'), says('Ok.')]); const r = asked(); return refused(r) && r.err.includes('skills/models/SKILL.md') }],
+      ['sends back a question naming a model and an effort when the turn read no skill', () => { jsonl(t, [human('port it'), says('Ok.')]); const r = asked(); return refused(r) && r.err.includes('skills/models/limits.md') }],
       ['lets it through once the turn read the skill', () => { jsonl(t, [human('port it'), uses('Read', { file_path: skill })]); return quiet(asked()) }],
+      ['lets it through when the turn read flags.md, which holds the move to Sonnet 5.5 at xhigh', () => { jsonl(t, [human('port it'), uses('Read', { file_path: skill.replace('limits', 'flags') })]); return quiet(box('Switch to Sonnet 5.5 at xhigh?', ['Switch'])) }],
       ['counts a read of the skill in a shell command', () => { jsonl(t, [human('port it'), uses('Bash', { command: `sed -n 1,40p ${skill}` })]); return quiet(asked()) }],
       ['sends it back when the read came before the latest prompt', () => { jsonl(t, [human('hi'), uses('Read', { file_path: skill }), human('port it')]); return refused(asked()) }],
       ['lets a question through that names a model and no effort', () => { jsonl(t, [human('port it')]); return quiet(box('Keep Opus 5.5 for this?', ['Yes'])) }],
@@ -546,6 +547,14 @@ esac\n`)
         const r = run(event('UserPromptSubmit', { session_id: 'md7' }))
         return held.every(quiet) && r.code === 0 && r.err === '' && context(r).includes('models/SKILL.md changed')
           && context(r).includes('+- fork first') && quiet(run(event('UserPromptSubmit', { session_id: 'md7' })))
+      }],
+      ['adds an edit of limits.md beside the models skill to the next prompt', () => {
+        const limits = path.join(config, 'skills/models/limits.md')
+        write(limits, '- pace\n'); run(event('SessionStart', { session_id: 'md-limits' }))
+        write(limits, '- pace\n- rung\n')
+        const held = run({ ...commit, session_id: 'md-limits' })
+        const r = run(event('UserPromptSubmit', { session_id: 'md-limits' }))
+        return quiet(held) && context(r).includes('models/limits.md changed') && context(r).includes('+- rung')
       }],
       ['takes the session\'s own Edit of the models skill as seen', () => {
         const models = path.join(config, 'skills/models/SKILL.md')

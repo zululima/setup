@@ -4,9 +4,9 @@
 # which model and effort to start work on. As a PreToolUse hook on the desktop
 # app's wrap_up it reads the question and the button labels, and when they
 # name a Claude model and an effort level while nothing in the turn so far has
-# read skills/models/SKILL.md, it sends the call back. A copy of the skill that
-# loaded earlier in the session, one a compaction kept included, can be older
-# than the file, and the file decides the picks and their order.
+# read limits.md or flags.md of skills/models, it sends the call back. A copy
+# of the skill that loaded earlier in the session, one a compaction kept
+# included, can be older than the files, which decide the picks and their order.
 
 set -u
 
@@ -28,15 +28,15 @@ reads="$(tail -n 3000 "$transcript" | jq -sr '
       [.[$start:][] | select(.type == "assistant") | .message.content[]?
        | select(.type == "tool_use")
        | (.input.file_path // .input.command // "")
-       | select(test("skills/models/SKILL\\.md"))] | length end' 2>/dev/null)"
+       | select(test("skills/models/(limits|flags)\\.md"))] | length end' 2>/dev/null)"
 [ "$reads" = 0 ] || exit 0
 
 cat >&2 <<'EOF'
 Sent back by ~/.claude/hooks/models-reread.sh: this question names a model and
-an effort, and nothing in this turn has read ~/.claude/skills/models/SKILL.md.
+an effort, and nothing in this turn has read ~/.claude/skills/models/limits.md.
 A copy of the skill from earlier in the session can be older than the file,
 and the file decides the picks, their order and which one the first button
-takes. Read its Stepping down section and the offer bullets again, then call
+takes. Read that file again, with the offer bullets of SKILL.md, then call
 wrap_up with the question as they give it.
 EOF
 exit 2

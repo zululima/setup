@@ -440,6 +440,9 @@ mirrored=(
   mods/archive-files/archive-files.sh
   skills/commit-messages/SKILL.md
   skills/mirror/SKILL.md
+  skills/mirror/hooks.md
+  skills/mirror/usage-mod.md
+  skills/mirror/sync.md
   skills/pull-requests/SKILL.md
   skills/pull-requests/issues.md
   skills/pull-requests/steps.md
@@ -468,6 +471,8 @@ mirrored=(
   skills/security-news/SKILL.md
   skills/vpn-check/SKILL.md
   skills/models/SKILL.md
+  skills/models/limits.md
+  skills/models/flags.md
   skills/models/pace.sh
   skills/local-dream/SKILL.md
   skills/local-dream/local-dream.sh
@@ -1243,6 +1248,15 @@ for path in "${mirrored[@]}"; do
     echo "sync: --commit refuses it until a part moves to a file with triggers of its own" >&2
     failed=1
   fi
+done
+
+# A compaction gives back only the first 20,000 characters of a SKILL.md. A
+# commit that names a longer one, a private one too, says so and goes on.
+for path in ${commit_paths[@]+"${commit_paths[@]}"}; do
+  case "$path" in skills/*/SKILL.md) [ -f "$source_dir/$path" ] || continue ;; *) continue ;; esac
+  size="$(wc -m < "$source_dir/$path" | tr -d ' ')"
+  [ "$size" -gt 20000 ] || continue
+  echo "sync: $path is $size characters and a compaction gives back 20000: move a section into a file beside it" >&2
 done
 
 if [ -f src/claude-md-budget.txt ]; then

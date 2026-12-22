@@ -1,0 +1,64 @@
+# The usage mod
+
+Part of the `mirror` skill, whose `SKILL.md` says before which step to read this file.
+
+## The usage mod
+
+- The `usage` mod in `~/.claude/mods/session-usage`, which `CLAUDE_CODE_PLUGIN_DIRS` in
+  `settings.json` loads in every session and `CLAUDE_CODE_PLUGIN_DIR_WATCH` reloads on every edit,
+  keeps a status line under the prompt: a circle and how much of the plan's weekly limit is used,
+  before it a keycap five emoji with the same for the 5-hour limit on a plan that has one, and
+  after it an open book emoji with the same for the weekly limit of Fable on a plan whose usage
+  card shows one, each until it resets. The circle is blue, yellow from 75% and red from 90%, where
+  the app's usage bars turn those two colours, and Fable's shows only once it is yellow or red, the
+  book standing alone before that. Before them stand a cookie emoji and the minutes left
+  of a sign-in in the session's Chrome tabs while one lasts. The limits come from what a turn's
+  responses report and from the app's usage card, which one session of the machine asks once a
+  minute and which alone gives the Fable limit, and every session keeps them in
+  `~/.claude/plan-limits.json` beside what `hooks/plan-limits.sh` writes from a terminal's status
+  line, a window giving way only to the same window further along or to a later one, or to a usage
+  card figure over 10 points under it, which an early reset gives. That script leaves the Fable
+  limit on file as it finds it and prints it after its own two. It shows the tasks pane each time
+  a window starts to show the session, from Claude's `show_pane` with `tasks` to its `close_pane`,
+  reading the app's layout every 5 seconds meanwhile, and closes it on the first such read that
+  finds a window showing the session after a `close_pane` that none showed. It also starts the title
+  of each open session in the app with the machine's emoji from `MACHINES` in `hooks/register.ts`,
+  a penguin on Linux and a red apple on macOS, since Remote Control lists the sessions of both
+  machines together, then a fire emoji and the minutes its prompt cache stays warm, renamed as they
+  count down, an alarm clock in the last minute or an ice cube once it is cold, or
+  with a gear emoji while the session's last turn ended with background work in flight, which the
+  `Stop` hook's input lists, or between its turns while a job it added to a queue outside the session
+  waits or runs, which the queue marks in `usage-queued` with the session's id and the path of the
+  job's file, and never for a session it started, after a rename too, unless the user set the title
+  by hand. It refuses a rename to a title longer than the sidebar shows less 4 for the
+  minutes and 3 for the machine's emoji, `floor((width - 112) / 7) - 7` characters, `- 4` on a
+  system that `MACHINES` gives no emoji, and never under 16, from `bootFrameLayout.sidebarWidth` in
+  the app's `config.json`, which the user drags per machine, and
+  ends the descriptions of `set_session_title`, `start_session` and `hand_off_to_session` with that
+  number, read again after each compaction.
+- The mod switches a session's model and effort once the turn it is in ends, so that turn finishes
+  on the model it started on. `/switch opus xhigh`, typed in any session even while it works, or
+  Claude's `switch_model` tool, `mcp__usage__switch_model`, writes the request to
+  `~/.claude/model-switch/<transcript id>.json`. That session's own mod applies it when its turn
+  ends, before its next turn's first request, or within 10 seconds while it is idle, through the
+  app's `set_session_model` and `set_session_effort` with `self` in the desktop app, which keeps
+  the app's model menu right, and through `/model` and `/effort` elsewhere. An alias the app
+  refuses goes to the newest id its refusal names that holds the alias. The file sync carries the
+  request to the other machine, so a session there is switched by its transcript id, the name of
+  its `.jsonl` under `~/.claude/projects`, and what the app answered lands in
+  `~/.claude/model-switch/done/`. A switch wakes no session: the new model writes the context
+  again at the next prompt.
+- The mod also has every open session follow the `ultracode` key of `~/.claude/settings.json`, which
+  Claude Code itself reads only as a session starts. Within 10 seconds of a change while the session
+  is idle, or once its turn ends, the mod runs `/effort ultracode` or `/effort ultracode off` in it
+  and keeps the value it followed, with the answer, in `~/.claude/model-switch/ultracode/<transcript
+  id>`. So `/effort ultracode off` typed in one session holds there until the key changes again.
+- The desktop app cuts the line at about 40 characters, so it stays within that, and no hook adds
+  it to the transcript as a notice.
+- The mod and its scripts run on macOS and on Linux alike. The app keeps its session records in
+  `~/Library/Application Support/Claude` on macOS and in `~/.config/Claude` on Linux, and every
+  path to them tries both. Every shell call works with the BSD and the GNU tools: GNU `stat -c`
+  before BSD `stat -f`, `date -d @<seconds>` after `date -r`, `pgrep` without `-q`, and Chrome
+  matched as `Google Chrome`, `chrome` or `chromium`. A change to the mod is run on this machine
+  against the live sessions before it is committed, not only through `claude plugin test`, whose
+  mocks never run the scripts.

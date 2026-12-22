@@ -113,7 +113,7 @@
   the second time.
 - [`models-reread.sh`](../hooks/models-reread.sh): before Claude asks in the desktop app's next-step
   box which model and effort to start work on, it checks that the turn has read the `models` skill's
-  file, and otherwise sends Claude back to read it. A copy of the skill loaded earlier in the
+  `limits.md`, and otherwise sends Claude back to read it. A copy of the skill loaded earlier in the
   session, or kept by a compaction, can be older than the file, which decides the picks and which
   one the first button takes.
 - [`skills-lost.sh`](../hooks/skills-lost.sh): when Claude Code compacts a long session, it gives
@@ -712,6 +712,8 @@
   or anything on the Mac goes to the Mac and anything on the Linux desktop to that desktop, as a
   prompt file that names the model and effort. `/dream` keeps both tables current from each new
   model's launch page and from the unofficial trackers that watch for a model quietly getting worse.
+  `SKILL.md` holds the picks, and the files beside it the pace, the scores and what to do around a
+  safeguards flag.
 - [`skills/local-dream`](../skills/local-dream/SKILL.md): while you are away, a model running on
   your own computer in Ollama reads your Claude Code transcripts for the corrections you made and
   for wasted work, and Whisper transcribes the meetings still waiting. It runs inside a macOS
@@ -736,7 +738,8 @@
   and a session adds a test for each one the suite missed.
 - [`skills/mirror`](../skills/mirror/SKILL.md): how Claude keeps this copy and my own `~/.claude`
   the same, and what it must never publish here. Claude reads it only before it changes the setup,
-  which keeps the rules every session reads shorter.
+  which keeps the rules every session reads shorter. Its `SKILL.md` names the file beside it that
+  Claude reads before it changes a hook or the usage mod, or when a sync run stops.
 - [`workflows/dream.js`](../workflows/dream.js): type `/dream` when you stop for the day. Many
   agents read your recent sessions, your setup and the Mac's own power log, which shows what drained
   the battery, and come back with suggested changes, each with a ready script, and scheduled tasks
