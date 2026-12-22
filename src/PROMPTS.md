@@ -6,9 +6,32 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Give a test app its settings folder by its own option
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**1.**
+> [an ask for research on a hobby project left out] you can tell me if
+> fabel 5.2 xhigh ultra code is the wrong and you want something else
+
+Reply: My setup gives research across many web sources to Fable 5.2 at medium effort and an open design question like this one to Fable 5.2 at high, and this session runs on Fable 5.2 at xhigh.
+
+**2.** (answer to: which model and effort the research runs on)
+> fable high
+
+**3.**
+> [an idea for the hobby project left out] is ultracode good idea
+> here? i have a reset again i gotta burn by dec some time? check time
+> for me
+
+Reply: Reading the limit resets and the rules for background runs, then I start the research agents.
+
+**4.**
+> [a note on the hobby project left out]
+
 ## dream: show the three best posts from the idea feeds
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-22, commit [81d40a4](https://github.com/zululima/setup/commit/81d40a4b3f218c1bf23e4d832f05e764dcd5a529), model claude-opus-5-6, effort xhigh.
 
 **4.**
 > and has any of those 14 idea feeds been useful for me for now? i

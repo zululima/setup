@@ -21,6 +21,11 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   naming that: "next tiem check that im not kicking anyone out of their steam family game"
   [2026-12-20], said after a session's off-screen start of Dead Space at 20:36 sent a family member
   who had played it since 20:14 such a notice, "seconds left 179".
+- An app a session starts for a test with settings of its own, such as an emulator, gets its folder
+  through the app's own option, such as PCSX2's `-datapath <folder>`, never through
+  `XDG_CONFIG_HOME`, which `flatpak run --env` does not change for the app. Before the test goes
+  on, the session reads from the app's own log which folder it used, and compares the checksums
+  of the user's settings files with those it took before the start.
 
 # Output a person feels, sees or hears
 
