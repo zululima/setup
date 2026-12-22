@@ -76,6 +76,7 @@ const ranFinnish = time => JSON.stringify({ date: time.slice(0, 10), time, model
 const finnish = st => st.prompts['finnish terms'] || ''
 // A usage history row whose run carried one transcript over, and the row a simulated run records.
 const carried = (time, more = {}) => JSON.stringify({ date: time.slice(0, 10), time, model: 'claude-opus-5-5', effort: 'xhigh', ledger: {}, sources: ['transcripts'], pending: [{ path: '/t/carried.jsonl', project: 'p', bytes: 1e6, mtime: time, from: '2026-10-12T00:00:00Z' }], ...more })
+const carriedMany = n => carried('2026-10-13T18:00:00Z', { pending: Array.from({ length: n }, (_, i) => ({ path: `/t/carried-${i}.jsonl`, project: 'p · q', bytes: 1e6, mtime: '2026-10-13T18:00:00Z', from: null })) })
 const recorded = st => ({ pending: [], ...JSON.parse(st.historyLine || '{}') })
 // A second machine with a plan of its own, whose week resets on Fridays at 07:00 local, before the work day: nobody watches its runs, and its sessions read the limits from the status line's file.
 const fridayReset = Date.parse('2026-11-13T05:00:00Z')
@@ -442,7 +443,17 @@ const scenarios = [
     ['the list passes through no agent: the scout gets its count, and jq copies it into the new line', st => /Leave the pending file empty\./.test(st.prompts.scout || '') && /'\.pending = \$p' >> /.test(st.prompts['record run'] || '') && !/"pending"/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
   ]],
   ['a run that reads the transcripts, after a run that carried one over', { ...wed, week: 30, sessions: 4, extraHistory: [carried('2026-10-13T18:00:00Z')] }, [
-    ['asks the scout for the list and hands the carried transcript on in the line it writes', st => /\| jq -c '\.\[\]' > ~\/\.cache\/claude-dream\/lists\/pending\.jsonl\./.test(st.prompts.scout || '') && /"pending":\[[^\]]*\/t\/carried\.jsonl/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
+    ['asks the scout for the list and hands the carried transcript on in the line it writes', st => /\| jq -c '\.\[\]' > ~\/\.cache\/claude-dream\/lists\/pending\.jsonl\./.test(st.prompts.scout || '') && recorded(st).pending.some(s => s.path === '/t/carried.jsonl')],
+    ['types no list into the line itself, which goes through jq', st => /'\.pending = \$p\[0\]/.test(st.prompts['record run'] || '') && !/"pending"/.test((st.prompts['record run'] || '').split('\n').find(x => x.startsWith('{')) || '')],
+  ]],
+  ['sixty carried transcripts and an agent that keeps one line of the first part', { ...wed, week: 30, sessions: 4, cutRecord: l => l === 'record list pending-1', extraHistory: [carriedMany(60)] }, [
+    ['writes the lists in parts of at most 25', st => Object.keys(st.prompts).filter(k => /^record list pending-\d+$/.test(k)).length === Math.ceil(recorded(st).pending.length / 25) && recorded(st).pending.length > 25],
+    ['writes the short part again, and only that one', st => st.started.filter(s => /^record list .* try /.test(s.label)).map(s => s.label).join() === 'record list pending-1 try 2'],
+    ['records every transcript it carries on and asks nothing of the session', (st, r) => recorded(st).pending.length === r.pending && !/could not be confirmed/.test(r.forTheSession)],
+  ]],
+  ['the same with an agent that cuts that part each time', { ...wed, week: 30, sessions: 4, cutRecord: l => l.startsWith('record list pending-1'), extraHistory: [carriedMany(60)] }, [
+    ['tries three times, then has the session put the record right', (st, r) => st.started.filter(s => s.label.startsWith('record list pending-1')).length === 3 && r.forTheSession.includes(`which must print ["${recorded(st).runId}",${r.pending}]`)],
+    ['and says so in the log', st => st.logs.some(l => /Could not confirm 1 of \d+ parts/.test(l))],
   ]],
   ['a scout that returns the carried list short', { ...wed, week: 30, sessions: 4, shortPending: true, extraHistory: [carried('2026-10-13T18:00:00Z')] }, [
     ['says how many dropped out, in the log and the report', st => st.logs.some(l => /returned 0 of the 1 transcripts carried to this run, so 1 drop out/.test(l)) && /carried transcripts: the scout returned 0 of the 1/.test(st.prompts.report || '')],

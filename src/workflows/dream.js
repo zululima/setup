@@ -2723,21 +2723,54 @@ const weekLine = endWeekly ? {
 } : null
 const scriptFiles = {}
 for (const s of steps) if (s.key && s.file) scriptFiles[s.key] = s.file
-const RECORD_PROMPT = `Append one line to ${HISTORY_FILE}${weekLine ? ` and one line to ${WEEKS_FILE}` : ''}. Expand ~, create the directory if it is missing, and write each line with a quoted heredoc so the shell changes nothing in it:
-${READS_TRANSCRIPTS ? `cat >> ${HISTORY_FILE} <<'EOF'` : `carried=$(${LAST_PENDING}); jq -c --argjson p "\${carried:-[]}" '.pending = $p' >> ${HISTORY_FILE} <<'EOF'`}
-${JSON.stringify(entry)}
+// A small model asked to copy 196 carried transcripts into this record wrote 1 and returned ok, so the lists go in parts, and what a command counts in each file is compared here with what was given.
+const RECORD_DIR = `~/.cache/claude-dream/record-${scout.runId}`
+const RECORD_CHUNK = 25
+const { pending: pendingList, workPending: workList, ...entryLine } = entry
+const recordParts = []
+for (const [name, items] of READS_TRANSCRIPTS ? [['pending', pendingList || []], ['workPending', workList || []]] : []) {
+  for (let i = 0; i < items.length; i += RECORD_CHUNK) recordParts.push({ name: `${name}-${i / RECORD_CHUNK + 1}`, size: Math.min(RECORD_CHUNK, items.length - i), text: items.slice(i, i + RECORD_CHUNK).map(s => JSON.stringify(s)).join('\n') })
+}
+const PRINTED = { type: 'object', required: ['printed'], properties: { printed: { type: 'string', description: 'What the last command printed, verbatim' } } }
+const charSum = text => { const c = [...text]; return `${c.length} ${c.reduce((n, x) => n + x.codePointAt(0), 0)}` }
+const writeRecordPart = async part => {
+  const file = `${RECORD_DIR}/${part.name}.jsonl`
+  for (const [n, model] of ['haiku', 'haiku', 'sonnet'].entries()) {
+    const r = await dreamAgent(`Write ${file} (expand ~) ${HEREDOC}, every one of its ${part.size} lines exactly as given:
+mkdir -p ${RECORD_DIR} && cat > ${file} <<'EOF'
+${part.text}
+EOF
+Then run this and return the line it prints as printed, also when it looks wrong:
+jq -Rrs 'rtrimstr("\\n") | "\\(length) \\(explode | add)"' ${file}`, { label: `record list ${part.name}${n ? ` try ${n + 1}` : ''}`, phase: 'Report', model, effort: 'low', schema: PRINTED })
+    if (r && String(r.printed).trim() === charSum(part.text)) return true
+  }
+  return false
+}
+const partsToFile = name => `cat ${RECORD_DIR}/${name}-*.jsonl 2>/dev/null | jq -Rc 'fromjson? | select(type == "object" and .path)' | jq -s . > ${RECORD_DIR}/${name}.json`
+// Through jq, a line typed with a stray brace cannot end the history for every reader after it.
+const historyCommand = whole => !READS_TRANSCRIPTS ? `carried=$(${LAST_PENDING}); jq -c --argjson p "\${carried:-[]}" '.pending = $p' >> ${HISTORY_FILE} <<'EOF'`
+  : whole ? `jq -c . >> ${HISTORY_FILE} <<'EOF'`
+    : `mkdir -p ${RECORD_DIR}; ${partsToFile('pending')}; ${partsToFile('workPending')}; jq -c --slurpfile p ${RECORD_DIR}/pending.json --slurpfile w ${RECORD_DIR}/workPending.json '.pending = $p[0] | if ($w[0] | length) > 0 then .workPending = $w[0] else . end' >> ${HISTORY_FILE} <<'EOF'`
+const recordPrompt = whole => `Append one line to ${HISTORY_FILE}${weekLine ? ` and one line to ${WEEKS_FILE}` : ''}. Expand ~, create the directory if it is missing, and write each line with a quoted heredoc so the shell changes nothing in it:
+${historyCommand(whole)}
+${JSON.stringify(READS_TRANSCRIPTS && !whole ? entryLine : entry)}
 EOF
 ${weekLine ? `cat >> ${WEEKS_FILE} <<'EOF'
 ${JSON.stringify(weekLine)}
 EOF
-` : ''}Then check with tail -n 1 that each file ends with exactly its line${READS_TRANSCRIPTS ? '' : `, the history file's with the pending list of ${carriedCount} transcripts that jq added to it`}. Then remove this run's marker when the file still holds it, with this one command:
+Check with tail -n 1 that ${WEEKS_FILE} ends with exactly its line. ` : ''}Then run this once and return what it prints as printed, also when it looks wrong: tail -n 1 ${HISTORY_FILE} | jq -c '[.runId, (.pending | length)]'. Then remove this run's marker when the file still holds it, with this one command:
 jq -e 'select(.machine == "${MACHINE}" and .started == "${STARTED}")' ${MARKER_FILE} >/dev/null 2>&1 && rm -f ${MARKER_FILE}; echo done
 ${Object.keys(scriptFiles).length && backlogSaved ? ` Then record where each open proposal's script is: jq --argjson s '${JSON.stringify(scriptFiles)}' '.open |= map(if $s[.key] then .scriptFile = $s[.key] else . end)' ${backlogTarget} > ${backlogTarget}.tmp, then ${moveIfHolds(`${backlogTarget}.tmp`, backlogTarget)}. ` : ''}Return ok true when all of it worked.`
-const noRecordRoom = await cheapRoom(1)
-const saved = noRecordRoom ? null : await dreamAgent(RECORD_PROMPT, { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: OK })
-const recorded = Boolean(saved && saved.ok)
-if (!recorded) log(noRecordRoom ? `With ${noRecordRoom}, recording this run in ${HISTORY_FILE} is left to the session that started it` : `Could not record this run in ${HISTORY_FILE}`)
-const RECORD_NOTE = noRecordRoom ? ` This run had ${noRecordRoom} for the agent that records it, so carry out its step yourself now:\n${RECORD_PROMPT}\n` : ''
+const noRecordRoom = await cheapRoom(1 + recordParts.length)
+const listsWritten = noRecordRoom ? [] : await parallel(recordParts.map(part => () => writeRecordPart(part)))
+const shortParts = noRecordRoom ? [] : recordParts.filter((part, n) => !listsWritten[n])
+if (shortParts.length) log(`Could not confirm ${shortParts.length} of ${recordParts.length} parts of the carried lists in ${RECORD_DIR}: ${shortParts.map(p => p.name).join(', ')}`)
+const saved = noRecordRoom ? null : await dreamAgent(recordPrompt(false), { label: 'record run', phase: 'Report', model: 'haiku', effort: 'low', schema: { ...OK, required: ['ok', 'printed'], properties: { ...OK.properties, ...PRINTED.properties } } })
+const wantPrinted = JSON.stringify([scout.runId, READS_TRANSCRIPTS ? (pendingList || []).length : carriedCount])
+const recorded = Boolean(saved && saved.ok && !shortParts.length && String(saved.printed).trim() === wantPrinted)
+if (!recorded) log(noRecordRoom ? `With ${noRecordRoom}, recording this run in ${HISTORY_FILE} is left to the session that started it` : `Could not confirm this run's line in ${HISTORY_FILE}`)
+const RECORD_NOTE = noRecordRoom ? ` This run had ${noRecordRoom} for the agent that records it, so carry out its step yourself now:\n${recordPrompt(true)}\n`
+  : recorded ? '' : ` The record of this run could not be confirmed. Run tail -n 1 ${HISTORY_FILE} | jq -c '[.runId, (.pending | length)]', which must print ${wantPrinted}, and when it does not, put that line right from the prompts of the agents labelled record list and record run in the run's transcript folder, since the next run reads the transcripts it names.`
 
 const WEEK_MS = 7 * 86400000
 const WEEKS = MODE === 'final' && Number.isFinite(weeklyResetMs) ? weekly(new Date(weeklyResetMs - 2 * WEEK_MS).toISOString(), new Date(weeklyResetMs - WEEK_MS).toISOString()) : ''
@@ -2757,7 +2790,7 @@ const stoppedBy = skippedWork.length
   : 'it ran out of work, with everything due done'
 const STOP = `Then read ${USAGE_CARD}, and add to the end of the report file a section headed Where the run stopped: a table of the 5-hour limit and the weekly limit for all models at the start of the run, at its end and now, with this ${MODE} run's weekly target of ${weeklyTarget}%, and one line on why the run stopped where it did: ${stoppedBy}. When the weekly limit now sits below that target, add in plain words how many weekly points lapse at the reset and at what local time, why the run left them, such as that it had no work left or that the 5-hour limit stopped it, and whether a run started once the 5-hour window reopens can still spend them before the reset.`
 // The run's reply carries only the usage it spent: the report, its figures and the steps wait for dream review.
-const POINTS = `${MODE === 'final' ? 'Then' : `Then read ${USAGE_CARD}, and`} show in the chat only how many percentage points of the plan limits the run used: a table with a row per limit and the columns at the start of the run, from verification.start of this result, now, and points used, now minus the start, or "reset during the run" for a limit whose resetsAt moved since the start. Then say in one line that ${steps.length ? `${steps.length} proposals and the report wait` : 'the report waits'} for dream review. The review runs in a new session, never in this one: it shows the report and reads the backlog from their files, while this session would send its whole context again with each request. Starting it is this session's step, never one handed to the user. On the M5 Air, end the reply with a next-step box question whether this session starts the dream review in a new session on Opus 5.5 at xhigh, its first button the yes, which Cmd+Enter presses, and on the yes call start_session with initiation "user_asked", context "fresh", cwd ~/Projects/setup and the prompt "dream review", opened as the models skill says. On the CachyOS desktop, whose replies keep work out while a report can hold it, write ~/Misc/claude-prompts/mac/dream-review.md in this turn, its first line "model: opus effort: xhigh", then a line saying to run in ~/Projects/setup, then "dream review", and say in one line that the next gm on the Mac starts it, as ~/.claude/on-demand/other-machine.md says. Nothing else of the run goes in the chat: not the report, its other figures, why the run stopped or the evals, which the review shows or runs.`
+const POINTS = `${MODE === 'final' ? 'Then' : `Then read ${USAGE_CARD}, and`} show in the chat only how many percentage points of the plan limits the run used: a table with a row per limit and the columns at the start of the run, from verification.start of this result, now, and points used, now minus the start, or "reset during the run" for a limit whose resetsAt moved since the start. Then say in one line that ${steps.length ? `${steps.length} proposals and the report wait` : 'the report waits'} for dream review. The review runs in a new session, never in this one: it shows the report and reads the backlog from their files, while this session would send its whole context again with each request. Starting it is this session's step, never one handed to the user. On the M5 Air, end the reply with a next-step box question whether this session starts the dream review in a new session on Opus 5.6 at xhigh, its first button the yes, which Cmd+Enter presses, and on the yes call start_session with initiation "user_asked", context "fresh", cwd ~/Projects/setup and the prompt "dream review", opened as the models skill says. On the CachyOS desktop, whose replies keep work out while a report can hold it, write ~/Misc/claude-prompts/mac/dream-review.md in this turn, its first line "model: opus effort: xhigh", then a line saying to run in ~/Projects/setup, then "dream review", and say in one line that the next gm on the Mac starts it, as ~/.claude/on-demand/other-machine.md says. Nothing else of the run goes in the chat: not the report, its other figures, why the run stopped or the evals, which the review shows or runs.`
 
 return {
   forTheSession: `${RESETS_NOTE}${REPORT_NOTE}${UNWRITTEN_NOTE}${RECORD_NOTE} ${MODE === 'final' ? `${SPENT} ${WEEKS} ${STOP}` : ENERGY} ${POINTS}`,

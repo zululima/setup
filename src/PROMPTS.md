@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat: read a word that means something as typed
+## fix(dream): record the carried transcripts in checked parts
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** Quoted under [4528f71](https://github.com/zululima/setup/commit/4528f71e5fcc1e6d51c70e6b966f8c38c1efa677).
+
+Reply: Claude's dreaming is done for this week, at 99% rather than 100%. The last run started with 4 points free and still couldn't fit in a single transcript, so another run can't do anything useful with the 1 point left.
+
+**5.**
+> reset. maybe continue dreaming instead?
+
+**6.** and 7. [two notes on what to spend the plan's usage on left out]
+
+## feat: read a word that means something as typed
+
+2026-12-22, commit [750c9b1](https://github.com/zululima/setup/commit/750c9b17195480219f75e86f4f5c3be7f2c37353), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > onko [an association's] ry julkisesti saatavilla

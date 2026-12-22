@@ -132,11 +132,23 @@ export async function simulate(wf, sc) {
       return { steps: items.map(i => ({ id: i.id, key: i.key, status: 'runs', command: `bash ~/.claude/dream/x/${i.id}.sh`, file: `~/.claude/dream/x/${i.id}.sh`, note: '' })) }
     }
     if (label === 'report') return { path: '/tmp/r.md', summary: 's' }
+    // With cutRecord(label) true, the agent keeps only the first line of its part, as one once did, and returns what the command counts in that.
+    if (label.startsWith('record list')) {
+      const given = prompt.split("<<'EOF'\n")[1].split('\nEOF')[0].split('\n')
+      const rows = sc.cutRecord && sc.cutRecord(label) ? given.slice(0, 1) : given
+      const [list, n] = label.split(' ')[2].split('-')
+      st.recordParts = { ...st.recordParts, [list]: { ...(st.recordParts || {})[list], [n]: rows } }
+      const chars = [...rows.join('\n')]
+      return { printed: `${chars.length} ${chars.reduce((sum, c) => sum + c.codePointAt(0), 0)}` }
+    }
     if (label === 'record run') {
       [st.historyLine, st.weekLine] = prompt.split('\n').filter(x => x.startsWith('{'))
-      // The jq in a run that reads no transcripts copies the list the file's last line holds into the new line.
+      const parts = list => Object.values((st.recordParts || {})[list] || {}).flat().map(l => JSON.parse(l))
+      // The jq in a run that reads no transcripts copies the list the file's last line holds into the new line; in one that reads them it takes the parts.
       if (prompt.includes(`'.pending = $p'`)) st.historyLine = JSON.stringify({ ...JSON.parse(st.historyLine), pending: lastPending() })
-      return { ok: true }
+      else if (prompt.includes('.pending = $p[0]')) st.historyLine = JSON.stringify({ ...JSON.parse(st.historyLine), pending: parts('pending'), ...(parts('workPending').length ? { workPending: parts('workPending') } : {}) })
+      const line = JSON.parse(st.historyLine)
+      return { ok: true, printed: JSON.stringify([line.runId, (line.pending || []).length]) }
     }
     // A scenario can refuse a write by its label, as a hook refuses a command for what it says.
     if (/^(backlog patch|backlog items|write backlog)/.test(label)) return { ok: !(sc.refuse && sc.refuse(label)) }
