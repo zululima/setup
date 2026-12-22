@@ -29,9 +29,10 @@ trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
   reply names both times.
 - A run a session starts in the background, with Bash's `run_in_background`, a `Monitor`, a workflow
   or a subagent, gets `show_pane` with `tasks`, through ToolSearch when no list names it, in the
-  message that starts it, and in each later message calling a tool and before each reply while it
-  goes on, which says the run is in the tasks pane. The turn that learns its last run ended, a task
-  notification's too, calls `close_pane` with `tasks` once before the reply.
+  message that starts it and not again while it goes on, since the `usage` mod then shows the pane
+  whenever a window opens the session. Each reply while it goes on says the run is in the tasks
+  pane. The turn that learns its last run ended, a task notification's too, calls `close_pane` with
+  `tasks` once before the reply.
 - A status line or a reply gives a background run's result, or how far it has got, only from what
   the run's own output shows at that moment: the exit code the job wrote into its log, or a count
   of the jobs its batch log lists as finished. The exit status a task reports belongs to the last
