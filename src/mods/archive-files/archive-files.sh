@@ -128,10 +128,14 @@ named_by_open_session() {
 
 # A handoff's time moves on by one second only, since a task whose files
 # changed during a session moves with that session. The litteroi skill writes to
-# ~/Downloads/litteroi again after a move, so only paths of files in it change.
+# ~/Downloads/litteroi and ~/.claude/drafts/litteroi/shared-pdfs again after a
+# move, so only paths of files in them change.
 rewrite_notes() {
   local old=$1 new=$2 end='(?![A-Za-z0-9_-]|\.[A-Za-z0-9._-])' f
-  [ "$old" != "$HOME/Downloads/litteroi" ] || end='(?=/[A-Za-z0-9_-])'
+  case $old in
+    "$HOME/Downloads/litteroi" | "$HOME/.claude/drafts/litteroi/shared-pdfs") end='(?=/[A-Za-z0-9_-])' ;;
+    "$HOME/.claude/drafts/litteroi") end='(?!/shared-pdfs/?(?![A-Za-z0-9_/-]|\.[A-Za-z0-9]))'"$end" ;;
+  esac
   grep -lF -e "~/${old#"$HOME"/}" -e "$old" \
     "$HOME"/.claude/projects/*/memory/*.md "$HOME"/.claude/rules/*.md "$HOME"/.claude/about-me/*.md \
     "$HOME"/.claude/machine-setups/*.md "$HOME"/.claude/*.md \

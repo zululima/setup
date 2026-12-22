@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Run the four setup scripts outside the sandbox
+## Keep the folder for old meeting PDFs as written in handoffs
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
+
+## Run the four setup scripts outside the sandbox
+
+2026-12-22, commit [3f1ae38](https://github.com/zululima/setup/commit/3f1ae3886b4b0e5b99bbd1ce89e0b6caf842d0c6), model claude-opus-5-6, effort xhigh.
 
 **12.** (answer to: Should these four scripts be allowed to run outside the sandbox?)
 > done, ran it
