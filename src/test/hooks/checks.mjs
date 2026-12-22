@@ -1084,6 +1084,14 @@ give "\${url%%&numericFilters*}" "$out"`)
         return c.includes('- aurora-mysql, medium, fixed in 3.14.0: CVE-2026-14 Server: DDL, score 5.0, fixed in Aurora 8.4.12, 3.14.0') && !c.includes('CVE-2026-3') && !c.includes('CVE-2026-1 ')
           && call().out.includes('aurora-mysql, 2 holes')
       }],
+      ['reads the posts of the Node feed, whose items carry an attribute', () => {
+        const post = (version, age) => `<item xmlns:dc="http://purl.org/dc/elements/1.1/"><title><![CDATA[Node.js ${version} fixes a hole]]></title>`
+          + `<link>https://nodejs.org/en/blog/vulnerability/${version}</link><pubDate>${new Date((now - age) * 1000).toUTCString()}</pubDate></item>`
+        feed('https://nodejs.org/en/feed/vulnerability.xml', `<rss>${post('30.2.1', 3600)}${post('30.1.4', 7200)}</rss>`)
+        keep(entry({ runs: { node: '30.2.0' } }))
+        const c = shows()
+        return c.includes('- node advisory: Node.js 30.2.1 fixes a hole https://nodejs.org/en/blog/vulnerability/30.2.1') && c.includes('affects shop: 30.2.0 as you stated') && !c.includes('30.1.4')
+      }],
       ['reads the advisories of a GitHub repository the list names, and Tailscale\'s bulletins', () => {
         const repo = 'https://api.github.com/repos/someone/relay/security-advisories?per_page=100&sort=published&direction=desc'
         const bulletin = (id, says) => `<item><title>${id}</title><link>https://tailscale.com/security-bulletins/#${id.toLowerCase()}</link><pubDate>${new Date((now - 3600) * 1000).toUTCString()}</pubDate>`

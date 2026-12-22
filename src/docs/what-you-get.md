@@ -439,11 +439,13 @@
   beside a security word. [`security-news.sh`](../hooks/security-news.sh) builds the program when
   its source has changed, and as a `UserPromptSubmit` hook hands each hole that affects a version
   you run, once per computer, to the next prompt you type, with its fixed version and the service
-  that has it. It tells Claude to name it after its answer whatever the prompt is about. A task
-  notification, a message from another session and an opening prompt another session wrote get
-  nothing, and holes already over 7 days old at an entry's first check come as one line of counts.
-  `security-news.sh` alone prints the list, what is checked and every open hole, and with a date, as
-  `security-news.sh
+  that has it. It tells Claude to name it after its answer whatever the prompt is about, and to end
+  on the question whether Claude fixes it, the yes first, also in packages only development uses.
+  When the work has a question of its own to ask, `security-news.sh --later` puts the hole away for
+  an hour. A hole with no fixed version comes again once there is one. A task notification, a
+  message from another session and an opening prompt another session wrote get nothing, and holes
+  already over 7 days old at an entry's first check come as one line of counts. `security-news.sh`
+  alone prints the list, what is checked and every open hole, and with a date, as `security-news.sh
   <YYYY-MM-DD>`, what came out since. It needs Rust 1.88 or newer. This checks every 15 minutes, as
   a LaunchAgent on a Mac and a systemd user timer on Linux, and without it the hook checks in the
   background once the last check is over 30 minutes old:
