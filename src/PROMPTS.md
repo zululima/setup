@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Hold the archive question to its one wording
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-5, effort xhigh.
+
+**14.** (answer to: shall I archive this session?)
+> archive. also fix missing ctrl enter prompt
+
 ## local-dream: name an unused limit reset when Claude stops
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-22, commit [c354897](https://github.com/zululima/setup/commit/c3548972a2cab01b2821d3e67c4f31a384341ec0), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 

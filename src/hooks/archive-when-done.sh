@@ -9,8 +9,9 @@
 # session's branch while this one only reads or triages issues. A turn with no
 # box call, as in a session without the wrap_up tool, counts as asking nothing
 # when the last line of its closing message is no question, and goes back too
-# when that line is a bare archive question, which the app's box turns into its
-# own archive action in place of a reply. Only an archive_session call on self
+# when that line asks to archive the session in any words but the one question
+# known to give a reply button, since the app's box can turn such a question into
+# its own archive action in place of a reply. Only an archive_session call on self
 # ends a turn without the question, never one that archived another session.
 # A turn that another Stop hook already
 # sent back is checked too, since its last message is the one the box is drawn
@@ -82,7 +83,8 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
       and (($text | split("\n") | map(select(test("\\S"))) | last // "")
            | (test("archiv\\w* (this|the) session(?![\\w\u0027])"; "i")
               or test("\\b(this|the) session(?![\\w\u0027]).*archiv"; "i"))
-             and (test("handoff"; "i") | not))
+             and (gsub("^[\\s*_`>]+|[\\s*_`]+$"; "")
+                  != "Shall I archive this session now that its handoff is written?"))
     then "archive line"
     else empty end
 ' "$transcript" 2>/dev/null)"
@@ -152,8 +154,9 @@ fi
 
 if [ "$kind" = "archive line" ]; then
   echo "The closing message asks to archive the session in the words of the app's own archive \
-action, and the app's next-step box drawn from the last line then offers that action, which \
-Ctrl+Enter does not press, in place of a reply. Write its handoff.md first if it is not written \
+action, or in other words than the one question known to give a reply button, and the app's \
+next-step box drawn from the last line can then offer that action, which Ctrl+Enter does not \
+press, in place of a reply. Write its handoff.md first if it is not written \
 yet, then the closing message again in full, ending with \"Shall I archive this session now that \
 its handoff is written?\" alone on its last line, after Prompt feedback, so the box offers the \
 reply first." >&2
