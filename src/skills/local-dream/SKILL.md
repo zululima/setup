@@ -52,7 +52,13 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   hours, and ends once the file is gone or both its `aliveEpoch` and its `waitUntil`, which a run
   that waits for its 5-hour limit to reset writes, are over 30 minutes old, then starts the
   workflow again, bare. When it says nothing ran for another reason, the reply says in a line that
-  only the local model dreams, with the workflow's reason. Otherwise it says that Claude dreams too,
+  only the local model dreams, with the workflow's reason. When it stopped for lack of room and
+  `~/.claude/dream/claude-resets.json` lists a limit reset that has not ended, that reply also names
+  the reset and its last day, and its next-step box asks whether Claude dreams on it too. On a yes,
+  or when the user says so unasked, the session starts the workflow with `{mode: "eve", keep: 0}`,
+  which keeps nothing back for the user's own work since the reset refills the limit, and the reply
+  gives the step of using the reset before the run comes within 5 points of the limit, where it
+  stops starting work. Otherwise it says that Claude dreams too,
   in the mode that the comment under the meta block of `~/.claude/workflows/dream.js` gives for the
   day of the weekly reset, and the weekly limit for all models at the start.
 - Claude dreams on what the week would otherwise leave unused. On the day before the weekly reset
@@ -71,8 +77,9 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   printed. A reply that stopped a workflow also says what it spent: its agents by model, their
   output tokens from the agent transcripts, and the weekly limit for all models at its first and
   last readings. The findings wait for a dream run, so the reply shows none of them.
-- No reply asks or offers to start or resume a dream run, now or at a later time, and no session
-  schedules one: the user starts each run once done with work, also after a wake up. The restart
+- No reply asks or offers to start or resume a dream run, now or at a later time, apart from the
+  question on a limit reset above, and no session schedules one: the user starts each run once done
+  with work, also after a wake up. The restart
   after a wait for another machine's run carries on a run the user started. A run that a wake up
   stopped writes no record, so the next run reads the same window and sources.
 

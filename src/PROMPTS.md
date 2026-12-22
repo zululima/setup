@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## local-dream: name an unused limit reset when Claude stops
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: Only the local model dreams this time. Claude's part stopped after reading the plan limits, and it reviewed nothing.
+
+**2.**
+> nono keep claude dreaming too i have reset i gotta use
+
 ## List the hourly Claude Code update timer of the Linux desktop
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+2026-12-22, commit [372e05f](https://github.com/zululima/setup/commit/372e05f4c34a8d9583d19a268389e9360172c0e9), model claude-fable-5-2, effort xhigh.
 
 **3.** (answer to: have you quit the Claude app and started it again?)
 > yes. also fix so that in the future cluade is always up to date
