@@ -99,5 +99,5 @@ trigger: tool :: . :: claude-prompts :: context
   `*.sync-conflict-*` under `~/.claude` is a copy both machines changed at once, and the
   `UserPromptSubmit` hook `~/.claude/hooks/sync-conflicts.sh` names each one: merge it into the file
   it is named after and delete it.
-- Two rules for every session on the desktop alone, on case pairs in synced folders and on work
-  topics, are in `~/.claude/on-demand/cachyos-desktop.md`, which loads at its start.
+- Three rules for every session on the desktop alone, on case pairs in synced folders, work topics
+  and work set for later, are in `~/.claude/on-demand/cachyos-desktop.md`, which loads at its start.
