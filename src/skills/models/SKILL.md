@@ -1,6 +1,6 @@
 ---
 name: models
-description: Which Claude model and effort each kind of work runs on, when a task moves up to a stronger model, the cheaper picks for work a session starts when the limits run short, and the move to Sonnet 5.5 around a safeguards flag. Load before any other step at a prompt that starts software that is hard or open, research across many web sources or chart reading, before the reply that reports a second failed try at the same task, before starting or offering a subagent, a workflow agent or a session, before a step that reads how a device or program guards itself, such as its certificates, keys, remote access or serial numbers, and when a session was stopped by a safeguards flag.
+description: The user's model effort picker, also called the model effort spawner, never the app's effort menu. Which Claude model and effort each kind of work runs on, when a task moves up to a stronger model, the cheaper picks for work a session starts when the limits run short, and the move to Sonnet 5.5 around a safeguards flag. Load before any other step at a prompt that starts software that is hard or open, research across many web sources or chart reading, before the reply that reports a second failed try at the same task, before starting or offering a subagent, a workflow agent or a session, before a step that reads how a device or program guards itself, such as its certificates, keys, remote access or serial numbers, and when a session was stopped by a safeguards flag.
 ---
 
 # Models and effort
