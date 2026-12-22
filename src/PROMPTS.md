@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): show the tasks pane once per background run
+## fix(on-demand): read a tool at the start of a line as harmless
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** Quoted under [e1a6ab6](https://github.com/zululima/setup/commit/e1a6ab67cebce925d7d5c36d573d46c9c0f68e66).
+
+## docs(on-demand): show the tasks pane once per background run
+
+2026-12-22, commit [132b230](https://github.com/zululima/setup/commit/132b230ab88d12eb4c8d6f2645dce9ce13efa645), model claude-opus-5-6, effort xhigh.
 
 **8.** Quoted under [e1a6ab6](https://github.com/zululima/setup/commit/e1a6ab67cebce925d7d5c36d573d46c9c0f68e66).
 

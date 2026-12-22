@@ -1,5 +1,5 @@
 ---
-trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_.-])((git|gh|cargo|rustup|docker|claude|npm|uv|go|xcrun|brew)([[:space:]]+[a-z][a-z-]*){0,2}|node|python3?|pip3?|deno|tsc|jq|g?awk|sed|grep|bash|zsh|perl|curl|swiftc?|xcodebuild|rustc|rustfmt|gcc|clang|make|cmake|yt-dlp|ffmpeg|ffprobe|gifsicle|gifski|pacman|ollama|sqlite3|openssl)[[:space:]]+--(help|version)([^a-z-]|$)|CLAUDE_CODE_EXECPATH[^[:space:]]*[[:space:]]+--(help|version)|/claude/versions/[0-9.]+[[:space:]]+--version :: context
+trigger: tool :: ^Bash$ :: (^|\\n|[^[:alnum:]_.-])((git|gh|cargo|rustup|docker|claude|npm|uv|go|xcrun|brew)([[:space:]]+[a-z][a-z-]*){0,2}|node|python3?|pip3?|deno|tsc|jq|g?awk|sed|grep|bash|zsh|perl|curl|swiftc?|xcodebuild|rustc|rustfmt|gcc|clang|make|cmake|yt-dlp|ffmpeg|ffprobe|gifsicle|gifski|pacman|ollama|sqlite3|openssl)[[:space:]]+--(help|version)([^a-z-]|$)|CLAUDE_CODE_EXECPATH[^[:space:]]*[[:space:]]+--(help|version)|/claude/versions/[0-9.]+[[:space:]]+--version :: context
 trigger: tool :: ^Bash$ :: --(help|version)([^a-z-]|$) :: block
 ---
 
