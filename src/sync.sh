@@ -348,6 +348,7 @@ mirrored=(
   on-demand/removals.md
   on-demand/restarts.md
   on-demand/schedule.md
+  on-demand/screen-captures.md
   on-demand/service-output.md
   on-demand/session-messages.md
   on-demand/simulators.md

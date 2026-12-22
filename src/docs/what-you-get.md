@@ -200,6 +200,7 @@
   [`release-docs.md`](../on-demand/release-docs.md),
   [`remote-branches.md`](../on-demand/remote-branches.md),
   [`removals.md`](../on-demand/removals.md), [`restarts.md`](../on-demand/restarts.md),
+  [`screen-captures.md`](../on-demand/screen-captures.md),
   [`service-output.md`](../on-demand/service-output.md),
   [`session-messages.md`](../on-demand/session-messages.md),
   [`simulators.md`](../on-demand/simulators.md),

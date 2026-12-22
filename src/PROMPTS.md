@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give software and everything else to Opus 5.6 at xhigh
+## feat: hold a screen capture until its rule is read
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> yes. also fix missing cmd enter
+
+Reply: The blue pill is gone, but the white icon is still there, and I couldn't fix the missing Cmd+Enter button because I haven't found its cause.
+
+**8.** (answer to: shall I restart the Mac's menu bar to try to clear the white icon?)
+> Yes, restart it
+
+## Give software and everything else to Opus 5.6 at xhigh
+
+2026-12-22, commit [ba7183d](https://github.com/zululima/setup/commit/ba7183ddd27ab846948d96cc47ebc38a7562573d), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > are you sure opus 5.6 xhigh is the best for this task? i have resets
