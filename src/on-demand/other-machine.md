@@ -94,9 +94,10 @@ trigger: tool :: . :: claude-prompts :: context
   Claude's reading: Syncthing folder `claude` carries every rule, memory note, skill, hook,
   transcript and draft both ways since `align.md` ran on the desktop on 2026-11-09, so a fact a
   session writes under `~/.claude` needs no prompt to reach the desktop; a prompt is for work done
-  there. A file named `*.sync-conflict-*` under `~/.claude` is
-  a copy both machines changed at once, and the `UserPromptSubmit` hook
-  `~/.claude/hooks/sync-conflicts.sh` names each one: merge it into the file it is named after and
-  delete it.
+  there. A change there crosses in one to four minutes, later than a prompt file, so a prompt that
+  rests on a file just changed under `~/.claude` has its session wait for that file. A file named
+  `*.sync-conflict-*` under `~/.claude` is a copy both machines changed at once, and the
+  `UserPromptSubmit` hook `~/.claude/hooks/sync-conflicts.sh` names each one: merge it into the file
+  it is named after and delete it.
 - Two rules for every session on the desktop alone, on case pairs in synced folders and on work
   topics, are in `~/.claude/on-demand/cachyos-desktop.md`, which loads at its start.

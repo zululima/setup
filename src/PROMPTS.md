@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(rules): say that the app's window is not ion-dist.asar
+## Have a queued prompt wait for a file just changed
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.** (answer to: Shall I make Syncthing wait 2 minutes before it syncs ~/.claude, on both computers?)
+> Yes, wait 2 minutes
+
+## feat(rules): say that the app's window is not ion-dist.asar
+
+2026-12-22, commit [186b608](https://github.com/zululima/setup/commit/186b608cf33c59311a5df165cab743d3217cf474), model claude-opus-5-6, effort xhigh.
 
 **10.** (answer to: Shall I apply the 53 new proposals once the dream report is done?) Quoted under [cc1d99d](https://github.com/zululima/setup/commit/cc1d99d44b42a7f95f6cbea5aa896c18a308533c).
 
