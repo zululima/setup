@@ -192,7 +192,7 @@
   [`device-specs.md`](../on-demand/device-specs.md), [`forms.md`](../on-demand/forms.md),
   [`games.md`](../on-demand/games.md), [`help-articles.md`](../on-demand/help-articles.md),
   [`in-place-edits.md`](../on-demand/in-place-edits.md),
-  [`later-costs.md`](../on-demand/later-costs.md),
+  [`later-costs.md`](../on-demand/later-costs.md), [`libreoffice.md`](../on-demand/libreoffice.md),
   [`local-stacks.md`](../on-demand/local-stacks.md),
   [`meeting-dates.md`](../on-demand/meeting-dates.md),
   [`memory-sharing.md`](../on-demand/memory-sharing.md),
