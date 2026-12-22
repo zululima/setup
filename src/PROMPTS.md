@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Name the boot step that updates the Claude app in the Linux page
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**5.** (answer to: build a, b or c for the open app?)
+> a
+
+Reply: Option a is built, tested and pushed, but not installed yet: the new boot step needs your sudo password once more.
+
+**6.** (answer to: ready for the sudo prompt?)
+> yes fix ctrl enter prompt missing
+
 ## security-news: count the holes no version closes
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-22, commit [934aadd](https://github.com/zululima/setup/commit/934aadd396f428f8b3b656d4ac52e11387683079), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: [a question whether to fix the package holes of a work    project])
 > Yes, fix them
@@ -15047,6 +15059,7 @@ Stop, add it to dotclaude?)
 - co2: carbon dioxide
 - convo: conversation
 - cs: computer science
+- ctrl: the Control key
 - cuz: because
 - Dec: December
 - descr: description
