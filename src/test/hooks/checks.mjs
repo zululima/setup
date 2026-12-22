@@ -750,10 +750,14 @@ esac\n`)
   }],
 
   ['sync-conflicts.sh', run => {
-    const prompt = (session_id = 'sc1') => run({ hook_event_name: 'UserPromptSubmit', session_id })
+    const lock = path.join(ENV.TMPDIR, 'claude-sync-conflicts/search.lock')
+    const search = () => run({ hook_event_name: 'UserPromptSubmit', session_id: 'sc1' })
+    const report = (session_id = 'sc1') => run({ hook_event_name: 'UserPromptSubmit', session_id }, { args: ['--report'] })
+    const prompt = session_id => { const r = search(); return quiet(r) ? report(session_id) : r }
     const memory = path.join(config, 'projects/-sync/memory/MEMORY.sync-conflict-20261109-090000-ABCDEFG.md')
     const rules = path.join(config, 'rules/a.sync-conflict-20261109-090100-ABCDEFG.md')
     return [
+      ['says nothing before the first search', () => quiet(report())],
       ['says nothing while no copy exists', () => quiet(prompt())],
       ['skips folders that hold one machine\'s runtime state', () => {
         write(path.join(config, 'telemetry/t.sync-conflict-20261109-090000-ABCDEFG.json'), '{}')
@@ -761,18 +765,28 @@ esac\n`)
         fs.rmSync(path.join(config, 'telemetry'), { recursive: true })
         return r
       }],
-      ['names a copy with a home path shortened to ~', () => {
+      ['names a copy with a home path shortened to ~, without printing it in the search', () => {
         write(memory, '- a\n')
-        return context(prompt()).includes('~/.claude/projects/-sync/memory/MEMORY.sync-conflict-')
+        return quiet(search()) && context(report()).includes('~/.claude/projects/-sync/memory/MEMORY.sync-conflict-')
       }],
       ['names the same copies once per session', () => quiet(prompt())],
       ['names them to another session', () => context(prompt('sc2')).includes('MEMORY.sync-conflict-')],
-      ['names a new set again', () => { write(rules, '- b\n'); return context(prompt()).includes('a.sync-conflict-') }],
-      ['ignores a session id that is not a plain name', () => quiet(prompt('../sc3'))],
-      ['says nothing once the copies are merged away', () => {
-        fs.rmSync(memory); fs.rmSync(rules)
-        return quiet(prompt('sc4'))
+      ['skips its search while another one holds the lock', () => {
+        fs.mkdirSync(lock); write(rules, '- b\n')
+        return quiet(prompt())
       }],
+      ['names a new set again, past the lock of a killed search', () => {
+        const old = new Date(Date.now() - 10 * 60000)
+        fs.utimesSync(lock, old, old)
+        return context(prompt()).includes('a.sync-conflict-') && !fs.existsSync(lock)
+      }],
+      ['ignores a session id that is not a plain name', () => quiet(prompt('../sc3'))],
+      ['leaves out a copy merged away since the search', () => {
+        fs.rmSync(memory)
+        const c = context(report('sc4'))
+        return c.includes('a.sync-conflict-') && !c.includes('MEMORY.sync-conflict-')
+      }],
+      ['says nothing once every copy is merged away', () => { fs.rmSync(rules); return quiet(report('sc5')) && quiet(prompt('sc5')) }],
     ]
   }],
 
