@@ -542,6 +542,15 @@
   ```zsh
   ~/.claude/display-maximise/install.sh
   ```
+- [`rustdesk-at-login`](../rustdesk-at-login/rustdesk-at-login.swift): for a Mac that should have
+  RustDesk open after each login without its window in the way. RustDesk 1.5.5 shows its window at
+  every start and has no option against it, so this opens RustDesk, hides the window as soon as it
+  shows and gives the keyboard back to the app you were in. The window shows for under half a
+  second. It logs each run to `~/Library/Logs/rustdesk-at-login.log`.
+  [`install.sh`](../rustdesk-at-login/install.sh) builds it and starts it at login:
+  ```zsh
+  ~/.claude/rustdesk-at-login/install.sh
+  ```
 - [`shot-relay`](../shot-relay/shot-relay.sh): for a Mac that gets pictures from an iPhone through
   the `iphone-shortcuts` below and shares `~/Misc` with another computer through Syncthing. A
   background job moves each file the shortcuts save in iCloud Drive > Shortcuts > iphone-shots into

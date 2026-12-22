@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## games: fix a fault everywhere its cause reaches
+## rustdesk-at-login: open RustDesk hidden at login on the Mac
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> put rustdesk to my startup programs in this macbook
+
+Reply: RustDesk now opens by itself each time you log in to this MacBook, starting from your next login. I haven't tried it at a real login yet.
+
+**2.** (answer to: shall I start RustDesk through the new login entry now, to test that it opens hidden?)
+> Yes, test it now
+
+Reply: RustDesk now starts hidden when it's opened through the login entry. I ran the finished version twice: its window showed for under half a second, then hid, and the focus went back to the Firefox window you were in. I haven't seen it at a real login yet; your next login will be the first.
+
+**3.** (answer to: shall I publish it as a public repository of its own?)
+> lol what probably not maybe just under setup
+
+## games: fix a fault everywhere its cause reaches
+
+2026-12-22, commit [8a44a79](https://github.com/zululima/setup/commit/8a44a7938047e2886f2f05272840da0dbd006929), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

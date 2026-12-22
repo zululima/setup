@@ -408,6 +408,8 @@ mirrored=(
   display-maximise/install.sh
   display-maximise/display-maximise.swift
   dock-gap/dock-gap-fix.swift
+  rustdesk-at-login/install.sh
+  rustdesk-at-login/rustdesk-at-login.swift
   shot-relay/install.sh
   shot-relay/shot-relay.swift
   shot-relay/shot-relay.sh
