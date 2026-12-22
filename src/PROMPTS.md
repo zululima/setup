@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## docs(on-demand): say that the user opens a signed shortcut file
+
+2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-fable-5-2, effort xhigh.
+
+**1.** Quoted under [818a0ae](https://github.com/zululima/setup/commit/818a0ae092e9e16d75e959d989be57bff3b4ec8e).
+
+**2.**
+> [an answer about a personal project left out]
+
+**3.**
+> [an answer about a personal project left out]
+
+**4.** (answer to: shall I open the Shortcuts window and the folder trust question now?)
+> Yes, go ahead
+
 ## local-dream: dream to 100% before a limit reset is used
 
-2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-22, commit [4528f71](https://github.com/zululima/setup/commit/4528f71e5fcc1e6d51c70e6b966f8c38c1efa677), model claude-opus-5-6, effort xhigh.
 
 **4.**
 > just keep dreaming until we hit 100%

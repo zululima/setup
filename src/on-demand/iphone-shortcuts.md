@@ -29,8 +29,12 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   Choose.
   When computer use holds the Shortcuts app for clicks only, a session types, presses and picks
   nothing there, so it changes no step's text and deletes no shortcut: a new shortcut goes in as a
-  signed file under a new name, which the user opens with `open` and the session adds with the
-  sheet's Add Shortcut button. From the background tools a click on a tile of the library's grid
+  signed file under a new name. Opening that file is the user's step, since the Bash tool's sandbox
+  refuses `open` and clicks alone import no file: the reply gives the `open` command with the
+  file's full path in a `bash` block, and every question about it, before the build too, asks
+  whether the user will run or has run that command, never whether the session shall open the
+  Shortcuts window. Once the sheet is up, the session adds the shortcut with its Add Shortcut
+  button. From the background tools a click on a tile of the library's grid
   runs the shortcut; its editor opens by a double click on its name in list view. A token's popover
   opens only under full-screen control, which hides every app not granted and leaves it hidden
   after release, so the question before it names those apps, and the reply after it says they are
@@ -46,9 +50,9 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   change takes, and is deleted after. Its If is set so that only a real read of the file passes,
   such as "is wave": the log shows "No bookmark found for file" on Get File steps that read fine,
   and an empty read passes an "is not" test. Claude's reading: the session adds a new version
-  there itself, after asking for the Shortcuts window, and reads from the Mac's library which
-  version the phone has, rather than handing the add or that question to the user; until the
-  library has a new version, a reply says the phone still runs the old one.
+  there itself, once the user has run the `open` command for its file, and reads from the Mac's
+  library which version the phone has, rather than handing the Add Shortcut click or that question
+  to the user; until the library has a new version, a reply says the phone still runs the old one.
 - The user, 2026-12-03: "riding a car didnt put a dnd mode on. very dangerous of you", after sessions
   had put car-volume into the Wave-BT-FM connected automation without ever seeing that automation's
   steps, then "lollll why didnt you add the dnd 😃 also shouldn that be in teh shortcut instead of
