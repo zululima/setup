@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## test(hooks): check the refusal of a two-sided grep window
+## fix(rules): recommend no option that misses the goal
 
 2026-12-22, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> [an ask about extension cords at home left out]
+
+**2.**
+> mitääh alkuperäinen ideahan oli ettei ole tiella johdot :D
+
+## test(hooks): check the refusal of a two-sided grep window
+
+2026-12-22, commit [7eac5cf](https://github.com/zululima/setup/commit/7eac5cf1e7e3709a46162611eade4dd4b6cd7565), model claude-opus-5-6, effort xhigh.
 
 **8.** Quoted under [e1a6ab6](https://github.com/zululima/setup/commit/e1a6ab67cebce925d7d5c36d573d46c9c0f68e66).
 

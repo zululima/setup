@@ -53,10 +53,10 @@
   none of their extension strips was plugged into another, told them the bed's strip could stay,
   while the user had asked for one strip from the window straight to the bed and a reply before
   the session's compaction had said to unplug the old one. Claude's reading: an answer to one
-  question settles only that question, and the goal the user set still stands; before a reply
-  changes what an earlier reply of the session advised, the session reads that reply and the
-  prompts behind it, in the transcript when a compaction has cut them, and a change names the new
-  fact behind it. Claude's own correction, 2026-12-16: an option for a Dead Space frame cap said
+  question settles only that question, and the goal the user set still stands, so no reply
+  recommends an option that misses it; before a reply changes what an earlier reply of the session
+  advised, the session reads that reply and the prompts behind it, in the transcript when a
+  compaction has cut them, and a change names the new fact behind it. Claude's own correction, 2026-12-16: an option for a Dead Space frame cap said
   the mod would cap at the fraction of the refresh rate "closest to 30" and gave 36 at 144 Hz and
   33 at 165 Hz, which are the nearest fractions at or above 30, while the closest are 28.8 and
   27.5. A figure a reply derives from a rule it states is computed from that rule by a command in
