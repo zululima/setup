@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Describe the slower RAM rainbow on the Linux page
+## Bring the Mac's screen back at once as the lid opens
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> i dont think the brightness catches up fast enough when i open the lid
+
+## Describe the slower RAM rainbow on the Linux page
+
+2026-12-23, commit [e065116](https://github.com/zululima/setup/commit/e065116d15d295232ae50bd6c269704bae14a994), model claude-opus-5-6, effort xhigh.
 
 **5.** Quoted under [d146d18](https://github.com/zululima/setup/commit/d146d183b1264a0da3df0e63d30d3316b79112a3).
 

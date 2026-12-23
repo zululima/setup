@@ -8,13 +8,10 @@
 # refuses a hotspot join while locked, so the display stays on while the watcher runs.
 # So it does while ~/.claude/hooks/work-awake.sh holds it for a working Claude session, since a
 # locked screen keeps a session's clicks and screen captures from reaching apps. While either
-# holds it this run stays, dimming within 2 s of the lid shutting and undimming as it opens.
+# holds it this run stays, and display-black keeps the backlight down until the lid opens.
 # While dimmed it removes the presence marker of ~/.claude/presence, so Claude's pushes reach the
 # phone: nobody sits at a shut lid.
-# display-black dims an idle screen to 0 with the lid open and keeps the level it found in $idle.
 awake=~/Library/Caches/local.claude.hotspot-awake
-saved=~/Library/Caches/local.claude.hotspot-brightness
-idle=~/Library/Caches/local.claude.idle-brightness
 work=~/Library/Caches/local.claude.work-awake.pid
 hotspot_on() { [[ -e $awake && $(/bin/ps -p $(<$awake) -o command= 2>/dev/null) == *hotspot-return.sh* ]] }
 work_on() { [[ -e $work && $(/bin/ps -p $(<$work) -o command= 2>/dev/null) == *work-awake.sh\ hold* ]] }
@@ -44,8 +41,7 @@ watch_holds() {
       if (( ! shut )); then
         shut=1
         if ! external_display; then
-          [[ -e $saved ]] || { level=$(cat $idle 2>/dev/null || ~/bin/display-brightness) && print -r -- $level > $saved }
-          ~/bin/display-brightness 0 && dimmed=1
+          dimmed=1
           rm -f /tmp/claude-client-present
           touch ~/Library/Caches/local.claude.lid-sleep.shut
           print -r -- "$(date '+%F %T') lid shut, display kept on and dimmed for $(holder)" >> ~/Library/Logs/lid-sleep.log
@@ -56,7 +52,6 @@ watch_holds() {
         shut=0
         rm -f ~/Library/Caches/local.claude.lid-sleep.shut
       fi
-      [[ -e $saved ]] && ~/bin/display-brightness $(<$saved) && rm -f $saved
       (( dimmed )) && unlocked && touch /tmp/claude-client-present
       dimmed=0
     fi
@@ -65,14 +60,12 @@ watch_holds() {
   if (( dimmed )) && lid_shut; then
     /usr/bin/pmset displaysleepnow
     print -r -- "$(date '+%F %T') no Claude session or hotspot watcher left, displays put to sleep" >> ~/Library/Logs/lid-sleep.log
-    [[ -e $saved ]] && ~/bin/display-brightness $(<$saved) && rm -f $saved
   fi
 }
 { hotspot_on || work_on } && watch_holds
 state=$(/usr/sbin/ioreg -r -k AppleClamshellState -d 1)
 if [[ $state != *'"AppleClamshellState" = Yes'* || $state != *'"AppleClamshellCausesSleep" = Yes'* ]]; then
   rm -f ~/Library/Caches/local.claude.lid-sleep.shut
-  [[ -e $saved ]] && ~/bin/display-brightness $(<$saved) && rm -f $saved
   exit 0
 fi
 # cat here, since zsh -n opens the file of a top-level $(<file) though it runs no line.

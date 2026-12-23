@@ -1,10 +1,11 @@
 // display-black keeps chosen displays black while the lid is shut: it sets their gamma to zero
 // and keeps them awake, so they show nothing and the Mac does not lock. With the lid open it
 // blacks the built-in display once nobody has touched the Mac for the minutes the file's idle line
-// gives, its backlight down too, until the next touch: apps run on, and the display sleeps and
-// locks when it would have anyway. While no screen shows anything, so too with the lid shut, it
-// hides the open windows, which macOS would go on drawing. The LaunchAgent
-// local.claude.display-black runs it with the black-screens file beside this source.
+// gives, until the next touch: apps run on, and the display sleeps and locks when it would have
+// anyway. The built-in display's backlight is down meanwhile, and while the lid is shut. While no
+// screen shows anything, so too with the lid shut, it hides the open windows, which macOS would go
+// on drawing. The LaunchAgent local.claude.display-black runs it with the black-screens file beside
+// this source.
 // Build: swiftc -O -o ~/bin/display-black ~/.claude/lid-sleep/display-black.swift
 //   display-black               lists the online displays as vendor:model and name
 //   display-black watch <file>  keeps the displays <file> lists black while the lid is shut, and
@@ -61,24 +62,23 @@ func screenLocked() -> Bool {
   (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
 }
 
-typealias GetBrightness = @convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32
-typealias SetBrightness = @convention(c) (CGDirectDisplayID, Float) -> Int32
-let services = dlopen(
-  "/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_NOW)
-let getBrightness = dlsym(services, "DisplayServicesGetBrightness")
-let setBrightness = dlsym(services, "DisplayServicesSetBrightness")
-
-func brightness(_ display: CGDirectDisplayID) -> Float? {
-  var level: Float = 0
-  guard let symbol = getBrightness,
-        unsafeBitCast(symbol, to: GetBrightness.self)(display, &level) == 0 else { return nil }
-  return level
+@objc protocol BrightnessClient {
+  @objc(activateWithError:) func activate(_ error: UnsafeMutableRawPointer?) -> Bool
+  @objc(setProperty:withKey:andDisplay:)
+  func set(_ value: NSNumber, _ key: NSString, _ display: UInt64) -> Bool
 }
+let coreBrightness = dlopen(
+  "/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness", RTLD_NOW)
 
-@discardableResult
-func setBrightness(_ display: CGDirectDisplayID, _ level: Float) -> Bool {
-  guard let symbol = setBrightness else { return false }
-  return unsafeBitCast(symbol, to: SetBrightness.self)(display, level) == 0
+// Auto brightness takes a level a program sets for the user's wish in the light of that moment, and
+// learns it. It learns nothing from this cap and goes on following the light under it, so lifting
+// the cap shows the level for the light there is now. macOS keeps the backlight at 1 nit at least.
+func setCap(_ nits: Float) -> Bool {
+  guard let display = online().first(where: { CGDisplayIsBuiltin($0) != 0 }),
+        let type = NSClassFromString("BrightnessSystemClient") as? NSObject.Type else { return false }
+  let client = unsafeBitCast(type.init(), to: BrightnessClient.self)
+  return client.activate(nil)
+    && client.set(NSNumber(value: nits), "DisplayBrightnessCap", UInt64(display))
 }
 
 let hidSystem = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOHIDSystem"))
@@ -136,8 +136,10 @@ var blackFor = ""
 var lastReturn = Date()
 var wasAway = false
 var lastUndone = Date.distantPast
-// lid-sleep.sh reads this file too, so a lid shut on a black screen does not save its level of 0.
-let levelFile = NSHomeDirectory() + "/Library/Caches/local.claude.idle-brightness"
+// Nil until the first tick, which lifts a cap that a crash left behind.
+var backlightDown: Bool?
+var cappedAt = Date.distantPast
+var liftBy = Date.distantPast
 // One app per line, process id then bundle id: the one in front when the windows were hidden, then
 // those hidden in the order to show them. In a file, so a restart can still show them.
 let hiddenFile = NSHomeDirectory() + "/Library/Caches/local.claude.idle-hidden"
@@ -157,19 +159,20 @@ func log(_ text: String) {
   fflush(stdout)
 }
 
-func restoreBrightness() {
-  guard let text = try? String(contentsOfFile: levelFile, encoding: .utf8), let level = Float(text),
-        let display = online().first(where: { CGDisplayIsBuiltin($0) != 0 }),
-        setBrightness(display, level) else { return }
-  try? FileManager.default.removeItem(atPath: levelFile)
-}
-
-func dim(_ display: CGDirectDisplayID) {
-  guard let level = brightness(display) else { return }
-  if !FileManager.default.fileExists(atPath: levelFile) {
-    try? String(level).write(toFile: levelFile, atomically: true, encoding: .utf8)
+// macOS answers yes to a cap whether or not it took hold, so a lift is repeated for 10 s and a cap
+// every minute.
+func setBacklight(down: Bool) {
+  let now = Date()
+  if down {
+    if backlightDown == true && now.timeIntervalSince(cappedAt) < 60 { return }
+  } else {
+    if backlightDown != false { liftBy = now.addingTimeInterval(10) }
+    if now > liftBy { return }
   }
-  if level > 0, FileManager.default.fileExists(atPath: levelFile) { setBrightness(display, 0) }
+  guard setCap(down ? 0 : 1e6) else { return }
+  if down { cappedAt = now }
+  if down != (backlightDown ?? false) { log(down ? "backlight down" : "backlight back up") }
+  backlightDown = down
 }
 
 func line(_ app: NSRunningApplication) -> String {
@@ -279,20 +282,23 @@ func update() {
   // Opening the lid, a display wake and an unlock by fingerprint or watch touch no key or trackpad,
   // so each counts as a touch.
   let away = shut || screenLocked() || online().allSatisfy { CGDisplayIsAsleep($0) != 0 }
-  if wasAway && !away { lastReturn = Date() }
+  if wasAway && !away {
+    lastReturn = Date()
+    liftBy = lastReturn.addingTimeInterval(10)
+  }
   wasAway = away
   let quiet = min(untouchedSeconds(), Date().timeIntervalSince(lastReturn))
   let minutes = idleMinutes(listFile)
   let idle = !shut && minutes.map { quiet >= $0 * 60 } ?? false
     && (blackFor == "idle" || (!away && !watched()))
+  setBacklight(down: shut || idle)
   let mode = shut ? "lid shut" : idle ? "idle" : ""
   if mode != blackFor && blackFor != "" {
     restore(shut ? "lid shut" : blackFor == "idle" ? "touched" : "lid open")
   }
-  if !idle && !shut { restoreBrightness() }
   let wanted = listed(listFile)
   let targets = online().filter { shut ? wanted.contains(key($0)) : idle && CGDisplayIsBuiltin($0) != 0 }
-  pace(targets.isEmpty ? 2 : idle ? 0.2 : 0.5)
+  pace(idle ? 0.2 : targets.isEmpty && Date() > liftBy ? 2 : 0.5)
   if targets.isEmpty { return restore(shut ? "screen gone" : "lid open") }
   blackFor = mode
   if shut && awake == 0 {
@@ -307,7 +313,6 @@ func update() {
   // macOS can put a display's colour profile back when the displays change, as when the lid shuts,
   // so every tick sets the table again.
   for display in targets {
-    if idle { dim(display) }
     let undone = blacked[key(display)] != nil && !isBlack(display)
     guard CGSetDisplayTransferByTable(display, 2, zero, zero, zero) == .success else { continue }
     if undone && Date().timeIntervalSince(lastUndone) > 60 {
@@ -342,7 +347,7 @@ case "watch" where args.count == 2:
     let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
     source.setEventHandler {
       restore("stopped")
-      restoreBrightness()
+      setBacklight(down: false)
       stopBy = Date().addingTimeInterval(2)
       tick()
     }

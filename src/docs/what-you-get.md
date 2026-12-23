@@ -509,11 +509,10 @@
   `SessionStart` hooks, and tells Claude when even the login shell gives none. Mac only.
 - [`lid-sleep`](../lid-sleep/lid-sleep.sh): for a Mac with sleep turned off. A LaunchAgent runs it
   every 60 seconds: with the lid shut and no external display it turns the display off, and while
-  `work-awake.sh` holds the display on for a working session, or my hotspot watcher runs, it dims
-  the display within 2 seconds of the lid shutting and brings the brightness back as the lid opens.
-  While dimmed it removes the presence marker, so Claude's pushes reach the phone. It runs
-  `~/bin/display-brightness`, a helper outside this repository, and logs to
-  `~/Library/Logs/lid-sleep.log`. Mac only, with no installer yet.
+  `work-awake.sh` holds the display on for a working session, or my hotspot watcher runs, it leaves
+  the display on, its backlight held down by `display-black` below, and removes the presence marker,
+  so Claude's pushes reach the phone. It logs to `~/Library/Logs/lid-sleep.log`. Mac only, with no
+  installer yet.
 - [`display-black`](../lid-sleep/display-black.swift): keeps each external screen listed in
   [`black-screens`](../lid-sleep/black-screens) black while the lid is shut, for a desk where the
   Mac works on with its lid shut and nobody watches that screen. A LaunchAgent with KeepAlive runs
@@ -524,16 +523,20 @@
   Claude's pushes reach the phone. As the lid opens it puts the colours back. Anyone at the desk can
   use the unlocked Mac meanwhile. With the lid open, the file's `idle` line gives the minutes with
   no touch after which it blacks the Mac's own screen, gamma and backlight both, while every app
-  runs on. The next touch brings the screen back within about a quarter of a second. It stays lit
-  while an app such as a video or a call holds the display awake, apart from the `caffeinate` of
-  `work-awake.sh` and Chrome's capture of a tab. It adds no lock and no sleep of its own: the
-  display sleeps and locks when it would have anyway. While no screen shows anything, so with that
-  screen black and no other one lit, or with the lid shut and no lit screen outside the file, it
-  hides every app with an open window, Finder apart, since macOS otherwise goes on drawing them for
-  nobody. It quits nothing, and the apps run on, though a page in a hidden browser counts as a
-  background tab. The next touch or an opened lid shows the same apps again, with the same one in
-  front, and behind a lock screen they come back by the unlock. Apps the user had hidden stay
-  hidden. It logs to `~/Library/Logs/lid-sleep.log`. Mac only, with no installer yet.
+  runs on. The next touch brings the screen back within about a quarter of a second. The backlight
+  goes down to 1 nit then and whenever the lid is shut, through a cap on the brightness that macOS
+  goes on setting for the light in the room, so lifting the cap shows the right level at once. A
+  brightness set by a program would instead teach auto brightness that level for the light of that
+  moment. The screen stays lit while an app such as a video or a call holds the display awake, apart
+  from the `caffeinate` of `work-awake.sh` and Chrome's capture of a tab. It adds no lock and no
+  sleep of its own: the display sleeps and locks when it would have anyway. While no screen shows
+  anything, so with that screen black and no other one lit, or with the lid shut and no lit screen
+  outside the file, it hides every app with an open window, Finder apart, since macOS otherwise goes
+  on drawing them for nobody. It quits nothing, and the apps run on, though a page in a hidden
+  browser counts as a background tab. The next touch or an opened lid shows the same apps again,
+  with the same one in front, and behind a lock screen they come back by the unlock. Apps the user
+  had hidden stay hidden. It logs to `~/Library/Logs/lid-sleep.log`. Mac only, with no installer
+  yet.
 - [`overload`](../overload/install.sh): a menu bar app for the Mac. One item shows the battery: the
   percentage over a bar as full as it, yellow at 20% and red at 10%. The other stays hidden until
   something needs a look, then shows one symbol for the first that applies: the CPU, memory
