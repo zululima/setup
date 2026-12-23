@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): let a cd into the temp folder through on Linux too
+## Stop a test that turns out to hold a sound stream
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**32.** (answer to: shall I turn the emulator's sound back on here once my tests are silent?)
+> Yes, unmute it
+
+## fix(hooks): let a cd into the temp folder through on Linux too
+
+2026-12-23, commit [c24a9a9](https://github.com/zululima/setup/commit/c24a9a9ab7ee09da53ccc154e60c3798b6837772), model claude-opus-5-6, effort xhigh.
 
 **20.** (answer to: Shall I let Claude move into its temporary folder on the CachyOS desktop?)
 > Yes, allow it

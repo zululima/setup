@@ -30,7 +30,9 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   that turns the sound off, since a newer version of the app can ignore an option by its old name.
   On Linux `pactl list sink-inputs` lists no stream of the app while the test runs. A muted stream
   there is no pass: the desktop remembers a mute by the app's name, so it can be the user's own
-  choice, and it can mute the user's own copy of the app too.
+  choice, and it can mute the user's own copy of the app too. A run found to hold a stream is
+  stopped then and there and repeated silent, never left to finish behind the mute, which can go at
+  any moment.
 
 # Output a person feels, sees or hears
 
