@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Run one title script at a time and read only what a transcript gained
+## fix(local-dream): stop asking to end the local model's dreaming
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**22.** (answer to: shall I wake up and stop the local model's dreaming now?)
+> what. use claude dreaming
+
+## Run one title script at a time and read only what a transcript gained
+
+2026-12-23, commit [e3c8ced](https://github.com/zululima/setup/commit/e3c8cedcd59e998932f00bf0c3ca183bde59aa36), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
