@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name the sandbox when a setup script fails in it
+## List the RAM light units and the login apps on the Linux page
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: Are you ready for the sudo prompt that makes the RAM lights a rainbow by day and dark under gn?)
+> Yes, ready
+
+Reply: The RAM lights aren't switched yet. I opened the sudo prompt at 07:59, but the app wasn't showing this session in any window, so you couldn't have seen it. I stopped it at 08:00 and nothing was changed.
+
+**4.** (answer to: Ready for the sudo prompt again, so the script can make the RAM lights a rainbow by day?)
+> Yes, ready
+
+## Name the sandbox when a setup script fails in it
+
+2026-12-23, commit [b263945](https://github.com/zululima/setup/commit/b263945000215bb50b9ceb23532631874a3e86f9), model claude-opus-5-6, effort xhigh.
 
 **12.** (answer to: Should these four scripts be allowed to run outside the sandbox?) Quoted under [3f1ae38](https://github.com/zululima/setup/commit/3f1ae3886b4b0e5b99bbd1ce89e0b6caf842d0c6).
 
@@ -15684,6 +15696,7 @@ Stop, add it to dotclaude?)
 - gm: good morning, the morning routine skill
 - gm: good morning, the start-of-day command
 - gn: good night, the end-of-day routine skill
+- gn: good night, the skill that turns the desktop's lights off
 - gn: good night, the skill this commit adds
 - gn: good night, the skill this commit changes
 - GPU: graphics processing unit
