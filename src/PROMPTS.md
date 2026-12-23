@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Build the security-news test where macOS keeps it
+## Say how to read an automation on the phone's own screen
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> im pretty sure my automations are not as they should be. iphone
+> cabled can you fix them for me
+
+## Build the security-news test where macOS keeps it
+
+2026-12-23, commit [289a1a9](https://github.com/zululima/setup/commit/289a1a944cf2b98becd4008794ae431c09401708), model claude-opus-5-6, effort xhigh.
 
 **14.** Quoted under [d557e7f](https://github.com/zululima/setup/commit/d557e7f79e2b09de01ca53c66644895f6e9d966f).
 

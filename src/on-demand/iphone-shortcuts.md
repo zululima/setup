@@ -53,6 +53,14 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   there itself, once the user has run the `open` command for its file, and reads from the Mac's
   library which version the phone has, rather than handing the Add Shortcut click or that question
   to the user; until the library has a new version, a reply says the phone still runs the old one.
+- On iOS 27 an automation is a trigger block at the top of a shortcut, and the arrow at the end of
+  the trigger's line opens its switches, such as Enabled and Confirm Before Run. XCUITest gives that
+  arrow, labelled Expand, a frame that lies over the Remove Action button, so a tap by its label
+  takes the trigger out. A session that drives the phone's screen taps the arrow at the point a
+  screenshot taken right before shows, and reads the trigger, the actions and Enabled on the phone
+  again before it leaves the editor. A trigger that Undo brought back had Enabled off. Enabled is
+  kept per device: the Mac's list shows as off an automation that is on on the phone, and the Mac's
+  switch stays as it is.
 - The user, 2026-12-03: "riding a car didnt put a dnd mode on. very dangerous of you", after sessions
   had put car-volume into the Wave-BT-FM connected automation without ever seeing that automation's
   steps, then "lollll why didnt you add the dnd 😃 also shouldn that be in teh shortcut instead of
