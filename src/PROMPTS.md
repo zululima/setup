@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Put the user's changes in others' files under the AGPL
+## Count linked transcripts once before pricing them
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> any good ideas where i should spend those 300$? [the rest, on the
+> rules for API credits, left out]
+
+Reply: [ideas for using API credits, one of them a read of every old chat, priced from the wrong count]
+
+**4.** (answer to: shall I build a, the full read of your old chats?)
+> Linked, build it
+
+## Put the user's changes in others' files under the AGPL
+
+2026-12-23, commit [f8126e2](https://github.com/zululima/setup/commit/f8126e27b58b485cb529308aa316c22c627ca6ef), model claude-opus-5-6, effort xhigh.
 
 **36.**
 > i cant license my own code as agplv3orlater and other stuff ccbysa40

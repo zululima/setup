@@ -3,6 +3,7 @@ trigger: tool :: ^Bash$ :: (^|[^[:alnum:]_-])jq[[:space:]] :: context
 trigger: tool :: ^mcp__claude-in-chrome__javascript_tool$ :: [Tt]rash|[Dd]elete|[Rr]emove :: context
 trigger: tool :: ^(Edit|Write)$ :: "file_path":"[^"]*\.json" :: context
 trigger: tool :: ^WebSearch$ :: . :: context
+trigger: tool :: ^Bash$ :: [.]claude/projects :: context
 ---
 
 # Checks that find nothing
@@ -29,3 +30,7 @@ trigger: tool :: ^WebSearch$ :: . :: context
   session reads them as, and a reply that says no such thing exists names both searches. The prompt
   feedback renames a word of the user's only once a search shows that the new term covers what they
   meant.
+- A count or a size of files that a price or another figure rests on takes each file once, by its
+  real path, since a linked folder lists the same files again. `~/.claude/projects` holds such
+  links, and `find -L ~/.claude/projects -maxdepth 2 -name '*.jsonl' -exec realpath {} + | sort -u`
+  lists each session's transcript there once.
