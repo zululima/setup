@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Push a question that ends inside a quote or bracket too
+## Test one push at a time, under a word of its own
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** (answer to: Did the 16:53 one arrive, rather than the 17:03 one?)
+> how should i know
+
+## Push a question that ends inside a quote or bracket too
+
+2026-12-23, commit [b1e61d6](https://github.com/zululima/setup/commit/b1e61d68c97ed38d6e35b928df48eb27f47cd787), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [509ee86](https://github.com/zululima/setup/commit/509ee8694ee4dd778b8f79f01232a5a5a320f609).
 
