@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let the user pick a light effect's speed while it runs
+## Describe the slower RAM rainbow on the Linux page
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.** Quoted under [d146d18](https://github.com/zululima/setup/commit/d146d183b1264a0da3df0e63d30d3316b79112a3).
+
+Reply: You're right on both, and I have a fix ready. It needs your sudo password once more, and it hasn't run on the sticks yet.
+
+**6.** (answer to: are you ready for the sudo prompt, so you can pick the RAM rainbow's speed by key?)
+> Yes, ready
+
+## Let the user pick a light effect's speed while it runs
+
+2026-12-23, commit [d146d18](https://github.com/zululima/setup/commit/d146d183b1264a0da3df0e63d30d3316b79112a3), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > they are off sync and too fast
