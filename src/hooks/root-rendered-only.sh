@@ -13,6 +13,11 @@
 # are kept for a day. The same entries pushed again go through, for a file
 # the user asked to keep at the top. It backs the rule in the pull-requests
 # skill that the top of such a repository shows only what GitHub renders.
+#
+# It also refuses once a push to a public repository of the gh user's own, a
+# Pages site included but no fork, whose LICENSE is not the AGPL-3.0 or that
+# has no CC BY-SA 4.0 in a LICENSE-* file, on a first push or when the push
+# changes those files. It backs that skill's rule on the user's licences.
 
 set -u
 
@@ -59,8 +64,28 @@ cached() {
   printf '%s\n' "$out"
 }
 
+# The first line with text of each licence at the top of commit $2, as "file|line".
+# The title alone counts: the GPL's own text names the Affero licence too.
+licence_titles() {
+  local file
+  git -C "$1" ls-tree --name-only "$2" 2>/dev/null | grep -E '^LICENSE(-.*)?$' | while IFS= read -r file; do
+    printf '%s|%s\n' "$file" "$(git -C "$1" show "$2:$file" 2>/dev/null | grep -m 1 '[^[:space:]]')"
+  done
+}
+
+# Says which of the user's two licences a push lacks, when it is the first or changes them.
+licence_gaps() {
+  local titles
+  titles="$(licence_titles "$1" "$2")"
+  [ -z "$3" ] || [ "$titles" != "$(licence_titles "$1" "$3")" ] || return 0
+  grep -q -i '^LICENSE|.*GNU AFFERO GENERAL PUBLIC LICENSE' <<<"$titles" ||
+    echo "LICENSE is not the AGPL-3.0."
+  grep -q -i '^LICENSE-.*|.*Attribution-ShareAlike 4\.0' <<<"$titles" ||
+    echo "No LICENSE-PROSE holds CC BY-SA 4.0."
+}
+
 check_push() {
-  local repo="$1" args="$2" remote="" ref="" word branch base url slug info private fork pages owner login new name key
+  local repo="$1" args="$2" remote="" ref="" word branch base url slug info private fork pages owner login new name key gaps
   repo="$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null)" || return 0
   for word in $args; do
     case "$word" in
@@ -104,23 +129,34 @@ check_push() {
       lower="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')"
       [[ $lower =~ $allowed ]] || printf '%s\n' "$name"
     done)"
-  [ -n "$new" ] || return 0
+  gaps="$(licence_gaps "$repo" "$ref" "$base")"
+  [ -n "$new$gaps" ] || return 0
   command -v gh >/dev/null 2>&1 || return 0
   login="$(cached "$cache/login" gh api user --jq .login)" || return 0
   info="$(cached "$cache/repos/${slug//\//_}" gh api "repos/$slug" --jq '[.private, .fork, .has_pages, .owner.login] | @tsv')" || return 0
   IFS=$'\t' read -r private fork pages owner <<<"$info"
-  [ "$private" = false ] && [ "$fork" = false ] && [ "$pages" = false ] || return 0
+  [ "$private" = false ] && [ "$fork" = false ] || return 0
+  [ "$pages" = false ] || new=""
+  [ -n "$new$gaps" ] || return 0
   [ "$(printf '%s' "$owner" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$login" | tr '[:upper:]' '[:lower:]')" ] || return 0
-  key="$(printf '%s\n%s\n%s' "$session" "$slug" "$new" | cksum | cut -d ' ' -f 1)"
+  key="$(printf '%s\n%s\n%s' "$session" "$slug" "$new$gaps" | cksum | cut -d ' ' -f 1)"
   [ ! -f "$cache/seen/$key" ] || return 0
   mkdir -p "$cache/seen" && : > "$cache/seen/$key"
   find "$cache/seen" -type f -mtime +7 -delete 2>/dev/null
   {
-    echo "This push puts at the top of $slug, a public repository of yours, what GitHub does not render there:"
-    printf '%s\n' "$new" | sed 's/^/  /'
-    echo "Move each into src/, fix every path and command that names it, run what the README says, then commit and push again."
-    echo "The top holds only the README, the licences, the other files GitHub reads there, .github/ and src/, so the README shows right under the file list."
-    echo "The same entries pushed again go through, for a file the user asked by name to keep at the top."
+    if [ -n "$gaps" ]; then
+      echo "The licences of $slug, a public repository of the user's own, are not the user's:"
+      printf '%s\n' "$gaps" | sed 's/^/- /'
+      echo "The user's software takes AGPL-3.0-or-later for the code, in LICENSE, and CC BY-SA 4.0 for the rest, in LICENSE-PROSE, also when it is built on GPL-3.0 code, whose files keep their own licence."
+      echo "Fix the files and every text that names a licence, in commits not pushed yet too. The same push again goes through, for a repository the user named another licence for."
+    fi
+    if [ -n "$new" ]; then
+      echo "This push puts at the top of $slug, a public repository of yours, what GitHub does not render there:"
+      printf '%s\n' "$new" | sed 's/^/  /'
+      echo "Move each into src/, fix every path and command that names it, run what the README says, then commit and push again."
+      echo "The top holds only the README, the licences, the other files GitHub reads there, .github/ and src/, so the README shows right under the file list."
+      echo "The same entries pushed again go through, for a file the user asked by name to keep at the top."
+    fi
   } >&2
   exit 2
 }

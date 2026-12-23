@@ -36,7 +36,15 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   AGPL-3.0-or-later for its code, in `LICENSE`, and CC BY-SA 4.0 for the rest, such as the README,
   docs and images, in `LICENSE-PROSE`, unless the user names another licence. Both files sit at the
   repository's root, where GitHub finds each and lists both licences beside the README; under `src/`
-  it finds only `LICENSE`.
+  it finds only `LICENSE`. A program built on someone else's code, such as a changed copy of a
+  GPL-3.0 program, takes them too: the other authors' files keep their own headers and licence
+  files, also where the user's version changes them, and the README says which files are under what.
+  Another licence is asked about only when a licence in that code rules the AGPL out, such as
+  GPL-2.0-only, with the clause that does. A reply, a question or a brief that names a licence for
+  the user's software is written after reading this bullet, never from what the base uses or an
+  earlier reply said. The hook that checks the root also refuses once a push to a public repository
+  of the user's own, not a fork, that brings another `LICENSE` or `LICENSE-PROSE`, or a first push
+  that lacks either.
 - A public repository of the user's own gets a social preview image in its settings, uploaded in
   Claude in Chrome, since GitHub's own card for a link to it shows the owner's avatar: a 1280x640
   card, the size GitHub's docs recommend, of the repository's name and description, with no artwork

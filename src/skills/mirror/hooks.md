@@ -115,7 +115,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
 - A `PreToolUse` hook, `~/.claude/hooks/root-rendered-only.sh`, refuses once a `git push` that adds
   an entry at the root of a public repository of the gh user's own, not a fork and with no GitHub
   Pages site, other than one GitHub renders or reads there, against the remote's default branch as
-  last fetched. It backs the rule on a repository's root in the `pull-requests` skill.
+  last fetched. On such a repository, a Pages site included, it also refuses once a push that is the
+  first or changes the licences, unless `LICENSE` is the AGPL-3.0 and a `LICENSE-*` file holds CC
+  BY-SA 4.0. It backs the rules on a repository's root and on the user's licences in the
+  `pull-requests` skill.
 - A `PreToolUse` hook, `~/.claude/hooks/dream-sim-gate.sh`, runs `src/test/dream-sim/checks.mjs` of
   the checkout on a `dream.js` that a Workflow call starts by its path and refuses the run while a
   check fails, and `sync.sh --commit` refuses a commit naming `workflows/dream.js` or a file of

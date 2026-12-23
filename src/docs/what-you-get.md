@@ -328,7 +328,8 @@
   folder at the top of a public repository of yours, other than one GitHub renders or reads there,
   such as the README or a licence, so the README shows right under the file list and the rest goes
   into `src/`. Forks and GitHub Pages sites are left alone, and the same push a second time goes
-  through.
+  through. It also stops a first push, or one that changes the licences, when `LICENSE` is not the
+  AGPL-3.0 or no `LICENSE-PROSE` holds CC BY-SA 4.0, on a Pages site too.
 - [`share-memories.sh`](../hooks/share-memories.sh): shares Claude's notes about a project with your
   team. It does nothing until you set it up.
 - [`sync-conflicts.sh`](../hooks/sync-conflicts.sh): if you keep `~/.claude` the same on two

@@ -467,6 +467,35 @@ esac\n`)
         return quiet(push(d, 'git push', 'rr7'))
       }],
       ['lets a command through that pushes nothing', () => quiet(push(tool, 'git status && echo push', 'rr8'))],
+      ...(() => {
+        const agpl = '                    GNU AFFERO GENERAL PUBLIC LICENSE\n                       Version 3, 19 November 2007\n'
+        const gpl = '                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n\n  13. Use with the GNU Affero General Public License.\n'
+        const prose = 'Creative Commons Attribution-ShareAlike 4.0 International\n'
+        const license = (dir, files) => {
+          for (const [file, text] of Object.entries(files)) write(path.join(dir, file), text)
+          sh(`cd ${q(dir)} && git add -A && git commit -q -m licences`)
+          return dir
+        }
+        const first = name => { fs.rmSync(path.join(home, `rro-${name}`), { recursive: true, force: true }); return repo(name, undefined, false) }
+        return [
+          ['refuses a first push under the GPL, whose text names the Affero licence, and lets it through the second time', () => {
+            const d = license(first('fresh'), { LICENSE: gpl, 'LICENSE-PROSE': prose })
+            const r = push(d, 'git push', 'rr9')
+            return refused(r) && r.err.includes('LICENSE is not the AGPL-3.0') && !r.err.includes('No LICENSE-PROSE') && quiet(push(d, 'git push', 'rr9'))
+          }],
+          ['refuses a first push with no licence at all, naming both', () => {
+            const r = push(first('fresh'), 'git push', 'rr10')
+            return refused(r) && r.err.includes('LICENSE is not the AGPL-3.0') && r.err.includes('No LICENSE-PROSE')
+          }],
+          ['lets a first push through with both, the second under another LICENSE name too', () =>
+            quiet(push(license(first('fresh'), { LICENSE: agpl, 'LICENSE-PROSE': prose }), 'git push', 'rr11')) &&
+            quiet(push(license(first('blank'), { LICENSE: agpl, 'LICENSE-CC-BY-SA-4.0': prose }), 'git push', 'rr12'))],
+          ['refuses a later push that changes the licence, on a Pages site too, but not on a fork', () => {
+            const change = name => { fs.rmSync(path.join(home, `rro-${name}`), { recursive: true, force: true }); return push(license(repo(name), { LICENSE: gpl }), 'git push', 'rr13') }
+            return refused(change('site')) && refused(change('fresh')) && quiet(change('copy')) && quiet(change('secret'))
+          }],
+        ]
+      })(),
     ]
   }],
 
