@@ -32,10 +32,10 @@ const PHONE = '\u{1F4F1}'
 // Remote Control lists the sessions of both machines together.
 const MACHINES: Partial<Record<string, string>> = { linux: PENGUIN, macos: APPLE }
 // A session on an older version of the mod can put its mark before another's,
-// so every mark and minutes at the start go. A phone is a mark only before one
-// of the others, so a title can start with one of its own.
+// so every mark and minutes at the start go. A phone is a mark only before a
+// state, the machine between them or not, so a title can start with one of its own.
 const STATES = `${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?`
-const MARK = new RegExp(`^((${STATES}|${PENGUIN}|${APPLE}|${PHONE}(?= (${STATES}) ))( (\\d+|<1)m)* )+`, 'u')
+const MARK = new RegExp(`^((${STATES}|${PENGUIN}|${APPLE}|${PHONE}(?=( ${PENGUIN}| ${APPLE})? (${STATES}) ))( (\\d+|<1)m)* )+`, 'u')
 const RETRY = 600_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
@@ -361,11 +361,11 @@ const resetRetry = () => {
 
 // A session that Remote Control started, such as from the phone, has no record
 // in the desktop app, so no other session's mod sees its title and its own sets
-// it on the server, with a phone where the others have the machine. The title is
-// read before each change and once a minute while warm. After a call that failed
-// or gave no title the wait doubles from a minute to ten, until a turn starts.
+// it on the server, with a phone before the machine. The title is read before
+// each change and once a minute while warm. After a call that failed or gave no
+// title the wait doubles from a minute to ten, until a turn starts.
 const retitleRemote = async ($: EngineInterface, state: string, now: number) => {
-  const mark = `${PHONE} ${state}`
+  const mark = [PHONE, await iconOf($), state].filter(Boolean).join(' ')
   const isSettled = remoteMark === mark && (state === ICE || now - remoteReadAt < REMOTE_READ)
   if (isSettled || now < Math.max(remoteRetryAt, startedAt + REMOTE_FIRST)) return
 

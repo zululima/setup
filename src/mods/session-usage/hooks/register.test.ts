@@ -634,6 +634,35 @@ test('puts a phone and its fire, alarm or ice before the title of a session Remo
   expect(server.title).toBe(`${PHONE} ${FIRE} Curry portions`)
 })
 
+for (const [platform, icon] of [
+  ['linux', '\u{1F427}'],
+  ['macos', '\u{1F34E}'],
+])
+  test(`puts the machine between the phone and the fire of a session Remote Control started on ${platform}`, async ($, on) => {
+    const clock = mock.clock(on, { now: NOW })
+    mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+    // The mark an older version of the mod left goes.
+    const server = remote(on, `${PHONE} ${FIRE} 42m Food portions`, { coldAt: () => NOW + 5 * 60_000 })
+    on('session.info', () => ({ value: { platform } as never }))
+    noFiles(on)
+
+    await $.session.start(START)
+    await clock.advance(30_000)
+    expect(server.title).toBe(`${PHONE} ${icon} ${FIRE} 4m Food portions`)
+    await clock.advance(60_000)
+    expect(server.title).toBe(`${PHONE} ${icon} ${FIRE} 3m Food portions`)
+
+    // A phone and a machine with no state after them are the title's own.
+    server.title = `${PHONE} ${icon} app icons`
+    await clock.advance(60_000)
+    expect(server.title).toBe(`${PHONE} ${icon} ${FIRE} 2m ${PHONE} ${icon} app icons`)
+    await clock.advance(60_000)
+    expect(server.title).toBe(`${PHONE} ${icon} ${FIRE} 1m ${PHONE} ${icon} app icons`)
+
+    await clock.advance(3 * 60_000)
+    expect(server.title).toBe(`${PHONE} ${icon} ${ICE} ${PHONE} ${icon} app icons`)
+  })
+
 test('reads the title of a session Remote Control started once a minute while a long turn keeps its mark', async ($, on) => {
   const clock = mock.clock(on, { now: NOW })
   mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })

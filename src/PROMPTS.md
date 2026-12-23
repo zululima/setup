@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Mark phone-started sessions with a phone in the title
+## Show the machine beside the phone in phone-started titles
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** (answer to: Shall I put the penguin or apple back beside the phone,    as in 📱 🐧 🔥 37m?)
+> yes
+
+## Mark phone-started sessions with a phone in the title
+
+2026-12-23, commit [0e892fe](https://github.com/zululima/setup/commit/0e892fe87b1b7355e39a7b6ed33677eced84e07a), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > yes. also since this is remote started maybe put either fire or
