@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say how to read an automation on the phone's own screen
+## Ask for no feedback on the app's own message that resumes a turn
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+## Say how to read an automation on the phone's own screen
+
+2026-12-23, commit [72feb94](https://github.com/zululima/setup/commit/72feb949bec490e9b90b79ad814827fbe1316189), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > im pretty sure my automations are not as they should be. iphone

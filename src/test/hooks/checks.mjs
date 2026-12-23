@@ -1503,6 +1503,17 @@ esac`)
         return /repeats a reply button/.test(context(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: 'commit it' })))
       }],
       ['says nothing about a prompt the user typed', () => quiet(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: 'now push it' }))],
+      ['asks for no feedback when the app resumed a turn that a notification opened', () => {
+        const failed = { ...says('API Error: Can\'t reach the API server'), isApiErrorMessage: true }
+        jsonl(t, [human('fix the bug'), says(feedback), notification, failed, human('Something went wrong while you were working. Please continue from where you left off.'), says('The build passed.')])
+        return quiet(run(stop('The build passed.')))
+      }],
+      ['still asks for feedback on a typed prompt whose turn the app resumed', () => {
+        jsonl(t, [human('fix the bug'), human('Something went wrong while you were working. Please continue from where you left off.'), says('Fixed it.')])
+        return refused(run(stop('Fixed it.')))
+      }],
+      ['tells Claude that the app wrote each of its messages that resume a turn', () => ['Something went wrong while you were working.', 'The app was quit while you were working.', 'I hit my usage limit while you were working, but it has reset now.'].every(why =>
+        context(run({ hook_event_name: 'UserPromptSubmit', transcript_path: t, prompt: `<\system-reminder>\nx\n<\/system-reminder>\n${why} Please continue from where you left off.` })).includes('the user typed none of it'))],
       ['tells Claude that the prompt spawner wrote its prompt', () => {
         const c = context(run({ hook_event_name: 'UserPromptSubmit', transcript_path: path.join(home, 'none.jsonl'), prompt: '<system-reminder>\nx\n</system-reminder>\nRun these prompt files one after another: a.md' }))
         return c.includes('the user typed none of it') && c.includes('every turn that continues it')

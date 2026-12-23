@@ -32,6 +32,11 @@
 # typed none of it, so the section stays out of that turn and of every turn
 # that continues it.
 #
+# The desktop app resumes a turn by itself after a failed request, a quit,
+# sleep or a usage limit, with a message the transcript can mark as typed.
+# That message counts as part of the turn it resumes: the prompt before it
+# decides whether feedback is due, and Claude is told that the app wrote it.
+#
 # It leaves a Harness chat alone, which the Harness service marks with
 # HARNESS_CHAT.
 
@@ -42,6 +47,7 @@ command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
 transcript="$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)"
 event="$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)"
+app='test("^[^\\n]{0,60}while you were working[^\\n]{0,60}\\. Please continue from where you left off\\.")'
 if [ "$event" = UserPromptSubmit ] && printf '%s' "$input" | jq -e '.prompt // ""
     | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | gsub("^\\s+"; "")
     | startswith("Run these prompt files one after another")' >/dev/null 2>&1; then
@@ -54,6 +60,12 @@ box=mcp__ccd_turn__wrap_up
 
 if [ "$event" = UserPromptSubmit ]; then
   prompt="$(printf '%s' "$input" | jq -r '.prompt // empty' 2>/dev/null)"
+  if printf '%s' "$prompt" | jq -Rs -e 'gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "")
+      | gsub("^\\s+"; "") | '"$app" >/dev/null 2>&1; then
+    jq -n '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext:
+      "The desktop app sent this message by itself to resume the turn before it, so the user typed none of it: give no feedback on it. Feedback on the prompt that turn answers still ends the reply when the user typed that prompt."}}'
+    exit 0
+  fi
   if grep -F "\"$box\"" "$transcript" 2>/dev/null | jq -Rn -e --arg box "$box" --arg prompt "$prompt" '
     def trimmed: gsub("^\\s+|\\s+$"; "");
     def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | trimmed;
@@ -132,7 +144,8 @@ jq -Rn -e --arg box "$box" --argjson last "$last" "def ending: $ending;"'
   def trimmed: gsub("^\\s+|\\s+$"; "");
   def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | trimmed;
   [inputs | fromjson? // empty] as $lines
-  | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
+  | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null)
+      | select(.value.message.content | text | bare | '"$app"' | not) | .key]
      | last) as $turn
   | ($lines[$turn].message.content | text | bare) as $prompt
   | $lines[$turn].origin.kind == "human"

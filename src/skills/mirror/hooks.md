@@ -127,8 +127,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   was Claude's and then that the prompt did not say something or that saying it would have saved
   a step, or that a part of the prompt reads two ways and the turn built both readings, and marks
   a prompt that repeats a button's words, or of at most five words in any case after a reply that
-  closed with a question. It backs the Prompt feedback rules of `~/.claude/CLAUDE.md` and its rule
-  in Running things that a part of a request that reads two ways is asked before it is built.
+  closed with a question. A message the desktop app sends by itself to resume a turn counts as part
+  of that turn. It backs the Prompt feedback rules of `~/.claude/CLAUDE.md` and its rule in Running
+  things that a part of a request that reads two ways is asked before it is built.
 - The `Stop` hook `usage-waiting.sh` sends back once a turn that ends with none in flight while the
   pane stays shown. It backs the rule in Running things of `~/.claude/CLAUDE.md` on the tasks pane.
 - The `PostToolUse` hook `~/.claude/hooks/memory-plain-characters.sh` hands back every em dash in a
