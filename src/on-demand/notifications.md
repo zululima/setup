@@ -5,11 +5,15 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
 
 # Notifications
 
-- A `PushNotification` goes out only while the screen is locked or off, or while the user has left
-  the computer on, as their phone gone from the home Wi-Fi shows on the Linux desktop. A session
-  that no window shows says nothing about whether the user is away, since they may be in another
-  session, and while the screen is on and unlocked with the user at it the reply and the sidebar
-  reach them.
+- A `PushNotification` goes out only once the user has left every machine: "when macbook and desktop
+  im clearly afk from send me notification when session needs my input" [2026-12-23]. A machine
+  counts as left while its screen is locked or off, or while the user has left it on, as their phone
+  gone from the home Wi-Fi shows on the Linux desktop. A session that no window shows says nothing
+  about whether the user is away, since they may be in another session, and at either machine the
+  reply and the sidebar reach them.
+- The `away-push` mod sends the question a turn ends on by itself, at once or when the user leaves
+  within 15 minutes, so a session sends no push of its own for that question. It leaves out a
+  question about archiving and a turn that ends with no question.
 - A desktop notification a session sets up or sends, a test one too, brings the app it is about to
   the front when clicked, such as the terminal a command ran in. On macOS, `osascript`'s `display
   notification` does not: macOS shows it as Script Editor's, and a click opens Script Editor's Open

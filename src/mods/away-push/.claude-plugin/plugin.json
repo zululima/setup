@@ -1,0 +1,5 @@
+{
+  "name": "away-push",
+  "version": "0.1.0",
+  "description": "Pushes the question a turn ends on to the phone once the user has left every machine"
+}

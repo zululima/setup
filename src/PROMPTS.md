@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(local-dream): stop asking to end the local model's dreaming
+## Push a session's question once every machine is left
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> when macbook and desktop im clearly afk from send me notification
+> when session needs my input
+
+## fix(local-dream): stop asking to end the local model's dreaming
+
+2026-12-23, commit [ad8044e](https://github.com/zululima/setup/commit/ad8044ee81d67e80af5c1152b3e344f3c6e70616), model claude-opus-5-6, effort xhigh.
 
 **22.** (answer to: shall I wake up and stop the local model's dreaming now?)
 > what. use claude dreaming

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# The KDE Plasma counterpart of lock-listener.swift: keeps the marker file that
-# CLAUDE_CLIENT_PRESENCE_FILE names there while the screen is unlocked and a
+# The KDE Plasma counterpart of lock-listener.swift: keeps this machine's marker
+# file, which share-presence.sh reads, there while the screen is unlocked and a
 # display is on, and removes it while the screen is locked or every display is
 # off. KWin on Wayland refuses GetSessionIdleTime, so the displays that
 # PowerDevil turns off after its idle timeout stand in for an idle check. The

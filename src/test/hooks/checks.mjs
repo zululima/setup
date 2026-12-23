@@ -179,8 +179,8 @@ const suites = [
     const marker = path.join(home, 'present')
     return [
       ['lets a push through with no marker set', () => quiet(run(push))],
-      ['lets a push through while the screen is locked', () => quiet(run(push, { env: { CLAUDE_CLIENT_PRESENCE_FILE: marker } }))],
-      ['denies a push while the screen is unlocked', () => {
+      ['lets a push through while the marker file is gone', () => quiet(run(push, { env: { CLAUDE_CLIENT_PRESENCE_FILE: marker } }))],
+      ['denies a push while the marker file is there', () => {
         write(marker, '')
         return decision(run(push, { env: { CLAUDE_CLIENT_PRESENCE_FILE: marker } })) === 'deny'
       }],

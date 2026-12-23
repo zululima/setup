@@ -394,6 +394,7 @@ mirrored=(
   presence/install.sh
   presence/lock-listener.swift
   presence/lock-listener-kde.sh
+  presence/share-presence.sh
   archive-banners/install.sh
   archive-banners/close-archive-banners.sh
   archive-banners/close-archive-banners.swift
@@ -443,6 +444,10 @@ mirrored=(
   mods/archive-files/hooks/register.ts
   mods/archive-files/hooks/register.test.ts
   mods/archive-files/archive-files.sh
+  mods/away-push/.claude-plugin/plugin.json
+  mods/away-push/hooks/hooks.json
+  mods/away-push/hooks/register.ts
+  mods/away-push/hooks/register.test.ts
   skills/commit-messages/SKILL.md
   skills/mirror/SKILL.md
   skills/mirror/hooks.md

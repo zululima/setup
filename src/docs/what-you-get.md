@@ -414,6 +414,13 @@
   is not documented and may change in an update. If files stop moving,
   `~/Library/Logs/claude-archive-files.log` on a Mac, or `~/.local/state/claude-archive-files.log`
   on Linux, shows the last time it worked.
+- [`mods/away-push`](../mods/away-push): when a session's turn ends on a question for you and you
+  have left all your machines, your phone gets a push with the session's title and the question.
+  Leave within 15 minutes of the question and it comes then. A question about archiving the session,
+  a turn that ends with no question and a turn in which Claude already sent a push send nothing.
+  Claude Code's own setting pushes only permission prompts and question cards, not a question in the
+  text. It goes by the file that `presence` below keeps, and `/tmp/claude-away-push.log` shows each
+  push with Claude Code's answer.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None
@@ -435,18 +442,22 @@
   ~/.claude/archive-banners/install.sh
   ```
 - [`presence`](../presence/install.sh): my phone gets Claude's pushes, such as a question waiting
-  for an answer, only while the computer is locked or its displays are off, or on Linux while I have
-  left it on and gone out. [`lock-listener.swift`](../presence/lock-listener.swift) on a Mac and
-  [`lock-listener-kde.sh`](../presence/lock-listener-kde.sh) on Linux with KDE Plasma keep the file
-  that `CLAUDE_CLIENT_PRESENCE_FILE` in `settings.json` names in step with the screen: it is there
-  while the screen is unlocked, and on KDE also a display is on, and Claude Code skips the push
-  then. The desktop app pushes a session that no window shows even while you work in another one, so
+  for an answer, only once I have left every computer: each is locked, asleep or off, has its
+  displays off, or on Linux was left on while I went out.
+  [`lock-listener.swift`](../presence/lock-listener.swift) on a Mac and
+  [`lock-listener-kde.sh`](../presence/lock-listener-kde.sh) on Linux with KDE Plasma keep
+  `/tmp/claude-present-here` in step with the screen: it is there while the screen is unlocked, and
+  on KDE also a display is on. [`share-presence.sh`](../presence/share-presence.sh) writes that to
+  the synced folder `~/Misc/.claude-presence`, reads what the other computers wrote there, and keeps
+  the file that `CLAUDE_CLIENT_PRESENCE_FILE` in `settings.json` names while I am at any of them.
+  Claude Code skips the push then. A computer that has written nothing for 10 minutes counts as
+  left. The desktop app pushes a session that no window shows even while you work in another one, so
   [`push-only-when-locked.sh`](../hooks/push-only-when-locked.sh) stops Claude's own pushes while
   the file is there. On Linux the listener also leaves the file out while
   `~/.local/state/claude-presence/away` was touched in the last 3 minutes, which a program that
   knows you have left keeps fresh: on my desktop the watcher behind the light strip in
-  [Linux](linux.md), once my iPhone has been off the home Wi-Fi for 10 minutes. This starts the
-  listener at every login, as a LaunchAgent on a Mac and a systemd user service on Linux:
+  [Linux](linux.md), once my iPhone has been off the home Wi-Fi for 10 minutes. This starts both at
+  every login, as LaunchAgents on a Mac and systemd user services on Linux:
   ```zsh
   ~/.claude/presence/install.sh
   ```
