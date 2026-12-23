@@ -14,6 +14,7 @@ type Titled = {
   sessionId: string
 }
 type Known = { pr: string; titles: string[]; written: string[] }
+type Read = { at: number; rows: string[][] }
 type SessionRecord = { isArchived?: boolean; title?: string; titleSource?: string }
 type AppConfig = { bootFrameLayout?: { sidebarWidth?: unknown } }
 
@@ -34,6 +35,20 @@ const MARK = new RegExp(`^((${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?|${PENGUIN}|${A
 const RETRY = 600_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
+// usage.sh leaves with this while another run of it goes on the machine.
+const BUSY = 75
+// It stops itself after 20 seconds and goes on in the next run. The lists of all
+// sessions do not, and one stopped halfway starts over.
+const RUN_LIMIT = 120_000
+// A prompt is in its transcript within half a second of the beacon, and a
+// shared list tells only the whole second its run started.
+const SETTLE = 1_000
+// How long a rename waits for the titles it may not repeat.
+const TITLES_LIMIT = 5_000
+// How long a start waits for its first reads and the end of a turn for its own
+// minutes, which runs that have to wait for others bring later.
+const START_LIMIT = 3_000
+const TURN_LIMIT = 500
 // A sidebar row starts its text about 36 px in and keeps about 76 px at its
 // end for a pull request badge, the count beside it and an unread dot, and a
 // title's character takes 6 to 7 px: 44 characters on the widest sidebar,
@@ -67,6 +82,11 @@ let hasNoCard = false
 let machine: string | undefined
 let machineIcon: string | undefined
 let othersReadAt = -Infinity
+let newsAt = 0
+let isRunning = false
+let isUsageDue = false
+let isUsageRead = false
+let isSwept = true
 let beacon: string | undefined
 let archives: string[] | undefined
 const heardAt = new Map<string, number>()
@@ -169,40 +189,89 @@ const line = async ($: EngineInterface) => {
   return [cookie, plan(now)].filter(Boolean).join(', ') || undefined
 }
 
+const toRows = (text: string) =>
+  text
+    .split('\n')
+    .filter(Boolean)
+    .map(row => row.split('\t'))
+
+// One run at a time in this session, as usage.sh lets in one on the machine.
+// Without a result the caller keeps what it has and asks again at a later beat.
+const run = async ($: EngineInterface, args: string[]) => {
+  if (isRunning) return undefined
+  isRunning = true
+  try {
+    const { exitCode, stdout } = await $.process.run([`${$.plugin.root}/usage.sh`, ...args], { timeoutMs: RUN_LIMIT })
+    if (exitCode === BUSY) return undefined
+    return exitCode === 0 ? stdout : ''
+  } catch {
+    return undefined
+  } finally {
+    isRunning = false
+  }
+}
+
+// A list that any session's run started since then serves this one too. Its
+// file opens with the second that run started.
+const read = async ($: EngineInterface, name: string, args: string[], since: number): Promise<Read | undefined> => {
+  const dir = await configDir($)
+  const shared = dir === undefined ? '' : await $.fs.read(`${dir}/usage-next/shared/${name}`).catch(() => '')
+  const [second = '', ...lines] = shared.split('\n')
+  const sharedAt = Number(second) * 1000
+  const at = await $.clock.now()
+  if (sharedAt > 0 && sharedAt >= since && sharedAt <= at) return { at: sharedAt, rows: toRows(lines.join('\n')) }
+
+  const stdout = await run($, args)
+  return stdout === undefined ? undefined : { at, rows: toRows(stdout) }
+}
+
 // The first read takes every desktop session, archived ones too, and each one
 // after it those changed since.
-const index = async ($: EngineInterface) => {
-  const read = await rows($, known.size > 0 ? ['--index', '65'] : ['--index'])
-  for (const [record = '', pr = '', ...titles] of read)
+const index = async ($: EngineInterface, since: number) => {
+  const found = await (known.size > 0
+    ? read($, 'index-65', ['--index', '65'], since)
+    : read($, 'index-all', ['--index'], since))
+  for (const [record = '', pr = '', ...titles] of found?.rows ?? [])
     if (record) known.set(record, { pr, titles: titles.map(t => t.toLowerCase()), written: titles })
+
+  return found !== undefined
 }
 
 const readOthers = async ($: EngineInterface) => {
-  await index($)
-  for (const row of await rows($, ['--next', await $.session.id()])) keep(row)
-  othersReadAt = await $.clock.now()
+  const since = Math.max(newsAt, (await $.clock.now()) - 60_000)
+  const id = await $.session.id()
+  const found = (await index($, since)) ? await read($, 'next', ['--next', id], since) : undefined
+  if (!found) return false
+
+  for (const row of found.rows) keep(row, id)
+  othersReadAt = found.at
+  return true
 }
 
-const rows = async ($: EngineInterface, args: string[]) => {
-  const { exitCode, stdout } = await $.process.run([`${$.plugin.root}/usage.sh`, ...args])
-  return exitCode === 0
-    ? stdout
-        .split('\n')
-        .filter(Boolean)
-        .map(row => row.split('\t'))
-    : []
+// Another run can stand in the way of one, its own session's too.
+const readTitles = async ($: EngineInterface) => {
+  const until = (await $.clock.now()) + TITLES_LIMIT
+  while (!(await readOthers($)) && (await $.clock.now()) < until) await $.clock.sleep(1_000)
 }
 
-const keep = ([coldAt = '0', title = '', kind = '', record = '', source = '', sessionId = '']: string[]) => {
-  if (!record) return
-  if (kind === 'own') ownRecord = record
+// A shared row names no session as its own, and one whose folder this machine
+// lacks counts for that session alone.
+const keep = ([coldAt = '0', title = '', kind = '', record = '', source = '', sessionId = '']: string[], id: string) => {
+  const isOwn = kind === 'own' || sessionId === id
+  if (!record || (kind === 'elsewhere' && !isOwn)) return
+  if (isOwn) ownRecord = record
   const retryAt = titled.get(record)?.retryAt ?? 0
-  titled.set(record, { coldAt: Number(coldAt) * 1000, title, record, source, isOwn: kind === 'own', retryAt, sessionId })
+  titled.set(record, { coldAt: Number(coldAt) * 1000, title, record, source, isOwn, retryAt, sessionId })
 }
 
 // The sessions quiet for over an hour are cold for certain and change only
 // when one wakes up, which --next then reads, so they are read once.
-const sweep = async ($: EngineInterface) => (await rows($, ['--titles', await $.session.id()])).forEach(keep)
+const sweep = async ($: EngineInterface) => {
+  const id = await $.session.id()
+  const found = await read($, 'titles', ['--titles', id], (await $.clock.now()) - 60_000)
+  isSwept = found !== undefined
+  for (const row of found?.rows ?? []) if (!titled.has(row[3] ?? '')) keep(row, id)
+}
 
 // A title set by hand stays as it is, since the app would ask before each
 // change. One the app declines waits ten minutes.
@@ -231,10 +300,12 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
   else t.retryAt = now + RETRY
 }
 
+const isUsageLate = () => isUsageDue || isUsageRead
+
 const markOf = (t: Titled, now: number, waiting: Set<string>, queued: Set<string>) => {
   const isQueued = queued.has(t.sessionId) && !(t.isOwn && isBusy)
   if ((t.isOwn ? isWaiting : waiting.has(t.sessionId)) || isQueued) return GEAR
-  const left = (t.isOwn ? (usage?.coldAt ?? 0) : t.coldAt) - now
+  const left = (t.isOwn ? Math.max(usage?.coldAt ?? 0, isUsageLate() ? t.coldAt : 0) : t.coldAt) - now
 
   return t.isOwn && isBusy && left < 60_000 ? FIRE : warmth(left)
 }
@@ -242,7 +313,7 @@ const markOf = (t: Titled, now: number, waiting: Set<string>, queued: Set<string
 // Each desktop session's title starts with a fire and the minutes its cache
 // stays warm, an alarm clock in its last minute and an ice cube once it is
 // cold. This session's own is warm while a turn runs, before the transcript
-// shows when it goes cold.
+// shows when it goes cold, and never called cold on what an earlier read said.
 // A gear stands for both while a session's turn has ended with background work
 // in flight, or between its turns while a job it queued outside it waits or
 // runs, never for a session it started. One pass at a time, so two never
@@ -255,7 +326,9 @@ const retitle = ($: EngineInterface) =>
     const icon = await iconOf($)
     if (!isBusy) isWaiting = waiting.has(await $.session.id())
     for (const t of titled.values()) {
-      const mark = [icon, markOf(t, now, waiting, queued)].filter(Boolean).join(' ')
+      const state = markOf(t, now, waiting, queued)
+      if (t.isOwn && isUsageLate() && state === ICE) continue
+      const mark = [icon, state].filter(Boolean).join(' ')
       const isUndone = claimed.get(t.record)?.was === bare(t.title)
       if (t.source !== 'user' && (!t.title.startsWith(`${mark} `) || isUndone) && t.retryAt <= now)
         await rename($, t, mark, now)
@@ -514,32 +587,38 @@ const tooLong = async ($: EngineInterface, title: string) => {
 
 const watched = async ($: EngineInterface) => [await beaconPath($), ...(await archivePaths($))].filter(Boolean)
 
-const isNew = async ($: EngineInterface, path: string) => {
-  const at = await $.fs.stat(path).then(
+const writtenAt = async ($: EngineInterface, path: string) =>
+  $.fs.stat(path).then(
     s => s.mtimeMs,
     () => 0,
   )
-  if (at <= (heardAt.get(path) ?? 0)) return false
 
-  heardAt.set(path, at)
-  return true
+const hear = async ($: EngineInterface) => {
+  const now = await $.clock.now()
+  for (const path of await watched($)) {
+    const at = await writtenAt($, path)
+    if (at <= (heardAt.get(path) ?? 0) || now - at < SETTLE + 1_000) continue
+    heardAt.set(path, at)
+    newsAt = Math.max(newsAt, at + SETTLE)
+  }
 }
-
-const hasNews = async ($: EngineInterface) =>
-  (await Promise.all((await watched($)).map(path => isNew($, path)))).includes(true)
 
 const signal = async ($: EngineInterface) => {
   const path = await beaconPath($)
   if (!path) return
 
   await $.fs.write(path, `${await $.session.id()}\n`).catch(() => undefined)
-  await isNew($, path)
+  heardAt.set(path, await writtenAt($, path))
 }
 
 const listen = async ($: EngineInterface) => {
-  if (!(await hasNews($))) return
-  await readOthers($)
-  await redraw($)
+  await hear($)
+  const wasDue = isUsageDue
+  if (wasDue) await show($)
+  if (othersReadAt < newsAt) {
+    await readOthers($)
+    await redraw($)
+  } else if (!wasDue) return
   await retitle($)
 }
 
@@ -574,24 +653,37 @@ const schedule = async ($: EngineInterface) => {
 
 const show = async ($: EngineInterface) => {
   const id = await $.session.id()
-  const { exitCode, stdout } = await $.process.run([`${$.plugin.root}/usage.sh`, '--status', id])
-  const [coldAt, signedInUntil = '0'] = stdout.trim().split('\n')
-  usage =
-    exitCode === 0 && coldAt
-      ? { coldAt: Number(coldAt) * 1000, signedInUntil: Number(signedInUntil) * 1000 }
-      : undefined
+  // A turn that ends during the run asks again, which must outlast it.
+  isUsageDue = false
+  isUsageRead = true
+  const stdout = await run($, ['--status', id])
+  isUsageRead = false
+  if (stdout === undefined) isUsageDue = true
+  else {
+    const [coldAt, signedInUntil = '0'] = stdout.trim().split('\n')
+    usage = coldAt ? { coldAt: Number(coldAt) * 1000, signedInUntil: Number(signedInUntil) * 1000 } : undefined
+  }
 
   shown = await line($)
   $.ui.status(shown)
   await schedule($)
 }
 
+const readFirst = async ($: EngineInterface) => {
+  await readOthers($)
+  await readLimits($)
+  await show($)
+  await sweep($)
+  void retitle($)
+}
+
 // A running turn keeps refreshing the cache, so the transcript is read again.
 // The other sessions are read once a minute too, for what neither file shows.
 const tick = async ($: EngineInterface) => {
   if ((await $.clock.now()) - othersReadAt >= 60_000) await readOthers($)
+  if (!isSwept) await sweep($)
   await readLimits($)
-  await (isBusy ? show($) : redraw($))
+  await (isBusy || isUsageDue ? show($) : redraw($))
   if (isWaiting) await keepWaiting($)
   await retitle($)
 }
@@ -916,14 +1008,11 @@ export const register: Register = on => {
     if (!(await hasStarted($))) checkUltracode($, true)
     await startSwitch($)
     startedAt = await processStart($)
-    await hasNews($)
-    await readOthers($)
-    await readLimits($)
-    await show($)
-    await sweep($)
-    void retitle($)
+    await hear($)
     $.clock.every(15_000, () => void tick($))
     if ((await watched($)).length > 0) $.clock.every(5_000, () => void listen($))
+    const reading = readFirst($).catch(() => undefined)
+    await Promise.race([reading, $.clock.sleep(START_LIMIT)])
 
     return started
   })
@@ -948,8 +1037,8 @@ export const register: Register = on => {
       isBusy = false
       void checkSwitch($)
       checkUltracode($)
-      await show($)
-      void retitle($)
+      const reading = show($).then(() => void retitle($)).catch(() => undefined)
+      await Promise.race([reading, $.clock.sleep(TURN_LIMIT)])
     }
 
     return completed
@@ -975,6 +1064,7 @@ export const register: Register = on => {
     if (long) return { deny: long }
 
     const isSelf = e.session_id === 'self'
+    if (known.size === 0 || (isSelf && !ownRecord)) await Promise.race([readTitles($), $.clock.sleep(TITLES_LIMIT)])
     const record = isSelf ? ownRecord : ([...known.keys()].find(r => r.endsWith(`/${e.session_id}.json`)) ?? '')
     const clashes = isSelf && !ownRecord ? undefined : clash(bare(e.title), record)
     if (clashes) return { deny: clashes }
@@ -990,7 +1080,8 @@ export const register: Register = on => {
       t.title = e.title
       if (was && was !== bare(e.title)) claimed.set(t.record, { base: bare(e.title), was })
     }
-    void (t ? retitle($) : readOthers($).then(() => retitle($)))
+    if (!t) newsAt = await $.clock.now()
+    void (t ? retitle($) : readOthers($).then(() => retitle($)).catch(() => undefined))
 
     return renamed
   })

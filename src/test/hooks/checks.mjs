@@ -1,6 +1,6 @@
 // Feeds each hook in hooks/ the JSON Claude Code would send it, inside a throwaway home folder, and checks what it does.
 // Usage: node src/test/hooks/checks.mjs [path to hooks/]
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -2619,6 +2619,198 @@ esac
         const fromMemo = row(plain)?.[0]
         fs.appendFileSync(file(plain), '\n')
         return fromMemo === '123' && row(plain)?.[0] === String(sent + 300)
+      }],
+      ['keeps the rows for the mod of every session, under the second the run began', () => {
+        const before = Math.floor(Date.now() / 1000)
+        const printed = rows(plain)
+        const [began, ...kept] = fs.readFileSync(path.join(config, 'usage-next/shared/next'), 'utf8').trim().split('\n')
+        const of = id => kept.map(r => r.split('\t')).find(r => r[5] === id)
+        return Number(began) >= before && Number(began) <= Date.now() / 1000 && kept.length === printed.length + 1
+          && of(plain)?.slice(0, 3).join() === [sent + 300, 'Session plain', 'title'].join() && of(elsewhere)?.[2] === 'elsewhere'
+      }],
+      ['gives a session whose folder this machine lacks its own row', () => row(elsewhere, elsewhere)?.[2] === 'own'],
+    ]
+  }],
+
+  ['usage.sh, one run at a time', () => {
+    const own = path.join(home, 'one-run'), memos = path.join(own, 'usage-next'), lock = path.join(memos, 'lock'), hold = path.join(own, 'hold'), held = path.join(own, 'held')
+    const realJq = sh('command -v jq').trim(), fake = path.join(own, 'bin')
+    // A jq that waits while the hold file is there, for a run that takes long.
+    fs.chmodSync(write(path.join(fake, 'jq'), `#!/bin/sh\n: > ${q(held)}\nwhile [ -e ${q(hold)} ]; do sleep 0.05; done\nexec ${q(realJq)} "$@"\n`), 0o755)
+    const env = { ...ENV, CLAUDE_CONFIG_DIR: own }
+    const t = jsonl(path.join(own, 'projects/-one/one.jsonl'), [
+      { ...human('go'), uuid: 'u', timestamp: new Date().toISOString() },
+    ])
+    jsonl(path.join(own, 'usage-log/2026-10.jsonl'), [{ id: 'msg_1', at: Date.UTC(2026, 9, 20, 10) / 1000, model: 'claude-opus-5-5', busy: 5, geo: null, input: 10, w5m: 0, w1h: 0, read: 0, output: 5 }])
+    const usage = (...args) => {
+      const r = spawnSync('bash', [USAGE_SH, ...args], { env, encoding: 'utf8', timeout: 20000 })
+      return { code: r.status, out: r.stdout }
+    }
+    // Runs that wait beside each other, in the order they came.
+    const together = (...runs) => {
+      const outs = runs.map((_, i) => path.join(own, `out.${i}`))
+      spawnSync('bash', ['-c', runs.map((args, i) => `{ bash ${[USAGE_SH, ...args].map(q).join(' ')} > ${q(outs[i])}; echo "code $?" >> ${q(outs[i])}; } & sleep 0.1`).join('\n') + '\nwait'], { env, timeout: 20000 })
+      return outs.map(f => fs.readFileSync(f, 'utf8')).map(text => ({ code: Number(text.match(/code (\d+)\n$/)[1]), out: text.replace(/code \d+\n$/, '') }))
+    }
+    const until = check => { for (let i = 0; i < 200; i++) { if (check()) return true; sleep(50) } return false }
+    const away = r => r.code === 75 && r.out === ''
+    // Starts a run that stays until the hold file goes, and hands over its process id.
+    const slow = () => {
+      write(hold, '')
+      fs.appendFileSync(t, '\n')
+      for (const f of [lock, held]) fs.rmSync(f, { force: true })
+      const { pid } = spawn('bash', [USAGE_SH, '--status', t], { env: { ...env, PATH: `${fake}:${env.PATH}` }, stdio: 'ignore' })
+      if (!until(() => fs.existsSync(held)) || fs.readFileSync(lock, 'utf8').trim() !== String(pid)) throw new Error('the slow run took no lock')
+      return pid
+    }
+    const release = () => { fs.rmSync(hold, { force: true }); return until(() => usage('--status', t).code === 0) }
+    return [
+      ['sends every timed mode away with 75 while a run goes', () => {
+        slow()
+        const met = together(['--status', t], ['--next', 'x'], ['--titles', 'x'], ['--index', '65'])
+        return release() && met.every(away)
+      }],
+      ['totals the usage log meanwhile', () => {
+        slow()
+        const r = usage('--since', '2026-10-20T00:00:00Z')
+        return release() && r.code === 0 && r.out.startsWith('From ')
+      }],
+      ['stays closed while a child of a killed run goes on, and opens once it ends', () => {
+        process.kill(slow(), 'SIGTERM')
+        sleep(300)
+        const met = usage('--index', '65')
+        return release() && away(met)
+      }],
+      ['takes the lock from a run that has hung for five minutes', () => {
+        slow()
+        const now = Date.now() / 1000
+        fs.utimesSync(lock, now - 240, now - 240)
+        const early = together(['--index', '65'], ['--index', '65'])
+        const stays = fs.existsSync(lock)
+        fs.utimesSync(lock, now - 360, now - 360)
+        const late = [usage('--index', '65'), usage('--index', '65')]
+        return release() && early.every(away) && stays && away(late[0]) && late[1].code === 0
+      }],
+      ['leaves the lock to a run that took an old one just now', () => {
+        slow()
+        const old = Date.now() / 1000 - 360, { ino } = fs.statSync(lock)
+        fs.utimesSync(lock, old, old)
+        spawn('sh', ['-c', `sleep 3.4; touch ${q(lock)}`], { stdio: 'ignore' })
+        const met = usage('--index', '65')
+        const kept = fs.existsSync(lock) && fs.statSync(lock).ino === ino
+        return release() && away(met) && kept
+      }],
+      ['lets runs wait their turn, and one list serve those that waited for it', () => {
+        const shared = path.join(memos, 'shared/next'), rows = '9\tOne\ttitle\tr\ts\tone\n'
+        const wait = made => {
+          slow()
+          spawn('sh', ['-c', `sleep 2; printf '%s\\n9\\tOne\\ttitle\\tr\\ts\\tone\\n' "$(($(date +%s) ${made}))" > ${q(shared)}; rm ${q(hold)}`], { stdio: 'ignore' })
+          return together(['--status', t], ['--next', 'x'], ['--next', 'one'])
+        }
+        const [status, other, itself] = wait('+ 0')
+        const [, old] = wait('- 60'), [, later] = wait('+ 60')
+        return release() && status.code === 0 && other.out === rows && itself.out === '0\tOne\town\tr\ts\tone\n' && old.out === '' && later.out === ''
+      }],
+      ['keeps no list for the others that a half-written record cut short', () => {
+        const records = path.join(own, 'Library/Application Support/Claude/claude-code-sessions/a/o'), shared = path.join(memos, 'shared')
+        write(path.join(records, 'local_1.json'), JSON.stringify({ cliSessionId: 'one', title: 'One' }))
+        const half = write(path.join(records, 'local_2.json'), '{"cliSessionId":"tw')
+        fs.rmSync(shared, { recursive: true, force: true })
+        const lists = () => {
+          for (const args of [['--index'], ['--titles', 'x'], ['--next', 'x']]) if (spawnSync('bash', [USAGE_SH, ...args], { env: { ...env, HOME: own } }).status !== 0) return 'a failed run'
+          return fs.readdirSync(shared).sort().join(' ')
+        }
+        const cut = lists()
+        fs.rmSync(half)
+        return cut === '' && lists() === 'index-all next titles'
+      }],
+    ]
+  }],
+
+  ['usage.sh, a transcript that grows', () => {
+    const own = path.join(home, 'grows'), start = Math.floor(Date.now() / 1000) - 600, t = path.join(own, 'projects/-grow/grow.jsonl')
+    const at = s => new Date((start + s) * 1000).toISOString()
+    const prompt = s => ({ ...human('go'), uuid: `u${s}`, timestamp: at(s) })
+    const answer = (s, to, text = 'ok') => ({ type: 'assistant', uuid: `a${s}`, parentUuid: `u${to}`, timestamp: at(s), message: { id: `msg_${s}`, model: 'claude-opus-5-5', usage: { input_tokens: 10, output_tokens: 5 }, content: [{ type: 'text', text }] } })
+    const text = entries => entries.map(e => JSON.stringify(e) + '\n').join('')
+    // The second after the start that the last answered request went out, or the code of a run that gave none.
+    const usage = (env = {}) => spawnSync('bash', [USAGE_SH, '--status', 'grow'], { env: { ...ENV, CLAUDE_CONFIG_DIR: own, ...env }, encoding: 'utf8' })
+    const sent = env => { const r = usage(env); return r.status || Number(r.stdout.split('\n')[0]) - 300 - start }
+    const memo = path.join(own, 'usage-next/grow')
+    const blank = () => fs.writeFileSync(t, fs.readFileSync(t, 'utf8').replace(/[^\n]/g, ' '))
+    const fresh = entries => { fs.rmSync(memo, { force: true }); write(t, text(entries)) }
+    return [
+      ['reads only what it gained, and knows the entry an answer is to from before', () => {
+        fresh([prompt(1), answer(3, 1), prompt(10)])
+        const first = sent()
+        blank()
+        fs.appendFileSync(t, text([answer(15, 10)]))
+        return first === 1 && sent() === 10
+      }],
+      ['leaves a half-written line until its rest is there', () => {
+        fresh([prompt(1), answer(3, 1), prompt(10)])
+        const line = text([answer(15, 10)])
+        fs.appendFileSync(t, line.slice(0, 90))
+        const half = sent()
+        fs.appendFileSync(t, line.slice(90))
+        return half === 1 && sent() === 10
+      }],
+      ['starts over on a transcript written anew, longer or shorter', () => {
+        fresh([prompt(1), answer(3, 1), prompt(10), answer(15, 10)])
+        const first = sent()
+        write(t, text([prompt(1), answer(3, 1, 'a longer answer '.repeat(20)), prompt(8), answer(9, 8)]))
+        const longer = sent()
+        write(t, text([prompt(1), answer(3, 1)]))
+        return first === 10 && longer === 8 && sent() === 1
+      }],
+      ['starts over on a transcript written anew at the same length', () => {
+        fresh([prompt(10), answer(15, 10)])
+        const first = sent(), { size } = fs.statSync(t), before = Date.now() / 1000 - 60
+        write(t, text([prompt(12), answer(15, 12)]))
+        fs.utimesSync(t, before, before)
+        return first === 10 && fs.statSync(t).size === size && sent() === 12
+      }],
+      ['starts over once the script has changed', () => {
+        fresh([prompt(1), answer(3, 1)])
+        sent()
+        const kept = fs.readFileSync(memo, 'utf8').split('\n')
+        const version = kept[1].split(' ')[1]
+        const other = [kept[0].split(' ').with(3, String(start + 77 + 300)).join(' '), ...kept.slice(1)].join('\n')
+        write(memo, other)
+        const same = sent()
+        write(memo, other.replace(` ${version} `, ' 1 '))
+        return same === 77 && sent() === 1
+      }],
+      ['goes on in the next run after 20 seconds, through a line longer than a part', () => {
+        fresh([prompt(1), answer(3, 1, 'x'.repeat(9_000_000)), prompt(10), answer(15, 10)])
+        // bash counts SECONDS on from the environment's.
+        const first = sent({ SECONDS: '30' })
+        return first === 75 && sent({ SECONDS: '30' }) === 10
+      }],
+      ['reads a transcript under its own folder, not under a link to it', () => {
+        fresh([prompt(1), answer(3, 1)])
+        const link = path.join(own, 'projects/-a-link')
+        fs.symlinkSync('-grow', link)
+        const read = sent()
+        fs.rmSync(link)
+        return read === 1 && fs.readFileSync(memo, 'utf8').split('\n')[1].endsWith(` ${t}`)
+      }],
+      ['reads past a batch of browser actions that lacks a name', () => {
+        const batch = answer(3, 1)
+        batch.message.content = [{ type: 'tool_use', id: 't', name: 'mcp__claude-in-chrome__browser_batch', input: { actions: [{ tool: 'navigate', input: {} }] } }]
+        fresh([prompt(1), batch])
+        return sent() === 1
+      }],
+      ['takes the newer transcript of a session moved to another folder', () => {
+        fresh([prompt(1), answer(3, 1)])
+        const moved = path.join(own, 'projects/-after/grow.jsonl'), before = Date.now() / 1000 - 60
+        write(moved, text([prompt(1), answer(3, 1), prompt(20), answer(25, 20)]))
+        fs.utimesSync(t, before, before)
+        const newer = sent()
+        fs.utimesSync(moved, before - 60, before - 60)
+        const older = sent()
+        fs.rmSync(moved)
+        return newer === 20 && older === 1
       }],
     ]
   }],

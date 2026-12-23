@@ -59,6 +59,28 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `~/.claude/on-demand/missing-box.md` says.
 - The desktop app cuts the line at about 40 characters, so it stays within that, and no hook adds
   it to the transcript as a notice.
+- One `usage.sh` at a time reads the transcripts on a machine, for every open session together.
+  `--status`, `--next`, `--titles` and `--index` hold the lock on `~/.claude/usage-next/lock`,
+  through `lockf` on macOS and `flock` on Linux, until the last program they started has ended. One
+  that finds it held sleeps until it is free, for three seconds at most, and then exits 75 with no
+  output, and a list run that waited takes the list made meanwhile. A lock file older than five
+  minutes is deleted, so a run that hangs loses it. The mod starts no run while its own last one
+  goes, stops one after two minutes, takes 75 to mean that what it had still holds, and asks again
+  at its next 5-second beat. A session start waits three seconds at most for its first reads, the
+  end of a turn half a second for its run, and a rename five seconds for the titles it may not
+  repeat. `usage-next/shared/` holds the last list each mode printed under the second its run
+  started, and a session takes a list from there in place of a run when the list is newer than the
+  news the session waits for: a prompt or an answer, once it is 2 seconds old and so in the
+  transcript.
+- `--next` and `--status` read a transcript on from where the last run stopped, since a long one
+  passes 100 MB. The file in `usage-next/` named after the transcript holds how far that is and what
+  the script keeps from the part before, and a transcript that shrank or changed there is read from
+  its start. Both modes name a transcript by its own folder, never by the links the Linux machine
+  has to each folder, since another path starts the read over too. The file also holds the script's
+  checksum, so after any edit of `usage.sh` the next run reads each transcript of the last hour
+  whole once, 8 MB at a time, and exits 75 after 20 seconds for the next run to go on with. The
+  checks named `usage.sh` in the checkout's `src/test/hooks/checks.mjs` compare such a read with a
+  whole one, and hold the lock against a run that is killed or hangs.
 - The mod and its scripts run on macOS and on Linux alike. The app keeps its session records in
   `~/Library/Application Support/Claude` on macOS and in `~/.config/Claude` on Linux, and every
   path to them tries both. Every shell call works with the BSD and the GNU tools: GNU `stat -c`

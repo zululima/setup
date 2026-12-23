@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Darken the RAM and the screens while the phone is out
+## Run one title script at a time and read only what a transcript gained
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+## Darken the RAM and the screens while the phone is out
+
+2026-12-23, commit [7d1f7ff](https://github.com/zululima/setup/commit/7d1f7ff071a00697ee945140eecc6abad394cc93), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > rgb lights can also turn off when i leave the wifi along with the

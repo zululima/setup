@@ -1397,3 +1397,379 @@ test('refuses a switch it cannot read', async ($, on) => {
   expect((await typeSwitch($, 'high max')).text).toMatch(/^Two efforts/)
   expect((await typeSwitch($, 'opus!')).text).toMatch(/^opus! is no model or effort/)
 })
+
+const BUSY = { value: { exitCode: 75, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+
+// A desktop session with one other session, whose title shows what was read.
+const twoSessions = (on: Parameters<TestBody>[1], answer: (args: string[]) => unknown, files = new Map<string, string>(), beaconAt = () => 0) => {
+  const records = new Map([
+    [record('own'), { title: 'This work', titleSource: 'auto' }],
+    [record('store'), { title: 'Store status', titleSource: 'tool' }],
+    [record('old'), { title: 'Old work', titleSource: 'tool' }],
+  ])
+  const argvs: string[][] = []
+  const limits: (number | undefined)[] = []
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CONFIG_DIR: '/config' })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', async ($, e) => {
+    argvs.push(e.argv.slice(1))
+    limits.push(e.init?.timeoutMs)
+    return (await answer(e.argv.slice(1))) as ReturnType<typeof ran>
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.stat', ($, e) =>
+    e.path === '/config/usage-beacon' && beaconAt() > 0
+      ? { value: { kind: 'file', size: 4, mtimeMs: beaconAt(), isLink: false } }
+      : { deny: 'missing' },
+  )
+  on('fs.write', () => ({ value: undefined }))
+  on('fs.read', ($, e) => {
+    const file = files.get(e.path)
+    if (file !== undefined) return { value: file }
+    const found = records.get(e.path)
+    return found ? { value: JSON.stringify(found) } : { deny: 'missing' }
+  })
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+    const { session_id: id, title } = e.args as { session_id: string; title: string }
+    const path = `/me/sessions/org/account/${id}.json`
+    records.set(path, { ...records.get(path)!, title, titleSource: 'tool' })
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+
+  return {
+    clock,
+    limits,
+    count: (mode: string) => argvs.filter(a => a[0] === mode).length,
+    titles: () => ['own', 'store', 'old'].map(id => records.get(record(id))?.title),
+  }
+}
+const storeWarmFor = (minutes: number) =>
+  `${titleRow(0, 'This work', 'own', 'own', 'auto', 'abc')}\n${titleRow(NOW + minutes * 60_000, 'Store status', 'title', 'store', 'tool', 'def')}\n`
+
+test('keeps what it read and asks again within seconds while another run goes on the machine', async ($, on) => {
+  let isBusy = false
+  let minutes = 10
+  const { clock, count, titles } = twoSessions(on, ([mode]) => {
+    if (isBusy) return BUSY
+    if (mode === '--next') return ran(storeWarmFor(minutes))
+    return mode === '--status' ? warmFor(30) : ran('')
+  })
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()).toEqual([`${FIRE} 30m This work`, `${FIRE} 10m Store status`, 'Old work'])
+
+  isBusy = true
+  minutes = 50
+  await clock.advance(75_000)
+  expect(titles()).toEqual([`${FIRE} 28m This work`, `${FIRE} 8m Store status`, 'Old work'])
+
+  // Its own turn ended meanwhile, and the read it asked for was refused.
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await $.turn.complete(TURN)
+  isBusy = false
+  const statuses = count('--status')
+  await clock.advance(5_000)
+  expect(count('--status')).toBeGreaterThan(statuses)
+  await clock.advance(15_000)
+  expect(titles()[1]).toBe(`${FIRE} 48m Store status`)
+})
+
+test('starts no run while its own last one goes', async ($, on) => {
+  let going = 0
+  let most = 0
+  let finish = () => {}
+  const { clock, count, titles } = twoSessions(on, async ([mode]) => {
+    going++
+    most = Math.max(most, going)
+    if (mode === '--next' && count('--next') === 2) await new Promise<void>(resolve => (finish = resolve))
+    going--
+    if (mode === '--next') return ran(storeWarmFor(10))
+    return mode === '--status' ? warmFor(30) : ran('')
+  })
+
+  await $.session.start(START)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(1)
+  const before = count('--status')
+  await clock.advance(180_000)
+  expect(count('--next')).toBe(2)
+  expect(count('--status') - before).toBeLessThan(5)
+  expect(most).toBe(1)
+  // The minutes go on without it.
+  expect(titles()[1]).toBe(`${FIRE} 7m Store status`)
+
+  finish()
+  await clock.advance(20_000)
+  expect(count('--next')).toBe(3)
+  expect(most).toBe(1)
+})
+
+test('takes a list another session had made in the last minute, and starts no run for it', async ($, on) => {
+  const dir = '/config/usage-next/shared'
+  const second = (at: number, rows: string) => `${at / 1000}\n${rows}`
+  const elsewhere = `${titleRow(NOW + 600_000, 'Old work', 'elsewhere', 'old', 'tool', 'ghi')}\n`
+  const files = new Map([
+    [`${dir}/index-all`, second(NOW - 50_000, indexRow('store', ['Store status']) + '\n')],
+    [`${dir}/titles`, second(NOW - 50_000, '')],
+    [`${dir}/next`, second(NOW - 50_000, storeWarmFor(10).replace('\town\t', '\ttitle\t') + elsewhere)],
+  ])
+  const { clock, count, titles } = twoSessions(on, ([mode]) => (mode === '--status' ? warmFor(30) : ran(storeWarmFor(40))), files)
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()).toEqual([`${FIRE} 30m This work`, `${FIRE} 10m Store status`, 'Old work'])
+  expect(['--index', '--titles', '--next'].map(count)).toEqual([0, 0, 0])
+
+  // Those lists are over a minute old at the next tick.
+  await clock.advance(15_000)
+  expect(['--index', '--next'].map(count)).toEqual([1, 1])
+  expect(titles()[1]).toBe(`${FIRE} 39m Store status`)
+})
+
+test('takes no list made before the news it answers, and waits until a prompt is in its transcript', async ($, on) => {
+  const shared = '/config/usage-next/shared/next'
+  const files = new Map<string, string>()
+  let beaconAt = NOW - 600_000
+  const { clock, count } = twoSessions(on, ([mode]) => (mode === '--status' ? warmFor(30) : ran('')), files, () => beaconAt)
+
+  await $.session.start(START)
+  await clock.advance(1_000)
+  expect(count('--next')).toBe(1)
+
+  // One second old at the beat five seconds in, so read at the one after it.
+  beaconAt = NOW + 4_000
+  files.set(shared, `${(NOW + 4_000) / 1000}\n`)
+  await clock.advance(4_000)
+  expect(count('--next')).toBe(1)
+  await clock.advance(5_000)
+  expect(count('--next')).toBe(2)
+
+  // A list whose run started once the prompt was in its transcript will do.
+  beaconAt = NOW + 11_000
+  files.set(shared, `${(NOW + 12_000) / 1000}\n`)
+  files.set('/config/usage-next/shared/index-all', `${(NOW + 12_000) / 1000}\n`)
+  await clock.advance(5_000)
+  expect(count('--next')).toBe(2)
+})
+
+test('goes on after a run that was stopped at its limit', async ($, on) => {
+  let isStuck = false
+  const { clock, count, limits, titles } = twoSessions(on, ([mode]) => {
+    if (isStuck) throw new Error('aborted: still running')
+    if (mode === '--next') return ran(storeWarmFor(10))
+    return mode === '--status' ? warmFor(30) : ran('')
+  })
+
+  await $.session.start(START)
+  isStuck = true
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(75_000)
+  expect(titles()).toEqual([`${FIRE} 28m This work`, `${FIRE} 8m Store status`, 'Old work'])
+
+  // Longer than the 20 seconds usage.sh gives itself.
+  expect(Math.min(...limits.map(l => l ?? 30_000))).toBe(120_000)
+
+  isStuck = false
+  const nexts = count('--next')
+  await clock.advance(15_000)
+  expect(count('--next')).toBeGreaterThan(nexts)
+})
+
+test('lists the quiet sessions at a later tick when another run went first', async ($, on) => {
+  let isBusy = true
+  const { clock, count, titles } = twoSessions(on, ([mode]) => {
+    if (mode === '--titles') return isBusy ? BUSY : ran(`${titleRow(0, 'Old work', 'title', 'old', 'tool', 'ghi')}\n${titleRow(0, 'Store status', 'title', 'store', 'tool', 'def')}\n`)
+    if (mode === '--next') return ran(storeWarmFor(10))
+    return mode === '--status' ? warmFor(30) : ran('')
+  })
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()[2]).toBe('Old work')
+
+  // A session that woke meanwhile keeps the minutes of the newer list.
+  isBusy = false
+  await clock.advance(15_000)
+  expect(titles()).toEqual([`${FIRE} 29m This work`, `${FIRE} 9m Store status`, `${ICE} Old work`])
+  await clock.advance(45_000)
+  expect(count('--titles')).toBe(2)
+})
+
+test('asks for the titles once more when a rename comes before the first list', async ($, on) => {
+  let isBusy = true
+  const { clock, count } = twoSessions(on, ([mode]) => {
+    if (mode === '--status') return warmFor(30)
+    if (isBusy) return BUSY
+    return ran(mode === '--index' ? `${indexRow('store', ['Store status'])}\n` : storeWarmFor(10))
+  })
+  on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, () => ({ result: {} }))
+
+  await $.session.start(START)
+  await clock.advance(1)
+  isBusy = false
+  const asked = count('--index')
+  const { deny } = await $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'self', title: 'Store' })
+  expect(deny).toMatch(/"Store status"/)
+  expect(count('--index')).toBe(asked + 1)
+})
+
+test('reads its own minutes once more when a turn ends during a read', async ($, on) => {
+  let left = 5
+  let finish = () => {}
+  let isSlow = false
+  const { clock, titles } = twoSessions(on, async ([mode]) => {
+    if (mode === '--next') return ran(storeWarmFor(10))
+    if (mode !== '--status') return ran('')
+    const read = warmFor(left)
+    if (isSlow) await new Promise<void>(resolve => (finish = resolve))
+    return read
+  })
+
+  await $.session.start(START)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  isSlow = true
+  await clock.advance(15_000)
+  left = 60
+  await $.turn.complete(TURN)
+  isSlow = false
+  finish()
+  await clock.advance(5_000)
+  expect(titles()[0]).toBe(`${FIRE} 59m This work`)
+})
+
+test('calls its own cache cold on no refused read', async ($, on) => {
+  let isBusy = true
+  let list = storeWarmFor(10)
+  const { clock, titles } = twoSessions(on, ([mode]) => {
+    if (mode === '--next') return ran(list)
+    if (mode !== '--status') return ran('')
+    return isBusy ? BUSY : warmFor(30)
+  })
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()).toEqual(['This work', `${FIRE} 10m Store status`, 'Old work'])
+
+  // The list of another session's run gives the second its cache goes cold.
+  list = list.replace(/^0\t/, `${NOW / 1000 + 1_200}\t`)
+  await clock.advance(75_000)
+  expect(titles()[0]).toBe(`${FIRE} 18m This work`)
+
+  isBusy = false
+  await clock.advance(5_000)
+  expect(titles()[0]).toBe(`${FIRE} 28m This work`)
+})
+
+test('refuses a title another session has when its own row was refused before', async ($, on) => {
+  let refusals = 2
+  const { clock, count } = twoSessions(on, ([mode]) => {
+    if (mode === '--status') return warmFor(30)
+    if (mode === '--next') return refusals-- > 0 ? BUSY : ran(storeWarmFor(10))
+    return ran(mode === '--index' ? `${indexRow('store', ['Store status'])}\n` : '')
+  })
+  on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, () => ({ result: {} }))
+
+  await $.session.start(START)
+  await clock.advance(1)
+  const renamed = $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'self', title: 'Store' })
+  await clock.advance(1_000)
+  expect((await renamed).deny).toMatch(/"Store status"/)
+  expect(count('--next')).toBe(3)
+})
+
+test('takes no list dated after now', async ($, on) => {
+  const later = `${(NOW + 7_200_000) / 1000}\n`
+  const files = new Map(['index-all', 'index-65', 'titles', 'next'].map(name => [`/config/usage-next/shared/${name}`, later]))
+  const { clock, count, titles } = twoSessions(on, ([mode]) => (mode === '--next' ? ran(storeWarmFor(10)) : mode === '--status' ? warmFor(30) : ran('')), files)
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(count('--next')).toBe(1)
+  expect(titles()[1]).toBe(`${FIRE} 10m Store status`)
+})
+
+test('calls its own cache cold on no read that still goes', async ($, on) => {
+  let finish = () => {}
+  let isSlow = false
+  const { clock, titles } = twoSessions(on, async ([mode]) => {
+    if (mode === '--next') return ran(storeWarmFor(10))
+    if (mode !== '--status') return ran('')
+    if (!isSlow) return warmFor(0)
+    await new Promise<void>(resolve => (finish = resolve))
+    return warmFor(60)
+  })
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()[0]).toBe(`${ICE} This work`)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(1)
+  expect(titles()[0]).toStartWith(FIRE)
+
+  isSlow = true
+  const ended = $.turn.complete(TURN)
+  await clock.advance(16_000)
+  await ended
+  expect(titles()[0]).toStartWith(FIRE)
+  finish()
+  await clock.advance(1)
+  expect(titles()[0]).toBe(`${FIRE} 59m This work`)
+})
+
+test('ends a turn within half a second while its run waits for another', async ($, on) => {
+  let isSlow = false
+  const { clock } = twoSessions(on, ([mode]) => (mode === '--status' && isSlow ? new Promise(() => {}) : ran('')))
+
+  await $.session.start(START)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  isSlow = true
+  let isEnded = false
+  const ended = $.turn.complete(TURN).then(() => (isEnded = true))
+  await clock.advance(400)
+  expect(isEnded).toBe(false)
+  await clock.advance(200)
+  await ended
+  expect(isEnded).toBe(true)
+})
+
+test('lets a rename through after five seconds without a list', async ($, on) => {
+  let isSlow = false
+  const { clock } = twoSessions(on, ([mode]) => (mode === '--status' ? warmFor(30) : isSlow ? new Promise(() => {}) : BUSY))
+  on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, () => ({ result: {} }))
+
+  await $.session.start(START)
+  isSlow = true
+  let isRenamed = false
+  const renamed = $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'self', title: 'Store' }).then(() => (isRenamed = true))
+  await clock.advance(4_500)
+  expect(isRenamed).toBe(false)
+  await clock.advance(600)
+  await renamed
+  expect(isRenamed).toBe(true)
+})
+
+test('starts within three seconds while its runs wait for others, and shows what they bring', async ($, on) => {
+  let finish = () => {}
+  const waiting = new Promise<void>(resolve => (finish = resolve))
+  const { clock, titles } = twoSessions(on, async ([mode]) => {
+    if (mode === '--index') await waiting
+    return mode === '--next' ? ran(storeWarmFor(10)) : mode === '--status' ? warmFor(30) : ran('')
+  })
+
+  let isStarted = false
+  const started = $.session.start(START).then(() => (isStarted = true))
+  await clock.advance(2_900)
+  expect(isStarted).toBe(false)
+  await clock.advance(200)
+  await started
+  expect(isStarted).toBe(true)
+  finish()
+  await clock.advance(1)
+  expect(titles()).toEqual([`${FIRE} 29m This work`, `${FIRE} 9m Store status`, 'Old work'])
+})

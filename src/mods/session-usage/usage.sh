@@ -28,6 +28,13 @@
 #                           to refuse a title Cmd+K would list another session
 #                           for: its record, its pull request number, its
 #                           title, then its earlier titles
+#                           These four leave with 75, and print nothing, while
+#                           another of them still runs on this machine after
+#                           a wait of three seconds, or when a long transcript
+#                           takes more than one run, which the next one goes on
+#                           with. The lists of --next, --titles and --index stay
+#                           in usage-next/shared, under the second the run
+#                           started, for every session's mod and next run
 #   usage.sh --run <folder> the tokens, cost and energy of every transcript
 #                           under the folder, such as a workflow run's, by kind
 #                           and model
@@ -56,48 +63,12 @@ common='
   };
   def n: . // 0;
   def secs: (.[0:19] + "Z" | fromdateiso8601) + ((.[20:23] | tonumber?) // 0) / 1000;
-  # A Claude in Chrome call that a site can tell from a visit: reading the page
-  # or a screenshot of it sends the site nothing.
-  def acting($name; $input): ($name | ltrimstr("mcp__claude-in-chrome__")) as $n
-    | if $n == "computer" then $input.action | IN("screenshot", "zoom", "wait") | not
-      elif $n == "browser_batch" then any($input.actions[]?; acting(.name; .input))
-      else $n | IN("navigate", "form_input", "javascript_tool", "file_upload", "upload_image") end;
-  def scan($main): reduce (inputs | fromjson? | select(.timestamp != null)) as $e ({seen: {}, r: [], prompts: [], acts: {}, acted: {}, went: {}, stopped: false, ended: false};
+  def scan: reduce (inputs | fromjson? | select(.timestamp != null)) as $e ({seen: {}, r: []};
       (if $e.uuid != null then .seen[$e.uuid] = ($e.timestamp | secs) else . end)
-      | (if $e.cwd != null then .cwd = $e.cwd else . end)
-      | (if $e.type == "assistant" then reduce ($e.message.content[]? | select(.type? == "tool_use"
-          and (.name | startswith("mcp__claude-in-chrome__")) and acting(.name; .input))) as $u (.; .acts[$u.id] = true)
-         else . end)
-      # A turn the user stopped ends on this marker, at most followed by a
-      # synthetic reply, which sends no request.
-      | (if $e.type == "assistant" and $e.message.model == "<synthetic>" then .
-         elif $e.type | IN("user", "assistant") then .stopped = ($e.type == "user" and ($e.message.content
-           | if type == "array" then .[0].text? // "" else tostring end | startswith("[Request interrupted by user")))
-         else . end)
-      # A turn has ended once a response stops for a reason other than a tool
-      # call, and a prompt or a tool result starts it again.
-      | (if $e.type == "assistant" and $e.message.model != "<synthetic>"
-         then .ended = ($e.message.stop_reason // "tool_use" | IN("tool_use", "pause_turn") | not)
-         elif $e.type == "user" and $e.isMeta != true and $e.isCompactSummary != true then .ended = false
-         else . end)
       | if $e.type == "assistant" and $e.message.usage != null
           and $e.message.model != "<synthetic>" and $e.message.id != null
         then .r += [{id: $e.message.id, model: $e.message.model, u: $e.message.usage,
-          at: ($e.timestamp | secs), parent: $e.parentUuid, main: (input_filename == $main)}]
-        elif $e.type == "user" and $e.isMeta != true and $e.isCompactSummary != true
-          and ($e.origin.kind // "human") == "human"
-          and ($e.message.content | type == "string" or (type == "array" and any(.[]; .type == "text")))
-        then .prompts += [$e.timestamp | secs]
-        elif $e.type == "user" and ($e.message.content | type == "array" and .[0].type == "tool_result")
-        then $e.message.content[0] as $result
-          | ($result.content | if type == "array" then map(.text? // "") | join("") else tostring end
-             | split("Tab Context:")) as $parts
-          | if ($parts | length) < 2 then .
-            else ($e.timestamp | secs) as $at | .tabs = {at: $at, text: $parts[-1]}
-              | reduce ($parts[-1] | capture("tabId (?<id>[0-9]+): .*\\(\"https?://(?<to>[^\"?#]*)"; "g")) as $t (.;
-                  if .went[$t.id][-1].to == $t.to then . else .went[$t.id] += [{at: $at, to: $t.to}] end)
-              | ($parts[-1] | capture("Executed on tabId: (?<id>[0-9]+)").id // null) as $tab
-              | if $tab != null and .acts[$result.tool_use_id // ""] then .acted[$tab] = $at else . end end
+          at: ($e.timestamp | secs), parent: $e.parentUuid}]
         else . end);
 
   # A request goes out once the entry it answers is written, and the cache
@@ -107,11 +78,9 @@ common='
     | .r | group_by(.id)
     | map(min_by(.at) as $first
       | ($seen[$first.parent // empty] // $first.at) as $sent
-      | {id: .[0].id, model: .[0].model, u: .[-1].u, at: $first.at, sent: $sent, main: .[0].main,
+      | {id: .[0].id, model: .[0].model, u: .[-1].u, at: $first.at,
          busy: ([(map(.at) | max) - $sent, 0] | max)});
-  def responses($main): scan($main) | grouped;
-  def ttl: if any(.[]; (.u.cache_creation.ephemeral_1h_input_tokens | n) > 0) then 3600 else 300 end;
-  def cold_at: (map(.sent) | max) + ttl | floor;
+  def responses: scan | grouped;
 
   # Energy: the seconds from the entry a response answers to its last block,
   # times the share of one request in an 8-GPU H100 node as "How Hungry is AI?"
@@ -163,12 +132,6 @@ transcripts() {
   find "$@" -name '*.jsonl' -type f 2>/dev/null
 }
 
-# Size and seconds since the epoch of the last change. GNU first: its -f means
-# the file system and prints that before it fails on the BSD format.
-file_stamp() {
-  stat -c '%s %Y' "$1" 2>/dev/null || stat -f '%z %m' "$1" 2>/dev/null
-}
-
 when() {
   date -r "$1" "$2" 2>/dev/null || date -d "@$1" "$2" 2>/dev/null
 }
@@ -184,7 +147,7 @@ if [ "${1:-}" = --run ]; then
   files=()
   while IFS= read -r f; do files+=("$f"); done < <(transcripts "$2")
   [ "${#files[@]}" -gt 0 ] || { echo "no transcripts under $2" >&2; exit 1; }
-  jq -nrR "$common"'responses("") | map(norm) | summary' "${files[@]}" 2>/dev/null | summarise
+  jq -nrR "$common"'responses | map(norm) | summary' "${files[@]}" 2>/dev/null | summarise
   exit 0
 fi
 
@@ -194,7 +157,7 @@ if [ "${1:-}" = --log ]; then
   after=${2:-0}
   shift 2 || exit 2
   [ "$#" -gt 0 ] || exit 0
-  jq -ncR --argjson after "$after" "$common"'responses("") | map(select(.at > $after) | norm)[]' "$@" 2>/dev/null
+  jq -ncR --argjson after "$after" "$common"'responses | map(select(.at > $after) | norm)[]' "$@" 2>/dev/null
   exit 0
 fi
 
@@ -261,8 +224,175 @@ signins='
             | select(. != null) | ($acted[$id] // empty) + . * 60)]
     | if length > 0 then min | floor else 0 end;'
 
+# Goes over what a transcript gained and adds it to what the entries before it
+# left. A response streams in blocks a few entries apart and answers an entry
+# just before it, so only the last of each are kept to match them.
+follow='
+  # A Claude in Chrome call that a site can tell from a visit: reading the page
+  # or a screenshot of it sends the site nothing.
+  # A batch action can lack its name, and jq 1.8 stops at a null in ltrimstr.
+  def acting($name; $input): ($name // "" | ltrimstr("mcp__claude-in-chrome__")) as $n
+    | if $n == "computer" then $input.action | IN("screenshot", "zoom", "wait") | not
+      elif $n == "browser_batch" then any($input.actions[]?; acting(.name; .input))
+      else $n | IN("navigate", "form_input", "javascript_tool", "file_upload", "upload_image") end;
+  def fresh: {seen: {}, order: [], ids: [], hour: false, sent: 0, own: 0, prompt: 0, acts: {}, acted: {}, went: {}};
+  def follow: reduce (inputs | fromjson? | [., (.timestamp | secs)?] | select(length == 2)) as [$e, $at] (.;
+      ($e.type | IN("user", "assistant", "attachment")) as $isTalk
+      | (if $e.uuid != null then .seen[$e.uuid] = [$at, $isTalk] | .order += [$e.uuid] else . end)
+      | (if $isTalk and $e.cwd != null then .cwd = $e.cwd else . end)
+      | (if $e.type == "assistant" then reduce ($e.message.content[]? | select(.type? == "tool_use"
+          and (.name | startswith("mcp__claude-in-chrome__")) and acting(.name; .input))) as $u (.; .acts[$u.id] = true)
+         else . end)
+      | if $e.type == "assistant" and $e.message.usage != null
+          and $e.message.model != "<synthetic>" and $e.message.id != null
+        then (if ($e.message.usage.cache_creation.ephemeral_1h_input_tokens | n) > 0 then .hour = true else . end)
+          | if .ids | index($e.message.id) then .
+            else .seen[$e.parentUuid // ""] as $parent
+              | .ids = (.ids + [$e.message.id])[-50:]
+              | .own = ([.own, $parent[0] // $at] | max)
+              # The rows of the other sessions take only a turn entry for the
+              # one a response answers.
+              | .sent = ([.sent, if $parent[1] then $parent[0] else $at end] | max) end
+        elif $e.type == "user" and $e.isMeta != true and $e.isCompactSummary != true
+          and ($e.origin.kind // "human") == "human"
+          and ($e.message.content | type == "string" or (type == "array" and any(.[]; .type == "text")))
+        then .prompt = ([.prompt, $at] | max)
+        elif $e.type == "user" and ($e.message.content | type == "array" and .[0].type == "tool_result")
+        then $e.message.content[0] as $result
+          | ($result.content | if type == "array" then map(.text? // "") | join("") else tostring end
+             | split("Tab Context:")) as $parts
+          | if ($parts | length) < 2 then .
+            else .tabs = {at: $at, text: $parts[-1]}
+              | reduce ($parts[-1] | capture("tabId (?<id>[0-9]+): .*\\(\"https?://(?<to>[^\"?#]*)"; "g")) as $t (.;
+                  if .went[$t.id][-1].to == $t.to then . else .went[$t.id] += [{at: $at, to: $t.to}] end)
+              | ($parts[-1] | capture("Executed on tabId: (?<id>[0-9]+)").id // null) as $tab
+              | if $tab != null and .acts[$result.tool_use_id // ""] then .acted[$tab] = $at else . end end
+        else . end)
+    | .order |= .[-200:]
+    | .seen = (.seen as $seen | reduce .order[] as $u ({}; .[$u] = $seen[$u]));
+
+  def lasts: if .hour then 3600 else 300 end;
+  # A prompt warms the cache as it goes out, before its first response is
+  # written, for the hour a main thread writes.
+  def cold: if .ids != [] then ([.sent, .prompt] | max) + lasts | floor
+    elif .prompt > 0 then .prompt + 3600 | floor else 0 end;
+  def own: if .ids != [] then .own + lasts | floor else 0 end;'
+
 sessions="$HOME/Library/Application Support/Claude/claude-code-sessions"
 [ -d "$sessions" ] || sessions="${XDG_CONFIG_HOME:-$HOME/.config}/Claude/claude-code-sessions"
+memos="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-next"
+
+# The mod of every open session asks for these on a timer, so one of them runs
+# on this machine at a time. Another waits for it, and leaves after three
+# seconds to be asked for again. Every process of a run holds the lock through
+# descriptor 9, so it opens when the last one ends, also one that outlived a
+# killed run. A run that hangs loses the lock after five minutes: the file goes,
+# and the next run locks a new one. A run that just took it has written the file
+# a second later.
+case "${1:-}" in
+  --status | --next | --titles | --index)
+    [ -d "$memos/shared" ] || mkdir -p "$memos/shared"
+    exec 9>> "$memos/lock"
+    asked=$(date +%s)
+    # lockf spends 0.4 seconds of processor time on such a wait, asking again and
+    # again, so perl waits in its place.
+    if command -v flock >/dev/null; then
+      flock -w 3 -E 75 9
+    else
+      lockf -s -t 0 9 || [ "$?" -ne 75 ] ||
+        perl -e '$SIG{ALRM} = sub { exit 75 }; alarm 3; open F, ">>&=9"; flock F, 2 or exit 75' || (exit 75)
+    fi
+    if [ "$?" -eq 75 ]; then
+      [ -z "$(find "$memos/lock" -mmin +5 2>/dev/null)" ] || { sleep 1; find "$memos/lock" -mmin +5 -delete 2>/dev/null; }
+      exit 75
+    fi
+    echo "$$" > "$memos/lock"
+    started=$(date +%s)
+    part="$memos/part.$$"
+    trap '[ ! -f "$part" ] || rm -f "$part"' EXIT
+    ;;
+esac
+
+# Keeps the rows in part for every session, under the second the run started.
+# jq stops at a record caught half-written, and the short list it then leaves,
+# told by the status, is for the session that asked alone.
+share() {
+  [ "$2" -eq 0 ] || return 0
+  { echo "$started"; cat "$part"; } > "$memos/shared/$1.$$" && mv "$memos/shared/$1.$$" "$memos/shared/$1"
+}
+
+# Those rows as one session sees them: its own says so and gives no second, and
+# only it gets a row whose folder this machine lacks.
+rows_for() {
+  awk -F'\t' -v OFS='\t' -v id="$1" '$6 == id { $1 = 0; $3 = "own" } $3 != "elsewhere"' "$part"
+}
+
+# A list made while this run waited for the lock serves it too, so those that
+# wait together read once.
+case "${1:-}" in
+  --next | --titles) list=${1#--} ;;
+  --index) list=index-${2:-all} ;;
+  *) list='' ;;
+esac
+if [ -n "$list" ] && read -r made 2>/dev/null < "$memos/shared/$list" && [ "$made" -gt "$asked" ] && [ "$made" -le "$started" ]; then
+  tail -n +2 "$memos/shared/$list" > "$part"
+  if [ "$1" = --index ]; then cat "$part"; else rows_for "${2:-}"; fi
+  exit 0
+fi
+
+# Sets cold, own, ends and cwd for a transcript of a size and a change time,
+# from its memo and what it gained since: the second its cache goes cold for the
+# other sessions and for its own, the second a sign-in ends and the folder.
+# The memo holds the size and time and those four, then how far it was read, by
+# which version of this script, and the file, then what jq goes on from. It is
+# written after each part, so a run that is killed or out of time loses little,
+# and then the status is 1.
+follow_file() {
+  local f=$1 size=$2 mtime=$3 memo=$memos/${1##*/} chunk=8000000
+  local was_size='' was_mtime='' at='' from='' state='' lead first got cut line
+  memo=${memo%.jsonl}
+  cold=0 own=0 ends=0 cwd=/
+  { read -r was_size was_mtime cold own ends cwd; read -r at from; read -r state; } 2>/dev/null < "$memo"
+  version=${version:-$(cksum < "$0")}
+  if [ "$from" != "$version $f" ] || [ "$at" -gt "$size" ]; then
+    was_size=0 was_mtime=0 at=0 state='' cold=0 own=0 ends=0 cwd=/
+  elif [ "$was_size $was_mtime" = "$size $mtime" ]; then
+    return 0
+  elif [ "$was_size $at" = "$size $size" ]; then
+    # Written anew at the same length.
+    was_size=0 was_mtime=0 at=0 state=''
+  fi
+  while [ "$at" -lt "$size" ]; do
+    # Starts at the line break it read last. Another character there means the
+    # file was written anew.
+    lead=$((at > 0))
+    tail -c "+$((at + 1 - lead))" "$f" 2>/dev/null | head -c "$chunk" > "$part"
+    if [ "$lead" = 1 ]; then
+      IFS= read -r first < "$part"
+      [ -z "$first" ] || { was_size=0 was_mtime=0 at=0 state=''; continue; }
+    fi
+    got=$(($(wc -c < "$part"))) cut=0
+    [ -z "$(tail -c 1 "$part")" ] || cut=$(($(tail -n 1 "$part" | wc -c)))
+    if [ "$((got - lead - cut))" -le 0 ]; then
+      # The last line is still being written, or is longer than a part.
+      [ "$got" -eq "$chunk" ] || return 0
+      chunk=$((chunk * 2))
+      continue
+    fi
+    { read -r line; read -r state; } < <({
+      printf '%s\n' "$state"
+      head -c "$((got - cut))" "$part" | LC_ALL=C grep -E '"type":"(assistant|user|attachment|system)"'
+    } | jq -nrR "$common$follow$signins"'(input | fromjson? // fresh) | follow
+      | "\(cold) \(own) \(signed_in_until) \(.cwd // "/")", tojson' 2>/dev/null)
+    [ -n "$state" ] || return 0
+    read -r cold own ends cwd <<< "$line"
+    at=$((at + got - lead - cut))
+    [ "$got" -lt "$chunk" ] && was_size=$size was_mtime=$mtime
+    printf '%s %s %s\n%s %s %s\n%s\n' "$was_size" "$was_mtime" "$line" "$at" "$version" "$f" "$state" > "$memo.$$" && mv "$memo.$$" "$memo"
+    [ "$got" -lt "$chunk" ] && return 0
+    [ "$SECONDS" -lt 20 ] || return 1
+  done
+}
 
 # A cache goes cold at most an hour after its last request, and the transcript
 # was written then, so a session quiet for 65 minutes is cold.
@@ -270,8 +400,6 @@ if [ "${1:-}" = --titles ]; then
   find "$sessions" -name 'local_*.json' -type f -exec jq -r 'select(.isArchived != true and .cliSessionId != null
     and (.title // "") != "") | "\(.cliSessionId)\t\(.titleSource // "none")\t\(input_filename)\t\(.title)"' {} + 2>/dev/null |
     while IFS=$'\t' read -r id source record title; do
-      kind=title
-      [ "$id" = "${2:-}" ] && kind=own
       # A session moved to another folder has a transcript in each.
       found=false
       for f in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$id".jsonl; do
@@ -279,8 +407,10 @@ if [ "${1:-}" = --titles ]; then
         [ -n "$(find "$f" -mmin -65)" ] && continue 2
         found=true
       done
-      [ "$found" = true ] && printf '0\t%s\t%s\t%s\t%s\t%s\n' "$title" "$kind" "$record" "$source" "$id"
-    done
+      [ "$found" = true ] && printf '0\t%s\ttitle\t%s\t%s\t%s\n' "$title" "$record" "$source" "$id"
+    done > "$part"
+  share titles "${PIPESTATUS[0]}"
+  rows_for "${2:-}"
   exit 0
 fi
 
@@ -288,59 +418,47 @@ if [ "${1:-}" = --index ]; then
   if [ -n "${2:-}" ]; then set -- -mmin "-$2"; else set --; fi
   find "$sessions" -name 'local_*.json' -type f "$@" -exec jq -r '[input_filename,
     ((.prs // []) | (map(select(.inherited != true)) + .) | .[0].prNumber // ""),
-    (.title // ""), (.previousTitles // [])[]] | map(tostring | gsub("[\t\n]"; " ")) | join("\t")' {} + 2>/dev/null
+    (.title // ""), (.previousTitles // [])[]] | map(tostring | gsub("[\t\n]"; " ")) | join("\t")' {} + > "$part" 2>/dev/null
+  share "$list" "$?"
+  cat "$part"
   exit 0
 fi
+
+# GNU first: its -f means the file system.
+if stat -c %s "$0" >/dev/null 2>&1; then stamp=(-c '%s %Y %n'); else stamp=(-f '%z %m %N'); fi
 
 # The desktop app's record of a session says whether it is archived and where
 # its title came from. A session without a record,
 # such as a terminal's, has no title in the sidebar to mark. A record changes
 # whenever its session does, so only those of the last hour are read.
 if [ "${1:-}" = --next ]; then
-  now=$(date +%s)
-  memos="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-next"
-  mkdir -p "$memos"
   find "$memos" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-waiting" -type f -mtime +1 -delete 2>/dev/null
   known=$(find "$sessions" -name 'local_*.json' -mmin -65 -type f -exec jq -r '
     "\(.cliSessionId)\t\(.isArchived == true)\t\(.titleSource // "none")\t\(input_filename)\t\(.title // "")"' {} + 2>/dev/null)
-  while IFS= read -r f; do
-    id=$(basename "$f" .jsonl)
-    archived='' source='' record='' title=''
-    IFS=$'\t' read -r _ archived source record title < <(printf '%s\n' "$known" | awk -F'\t' -v id="$id" '$1 == id')
-    [ "$archived" = true ] && continue
-    # Only responses, the entries they answer and the prompts count, a part
-    # of a long transcript. A prompt warms the cache as it goes out, before
-    # its first response is written, for the hour a main thread writes. Both
-    # seconds and whether the last turn ended or the user stopped it follow
-    # from the file alone, so every session reads a transcript again only
-    # once it has changed. A memo an earlier version wrote has a word where
-    # the folder starts.
-    cold=0 stopped='' ended='' cwd=''
-    stamp=$(file_stamp "$f")
-    memo="$memos/$id"
-    size='' mtime=''
-    read -r size mtime cold stopped ended cwd 2>/dev/null < "$memo"
-    if [ "$size $mtime" != "$stamp" ] || [ "${cwd:0:1}" != / ]; then
-      cold=0 stopped=false ended=false cwd=/
-      read -r cold stopped ended cwd < <(grep -E '"type":"(assistant|user|attachment)"' "$f" | jq -nrR "$common"'
-        scan("") | (.prompts | max // 0) as $prompt | .stopped as $stopped | .ended as $ended
-        | (.cwd // "/") as $cwd
-        | grouped
-        | (if length > 0 then ttl as $ttl | [(map(.sent) | max), $prompt] | max + $ttl | floor
-           elif $prompt > 0 then $prompt + 3600 | floor else 0 end) as $cold
-        | "\($cold) \($stopped) \($ended) \($cwd)"' 2>/dev/null)
-      printf '%s %s %s %s %s\n' "$stamp" "${cold:-0}" "${stopped:-false}" "${ended:-false}" "${cwd:-/}" > "$memo.$$" && mv "$memo.$$" "$memo"
-    fi
-    [ -n "$title" ] || continue
-    if [ "$id" = "${2:-}" ]; then
-      printf '0\t%s\town\t%s\t%s\t%s\n' "$title" "$record" "$source" "$id"
-      continue
-    fi
+  listed=$?
+  record_of() {
+    while IFS=$'\t' read -r key archived source record title; do [ "$key" = "$1" ] && return 0; done <<< "$known"
+    return 1
+  }
+  rows='' given=' '
+  # Newest first: a session moved to another folder has a transcript in each,
+  # and the last one written is its own.
+  while read -r size mtime f; do
+    id=${f##*/} id=${id%.jsonl}
+    case "$given" in *" $id "*) continue ;; esac
+    given="$given$id "
+    record_of "$id" && [ "$archived" != true ] && [ -n "$title" ] || continue
+    follow_file "$f" "$size" "$mtime" || exit 75
     # Syncthing brings the other machine's transcripts too. Its sessions ran
     # in a folder this machine lacks, and only that machine can prompt them.
-    [ -d "${cwd:-/}" ] || continue
-    printf '%s\t%s\ttitle\t%s\t%s\t%s\n' "${cold:-0}" "$title" "$record" "$source" "$id"
-  done < <(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects -mindepth 2 -maxdepth 2 -name '*.jsonl' -mmin -65 -type f 2>/dev/null)
+    kind=title
+    [ -d "${cwd:-/}" ] || kind=elsewhere
+    rows+="${cold:-0}"$'\t'"$title"$'\t'"$kind"$'\t'"$record"$'\t'"$source"$'\t'"$id"$'\n'
+  done < <(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects -mindepth 2 -maxdepth 2 -name '*.jsonl' -mmin -65 -type f \
+    -exec stat "${stamp[@]}" {} + 2>/dev/null | sort -k2,2nr)
+  printf '%s' "$rows" > "$part"
+  share next "$listed"
+  rows_for "${2:-}"
   exit 0
 fi
 
@@ -349,16 +467,15 @@ fi
 transcript=${2:-}
 if [ -n "$transcript" ] && [ ! -f "$transcript" ]; then
   for f in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*/"$2".jsonl; do
-    [ -f "$f" ] && transcript=$f
+    # The desktop links each folder to the Mac's name for it, and the find of
+    # --next follows no link. Another path here would start its read over.
+    [ -f "$f" ] && [ ! -L "${f%/*}" ] && { [ ! -f "$transcript" ] || [ "$f" -nt "$transcript" ]; } && transcript=$f
   done
 fi
 [ -f "$transcript" ] || exit 0
 
-read -r cold ends < <(jq -nrR --arg main "$transcript" "$common$signins"'
-  scan($main) | signed_in_until as $ends | grouped
-  | select(length > 0)
-  | "\(cold_at) \($ends)"
-' "$transcript" 2>/dev/null)
-[ -n "${cold:-}" ] || exit 0
-browsing || ends=0
-printf '%s\n%s\n' "$cold" "${ends:-0}"
+read -r size mtime _ < <(stat "${stamp[@]}" "$transcript")
+follow_file "$transcript" "$size" "$mtime" || exit 75
+[ "${own:-0}" != 0 ] || exit 0
+[ "${ends:-0}" = 0 ] || browsing || ends=0
+printf '%s\n%s\n' "$own" "${ends:-0}"
