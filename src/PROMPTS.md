@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## cachyos: list and capture single windows from a script
+## Show that a silent test is silent
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**31.**
+> [a go for work on a downstream project left out]
+
+## cachyos: list and capture single windows from a script
+
+2026-12-23, commit [e174a08](https://github.com/zululima/setup/commit/e174a082406f3e009f958a283c9b1868fff53980), model claude-opus-5-6, effort xhigh.
 
 **19.** (answer to: shall I prepare the window capture script for Claude on the CachyOS desktop to test and add?)
 > Yes, prepare it

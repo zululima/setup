@@ -26,6 +26,11 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   `XDG_CONFIG_HOME`, which `flatpak run --env` does not change for the app. Before the test goes
   on, the session reads from the app's own log which folder it used, and compares the checksums
   of the user's settings files with those it took before the start.
+- A test that is to make no sound is shown to be silent on its first run, never only by the option
+  that turns the sound off, since a newer version of the app can ignore an option by its old name.
+  On Linux `pactl list sink-inputs` lists no stream of the app while the test runs. A muted stream
+  there is no pass: the desktop remembers a mute by the app's name, so it can be the user's own
+  choice, and it can mute the user's own copy of the app too.
 
 # Output a person feels, sees or hears
 
