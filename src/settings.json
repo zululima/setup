@@ -1162,6 +1162,5 @@
         "~/.cache/claude-builds"
       ]
     }
-  },
-  "ultracode": true
+  }
 }

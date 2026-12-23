@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have dream agents delete their scratch folders
+## Turn ultracode off by default again
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> lets put the ultracode thing off by default im getting near the
+> limits before reset
+
+## Have dream agents delete their scratch folders
+
+2026-12-23, commit [89146a3](https://github.com/zululima/setup/commit/89146a39fa17cac324e65706f5f7c10253375c64), model claude-opus-5-6, effort xhigh.
 
 **24.**
 > yeah review things as findings come
