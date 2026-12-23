@@ -32,7 +32,7 @@ const cut = (text: string, limit: number) =>
 
 const lastQuestion = (answer: string) => {
   const line = answer.trimEnd().split('\n').at(-1)?.replace(/[*_`]/g, '').trim() ?? ''
-  if (!line.endsWith('?')) return undefined
+  if (!/\?["')\]]*$/.test(line)) return undefined
   if (line.length <= LONGEST) return line
 
   return line.split(/(?<=[.!?])\s+/).at(-1)

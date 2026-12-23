@@ -38,6 +38,16 @@ test('pushes the last line of the answer when it asks and nobody is there', asyn
   expect(pushed).toEqual(['Shall I take the first one?'])
 })
 
+test('takes a question whose mark stands inside a closing quote or bracket', async ($, on) => {
+  const { pushed, clock } = world(on)
+  await $.turn.complete({ ...TURN, answer: 'Was it "Is it on?"' })
+  await clock.settle()
+  await $.turn.complete({ ...TURN, answer: 'Which one (a or b?)' })
+  await clock.settle()
+
+  expect(pushed).toEqual(['Was it "Is it on?"', 'Which one (a or b?)'])
+})
+
 test('names the session by its last title, without the marks before it', async ($, on) => {
   const row = (customTitle: string) => `${JSON.stringify({ type: 'custom-title', customTitle, sessionId: 'a' })}\n`
   const { pushed, clock } = world(on, { titles: row('Old') + row('\u{1F427} \u{1F525} 12m Tekken online') })

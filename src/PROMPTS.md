@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Push a session's question once every machine is left
+## Push a question that ends inside a quote or bracket too
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [509ee86](https://github.com/zululima/setup/commit/509ee8694ee4dd778b8f79f01232a5a5a320f609).
+
+Reply: I'll start with what already exists: the background files, current notification settings and hooks, and earlier decisions about notifications.
+
+**3.** (answer to: Did both test pushes show up on your iPhone?)
+> only one
+
+## Push a session's question once every machine is left
+
+2026-12-23, commit [509ee86](https://github.com/zululima/setup/commit/509ee8694ee4dd778b8f79f01232a5a5a320f609), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > when macbook and desktop im clearly afk from send me notification
