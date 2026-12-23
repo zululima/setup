@@ -9,6 +9,7 @@ const COOKIE = '\u{1F36A}'
 const GEAR = '⚙️'
 const FIVE = '5\uFE0F\u20E3'
 const BOOK = '\u{1F4D6}'
+const PHONE = '\u{1F4F1}'
 const BLUE = '\u{1F535}'
 const YELLOW = '\u{1F7E1}'
 const RED = '\u{1F534}'
@@ -534,6 +535,332 @@ test('starts each title with a red apple on macOS', async ($, on) => {
   await $.session.start(START)
   await clock.advance(1)
   expect(renamed).toEqual([`${APPLE} ${FIRE} 2m This work`])
+})
+
+// A session Remote Control started: its title lives on the server alone.
+const RENAME = 'mcp__claude-code-remote__set_session_title'
+
+const noFiles = (on: Parameters<TestBody>[1]) => {
+  on('fs.write', () => ({ value: undefined }))
+  on('fs.list', () => ({ value: [] }))
+  on('fs.read', () => ({ deny: 'missing' }))
+}
+
+type RemoteOptions = {
+  coldAt: () => number | undefined
+  isDown?: () => boolean
+  answer?: () => Promise<void> | void
+  listing?: () => Promise<void> | void
+}
+
+// `answer` runs between the server's reading of a title and its answer.
+const remote = (on: Parameters<TestBody>[1], first: string | undefined, options: RemoteOptions) => {
+  const server = { title: first, reads: 0, set: [] as string[] }
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', async ($, e) => {
+    if (e.argv[1] !== '--status') {
+      await options.listing?.()
+      return ran('')
+    }
+    const coldAt = options.coldAt()
+    return coldAt === undefined ? BUSY : ran(`${coldAt / 1000}\n0\n`)
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.stat', () => ({ value: { kind: 'file', size: 4, mtimeMs: NOW - 600_000, isLink: false } }))
+  on('mcp.call', async ($, e) => {
+    if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+    expect(e.server).toBe('claude-code-remote')
+    if (e.tool === 'get_session') {
+      server.reads++
+      const ccr = { id: 'session_1', title: server.title }
+      await options.answer?.()
+      return { value: { content: [{ type: 'text', text: JSON.stringify({ ccr }) }], isError: false } }
+    }
+    expect(e.tool).toBe('set_session_title')
+    const { session_id, title } = e.args as { session_id: string; title: string }
+    expect(session_id).toBe('session_1')
+    server.set.push(title)
+    if (options.isDown?.()) return { value: { content: [], isError: true } }
+    server.title = title
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+
+  return server
+}
+
+// A rename Claude makes, once it is allowed to run.
+const renames = (on: Parameters<TestBody>[1], server: { title: string | undefined }) =>
+  on('tool.run', { tool: new RegExp(`^${RENAME}$`) }, ($, e) => {
+    server.title = (e as unknown as { title: string }).title
+    return { result: {} } as never
+  })
+
+test('puts a phone and its fire, alarm or ice before the title of a session Remote Control started', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  const server = remote(on, 'Food portions', { coldAt: () => NOW + 5 * 60_000 })
+  noFiles(on)
+
+  await $.session.start(START)
+  await clock.advance(29_999)
+  expect(server.set).toEqual([])
+
+  await clock.advance(1)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 4m Food portions`)
+
+  // A name given on the phone stays, and the mark joins it.
+  server.title = 'Curry portions'
+  await clock.advance(60_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 3m Curry portions`)
+  // Once a minute, and not on each tick.
+  expect(server.set).toHaveLength(2)
+
+  await clock.advance(150_001)
+  expect(server.title).toBe(`${PHONE} ${ALARM} <1m Curry portions`)
+  await clock.advance(60_000)
+  expect(server.title).toBe(`${PHONE} ${ICE} Curry portions`)
+
+  // Nothing is asked of the server while it stays cold.
+  const { reads } = server
+  await clock.advance(60 * 60_000)
+  expect(server.reads).toBe(reads)
+
+  // A turn warms it again.
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(1)
+  expect(server.title).toBe(`${PHONE} ${FIRE} Curry portions`)
+})
+
+test('reads the title of a session Remote Control started once a minute while a long turn keeps its mark', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  const server = remote(on, undefined, { coldAt: () => clock.now() + 3_599_000 })
+  noFiles(on)
+
+  await $.session.start(START)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(60_000)
+  expect(server.set).toEqual([])
+
+  server.title = 'Food portions'
+  await clock.advance(30_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 59m Food portions`)
+
+  const { reads } = server
+  await clock.advance(5 * 60_000)
+  expect(server.reads).toBe(reads + 5)
+  expect(server.set).toHaveLength(1)
+
+  server.title = 'Curry portions'
+  await clock.advance(60_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 59m Curry portions`)
+})
+
+test('puts the mark back after a rename Claude makes in a session Remote Control started', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  const server = remote(on, 'Food portions', { coldAt: () => NOW + 30 * 60_000 })
+  noFiles(on)
+  renames(on, server)
+
+  await $.session.start(START)
+  await clock.advance(30_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 29m Food portions`)
+
+  await $.tool.call({ tool: RENAME, session_id: 'session_1', title: 'Curry' } as never)
+  await clock.advance(1)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 29m Curry`)
+})
+
+test('keeps the name Claude gives while the server is slow to answer with the old one', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  let release: (() => void) | undefined
+  let isSlow = true
+  const server = remote(on, 'Food portions', {
+    coldAt: () => NOW + 30 * 60_000,
+    answer: () => (isSlow ? new Promise<void>(resolve => (release = resolve)) : undefined),
+  })
+  noFiles(on)
+  renames(on, server)
+
+  await $.session.start(START)
+  await clock.advance(30_000)
+  expect(server.reads).toBe(1)
+
+  isSlow = false
+  const renamed = $.tool.call({ tool: RENAME, session_id: 'session_1', title: 'Curry' } as never)
+  await clock.advance(4_999)
+  expect(server.title).toBe('Food portions')
+  await clock.advance(1)
+  await renamed
+  await clock.advance(1)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 29m Curry`)
+
+  release?.()
+  await clock.advance(5 * 60_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 24m Curry`)
+})
+
+test('puts the first mark while a rename of Claude waits for a permission', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  const server = remote(on, 'Food portions', { coldAt: () => NOW + 30 * 60_000 })
+  noFiles(on)
+  let allow = () => {}
+  const allowed = new Promise<void>(resolve => (allow = resolve))
+  on('tool.check', async () => {
+    await allowed
+    return { decision: 'allow' } as never
+  })
+  renames(on, server)
+
+  await $.session.start(START)
+  await clock.advance(29_000)
+  const renamed = $.tool.call({ tool: RENAME, session_id: 'session_1', title: 'Curry' } as never)
+  await clock.advance(2_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 29m Food portions`)
+  allow()
+  await renamed
+  await clock.advance(1)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 29m Curry`)
+})
+
+test('asks a server that fails again after one, two, four, eight and then ten minutes, or at the next turn', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  let isDown = true
+  const server = remote(on, 'Food portions', { coldAt: () => NOW + 60 * 60_000, isDown: () => isDown })
+  noFiles(on)
+
+  await $.session.start(START)
+  await clock.advance(30_000)
+  expect(server.set).toHaveLength(1)
+  for (const minutes of [1, 2, 4, 8, 10, 10]) {
+    const { length } = server.set
+    await clock.advance(minutes * 60_000 - 15_000)
+    expect(server.set).toHaveLength(length)
+    await clock.advance(15_000)
+    expect(server.set).toHaveLength(length + 1)
+  }
+
+  isDown = false
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(1)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 24m Food portions`)
+})
+
+test('asks seldom for the title of a cold session that has none', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  const server = remote(on, undefined, { coldAt: () => NOW })
+  noFiles(on)
+
+  await $.session.start(START)
+  await clock.advance(60 * 60_000)
+  expect(server.reads).toBeGreaterThan(1)
+  expect(server.reads).toBeLessThan(11)
+  expect(server.set).toEqual([])
+})
+
+test('calls a reloaded session Remote Control started cold on no refused read', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  let coldAt: number | undefined
+  const server = remote(on, `${PHONE} ${FIRE} 30m Food portions`, { coldAt: () => coldAt })
+  noFiles(on)
+  on('state.get', () => ({ value: { value: NOW - 600_000, version: 1 } }))
+
+  await $.session.start(START)
+  await clock.advance(45_000)
+  expect(server.set).toEqual([])
+
+  coldAt = NOW + 30 * 60_000
+  await clock.advance(15_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 29m Food portions`)
+})
+
+test('calls a reloaded session Remote Control started cold on no list that still goes', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge' })
+  let finish = () => {}
+  const listed = new Promise<void>(resolve => (finish = resolve))
+  const server = remote(on, `${PHONE} ${FIRE} 30m Food portions`, { coldAt: () => NOW + 30 * 60_000, listing: () => listed })
+  noFiles(on)
+  on('state.get', () => ({ value: { value: NOW - 600_000, version: 1 } }))
+
+  const started = $.session.start(START)
+  await clock.advance(20_000)
+  await started
+  expect(server.set).toEqual([])
+
+  finish()
+  await clock.advance(15_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 29m Food portions`)
+  expect(server.set).toHaveLength(1)
+})
+
+test('asks no server for the title of a session started another way', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'cloud' })
+  const server = remote(on, 'Food portions', { coldAt: () => NOW + 30 * 60_000 })
+  noFiles(on)
+
+  await $.session.start(START)
+  await clock.advance(2 * 60_000)
+  expect(server.reads).toBe(0)
+  expect(server.set).toEqual([])
+})
+
+test('puts a gear beside the phone while background work of the session goes on', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge', CLAUDE_CONFIG_DIR: '/config' })
+  const server = remote(on, 'Food portions', { coldAt: () => NOW + 30 * 60_000 })
+  const own = '/config/usage-waiting/abc'
+  const files = new Map<string, { text: string; at: number }>()
+  on('fs.write', ($, e) => {
+    files.set(e.path, { text: e.text, at: clock.now() })
+    return { value: undefined }
+  })
+  on('fs.list', ($, e) => {
+    const file = files.get(own)
+    if (e.path !== '/config/usage-waiting' || !file) return { value: [] }
+    return { value: [{ name: 'abc', kind: 'file' as const, size: file.text.length, mtimeMs: file.at, isLink: false }] }
+  })
+  on('fs.read', () => ({ deny: 'missing' }))
+
+  await $.session.start(START)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  files.set(own, { text: '1\n', at: clock.now() })
+  await $.turn.complete(TURN)
+  await clock.advance(30_000)
+  expect(server.title).toBe(`${PHONE} ${GEAR} Food portions`)
+
+  await $.turn.start({ text: 'go', turnId: 't2' })
+  await $.turn.complete({ ...TURN, turnId: 't2' })
+  await clock.advance(15_000)
+  expect(server.title).toBe(`${PHONE} ${FIRE} 29m Food portions`)
+})
+
+test('puts a gear beside the phone while a job the session queued is in the queue', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CODE_ENVIRONMENT_KIND: 'bridge', CLAUDE_CONFIG_DIR: '/config' })
+  const server = remote(on, 'Food portions', { coldAt: () => NOW + 30 * 60_000 })
+  const dir = '/config/usage-queued'
+  on('fs.write', () => ({ value: undefined }))
+  on('fs.list', ($, e) => {
+    if (e.path !== dir) return { value: [] }
+    return { value: [{ name: 'abc.1-train', kind: 'file' as const, size: 20, mtimeMs: NOW, isLink: false }] }
+  })
+  on('fs.exists', () => ({ value: true }))
+  on('fs.read', ($, e) => (e.path === `${dir}/abc.1-train` ? { value: '/queue/1-train.job\n' } : { deny: 'missing' }))
+
+  await $.session.start(START)
+  await clock.advance(30_000)
+  expect(server.title).toBe(`${PHONE} ${GEAR} Food portions`)
 })
 
 test('marks a title with a gear while its file under usage-waiting is fresh', async ($, on) => {

@@ -36,6 +36,19 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   the app's `config.json`, which the user drags per machine, and
   ends the descriptions of `set_session_title`, `start_session` and `hand_off_to_session` with that
   number, read again after each compaction.
+- A session that Remote Control started, such as from the phone, has no record in the app, so only
+  its own mod marks its title, through `get_session` and `set_session_title` of its
+  `claude-code-remote` server: a phone emoji where the others have the machine's, then the same
+  fire, alarm clock, ice cube or gear, as in `📱 🔥 59m Food portions`. The mod knows such a session
+  by `CLAUDE_CODE_ENVIRONMENT_KIND=bridge` in its environment. The first mark waits 30 seconds after
+  the start, so a title made from the first prompt can come first, and a session with no title gets
+  none. The title is read again before each change and once a minute while the cache is warm, since
+  the phone can rename it too. After a call that failed or gave no title the mod waits a minute,
+  then twice as long each time up to 10, until a turn starts. A rename Claude makes holds the title
+  passes from `tool.run`, which comes after the permission prompt, never from `tool.call`. A
+  session whose process ends while warm keeps its last minutes, since Claude Code has closed its MCP
+  servers by `session.end`. A server named `claude-code-remote` in an MCP config is not loaded, so a
+  dry run gives a copy of the mod another name for it.
 - The mod switches a session's model and effort once the turn it is in ends, so that turn finishes
   on the model it started on. `/switch opus xhigh`, typed in any session even while it works, or
   Claude's `switch_model` tool, `mcp__usage__switch_model`, writes the request to

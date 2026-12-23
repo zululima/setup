@@ -16,6 +16,7 @@ type Titled = {
 type Known = { pr: string; titles: string[]; written: string[] }
 type Read = { at: number; rows: string[][] }
 type SessionRecord = { isArchived?: boolean; title?: string; titleSource?: string }
+type RemoteSession = { ccr?: { id?: string; title?: string } }
 type AppConfig = { bootFrameLayout?: { sidebarWidth?: unknown } }
 
 const FIRE = '\u{1F525}'
@@ -27,11 +28,14 @@ const FIVE = '5\uFE0F\u20E3'
 const BOOK = '\u{1F4D6}'
 const PENGUIN = '\u{1F427}'
 const APPLE = '\u{1F34E}'
+const PHONE = '\u{1F4F1}'
 // Remote Control lists the sessions of both machines together.
 const MACHINES: Partial<Record<string, string>> = { linux: PENGUIN, macos: APPLE }
 // A session on an older version of the mod can put its mark before another's,
-// so every mark and minutes at the start go.
-const MARK = new RegExp(`^((${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?|${PENGUIN}|${APPLE})( (\\d+|<1)m)* )+`, 'u')
+// so every mark and minutes at the start go. A phone is a mark only before one
+// of the others, so a title can start with one of its own.
+const STATES = `${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?`
+const MARK = new RegExp(`^((${STATES}|${PENGUIN}|${APPLE}|${PHONE}(?= (${STATES}) ))( (\\d+|<1)m)* )+`, 'u')
 const RETRY = 600_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
@@ -49,6 +53,13 @@ const TITLES_LIMIT = 5_000
 // minutes, which runs that have to wait for others bring later.
 const START_LIMIT = 3_000
 const TURN_LIMIT = 500
+// The tools of a session that Remote Control started, on Anthropic's server.
+const REMOTE = 'claude-code-remote'
+// How often such a session's title is read again, also the first wait after a
+// call that failed, and how long after its start the first mark waits, so a
+// title made from the first prompt can come first.
+const REMOTE_READ = 60_000
+const REMOTE_FIRST = 30_000
 // A sidebar row starts its text about 36 px in and keeps about 76 px at its
 // end for a pull request badge, the count beside it and an unread dot, and a
 // title's character takes 6 to 7 px: 44 characters on the widest sidebar,
@@ -86,6 +97,7 @@ let newsAt = 0
 let isRunning = false
 let isUsageDue = false
 let isUsageRead = false
+let isUsageKnown = false
 let isSwept = true
 let beacon: string | undefined
 let archives: string[] | undefined
@@ -98,6 +110,12 @@ const titled = new Map<string, Titled>()
 let titling = Promise.resolve()
 const known = new Map<string, Known>()
 let ownRecord = ''
+let isRemote: boolean | undefined
+let remoteMark = ''
+let remoteReadAt = -Infinity
+let remoteRetryAt = 0
+let remoteWait = REMOTE_READ
+let remoteRenames = 0
 // Every open session's mod renames every session, so one that read a title
 // before Claude renamed it can write the old one back after the rename.
 const claimed = new Map<string, { base: string; was: string }>()
@@ -302,12 +320,67 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
 
 const isUsageLate = () => isUsageDue || isUsageRead
 
-const markOf = (t: Titled, now: number, waiting: Set<string>, queued: Set<string>) => {
+const markOf = (t: Pick<Titled, 'coldAt' | 'isOwn' | 'sessionId'>, now: number, waiting: Set<string>, queued: Set<string>) => {
   const isQueued = queued.has(t.sessionId) && !(t.isOwn && isBusy)
   if ((t.isOwn ? isWaiting : waiting.has(t.sessionId)) || isQueued) return GEAR
   const left = (t.isOwn ? Math.max(usage?.coldAt ?? 0, isUsageLate() ? t.coldAt : 0) : t.coldAt) - now
 
   return t.isOwn && isBusy && left < 60_000 ? FIRE : warmth(left)
+}
+
+const startedRemotely = async ($: EngineInterface) =>
+  (isRemote ??= (await $.env.get('CLAUDE_CODE_ENVIRONMENT_KIND').catch(() => undefined)) === 'bridge')
+
+// Reads the title first, since the phone can rename the session too, and writes
+// nothing once Claude has renamed it meanwhile.
+const markRemote = async ($: EngineInterface, mark: string) => {
+  const renames = remoteRenames
+  const session = await $.mcp
+    .call(REMOTE, 'get_session')
+    .then(({ content, isError }) => {
+      const text = content.find(block => block.type === 'text')?.text
+      return isError || !text ? undefined : (JSON.parse(text.slice(text.indexOf('{'))) as RemoteSession).ccr
+    })
+    .catch(() => undefined)
+  if (!session?.id || !session.title || renames !== remoteRenames) return false
+
+  const title = `${mark} ${bare(session.title)}`
+  return (
+    title === session.title ||
+    $.mcp.call(REMOTE, 'set_session_title', { session_id: session.id, title }).then(
+      result => !result.isError,
+      () => false,
+    )
+  )
+}
+
+const resetRetry = () => {
+  remoteRetryAt = 0
+  remoteWait = REMOTE_READ
+}
+
+// A session that Remote Control started, such as from the phone, has no record
+// in the desktop app, so no other session's mod sees its title and its own sets
+// it on the server, with a phone where the others have the machine. The title is
+// read before each change and once a minute while warm. After a call that failed
+// or gave no title the wait doubles from a minute to ten, until a turn starts.
+const retitleRemote = async ($: EngineInterface, state: string, now: number) => {
+  const mark = `${PHONE} ${state}`
+  const isSettled = remoteMark === mark && (state === ICE || now - remoteReadAt < REMOTE_READ)
+  if (isSettled || now < Math.max(remoteRetryAt, startedAt + REMOTE_FIRST)) return
+
+  remoteReadAt = now
+  const renames = remoteRenames
+  const isDone = await markRemote($, mark)
+  if (renames !== remoteRenames) return
+
+  if (isDone) {
+    resetRetry()
+    remoteMark = mark
+  } else {
+    remoteRetryAt = now + remoteWait
+    remoteWait = Math.min(2 * remoteWait, RETRY)
+  }
 }
 
 // Each desktop session's title starts with a fire and the minutes its cache
@@ -324,7 +397,12 @@ const retitle = ($: EngineInterface) =>
     const waiting = await waitingSessions($, now)
     const queued = await queuedSessions($)
     const icon = await iconOf($)
-    if (!isBusy) isWaiting = waiting.has(await $.session.id())
+    const sessionId = await $.session.id()
+    if (!isBusy) isWaiting = waiting.has(sessionId)
+    if (await startedRemotely($)) {
+      const state = markOf({ coldAt: 0, isOwn: true, sessionId }, now, waiting, queued)
+      if (state !== ICE || (isUsageKnown && !isUsageLate())) await retitleRemote($, state, now)
+    }
     for (const t of titled.values()) {
       const state = markOf(t, now, waiting, queued)
       if (t.isOwn && isUsageLate() && state === ICE) continue
@@ -502,7 +580,7 @@ const clearWaiting = async ($: EngineInterface) => {
 }
 
 const waitingSessions = async ($: EngineInterface, now: number) => {
-  const dir = titled.size > 0 ? await waitingPath($) : ''
+  const dir = titled.size > 0 || (await startedRemotely($)) ? await waitingPath($) : ''
   if (!dir) return new Set<string>()
 
   const id = await $.session.id()
@@ -525,7 +603,7 @@ const queuedSessions = async ($: EngineInterface) => {
     queuedDir = dir === undefined ? '' : `${dir}/usage-queued`
   }
   const queued = new Set<string>()
-  if (!queuedDir || titled.size === 0) return queued
+  if (!queuedDir || (titled.size === 0 && !(await startedRemotely($)))) return queued
 
   for (const e of await $.fs.list(queuedDir).catch(() => [])) {
     if (e.kind !== 'file') continue
@@ -660,6 +738,7 @@ const show = async ($: EngineInterface) => {
   isUsageRead = false
   if (stdout === undefined) isUsageDue = true
   else {
+    isUsageKnown = true
     const [coldAt, signedInUntil = '0'] = stdout.trim().split('\n')
     usage = coldAt ? { coldAt: Number(coldAt) * 1000, signedInUntil: Number(signedInUntil) * 1000 } : undefined
   }
@@ -1023,6 +1102,7 @@ export const register: Register = on => {
     if (e.agentId === undefined) {
       await Promise.race([checkSwitch($), $.clock.sleep(2_500)]).catch(() => undefined)
       isBusy = true
+      resetRetry()
       await clearWaiting($)
       await signal($)
       void retitle($)
@@ -1082,6 +1162,26 @@ export const register: Register = on => {
     }
     if (!t) newsAt = await $.clock.now()
     void (t ? retitle($) : readOthers($).then(() => retitle($)).catch(() => undefined))
+
+    return renamed
+  })
+
+  // In a session that Remote Control started, a rename Claude makes waits for the
+  // pass in flight, and the passes after it wait for the rename, so none writes
+  // the title it read before over it. `tool.run` comes after the permission
+  // prompt, so an unanswered one holds no pass up.
+  on('tool.run', { tool: /^mcp__claude-code-remote__set_session_title$/ }, async ($, e, next) => {
+    await Promise.race([titling, $.clock.sleep(TITLES_LIMIT)])
+    remoteRenames++
+    const renaming = next(e)
+    titling = renaming.then(
+      () => undefined,
+      () => undefined,
+    )
+    const renamed = await renaming
+    remoteMark = ''
+    resetRetry()
+    void retitle($)
 
     return renamed
   })

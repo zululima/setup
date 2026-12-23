@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Turn ultracode off by default again
+## Mark phone-started sessions with a phone in the title
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> yes. also since this is remote started maybe put either fire or
+> icecube and phone icon in title
+
+## Turn ultracode off by default again
+
+2026-12-23, commit [9e45f59](https://github.com/zululima/setup/commit/9e45f59abd4c2cbc84191998b2f8b1d46197e0ff), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > lets put the ultracode thing off by default im getting near the
