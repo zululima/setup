@@ -15,7 +15,8 @@ off" [2026-12-23].
   unit is active and what it switched, and the reply names each light that did not go off.
 - gn stops no work: sessions, downloads and Chrome go on under the black screens. Work the same
   prompt asks for goes on after that first call. With the word poweroff in the prompt, the power-off
-  of the `cachyos` skill runs in place of gn, since it turns the lights off too.
+  of the `cachyos` skill runs in place of gn, since it turns the same lights off and runs
+  `gn.sh wait` for the same black until the machine is off.
 - The night ends by itself, as the head of `gn.sh` says: the first key press or mouse move from
   05:00 on, or a gm, wake up, good morning or huomenta typed to Claude Code on either computer.
   Input before 05:00 lifts the black for as long as it is used and 5 minutes more, with the lights
@@ -33,7 +34,7 @@ off" [2026-12-23].
   `gn.sh away` at the departure, and the phone's return brings the RAM lights and the screens back.
   Input lifts the black until 15 minutes pass without any. When the user is home and it is dark all
   the same, the session runs `gn.sh back` outside the sandbox and reads the watcher's log.
-- Under either black a session works as ever: a screenshot, and a remote desktop, shows the desktop
+- Under any of these blacks a session works as ever: a screenshot, and a remote desktop, shows the desktop
   without the cover.
 - White lights stay off in the morning, since the user asked for the RGB lights back.
 - A program that turns the Hue lights on by itself, such as one that watches for the phone, first

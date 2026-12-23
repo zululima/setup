@@ -9,9 +9,14 @@ until the user approved it at 15:30, home again, with the desktop still on.
   `systemd-run --user --unit=claude-poweroff --collect
   ~/.claude/skills/cachyos/poweroff-when-idle.sh <minutes>` outside the sandbox, which blocks the
   user bus. It turns off at once every Hue light the bridge reports on and reachable, the strip and
-  the bedroom ceiling light alike, then powers off once every Claude Code session on this desktop,
+  the bedroom ceiling light alike, and has `~/.claude/skills/gn/gn.sh wait` cover every screen in
+  black and turn the RAM lights off, then powers off once every Claude Code session on this desktop,
   the one that started it included, has ended its turn and its background work, and logs each
-  light and each session it waits for to the user journal under that unit. The user, 2026-12-22:
+  light and each session it waits for to the user journal under that unit, and the screens and RAM
+  lights under gn-wait. Input lifts the black, which is back after 5 minutes without any. The user,
+  2026-12-23: "poweroff (this should also already put lights off like gn) and shut down computer
+  after all chats are done", then "oi poweroff means black monitors too", said when the lamp alone
+  had gone off. The user, 2026-12-22:
   "yeah no im not too sure if you waited enough when i said poweroff for the sessions. also when i
   say poweroff you can already shut down lights as you wait for the sessions to end their turns",
   then "both if either is on", the answer to whether poweroff turns off only the strip or the
@@ -45,8 +50,10 @@ until the user approved it at 15:30, home again, with the desktop still on.
   next-step box, then started the power-off, and the box showed no question.
 - Claude's reading: a prompt saying the user is back at the machine ends the ask, so the session
   runs `~/.claude/skills/cachyos/poweroff-when-idle.sh back` outside the sandbox, which stops the
-  unit and turns back on each light the unit turned off, and powers nothing off.
-- A reboot waits the same way, with `reboot` after the minutes, and leaves the lights as they are.
+  unit, brings back the screens and the RAM lights, turns on each light the unit turned off, and
+  powers nothing off.
+- A reboot waits the same way, with `reboot` after the minutes, and leaves the lights and the
+  screens as they are.
   For a suspend, the session arms `~/.claude/skills/cachyos/poweroff-after.sh <minutes> suspend`
   with the Bash tool's `run_in_background`.
 - What holds a shutdown here, read from Plasma 6.8.2's KWin and the Claude app's code on

@@ -718,21 +718,22 @@
   files that hold keys read by their key names alone, and [a power-off once the work is
   done](../skills/cachyos/poweroff.md), which archives the session.
   [`poweroff-when-idle.sh`](../skills/cachyos/poweroff-when-idle.sh), started outside the session
-  before anything can stop for an approval, turns off at once every light the Hue bridge reports on,
-  which its `back` mode turns on again, waits until every session on the machine has ended its turn
-  and its background work, and then runs [`poweroff-after.sh`](../skills/cachyos/poweroff-after.sh),
-  which closes Steam and powers off. A greeting there also says when to type dream for the week to
-  end at about 99% used at the weekly reset, which
-  [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the machine's own limits and
-  dream run history. [`kwin-windows.sh`](../skills/cachyos/kwin-windows.sh) lists the open windows
-  and captures one of them, with whatever covers it painted black.
+  before anything can stop for an approval, turns off at once every light the Hue bridge reports on
+  and blacks out the screens and the RAM lights through `gn.sh`, all of which its `back` mode
+  undoes, waits until every session on the machine has ended its turn and its background work, and
+  then runs [`poweroff-after.sh`](../skills/cachyos/poweroff-after.sh), which closes Steam and
+  powers off. A greeting there also says when to type dream for the week to end at about 99% used at
+  the weekly reset, which [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the
+  machine's own limits and dream run history. [`kwin-windows.sh`](../skills/cachyos/kwin-windows.sh)
+  lists the open windows and captures one of them, with whatever covers it painted black.
 - [`skills/gn`](../skills/gn/SKILL.md): good night on [my Linux desktop](linux.md).
   [`gn.sh`](../skills/gn/gn.sh) turns the Hue lights off, asks two system units of the desktop's own
   for dark RAM lights and covers every screen in black without powering it off, so Chrome and
   running sessions go on. The first key press or mouse move from 05:00 on, or a gm typed to Claude
   Code on either computer, brings the lights that show colours back. Its `away` mode does the same
-  to the RAM lights and the screens while your phone is out, for a watcher of your own to start.
-  Screenshots leave the black out, so Claude can still look at the desktop.
+  to the RAM lights and the screens while your phone is out, for a watcher of your own to start, and
+  its `wait` mode does it while a power-off waits for the sessions. Screenshots leave the black out,
+  so Claude can still look at the desktop.
 - [`skills/pages`](../skills/pages/SKILL.md): where a page Claude makes for you goes, and the check
   that a page meant for a glance fits one laptop screen.
 - [`skills/emoji-and-stickers`](../skills/emoji-and-stickers/SKILL.md): when you add stickers or

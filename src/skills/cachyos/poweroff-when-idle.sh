@@ -1,10 +1,11 @@
 #!/bin/bash
-# Turns off at once every Hue light the bridge reports on and reachable, then
+# Turns off at once every Hue light the bridge reports on and reachable and
+# has gn.sh cover the screens in black and turn the RAM lights off, then
 # powers this desktop off once every Claude Code session here has ended its
 # turn and its background work, on two reads 30 seconds apart, or after the
 # given minutes, 60 when run bare. With reboot after the minutes it reboots
-# instead and leaves the lights as they are. Run as back, it stops the
-# claude-poweroff unit and turns back on the lights it turned off. Each live
+# instead and leaves the lights and screens as they are. Run as back, it stops
+# the claude-poweroff unit and brings back the screens and lights. Each live
 # session's process keeps its status in ~/.claude/sessions/<pid>.json; a busy
 # one whose status and transcript have not changed for 15 minutes counts as
 # stopped, such as one held by an approval prompt or a usage limit. Started
@@ -14,6 +15,7 @@
 set -u
 dir=${CLAUDE_SESSIONS_DIR:-$HOME/.claude/sessions}
 lit=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/claude-poweroff-lights
+gn=${GN:-$HOME/.claude/skills/gn/gn.sh}
 stall=900
 
 lights() {
@@ -49,6 +51,7 @@ if [ "${1:-}" = back ]; then
     for l in $(sort -u "$lit"); do switch "$l" true; done
   fi
   rm -f "$lit"
+  "$gn" back
   exit 0
 fi
 
@@ -56,7 +59,10 @@ minutes=${1:-60}
 action=${2:-poweroff}
 cap=$(( $(date +%s) + minutes * 60 ))
 
-[ "$action" = poweroff ] && lights_off
+if [ "$action" = poweroff ]; then
+  "$gn" wait
+  lights_off
+fi
 
 bare() { LC_ALL=C sed -E 's/^(([^ -~]+|[0-9]+m|<1m) )+//' <<<"$1"; }
 
