@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show the machine beside the phone in phone-started titles
+## Hide the nameless row of a session started remotely on Linux
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> yoo whatsup [screenshot: nine "Untitled" rows in the sidebar]
+
+Reply: Not much, just nine junk rows in your sidebar. Those Untitled ones are safe to ignore: they're today's remote-started sessions from the CachyOS desktop, synced over to this Mac.
+
+**2.** (answer to: Shall I hide these nine, and the extra row of every later remote-started session too?)
+> yeah and in future if they are nothing like this time
+
+## Show the machine beside the phone in phone-started titles
+
+2026-12-23, commit [f78eae9](https://github.com/zululima/setup/commit/f78eae917a21c5eb895b4d5bc39b8cf252ce1b7f), model claude-opus-5-6, effort xhigh.
 
 **8.** (answer to: Shall I put the penguin or apple back beside the phone,    as in 📱 🐧 🔥 37m?)
 > yes
