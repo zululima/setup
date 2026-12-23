@@ -57,6 +57,12 @@ are in `~/.claude/about-me/programs.md`, a private file.
   external screen by putting the displays to sleep, which locked the Mac, whenever no session was
   working. Claude's reading: when the only way the session finds brings such a change, the
   question before the build names it, and a reply that names it after the build asks nothing.
+- A setting only the user's eye or ear can judge, such as the speed of a light effect, is picked by
+  the user by key while it runs, never left at a tool's default: "they are off sync and too fast"
+  [2026-12-23], said after a session set two RAM sticks to OpenRGB's rainbow at its default speed.
+  Claude's reading: before an effect goes onto several devices, the session also reads in the
+  tool's source or docs whether it keeps them in step, since that OpenRGB leaves the sync out on
+  purpose.
 - No Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after a
   session wrote a game mod's helpers for a Linux console in Python, then "oof literally anything
   but python its heavy, dynamicly typed and interpreted" [2026-12-14], which picked moving all of

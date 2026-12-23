@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## List the RAM light units and the login apps on the Linux page
+## Let the user pick a light effect's speed while it runs
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> they are off sync and too fast
+
+## List the RAM light units and the login apps on the Linux page
+
+2026-12-23, commit [653ffe6](https://github.com/zululima/setup/commit/653ffe687483f755d5ad76f3e4b0296449d0dc26), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: Are you ready for the sudo prompt that makes the RAM lights a rainbow by day and dark under gn?)
 > Yes, ready
