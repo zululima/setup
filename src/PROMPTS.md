@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Test one push at a time, under a word of its own
+## Call no service cheapest while its own price is missing
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**88.**
+> [a bank] said it has  200€ opening cost. did you know aboyt this? is
+> this still cheapest,
+
+## Test one push at a time, under a word of its own
+
+2026-12-23, commit [2856db5](https://github.com/zululima/setup/commit/2856db5648214e5d2a8bd19bc84e5ba0dbf50366), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: Did the 16:53 one arrive, rather than the 17:03 one?)
 > how should i know
