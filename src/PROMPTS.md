@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name a mod's command among the causes the box check finds
+## Say what the backlight cap does under a shut lid
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Have you shut and opened the lid, so I can read the timing?)
+> Done, looks right
+
+## Name a mod's command among the causes the box check finds
+
+2026-12-23, commit [31863b0](https://github.com/zululima/setup/commit/31863b08b2325c817f07d9a07e038ef75d3b4c9d), model claude-opus-5-6, effort xhigh.
 
 **14.** Quoted under [d557e7f](https://github.com/zululima/setup/commit/d557e7f79e2b09de01ca53c66644895f6e9d966f).
 

@@ -71,8 +71,8 @@ let coreBrightness = dlopen(
   "/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness", RTLD_NOW)
 
 // Auto brightness takes a level a program sets for the user's wish in the light of that moment, and
-// learns it. It learns nothing from this cap and goes on following the light under it, so lifting
-// the cap shows the level for the light there is now. macOS keeps the backlight at 1 nit at least.
+// learns it. It learns nothing from this cap and goes on following its light sensor under it, so
+// lifting the cap shows the level it has reached. macOS keeps the backlight at 1 nit at least.
 func setCap(_ nits: Float) -> Bool {
   guard let display = online().first(where: { CGDisplayIsBuiltin($0) != 0 }),
         let type = NSClassFromString("BrightnessSystemClient") as? NSObject.Type else { return false }
