@@ -36,8 +36,15 @@ Claude's reading:
   `~/Misc/iphone-shots/` like a picture. Until a screenshot shows that share sheet, the step says
   this in plain words and names none of its buttons. A video is asked for only when the session
   needs the picture too, even when the user's prompt says video.
-- When the user points to a picture on their phone, such as "the last image i took", the session reads
-  the newest file in `~/Misc/iphone-shots/` and never asks the user to paste it. shot-relay moves a
+- When the user points to a picture on their phone, such as "the last image i took" or "the latest
+  screenshot", the session reads
+  the newest file in `~/Misc/iphone-shots/` and never asks the user to paste it. A prompt that asks
+  about a screenshot and attaches none means one the double tap is sending, also when it names an
+  app the screenshot shows: "whats the latest screenshot about on my messages" [2026-12-23], then
+  "no i double tapped", said after a session looked for the picture in the Messages app and in
+  Slack. Claude's reading: when the folder's newest file is older than the prompt by more than a few
+  minutes, the session lists the folder again after a minute, before it opens any app, and once more
+  right before its reply, since that picture landed 4 seconds after the first look. shot-relay moves a
   file only once iCloud has downloaded it and its size has held for 10 seconds, and logs each move,
   or why a file stayed in iCloud, to `~/Library/Logs/shot-relay.log` on the Mac. Pictures have
   taken from 4 to 38 minutes to reach the Mac, and reach the desktop only while the Mac is on and

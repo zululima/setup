@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Count linked transcripts once before pricing them
+## Look for a double-tapped screenshot again before searching apps
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> whats the latest screenshot about on my messages
+
+Reply: Apple's Messages can't be opened in Chrome, but Slack can and is signed in, so I'm searching your Slack direct messages for the newest picture.
+
+**2.**
+> no i double tapped
+
+## Count linked transcripts once before pricing them
+
+2026-12-23, commit [047bd3f](https://github.com/zululima/setup/commit/047bd3f114f1ec0027686b29dc363eb567c03e8d), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > any good ideas where i should spend those 300$? [the rest, on the
