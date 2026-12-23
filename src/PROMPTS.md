@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have Claude itself send the push of a question
+## Have dream agents delete their scratch folders
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**24.**
+> yeah review things as findings come
+
+Reply: Starting the dream review session
+
+**25.**
+> c
+
+## Have Claude itself send the push of a question
+
+2026-12-23, commit [67b3f1a](https://github.com/zululima/setup/commit/67b3f1a849daf5da0048abdad003876c5b3e70f1), model claude-opus-5-6, effort xhigh.
 
 **5.** (answer to: Did a push starting with BANANA reach your iPhone after 17:40?)
 > no

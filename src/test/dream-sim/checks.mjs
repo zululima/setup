@@ -395,6 +395,7 @@ const scenarios = [
   ['nothing refused', { ...wed, week: 30, sessions: 20 }, [
     ['merges only a patch that was written and moves only a backlog that keeps its lists and items', st => { const p = st.prompts['write backlog'] || ''; return /jq -e \.updated ~\/\.claude\/dream\/2026-10-14-patch\/patch\.json/.test(st.prompts['backlog patch'] || '') && p.includes('test -s ~/.claude/dream/2026-10-14-patch/patch.json && test -s ~/.claude/dream/2026-10-14-patch/merge.jq && jq') && p.includes(`jq -e '[.open, .closed, .unchecked] | all(type == "array")' ~/.claude/dream/backlog.json.tmp`) && p.includes('-ge "$(jq') && p.includes('backlog-before.json') && !/jq empty/.test(p) }],
     ['writes no proposal again and adds no note', (st, r) => !st.started.some(s => /^backlog items add-\w+-\d+-\d+\.jsonl$/.test(s.label)) && !/A hook refused|could not write/.test(r.forTheSession) && JSON.stringify(block(st, 'Not written to the backlog')) === '{"backlogWritten":true,"proposals":[]}'],
+    ['every agent told to make a scratch folder is told to delete it before it returns', st => { const p = Object.values(st.prompts).filter(t => t.includes('mktemp -d "<your scratchpad>/dream.XXXXXX"')); return p.length > 5 && p.every(t => /As your last command before you return your result, delete that folder with rm -rf and its full path as printed/.test(t)) }],
   ]],
   ['battery', { ...wed, week: 30, sessions: 4, args: { only: ['battery'] } }, [
     ['one agent reads the battery logs', st => st.labels.battery === 1],
