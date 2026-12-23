@@ -15,7 +15,9 @@
 #
 # On Linux with KDE Plasma, Chrome (or Chromium) gets the anchor as its only
 # window and chrome-anchor-kwin.js hides that window as KWin maps it: minimized
-# and left out of the taskbar, pager and switcher. KWin's window runner counts
+# and left out of the taskbar, pager and switcher. chrome-drawing-kwin.qml,
+# loaded before the browser starts and left loaded, keeps a minimized window
+# drawing, without which a screenshot times out. KWin's window runner counts
 # the browser's windows, hidden ones included. --new-window would also open a
 # New Tab window when the browser was not running yet, so the URL goes alone.
 
@@ -33,6 +35,8 @@ if [ "$(uname -s)" = Linux ]; then
     busctl --user --json=short call org.kde.KWin /WindowsRunner org.kde.krunner1 Match s chrom \
       2>/dev/null | jq '[.data[0][] | select(.[1] | test(" - (Chromium|Google Chrome)$"))] | length'
   }
+  [ "$(kwin /Scripting org.kde.kwin.Scripting isScriptLoaded s claude-chrome-drawing)" = 'b true' ] ||
+    "$hooks/kwin-run.sh" "$hooks/chrome-drawing-kwin.qml" claude-chrome-drawing
   if [ "$(windows)" -gt 0 ] 2>/dev/null; then
     echo "$name already has a window for Claude in Chrome"
     exit 0

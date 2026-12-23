@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Bring the Mac's screen back at once as the lid opens
+## Keep the hidden Chrome window drawing on KDE Plasma
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.** (answer to: do the RAM sticks now stay in step, and is the slowest speed slow enough?)
+> Yes, looks right
+
+Reply: gn is finished: at night it turns off the light strip and the RAM lights and blacks out the screens. Your first touch from 05:00 on brings the strip and the slow, in-step rainbow back. Tonight will be the first full night with the RAM lights included; so far I've only tested switching them off...
+
+**8.** (answer to: shall I fix the daytime screenshots in the hidden Chrome window now?)
+> Yes, fix it
+
+## Bring the Mac's screen back at once as the lid opens
+
+2026-12-23, commit [4f46161](https://github.com/zululima/setup/commit/4f461617361b7eba9404b866c9fd2da8c472d924), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > i dont think the brightness catches up fast enough when i open the lid

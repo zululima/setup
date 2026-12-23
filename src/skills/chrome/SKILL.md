@@ -26,7 +26,9 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   no failures. On Linux Claude in Chrome keeps its sign-in only while the browser runs and signs
   in again about 3 minutes after each start, raised window or not, so there a session that started
   the browser first runs `sleep 180` with the Bash tool's `run_in_background` and calls
-  `list_connected_browsers` once it ends. When the extension is still not connected, the reply
+  `list_connected_browsers` once it ends. A screenshot that times out on Linux while the page still
+  runs scripts means KWin has stopped the hidden window: `chrome-background.sh`, run again, loads
+  the KWin script that keeps it drawing. When the extension is still not connected, the reply
   gives its install page and the step to sign in to it from Chrome's side panel, and the browser
   step waits for that, never moving to the pane. A local file reaches a page through the extension's `file_upload`, up to 10 MB a
   call, and a larger one through `~/.claude/hooks/pane-bridge.mjs`, driven as its header says.

@@ -1,8 +1,7 @@
 #!/bin/bash
 # Good night on a KDE Plasma 6 Wayland desktop: every Philips Hue light the bridge reports on goes
 # off, the RAM lights go off, and every screen is covered in black but stays powered, so Chrome
-# and the rest go on working. Chrome draws nothing while its window is minimised, which is how
-# chrome-background.sh hides the one Claude uses, so that window is up behind the black.
+# and the rest go on working.
 #   gn.sh start    starts the night as the user unit gn, so it outlives the session that starts it
 #   gn.sh back     ends it now and turns the RGB lights back on
 #   gn.sh status   says whether it runs, and what it logged
@@ -131,44 +130,15 @@ Instantiator {
 EOF
 }
 
-# The window chrome-background.sh hides is the one Chrome window left out of the taskbar.
-hidden_chrome() {
-  cat >"$run/gn-chrome.js"
-  timeout 5 "$HOME/.claude/hooks/kwin-run.sh" "$run/gn-chrome.js" gn-chrome
-}
-
-chrome_up() {
-  hidden_chrome <<'EOF'
-const show = w => { if (w.skipTaskbar && /chrom/i.test(w.resourceClass)) w.minimized = false; };
-const watch = w => {
-  show(w);
-  w.minimizedChanged.connect(() => show(w));
-  w.skipTaskbarChanged.connect(() => show(w));
-};
-workspace.windowList().forEach(watch);
-workspace.windowAdded.connect(watch);
-EOF
-}
-
-chrome_down() {
-  hidden_chrome <<'EOF'
-for (const w of workspace.windowList())
-  if (w.skipTaskbar && /chrom/i.test(w.resourceClass)) w.minimized = true;
-EOF
-}
-
 cover_on() {
   [ -s "$run/gn-cover.qml" ] || cover_qml >"$run/gn-cover.qml"
   QT_QPA_PLATFORM=wayland setpriv --pdeathsig TERM qml6 "$run/gn-cover.qml" &
   cover=$!
   say "screens covered"
-  sleep 1
-  chrome_up || say "KWin did not answer, so a minimised Chrome stays minimised"
 }
 
 cover_off() {
   [ -n "${cover:-}" ] || return 0
-  chrome_down
   kill "$cover" 2>/dev/null
   wait "$cover" 2>/dev/null
   cover=

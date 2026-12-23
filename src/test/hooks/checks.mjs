@@ -1994,8 +1994,11 @@ esac`)
     stub(bin, 'setsid', `echo "setsid $*" >> ${q(calls)}; touch ${q(started)}`)
     stub(bin, 'busctl', `case "$*" in
   *WindowsRunner*) if [ "$WINDOWS" = 1 ] || [ -e ${q(started)} ]; then echo '{"data":[[["1","Page - Chromium","",100,1,{}]]]}'; else echo '{"data":[[]]}'; fi ;;
-  *unloadScript*) echo unload >> ${q(calls)} ;;
+  *isScriptLoaded*claude-chrome-drawing*) echo "b \${DRAWING:-false}" ;;
+  *unloadScript*) echo "unload \${*: -1}" >> ${q(calls)} ;;
+  *loadDeclarativeScript*chrome-drawing-kwin.qml*) echo load-drawing >> ${q(calls)}; [ "$KWIN" = up ] && echo 'i 6' ;;
   *loadScript*) echo load >> ${q(calls)}; [ "$KWIN" = up ] && echo 'i 7' ;;
+  *Script6*) echo run-drawing >> ${q(calls)} ;;
   *Script7*) echo run-script >> ${q(calls)} ;;
 esac`)
     stub(browser, 'chromium', 'exit 0')
@@ -2024,11 +2027,17 @@ esac`)
       ['leaves Chrome in view when it was the app in front', () => { const r = mac('front'); return r.code === 0 && r.calls.length === 1 && opens(r.calls[0], '-g') }],
       ['on Linux, stops when neither Chromium nor Chrome is installed', () => { const r = linux({}, false); return r.code === 1 && r.out.includes('Neither Chromium nor Chrome') }],
       ['on Linux, leaves a browser that has a window alone', () => { const r = linux({ WINDOWS: '1' }); return r.code === 0 && r.out.includes('already has a window') && !r.calls.some(c => c.startsWith('setsid')) }],
+      ['on Linux, has KWin keep a hidden window drawing, also one that was open already', () => {
+        const before = linux(), open = linux({ WINDOWS: '1' })
+        return before.calls.indexOf('run-drawing') > -1 && before.calls.indexOf('run-drawing') < before.calls.findIndex(c => c.startsWith('setsid'))
+          && open.calls.includes('run-drawing') && !before.calls.slice(before.calls.indexOf('run-drawing')).includes('unload claude-chrome-drawing')
+      }],
+      ['on Linux, loads that script once', () => { const r = linux({ DRAWING: 'true' }); return r.calls.includes('run-script') && !r.calls.some(c => c.includes('drawing')) }],
       ['on Linux, runs the KWin script before it starts the browser on the anchor', () => {
         const r = linux()
         const s = r.calls.findIndex(c => c.startsWith('setsid'))
         return r.code === 0 && r.out.includes('hidden window') && r.calls.indexOf('run-script') > -1 && r.calls.indexOf('run-script') < s
-          && /chromium file:\/\/.*\/chrome-anchor\.html$/.test(r.calls[s]) && r.calls[r.calls.length - 1] === 'unload'
+          && /chromium file:\/\/.*\/chrome-anchor\.html$/.test(r.calls[s]) && r.calls[r.calls.length - 1] === 'unload claude-chrome-anchor'
       }],
       ['on Linux, says the window stays in view when KWin does not answer', () => { const r = linux({ KWIN: 'down' }); return r.code === 0 && r.out.includes('KWin did not answer') && r.calls.some(c => c.startsWith('setsid')) }],
     ]
@@ -2041,14 +2050,14 @@ echo "$*" >> ${q(calls)}
 case "$*" in
   *'tree --list'*) printf '%s\\n' /Scripting $KWIN_TAKEN ;;
   *unloadScript*) ;;
-  *loadScript*) [ "$KWIN" = up ] || exit 1; n=$(cat ${q(next)}); echo $((n + 1)) > ${q(next)}; echo "i $n" ;;
+  *loadScript*|*loadDeclarativeScript*) [ "$KWIN" = up ] || exit 1; n=$(cat ${q(next)}); echo $((n + 1)) > ${q(next)}; echo "i $n" ;;
 esac
 `)
     fs.chmodSync(path.join(bin, 'busctl'), 0o755)
-    const kwin = ({ first = 3, taken = '', up = 'up' } = {}) => {
+    const kwin = ({ first = 3, taken = '', up = 'up', file = '/tmp/s.js' } = {}) => {
       fs.rmSync(calls, { force: true })
       fs.writeFileSync(next, `${first}\n`)
-      const r = run('', { args: ['/tmp/s.js', 'claude-x'], env: { PATH: `${bin}:${process.env.PATH}`, KWIN: up, KWIN_TAKEN: taken } })
+      const r = run('', { args: [file, 'claude-x'], env: { PATH: `${bin}:${process.env.PATH}`, KWIN: up, KWIN_TAKEN: taken } })
       return { ...r, calls: fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\n') : [] }
     }
     const ran = (r, n) => r.calls.some(c => c.includes(`/Scripting/Script${n} org.kde.kwin.Script run`))
@@ -2056,6 +2065,10 @@ esac
       ['unloads the name, loads the script and runs it on the path KWin gave', () => {
         const r = kwin()
         return r.code === 0 && r.calls[1].includes('unloadScript s claude-x') && r.calls[2].includes('loadScript ss /tmp/s.js claude-x') && ran(r, 3)
+      }],
+      ['loads a .qml file as a QML script', () => {
+        const r = kwin({ file: '/tmp/s.qml' })
+        return r.code === 0 && r.calls[2].includes('loadDeclarativeScript ss /tmp/s.qml claude-x') && ran(r, 3)
       }],
       ['pads past a number an older script still holds, then unloads the pad', () => {
         const r = kwin({ taken: '/Scripting/Script3' })
