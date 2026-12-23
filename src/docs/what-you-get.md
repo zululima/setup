@@ -660,7 +660,9 @@
   when you come back to it. On a Mac it hides Chrome itself. On Linux with KDE Plasma, Chromium or
   Chrome starts with that tab as its only window, and
   [`chrome-anchor-kwin.js`](../hooks/chrome-anchor-kwin.js), a KWin script, hides the window as it
-  opens. [`kwin-run.sh`](../hooks/kwin-run.sh) loads and runs that script and the one `front-tab`
+  opens. A second one, [`chrome-drawing-kwin.qml`](../hooks/chrome-drawing-kwin.qml), keeps that
+  hidden window drawing, since KWin stops a minimized window and Claude's screenshots of its pages
+  then time out. [`kwin-run.sh`](../hooks/kwin-run.sh) loads and runs both and the one `front-tab`
   uses, past a KWin quirk that otherwise leaves a new script unrun. There it also turns off the tab
   groups on the bookmarks bar before each start, since archiving a session leaves its tab group
   saved there and nothing on Linux can delete it. Its message says that Claude in Chrome connects
