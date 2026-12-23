@@ -390,6 +390,9 @@ let waitingDir: string | undefined
 let startedAt = 0
 let hasOwnFile = false
 
+const hasStarted = async ($: EngineInterface) =>
+  $.state.get({ plugin: 'usage', key: 'startedAt' }).then(({ value }) => typeof value === 'number', () => false)
+
 const processStart = async ($: EngineInterface) => {
   const now = await $.clock.now()
   const { value } = await $.state.get({ plugin: 'usage', key: 'startedAt' }).catch(() => ({ value: undefined }))
@@ -790,7 +793,10 @@ const queueSwitch = async ($: EngineInterface, wanted: Switch, by: string, id?: 
 // open session follows a change to it through /effort. The last value followed
 // stays in a file, so a reload does not turn back on what the user turned off
 // in one session, and a session that never followed an on is left as it is.
-const followUltracode = async ($: EngineInterface) => {
+// As its process starts, Claude Code has just read the key, so the value is only
+// noted: the desktop app takes a mod's command for a prompt from another device,
+// and over Remote Control draws no next-step box until the user types again.
+const followUltracode = async ($: EngineInterface, isProcessStart: boolean) => {
   const dir = await configDir($)
   if (dir === undefined) return
   const settings = JSON.parse(await $.fs.read(`${dir}/settings.json`)) as { ultracode?: unknown }
@@ -798,12 +804,14 @@ const followUltracode = async ($: EngineInterface) => {
   const followed = await $.fs.read(path).then(text => text.split('\n')[0], () => 'off')
   const wanted = settings.ultracode === true ? 'on' : 'off'
   if (followed === wanted) return
-  const answer = await runCommand($, 'effort', wanted === 'on' ? 'ultracode' : 'ultracode off')
+  const answer = isProcessStart
+    ? 'Read from settings.json as the process started.'
+    : await runCommand($, 'effort', wanted === 'on' ? 'ultracode' : 'ultracode off')
   await $.fs.write(path, `${wanted}\n${answer}\n`)
 }
 
-const checkUltracode = ($: EngineInterface) => {
-  switching = switching.then(() => followUltracode($)).catch(() => undefined)
+const checkUltracode = ($: EngineInterface, isProcessStart = false) => {
+  switching = switching.then(() => followUltracode($, isProcessStart)).catch(() => undefined)
 }
 
 const startSwitch = async ($: EngineInterface) => {
@@ -905,6 +913,7 @@ export const register: Register = on => {
     // session whose turn ended on a question for the user waits too.
     const { state } = await $.session.info().catch(() => ({ state: undefined }))
     isBusy = state?.status === 'busy' || ['permission prompt', 'sandbox request', 'worker request'].includes(state?.waitingFor ?? '')
+    if (!(await hasStarted($))) checkUltracode($, true)
     await startSwitch($)
     startedAt = await processStart($)
     await hasNews($)

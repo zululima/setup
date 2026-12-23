@@ -52,7 +52,11 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   Claude Code itself reads only as a session starts. Within 10 seconds of a change while the session
   is idle, or once its turn ends, the mod runs `/effort ultracode` or `/effort ultracode off` in it
   and keeps the value it followed, with the answer, in `~/.claude/model-switch/ultracode/<transcript
-  id>`. So `/effort ultracode off` typed in one session holds there until the key changes again.
+  id>`. So `/effort ultracode off` typed in one session holds there until the key changes again. As
+  the session's process starts, the mod only notes the value, since Claude Code has just read it. The
+  desktop app takes a command a mod runs for a prompt from another device, and with Remote Control on
+  such a session gets no next-step box until the user types in it, as
+  `~/.claude/on-demand/missing-box.md` says.
 - The desktop app cuts the line at about 40 characters, so it stays within that, and no hook adds
   it to the transcript as a notice.
 - The mod and its scripts run on macOS and on Linux alike. The app keeps its session records in

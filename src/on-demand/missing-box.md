@@ -11,11 +11,13 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
 
 - For a missing box the session first runs `~/.claude/hooks/missing-box-check.sh`, which makes the
   checks of the bullets below in one call for the reply before its last prompt and prints what each
-  read, then the cause or `unexplained`. It logs each miss in
-  `~/.claude/archive/next-step-box/missing-box/`. An unexplained one is reported as that and left to
-  the log. A cold `claude -p` run of the side question tests only its wording, never the wait: in
-  live test chats of about 65,000 tokens the answer took 0.8 to 3.2 seconds, and 4.8 to 12.7 with a
-  compaction inside it.
+  read, then the cause or `unexplained`. It also reads Claude Code's own record of the app's side
+  questions, `subagents/model-calls/calls.jsonl.record` in the folder beside the transcript, which
+  tells a question the app never asked, so a closed gate, from one asked with no answer in time and
+  one answered. It logs each miss in `~/.claude/archive/next-step-box/missing-box/`. An unexplained
+  one is reported as that and left to the log. A cold `claude -p` run of the side question tests
+  only its wording, never the wait: in live test chats of about 65,000 tokens the answer took 0.8 to
+  3.2 seconds, and 4.8 to 12.7 with a compaction inside it.
 
 - A session with no `wrap_up` tool, as every session on the CachyOS desktop, gets its box from a
   side question the desktop app asks Claude Code once the turn ends and drops after 10 seconds, as
@@ -43,7 +45,9 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   last message ends on, one decision of at most 100 characters; a last message that puts no decision
   gets no `ask`, and the box then shows only the recap. The app drops the run after 10 seconds. It
   logs only a request that throws, as `[AnswerBox] side question failed`; a timeout, a missing `ask`
-  or a closed gate leave no line, and the outcome goes to the app's telemetry alone.
+  or a closed gate leave no line there, and Claude Code's record of side questions tells them apart,
+  as the bullet on the check says. Work in the background, a turn that a task's end or a subagent's
+  report opened, and a chat under the compaction limit do not close the gate.
 
 - One cause of a box missing under a correct last line, with no such log line, is known. In a chat
   just under the auto-compact limit, about 267,000 tokens with the window of 300,000 that
@@ -53,8 +57,8 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   so the chat compacts at the next prompt instead. For a missing box the session adds up the last
   message's `usage` in the transcript, its input, cache reads, cache writes and output: from about
   264,000 up, it checks that hook first, with a chat of its own at the limit. Under that, it checks
-  the box's first button and the Remote Control gate, as the next two bullets say, and a miss that
-  none of them explains is named as one no test has explained, never with a guessed cause.
+  the box's first button and the Remote Control gate, as the next bullets say, and a miss that none
+  of them explains is named as one no test has explained, never with a guessed cause.
 
 - A box that shows its question with no button for Cmd+Enter has one of the app's own actions, such
   as `merge`, as its first button. For a missing box the session reads `answerBox.actions` in the
@@ -85,3 +89,18 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   `answerBox.actions` is read. The phone apps never show the box, as the issue's other comments
   report. When the user says the box is missing on a remote session, the reply covers each device
   without asking which it was, and files no new issue for any.
+
+- The same gate closes with nobody on another device. The app, in the same version, takes a slash
+  command that a mod runs through `$.command.run` for a prompt from another device, and a message
+  from a session that counts as steered makes the session that gets it count so too. The mark stays
+  until the user types a prompt in the host's own app, so with Remote Control on every reply to a
+  background task, a subagent or another session until then gets no box. The mod's command is the
+  open issue
+  [https://github.com/anthropics/claude-code/issues/119702](https://github.com/anthropics/claude-code/issues/119702),
+  the message
+  [https://github.com/anthropics/claude-code/issues/105614](https://github.com/anthropics/claude-code/issues/105614).
+  The `usage` mod runs `/effort` only when the `ultracode` key of `settings.json` changes under an
+  open session, never as one starts, and a mod that runs a command at a session's start or on a
+  timer brings the fault back. The check names the mod and its command, and a message from another
+  session as perhaps the cause, since only that session's own transcript shows whether it counted as
+  steered. The way out is the same: a prompt typed on the host.

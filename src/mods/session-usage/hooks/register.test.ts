@@ -1359,6 +1359,37 @@ test('follows ultracode in settings.json while idle, and leaves a session alone 
   expect(ran).toEqual(['ultracode', 'ultracode off'])
 })
 
+test('runs no command for the ultracode a process read as it started', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const FOLLOWED = '/config/model-switch/ultracode/abc'
+  const files = new Map<string, string>([['/config/settings.json', '{"ultracode": true}']])
+  switchWorld(on, files)
+  on('ui.status', () => ({ value: undefined }))
+  on('mcp.call', ($, e) => (e.server === 'ccd_session_mgmt' ? said('{}', true) : layoutOf(false)))
+  const ran: string[] = []
+  on('command.run', { command: 'effort' }, ($, e) => {
+    ran.push(e.args)
+    return { text: 'done' }
+  })
+
+  await $.session.start(START)
+  await clock.advance(20_000)
+  await settle()
+  expect(ran).toEqual([])
+  expect(files.get(FOLLOWED)).toMatch(/^on\n/)
+
+  files.set('/config/settings.json', '{}')
+  await clock.advance(10_000)
+  await settle()
+  expect(ran).toEqual(['ultracode off'])
+
+  files.delete(FOLLOWED)
+  files.set('/config/settings.json', '{"ultracode": true}')
+  await $.session.start(START)
+  await settle()
+  expect(ran).toEqual(['ultracode off', 'ultracode'])
+})
+
 test('refuses a switch it cannot read', async ($, on) => {
   mock.clock(on, { now: NOW })
   switchWorld(on, new Map())

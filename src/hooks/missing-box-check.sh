@@ -30,15 +30,26 @@ box=""
 failures="$(grep -hF '[AnswerBox]' "$logs"/main*.log 2>/dev/null | tail -n 200)"
 window="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}"
 case "$window" in "" | *[!0-9]*) window=300000 ;; esac
+# Claude Code records each side question of the app, a "sent" row and a "came" row that names it.
+calls="${transcript%.jsonl}/subagents/model-calls/calls.jsonl.record"
+asks=""
+[ -r "$calls" ] && asks="$(jq -nRc '
+  [inputs | fromjson? | select(.attachment.source? == "app_side_question")] as $rows
+  | (reduce ($rows[] | select(.attachment.came)) as $r ({}; .[$r.parentUuid // ""] = $r.attachment.came)) as $came
+  | [$rows[] | select(.attachment.sent) | {at: .timestamp, answered: ($came[.uuid // ""].isAnswered == true)}]' "$calls" 2>/dev/null)"
 
-found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box "${box:-null}" --argjson window "$window" '
+found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box "${box:-null}" --argjson asks "${asks:-null}" --argjson window "$window" '
   def words: if type == "string" then . else map(select(.type == "text") | .text) | join("\n") end;
   def clock: sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601 | strflocaltime("%Y-%m-%d %H:%M:%S");
   [inputs | fromjson? | select((.type == "user" or .type == "assistant") and (.isSidechain | not))
     | (.message.content // "") as $c
     | {type, uuid, at: (.timestamp // ""), far: (.queueSkipSlashCommands == true), error: (.isApiErrorMessage == true),
        text: ($c | words), usage: (if .message.model == "<synthetic>" then null else .message.usage end),
-       typed: (.type == "user" and ((.isMeta or .isCompactSummary) | not)
+       origin: (.origin // {} | {kind, name, from}), result: ($c | type == "array" and any(.[]; .type == "tool_result")),
+       command: (if .type == "user" and .origin.kind? == "plugin" and (.isMeta | not)
+         then ($c | words | capture("<command-name>(?<name>/[^<\\s]+)").name) // null else null end),
+       typed: (.type == "user" and ((.isMeta or .isCompactSummary) | not) and (.origin.kind? // "human") == "human"
+         and (.turnOrigin // "" | . != "host_synthetic" and . != "auto_continuation")
          and ($c | type == "string" or (map(.type) | index("tool_result") | not))
          and ($c | words | test("^(<task-notification|<local-command|\\[Request interrupted)") | not))}] as $rows
   | [range($rows | length) | select($rows[.].typed and $rows[.].at[0:($until | length)] <= $until)] as $typed
@@ -57,22 +68,36 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
   | ($box.actions // [] | .[0] // {}) as $first
   | ($reply[-1].at | clock) as $ended
   | any($failures | split("\n")[]; .[0:19] >= $ended and .[0:19] <= ($report.at | clock)) as $failed
+  | ([$rows[$from:$end][] | select(.command)] | last) as $command
+  | ([$rows[$from:$end][].origin | select(.kind == "peer") | .from // "" | select(startswith("local_"))] | last) as $peer
+  | ([$rows[$end + 1:][] | select(.type == "user" and (.result | not))] | .[0].at // "") as $next
+  | ($next != "" and ($next | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) - ($reply[-1].at | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) <= 15) as $waiting
+  | (if $asks == null then "unread" else [$asks[] | select(.at >= $reply[-1].at and .at <= $report.at)]
+      | if length == 0 then "never" elif any(.[]; .answered) then "answered" else "dropped" end end) as $asked
   | {at: $report.at, reply: $reply[-1].uuid, line: ($line | length), tokens: $tokens, limit: ($window - 33000),
      answered_far: $rows[$from].far, report_far: $report.far, box: $stored,
      first: (if $stored != "stored" then null elif $first.action then "the action \($first.action)" else "a reply" end),
-     failed: $failed,
+     failed: $failed, asked: $asked,
      cause: (
        if $reply[-1].error then "the turn ended on an error, not normally"
        elif ($line | endswith("?") | not) then "the last line of the reply is no question"
        elif $rows[$from].far then "Remote Control: the prompt it answered came from another device"
+       elif $command and $stored != "stored" and ($asked == "never" or $asked == "unread")
+         then "Remote Control: the mod \($command.origin.name // "?") ran \($command.command) after the last prompt typed here, which the app takes for a prompt from another device"
        elif $stored == "stored" and $first.action then "the first button is an action of the app, \($first.action)"
        elif $stored == "stored" and $report.far then "unexplained: this computer stored the box, the other device showed no button"
        elif $stored == "stored" then "unexplained: the app stored the box"
-       elif ($line | test("archiv\\w* (this|the) session(?![\\w\u0027])"; "i") or test("\\b(this|the) session(?![\\w\u0027]).*archiv"; "i"))
+       elif $asked != "never" and ($line | test("archiv\\w* (this|the) session(?![\\w\u0027])"; "i") or test("\\b(this|the) session(?![\\w\u0027]).*archiv"; "i"))
            and $line != "Shall I archive this session now that its handoff is written?"
          then "perhaps the wording: an archive question in other words than next-step-box.md gives"
        elif $tokens >= $window - 36000 then "near the compaction limit: check side-question-no-compact.sh"
        elif $failed then "the side question failed, as main.log says"
+       elif $asked == "dropped" then "the side question got no answer in time: the app drops it after 10 seconds or at a new message"
+       elif $asked == "never" and $waiting then "another message was waiting as the turn ended, so the app went on with it"
+       elif $asked == "never" and $peer
+         then "perhaps Remote Control: a message from the session \($peer) came after the last prompt typed here, and closes the gate if that session counts as steered from another device"
+       elif $asked == "never" then "unexplained: the app never asked its side question"
+       elif $asked == "answered" then "unexplained: the app asked its side question and got an answer"
        else "unexplained" end)}' "$transcript" 2>/dev/null)"
 [ -n "$found" ] || fail "no reply before that prompt in $session"
 
@@ -83,6 +108,7 @@ jq -r '
   "last line of the reply: \(.line) characters",
   "tokens: \(.tokens), with compaction from about \(.limit)",
   "box in the record of the app: \({unread: "no record on this computer", none: "none", another: "only one of another reply"}[.box] // "stored, first button \(.first)")",
+  "side question of the app: \({never: "never asked", dropped: "asked, with no answer", answered: "asked and answered"}[.asked] // "no record of the model calls")",
   "[AnswerBox] line in main.log: \(if .failed then "yes" else "none" end)",
   "cause: \(.cause)"' <<<"$found"
 

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## List the KWin script that keeps hidden Chrome drawing
+## Start sessions without the command that hid the next-step box
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**14.**
+> also fix no cmd enter prompt
+
+## List the KWin script that keeps hidden Chrome drawing
+
+2026-12-23, commit [0c52ae2](https://github.com/zululima/setup/commit/0c52ae2d5c2f3d3af4fc14b2afe6f8de26cccd69), model claude-opus-5-6, effort xhigh.
 
 **8.** (answer to: shall I fix the daytime screenshots in the hidden Chrome window now?) Quoted under [2e3e9a3](https://github.com/zululima/setup/commit/2e3e9a313dcb4b4f9a31a8926fd191872bcc84e1).
 

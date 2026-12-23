@@ -2208,9 +2208,16 @@ esac
     const log = path.join(config, `archive/next-step-box/missing-box/checks-${os.type()}.jsonl`)
     const record = answerBox => write(path.join(own, '.config/Claude/claude-code-sessions/a/local_1.json'), JSON.stringify({ cliSessionId: 'b1', answerBox }))
     const far = content => ({ ...human(content), queueSkipSlashCommands: true })
+    const modCommand = { ...human('<command-name>/effort</command-name>\n<command-args>ultracode</command-args>'), origin: { kind: 'plugin', name: 'usage' } }
+    const peer = { ...human('Another Claude session sent a message: rebased'), isMeta: true, origin: { kind: 'peer', from: 'local_9' } }
     const asks = says('Shall I start the build?')
+    // With no answer, the record holds only the side question of an earlier reply.
+    const calls = (came, minute = 1) => jsonl(path.join(config, 'projects/p/b1/subagents/model-calls/calls.jsonl.record'), [
+      { uuid: 'c1', timestamp: `2026-12-22T${came ? 10 : '09'}:0${minute}:30.000Z`, attachment: { source: 'app_side_question', sent: {} } },
+      { uuid: 'c2', parentUuid: 'c1', timestamp: `2026-12-22T${came ? 10 : '09'}:0${minute}:40.000Z`, attachment: { source: 'app_side_question', came: came ?? { isAnswered: true } } },
+    ])
     const check = (...rows) => {
-      jsonl(transcript, rows.map((r, i) => ({ ...r, uuid: `u${i}`, timestamp: `2026-12-22T10:0${i}:00.000Z` })))
+      jsonl(transcript, rows.map((r, i) => ({ timestamp: `2026-12-22T10:0${i}:00.000Z`, ...r, uuid: `u${i}` })))
       return run('', { args: ['b1'], env: { HOME: own, CLAUDE_CODE_AUTO_COMPACT_WINDOW: '300000' } }).out
     }
     return [
@@ -2233,6 +2240,28 @@ esac
       ['takes no task notification for the prompt the reply answered', () => check(far('yes'), human('<task-notification>\n<task-id>a1</task-id>\n</task-notification>'), asks, human('no cmd enter')).includes('cause: Remote Control')],
       ['names an archive question in other words', () => check(human('yes'), says('Shall I write the handoff and archive this session?'), human('no cmd enter')).includes('cause: perhaps the wording')],
       ['takes a question that only holds the word archive for no archive question', () => /^cause: unexplained$/m.test(check(human('yes'), says('Do I fix the archive-files mod too?'), human('no cmd enter')))],
+      ['names a command a mod ran after the last typed prompt', () => check(human('yes'), modCommand, asks, human('no cmd enter')).includes('cause: Remote Control: the mod usage ran /effort')],
+      ['names it past a brief the app wrote', () => check(human('yes'), modCommand, { ...human('Do the task.'), origin: undefined, turnOrigin: 'host_synthetic' }, asks, human('no cmd enter')).includes('cause: Remote Control: the mod usage ran /effort')],
+      ['takes a prompt typed after the command for the one that opens the gate again', () => /^cause: unexplained$/m.test(check(modCommand, human('yes'), asks, human('no cmd enter')))],
+      ['names a message from another session when the app never asked', () => {
+        calls()
+        return check(human('yes'), peer, asks, human('no cmd enter')).includes('cause: perhaps Remote Control: a message from the session local_9')
+      }],
+      ['names another message that waited as the turn ended', () => {
+        calls()
+        return check(human('yes'), asks, { ...human('and this'), timestamp: '2026-12-22T10:01:02.000Z' }).includes('cause: another message was waiting')
+      }],
+      ['tells a question asked in vain from one never asked', () => {
+        calls({ isAborted: true, isAnswered: false })
+        const dropped = check(human('yes'), asks, human('no cmd enter'))
+        calls()
+        const never = check(human('yes'), asks, human('no cmd enter'))
+        return dropped.includes('cause: the side question got no answer in time') && never.includes('cause: unexplained: the app never asked')
+      }],
+      ['rules the mod\'s command out when the app asked and got an answer', () => {
+        calls({ isAborted: false, isAnswered: true }, 2)
+        return check(human('yes'), modCommand, asks, human('no cmd enter')).includes('cause: unexplained: the app asked its side question and got an answer')
+      }],
       ['stops on a session with no transcript', () => run('', { args: ['b2'] }).code === 1],
     ]
   }],
