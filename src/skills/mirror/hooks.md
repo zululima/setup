@@ -44,11 +44,13 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   already. It backs the rule in `~/.claude/CLAUDE.md` on commands that run in another directory.
 - A `PreToolUse` hook, `~/.claude/hooks/cd-into-synced-folder.sh`, refuses on Linux a `cd` or
   `pushd` outside a subshell that moves the shell away from the session's start directory, unless
-  it goes back there or stays where the shell is. The Bash tool keeps that directory for the calls
-  after it, and the Linux sandbox leaves empty placeholders such as `.claude/.cc-writes` there. Its
-  refusal says so, and for a folder that Syncthing's `config.xml` shares, or `~/.claude` and
-  `~/Misc` when it names none, that Syncthing carries them to the other machine. It backs the rule
-  in `~/.claude/CLAUDE.md` on commands that run in another directory.
+  it goes back there, stays where the shell is or goes into the sandbox's temp folder, `$TMPDIR`,
+  after which the Bash tool puts the shell back. The tool keeps a folder inside the session's
+  working directories for the calls after it, and the Linux sandbox leaves empty placeholders such
+  as `.claude/.cc-writes` there. The refusal says so, and for a folder that Syncthing's
+  `config.xml` shares, or `~/.claude` and `~/Misc` when it names none, that Syncthing carries them
+  to the other machine. It backs the rule in `~/.claude/CLAUDE.md` on commands that run in another
+  directory.
 - A `PreToolUse` hook, `~/.claude/hooks/no-tab-during-call.sh`, refuses on macOS a Claude in Chrome
   call that opens, loads or closes a tab while the system log shows Chrome holding the camera or the
   microphone. It backs the rule in the `chrome` skill on a call in a Chrome tab.

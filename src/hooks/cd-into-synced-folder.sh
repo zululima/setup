@@ -2,16 +2,19 @@
 
 # Claude Code PreToolUse hook for Bash, on Linux. Refuses a cd or pushd outside
 # a subshell that moves the shell away from the session's start directory. The
-# Bash tool keeps the shell's directory from one call to the next, so a later
-# command runs where it was not meant to, and while the shell sits in a folder,
-# the Linux sandbox puts empty placeholders for protected names, such as
-# .claude/.cc-writes, into it and every folder between it and the start
-# directory. They stay on disk, and in a folder that Syncthing shares they
-# reach the other machines, which the refusal then names. The shared folders
-# come from Syncthing's config.xml, or are ~/.claude and ~/Misc when it names
-# none. Each target is read as the shell reads a word, with ~, $HOME,
-# $CLAUDE_PROJECT_DIR and a path relative to the directory before it resolved;
-# a target with any other variable counts as leaving, cd - is let through, and
+# Bash tool keeps a directory inside the session's working directories from one
+# call to the next, so a later command runs where it was not meant to, and
+# while the shell sits in a folder, the Linux sandbox puts empty placeholders
+# for protected names, such as .claude/.cc-writes, into it and every folder
+# between it and the start directory. They stay on disk, and in a folder that
+# Syncthing shares they reach the other machines, which the refusal then names.
+# The sandbox's temp folder, /tmp/claude-<uid>, goes through, since the tool
+# puts the shell back after a cd into it. The shared folders come from
+# Syncthing's config.xml, or are ~/.claude and ~/Misc when it names none. Each
+# target is read as the shell reads a word, with ~, $HOME, $CLAUDE_PROJECT_DIR
+# and a path relative to the directory before it resolved, and $TMPDIR as the
+# sandbox sets it, so not in a call outside the sandbox or in one that sets it.
+# A target with any other variable counts as leaving, cd - is let through, and
 # heredoc bodies are not looked at. The parsing is a heuristic.
 
 set -u
@@ -97,6 +100,10 @@ norm() {
 start="${CLAUDE_PROJECT_DIR:-}"
 [ -n "$start" ] && start="$(norm "$start")"
 dir="$(norm "$cwd")"
+temp="/tmp/claude-$(id -u)"
+tmp="$temp"
+case "$cmd" in *TMPDIR=*) tmp='$TMPDIR' ;; esac
+printf '%s' "$input" | jq -e '.tool_input.dangerouslyDisableSandbox == true' >/dev/null 2>&1 && tmp='$TMPDIR'
 hit=""
 left=""
 while IFS= read -r t; do
@@ -105,6 +112,8 @@ while IFS= read -r t; do
   d="${d//\$HOME/$HOME}"
   d="${d//\$\{CLAUDE_PROJECT_DIR\}/$start}"
   d="${d//\$CLAUDE_PROJECT_DIR/$start}"
+  d="${d//\$\{TMPDIR\}/$tmp}"
+  d="${d//\$TMPDIR/$tmp}"
   case "$d" in
     -) dir=""; continue ;;
     *'$'* | *'`'* | *'*'* | *'?'*) dir=""; hit="$t"; left=1; break ;;
@@ -115,6 +124,7 @@ while IFS= read -r t; do
   esac
   prev="$dir"
   dir="$(norm "$d")"
+  case "$dir/" in "$temp"/*) continue ;; esac
   [ "$dir" = "$start" ] || [ "$dir" = "$prev" ] || { hit="$t"; left=1; break; }
 done <<EOF
 $targets
