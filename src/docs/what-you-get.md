@@ -416,11 +416,13 @@
   on Linux, shows the last time it worked.
 - [`mods/away-push`](../mods/away-push): when a session's turn ends on a question for you and you
   have left all your machines, your phone gets a push with the session's title and the question.
-  Leave within 15 minutes of the question and it comes then. A question about archiving the session,
-  a turn that ends with no question and a turn in which Claude already sent a push send nothing.
-  Claude Code's own setting pushes only permission prompts and question cards, not a question in the
-  text. It goes by the file that `presence` below keeps, and `/tmp/claude-away-push.log` shows each
-  push with Claude Code's answer.
+  Leave within 15 minutes of the question and it comes then. The mod tells Claude to send the push,
+  since one a mod sends itself never reaches the phone, and asks once more when a turn ended without
+  it, which shows as a second turn that repeats the answer. A question about archiving the session
+  and a turn that ends with no question send nothing. Claude Code's own setting pushes only
+  permission prompts and question cards, not a question in the text. It goes by the file that
+  `presence` below keeps, and `/tmp/claude-away-push.log` shows each request and push with Claude
+  Code's answer.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None

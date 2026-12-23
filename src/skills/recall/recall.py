@@ -66,7 +66,8 @@ QUERY_PREFIX = ("Instruct: Given a search query, retrieve passages from earlier 
 REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
 NOT_TYPED = ("<command-name>", "<command-message>", "<local-command-", "Caveat: The messages below",
              "Base directory for this skill", "[Request interrupted", "<task-notification>",
-             "<side-sessions-event>", "<ci-monitor-event>", "This session is being continued")
+             "<side-sessions-event>", "<ci-monitor-event>", "This session is being continued",
+             "The away-push plugin sent a message:")
 
 
 def utc(ts):

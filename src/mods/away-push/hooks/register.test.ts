@@ -4,13 +4,18 @@ const TURN = { durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' }
 const MARKER = '/tmp/marker'
 const ASKS = 'Two routes are open.\n\nShall I take the first one?'
 const BOX = 'mcp__ccd_turn__wrap_up'
+const PUSH = { tool: 'PushNotification', message: 'Shall I take the first one?', status: 'proactive' } as const
 
+type Engine = Parameters<TestBody>[0]
 type On = Parameters<TestBody>[1]
 
 const world = (on: On, { isHere = false, titles = '' }: { isHere?: boolean; titles?: string } = {}) => {
-  const pushed: string[] = []
+  const requested: string[] = []
+  const texts: string[] = []
+  const prompts: (readonly string[])[] = []
+  const notes: string[] = []
   const logged: string[] = []
-  const state = { isHere }
+  const state = { isHere, refusal: undefined as string | undefined }
   const clock = mock.clock(on, { now: 0 })
   mock.env(on, { CLAUDE_CLIENT_PRESENCE_FILE: MARKER })
   on('fs.exists', ($, e) => ({ value: e.path === MARKER && state.isHere }))
@@ -19,121 +24,271 @@ const world = (on: On, { isHere = false, titles = '' }: { isHere?: boolean; titl
     if (e.argv[0] === 'sh') logged.push(e.argv.at(-1) ?? '')
     return { value: { exitCode: 0, stdout: titles, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
-  on('tool.call', { tool: 'PushNotification' }, ($, e) => {
-    pushed.push(e.message)
-    return { result: { message: e.message, pushSent: true } }
+  on('session.append', ($, e, next) => {
+    notes.push(JSON.stringify(e.message.content))
+    return next(e)
   })
+  on('prompt.submit', ($, e) => {
+    if (e.text === 'hi') prompts.push(e.context ?? [])
+    else texts.push(e.text) && requested.push(e.text.split('\n\n')[1] ?? '')
+    return { text: e.text }
+  })
+  on('classic.PreToolUse', ($, e, next) => (state.refusal === undefined ? next(e) : { deny: state.refusal }))
+  on('tool.call', { tool: 'PushNotification' }, ($, e) => ({ result: { message: e.message, pushSent: true } }))
+  on('tool.call', { tool: 'Bash' }, () => ({ result: { stdout: '', stderr: '' } }) as never)
   on('tool.call', { tool: BOX }, () => ({ result: 'ok' }))
   on('turn.start', ($, e) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))
 
-  return { pushed, logged, state, clock }
+  return { requested, texts, prompts, notes, logged, state, clock }
 }
 
-test('pushes the last line of the answer when it asks and nobody is there', async ($, on) => {
-  const { pushed, clock } = world(on)
-  await $.turn.complete({ ...TURN, answer: ASKS })
-  await clock.settle()
+const start = ($: Engine, agentId?: string) =>
+  $.turn.start({ turnId: 't1', text: 'hi', ...(agentId === undefined ? {} : { agentId }) } as never)
+const type = ($: Engine) => $.prompt.submit({ text: 'hi' } as never)
+const bash = ($: Engine) => $.tool.call({ tool: 'Bash', command: 'ls' } as never)
 
-  expect(pushed).toEqual(['Shall I take the first one?'])
+test('tells Claude after the first call that nobody is there', async ($, on) => {
+  const row = (customTitle: string) => `${JSON.stringify({ type: 'custom-title', customTitle, sessionId: 'a' })}\n`
+  const { notes } = world(on, { titles: row('Old') + row('\u{1F427} \u{1F525} 12m Tekken online') })
+  await start($)
+  await bash($)
+
+  expect(notes).toHaveLength(1)
+  expect(notes[0]).toMatch(/call PushNotification/)
+  expect(notes[0]).toMatch(/Tekken online: /)
+})
+
+test('tells Claude beside the prompt, and not again in its turn', async ($, on) => {
+  const { prompts, notes } = world(on)
+  for (let i = 0; i < 2; i++) {
+    await type($)
+    await start($)
+    await bash($)
+    await $.turn.complete({ ...TURN, answer: 'Done.' })
+  }
+
+  expect(prompts.map(context => context.length)).toEqual([1, 1])
+  expect(prompts[0]?.[0]).toMatch(/call PushNotification/)
+  expect(notes).toEqual([])
+})
+
+test('leaves a prompt as typed while the user is there', async ($, on) => {
+  const { prompts } = world(on, { isHere: true })
+  await type($)
+
+  expect(prompts).toEqual([[]])
+})
+
+test('starts no turn after the one it started, known by its text', async ($, on) => {
+  const { requested, clock } = world(on)
+  await $.turn.complete({ ...TURN, answer: ASKS })
+  await clock.advance(3_000)
+  await start($)
+  await $.turn.start({ turnId: 't1', text: 'The user has left every machine, and this session waits for their answer.' } as never)
+  await $.turn.complete({ ...TURN, answer: 'The push failed. Shall I look into it?' })
+  await clock.advance(3_000)
+
+  expect(requested).toHaveLength(1)
+})
+
+test('tells Claude once the user leaves in the middle of a turn', async ($, on) => {
+  const { notes, state } = world(on, { isHere: true })
+  await start($)
+  await bash($)
+  expect(notes).toEqual([])
+
+  state.isHere = false
+  await bash($)
+  await bash($)
+  expect(notes).toHaveLength(1)
+})
+
+test('tells Claude once when several calls end together', async ($, on) => {
+  const { notes, state } = world(on, { isHere: true })
+  await start($)
+  state.isHere = false
+  await Promise.all([bash($), bash($), bash($)])
+
+  expect(notes).toHaveLength(1)
+})
+
+test('tells a subagent nothing', async ($, on) => {
+  const { notes } = world(on)
+  await start($, 'a1')
+  await $.tool.call({ tool: 'Bash', command: 'ls', agentId: 'a1' } as never)
+
+  expect(notes).toEqual([])
+})
+
+test('asks for nothing more when Claude pushed in the turn', async ($, on) => {
+  const { requested, logged, clock } = world(on)
+  await start($)
+  await $.tool.call(PUSH)
+  await $.turn.complete({ ...TURN, answer: ASKS })
+  await clock.advance(20 * 60_000)
+
+  expect(requested).toEqual([])
+  expect(logged).toHaveLength(1)
+  expect(logged[0]).toMatch(/"pushSent":true/)
+})
+
+test('counts a push that a hook refused as none', async ($, on) => {
+  const { requested, state, clock } = world(on)
+  state.refusal = 'The user is at one of their machines'
+  await start($)
+  await $.tool.call(PUSH)
+  await $.turn.complete({ ...TURN, answer: ASKS })
+  await clock.advance(3_000)
+
+  expect(requested).toEqual(['Shall I take the first one?'])
+})
+
+test('requests the push of the question a turn ended on without one', async ($, on) => {
+  const { requested, clock } = world(on)
+  await start($)
+  await $.turn.complete({ ...TURN, answer: ASKS })
+  await clock.advance(3_000)
+
+  expect(requested).toEqual(['Shall I take the first one?'])
+})
+
+test('starts no turn after the one it started, whatever that one says', async ($, on) => {
+  const { requested, texts, notes, clock } = world(on)
+  await start($)
+  await $.turn.complete({ ...TURN, answer: ASKS })
+  await clock.advance(3_000)
+  await $.turn.start({ turnId: 't1', text: texts[0] } as never)
+  await $.turn.complete({ ...TURN, answer: 'The push failed. Shall I look into it?' })
+  await clock.advance(20 * 60_000)
+
+  expect(requested).toHaveLength(1)
+  expect(notes).toEqual([])
+})
+
+test('never requests the same question twice in a row', async ($, on) => {
+  const { requested, clock } = world(on)
+  for (let i = 0; i < 6; i++) {
+    await start($)
+    await $.turn.complete({ ...TURN, answer: ASKS })
+    await clock.advance(3_000)
+  }
+
+  expect(requested).toEqual(['Shall I take the first one?'])
 })
 
 test('takes a question whose mark stands inside a closing quote or bracket', async ($, on) => {
-  const { pushed, clock } = world(on)
+  const { requested, clock } = world(on)
   await $.turn.complete({ ...TURN, answer: 'Was it "Is it on?"' })
-  await clock.settle()
-  await $.turn.complete({ ...TURN, answer: 'Which one (a or b?)' })
-  await clock.settle()
-
-  expect(pushed).toEqual(['Was it "Is it on?"', 'Which one (a or b?)'])
+  await clock.advance(3_000)
+  expect(requested).toEqual(['Was it "Is it on?"'])
 })
 
 test('names the session by its last title, without the marks before it', async ($, on) => {
   const row = (customTitle: string) => `${JSON.stringify({ type: 'custom-title', customTitle, sessionId: 'a' })}\n`
-  const { pushed, clock } = world(on, { titles: row('Old') + row('\u{1F427} \u{1F525} 12m Tekken online') })
+  const { requested, clock } = world(on, { titles: row('Old') + row('\u{1F427} \u{1F525} 12m Tekken online') })
   await $.turn.complete({ ...TURN, answer: ASKS })
-  await clock.settle()
+  await clock.advance(3_000)
 
-  expect(pushed).toEqual(['Tekken online: Shall I take the first one?'])
+  expect(requested).toEqual(['Tekken online: Shall I take the first one?'])
 })
 
 test('takes the question of the next-step box over the answer', async ($, on) => {
-  const { pushed, clock } = world(on)
+  const { requested, texts, clock } = world(on)
   await $.tool.call({ tool: BOX, recap: 'Done.', ask: 'Is the drive in?' } as never)
   await $.turn.complete({ ...TURN, answer: 'The prompt was fine.' })
-  await clock.settle()
+  await clock.advance(3_000)
 
-  expect(pushed).toEqual(['Is the drive in?'])
+  expect(requested).toEqual(['Is the drive in?'])
+  expect(texts[0]).toMatch(/call mcp__ccd_turn__wrap_up again/)
 })
 
 test('stays quiet for a statement, an archive question, an agent and an interrupted turn', async ($, on) => {
-  const { pushed, clock } = world(on)
+  const { requested, clock } = world(on)
   await $.turn.complete({ ...TURN, answer: 'All done.' })
   await $.turn.complete({ ...TURN, answer: 'Shall I archive this session now that its handoff is written?' })
   await $.turn.complete({ ...TURN, answer: ASKS, agentId: 'a1' })
   await $.turn.complete({ ...TURN, answer: ASKS, reason: 'aborted', isAborted: true })
   await clock.advance(20 * 60_000)
 
-  expect(pushed).toEqual([])
+  expect(requested).toEqual([])
 })
 
-test('waits for the user to leave, and pushes once', async ($, on) => {
-  const { pushed, state, clock } = world(on, { isHere: true })
+test('waits for the user to leave, and requests once', async ($, on) => {
+  const { requested, state, clock } = world(on, { isHere: true })
   await $.turn.complete({ ...TURN, answer: ASKS })
   await clock.advance(9 * 60_000)
-  expect(pushed).toEqual([])
+  expect(requested).toEqual([])
 
   state.isHere = false
   await clock.advance(5 * 60_000)
-  expect(pushed).toEqual(['Shall I take the first one?'])
+  expect(requested).toEqual(['Shall I take the first one?'])
 })
 
 test('gives up on a question the user stayed with for 15 minutes', async ($, on) => {
-  const { pushed, state, clock } = world(on, { isHere: true })
+  const { requested, state, clock } = world(on, { isHere: true })
   await $.turn.complete({ ...TURN, answer: ASKS })
   await clock.advance(16 * 60_000)
   state.isHere = false
   await clock.advance(10 * 60_000)
 
-  expect(pushed).toEqual([])
+  expect(requested).toEqual([])
+})
+
+test('requests nothing for a question a queued prompt answers, and the next one is asked for', async ($, on) => {
+  const { requested, clock } = world(on)
+  await start($)
+  await $.turn.complete({ ...TURN, answer: 'Shall I use plan A?' })
+  await clock.advance(500)
+  await type($)
+  await clock.advance(5_000)
+  await start($)
+  await $.turn.complete({ ...TURN, answer: 'Done.\n\nShall I deploy it now?' })
+  await clock.advance(3_000)
+
+  expect(requested).toEqual(['Shall I deploy it now?'])
+})
+
+test('appends no note at the start of a turn, where it could wait for the next one', async ($, on) => {
+  const { notes } = world(on)
+  await start($)
+
+  expect(notes).toEqual([])
+})
+
+test('requests a question again once the user has typed since', async ($, on) => {
+  const { requested, clock } = world(on)
+  for (let i = 0; i < 2; i++) {
+    await type($)
+    await start($)
+    await $.turn.complete({ ...TURN, answer: ASKS })
+    await clock.advance(3_000)
+  }
+
+  expect(requested).toHaveLength(2)
 })
 
 test('drops a waiting question once the next turn starts', async ($, on) => {
-  const { pushed, state, clock } = world(on, { isHere: true })
+  const { requested, state, clock } = world(on, { isHere: true })
   await $.turn.complete({ ...TURN, answer: ASKS })
-  await $.turn.start({ turnId: 't2' } as never)
+  await start($)
   state.isHere = false
   await clock.advance(5 * 60_000)
 
-  expect(pushed).toEqual([])
+  expect(requested).toEqual([])
 })
 
 test('keeps a long message within what a phone shows', async ($, on) => {
-  const { pushed, clock } = world(on)
+  const { requested, clock } = world(on)
   await $.turn.complete({ ...TURN, answer: `${'Many words stand here. '.repeat(12)}Shall I go on?` })
-  await clock.settle()
+  await clock.advance(3_000)
+  expect(requested).toEqual(['Shall I go on?'])
+})
+
+test('cuts a question longer than that', async ($, on) => {
+  const { requested, clock } = world(on)
   await $.turn.complete({ ...TURN, answer: `${'word '.repeat(60)}?` })
-  await clock.settle()
+  await clock.advance(3_000)
 
-  expect(pushed[0]).toBe('Shall I go on?')
-  expect((pushed[1] ?? '').length <= 200).toBe(true)
-})
-
-test('adds no push to one Claude sent in the turn', async ($, on) => {
-  const { pushed, clock } = world(on)
-  await $.turn.start({ turnId: 't1' } as never)
-  await $.tool.call({ tool: 'PushNotification', message: 'The build failed.', status: 'proactive' })
-  await $.turn.complete({ ...TURN, answer: ASKS })
-  await clock.settle()
-
-  expect(pushed).toEqual(['The build failed.'])
-})
-
-test('logs what the tool answered', async ($, on) => {
-  const { logged, clock } = world(on)
-  await $.turn.complete({ ...TURN, answer: ASKS })
-  await clock.settle()
-
-  expect(logged).toHaveLength(1)
-  expect(logged[0]).toMatch(/"pushSent":true/)
+  expect((requested[0] ?? '').length).toBe(200)
 })

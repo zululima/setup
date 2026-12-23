@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Call no service cheapest while its own price is missing
+## Have Claude itself send the push of a question
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.** (answer to: Did a push starting with BANANA reach your iPhone after 17:40?)
+> no
+
+Reply: Automatic pushes don't work yet: BANANA was marked as sent but never reached your phone.
+
+**6.** (answer to: Did a push starting with MANGO reach your iPhone after 18:07?)
+> yes
+
+## Call no service cheapest while its own price is missing
+
+2026-12-23, commit [3be9da0](https://github.com/zululima/setup/commit/3be9da08e12091cf8d95d7e4385fa93713950e02), model claude-opus-5-6, effort xhigh.
 
 **88.**
 > [a bank] said it has  200€ opening cost. did you know aboyt this? is
