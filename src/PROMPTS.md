@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask for no feedback on the app's own message that resumes a turn
+## Let a sudo prompt that no window shows wait for the user
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**18.** (answer to: Shall I change the setup so sudo prompts on the CachyOS desktop wait without a time limit?)
+> Yes, let them wait
+
+## Ask for no feedback on the app's own message that resumes a turn
+
+2026-12-23, commit [207faf1](https://github.com/zululima/setup/commit/207faf167a91fd7716050ed0d845a9826d304273), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

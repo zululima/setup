@@ -469,10 +469,10 @@ apply to one repository belong in that repository's project memory.
 - No session waits in the background on a step the user takes by hand, such as plugging in a drive:
   the reply gives the step, and the session goes on once the user says done. A sudo password is such
   a step, asked once: the session puts the task's sudo commands in one script, asks in the next-step
-  box whether the user is ready for the sudo prompt, since sudo gives up on a password not typed in
-  time, and on their yes starts `sudo bash` on it in a Terminal tab and shows its pane, never
-  handing them over. A step in a pane of the app, such as an answer to a command the session started
-  in the Terminal panel, comes with that pane shown on its tab by `show_pane` before the reply.
+  box whether the user is ready for the sudo prompt, and on their yes starts `sudo bash` on it in a
+  Terminal tab and shows its pane, never handing them over. A step in a pane of the app, such as an
+  answer to a command the session started in the Terminal panel, comes with that pane shown on its
+  tab by `show_pane` before the reply.
 - A wait on other people that the session can read itself, such as new replies in a Slack thread it
   follows, is never a question to the user, in the next-step box or anywhere. A wait that ends the
   same day, such as a colleague's answer to a question the user asked, the session reads again every

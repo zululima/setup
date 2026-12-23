@@ -21,11 +21,13 @@ trigger: tool :: ^mcp__terminal__(open_terminal_tab|run_in_terminal|list_termina
   a pipeline that `head` cuts short ends the script with code 141, as the writer before it gets
   SIGPIPE: such a line turns pipefail off in its own subshell.
 - A sudo prompt starts as the first tool call after the user's yes to it, and `show_pane` with its
-  tab follows at once. When that call says no window shows the session, the user is in another
-  session and reads the reply only later, after sudo has given up, so the session stops the prompt
-  with `stop_terminal_tab` before its reply and asks again whether the user is ready for it. On
-  the CachyOS desktop a prompt that times out or is stopped counts as a failed try for
-  pam_faillock, which after 3 in 15 minutes refuses even the right password for 10 minutes, with
-  the same "Sorry, try again". So before each new prompt the session reads
-  `faillock --user "$USER"`, and with 2 tries in those 15 minutes it says in its reply when the
-  oldest one drops out and starts nothing before then.
+  tab follows at once. When that call says no window shows the session, the prompt stays up, and the
+  reply links its tab and says that it waits there with no time limit. sudo on macOS sets none. On
+  the CachyOS desktop `/etc/sudoers.d/passwd-timeout` lifts sudo's 5 minutes, and until
+  `~/.claude/machine-setups.md` names that file, the reply there gives the 5 minutes instead. The
+  session stops a prompt with `stop_terminal_tab` only when its script is no longer wanted. On the
+  desktop a stopped prompt, like a wrong password, counts as a failed try for pam_faillock, which
+  after 3 in 15 minutes refuses even the right password for 10 minutes, with the same "Sorry, try
+  again". So before each new prompt there the session reads `faillock --user "$USER"`, and with 2
+  tries in those 15 minutes it says in its reply when the oldest one drops out and starts nothing
+  before then.

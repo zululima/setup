@@ -205,10 +205,13 @@ Claude's reading: after the vetting and the user's picks, the session writes one
 sudo step of the task, for an upgrade, an install, a removal or any other root step: any snapshot
 and config edits, the transaction, the removals picked and the checks that need root. It then asks
 in the next-step box whether the user is ready for the sudo prompt, and only on their yes starts
-`sudo bash` on it in a Terminal tab and shows the pane, as `~/.claude/CLAUDE.md` says, since sudo
-gives up on a password not typed within its timeout. A second script is only for what the first one's result brings up, such
-as a failed step. With `makepkg`, which refuses to run as root, the script runs under `bash` as the
-user, with `sudo` on its root steps.
+`sudo bash` on it in a Terminal tab and shows the pane, as `~/.claude/CLAUDE.md` says. While
+`~/.claude/machine-setups.md` does not name `/etc/sudoers.d/passwd-timeout`, the script first writes
+`Defaults passwd_timeout=0` to a temporary file, checks it with `visudo -cf` and installs it under
+that name, owned by root with mode 440, so that a sudo prompt waits with no time limit, and the
+session then records it in `machine-setups.md`. A second script is only for what the first one's
+result brings up, such as a failed step. With `makepkg`, which refuses to run as root, the script
+runs under `bash` as the user, with `sudo` on its root steps.
 
 ## Screenshots of the CachyOS desktop
 
