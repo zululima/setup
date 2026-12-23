@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Start sessions without the command that hid the next-step box
+## Name a mod's command among the causes the box check finds
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**14.** Quoted under [d557e7f](https://github.com/zululima/setup/commit/d557e7f79e2b09de01ca53c66644895f6e9d966f).
+
+## Start sessions without the command that hid the next-step box
+
+2026-12-23, commit [d557e7f](https://github.com/zululima/setup/commit/d557e7f79e2b09de01ca53c66644895f6e9d966f), model claude-opus-5-6, effort xhigh.
 
 **14.**
 > also fix no cmd enter prompt
