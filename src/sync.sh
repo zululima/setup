@@ -469,6 +469,8 @@ mirrored=(
   skills/cachyos/poweroff-after.sh
   skills/cachyos/poweroff-when-idle.sh
   skills/cachyos/dream-when.sh
+  skills/cachyos/kwin-windows.sh
+  skills/cachyos/poweroff.md
   skills/gn/SKILL.md
   skills/gn/gn.sh
   skills/emoji-and-stickers/SKILL.md

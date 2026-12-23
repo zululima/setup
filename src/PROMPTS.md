@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Delete agreed shortcuts in the session, on the phone's screen
+## cachyos: list and capture single windows from a script
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**19.** (answer to: shall I prepare the window capture script for Claude on the CachyOS desktop to test and add?)
+> Yes, prepare it
+
+## Delete agreed shortcuts in the session, on the phone's screen
+
+2026-12-23, commit [a948f21](https://github.com/zululima/setup/commit/a948f21020c7453a809de4afdd0dd16a06671185), model claude-opus-5-6, effort xhigh.
 
 **4.**
 > check my shortcuts too some dont have proper icons and idk if theres

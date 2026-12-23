@@ -694,15 +694,17 @@
 - [`skills/cachyos`](../skills/cachyos/SKILL.md): [my Linux desktop](linux.md), which runs CachyOS:
   upgrades vetted and staged by a timer, AUR packages built from plain git clones, the packages that
   look unused, one sudo prompt per task, screenshots that never take over an open Spectacle, config
-  files that hold keys read by their key names alone, and a power-off once the work is done, which
-  archives the session. [`poweroff-when-idle.sh`](../skills/cachyos/poweroff-when-idle.sh), started
-  outside the session before anything can stop for an approval, turns off at once every light the
-  Hue bridge reports on, which its `back` mode turns on again, waits until every session on the
-  machine has ended its turn and its background work, and then runs
-  [`poweroff-after.sh`](../skills/cachyos/poweroff-after.sh), which closes Steam and powers off. A
-  greeting there also says when to type dream for the week to end at about 99% used at the weekly
-  reset, which [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the machine's own
-  limits and dream run history.
+  files that hold keys read by their key names alone, and [a power-off once the work is
+  done](../skills/cachyos/poweroff.md), which archives the session.
+  [`poweroff-when-idle.sh`](../skills/cachyos/poweroff-when-idle.sh), started outside the session
+  before anything can stop for an approval, turns off at once every light the Hue bridge reports on,
+  which its `back` mode turns on again, waits until every session on the machine has ended its turn
+  and its background work, and then runs [`poweroff-after.sh`](../skills/cachyos/poweroff-after.sh),
+  which closes Steam and powers off. A greeting there also says when to type dream for the week to
+  end at about 99% used at the weekly reset, which
+  [`dream-when.sh`](../skills/cachyos/dream-when.sh) works out from the machine's own limits and
+  dream run history. [`kwin-windows.sh`](../skills/cachyos/kwin-windows.sh) lists the open windows
+  and captures one of them, with whatever covers it painted black.
 - [`skills/gn`](../skills/gn/SKILL.md): good night on [my Linux desktop](linux.md).
   [`gn.sh`](../skills/gn/gn.sh) turns the Hue lights off, asks two system units of the desktop's own
   for dark RAM lights and covers every screen in black without powering it off, so Chrome and
