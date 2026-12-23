@@ -37,8 +37,9 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   docs and images, in `LICENSE-PROSE`, unless the user names another licence. Both files sit at the
   repository's root, where GitHub finds each and lists both licences beside the README; under `src/`
   it finds only `LICENSE`. A program built on someone else's code, such as a changed copy of a
-  GPL-3.0 program, takes them too: the other authors' files keep their own headers and licence
-  files, also where the user's version changes them, and the README says which files are under what.
+  GPL-3.0 program, takes them too: all of the user's own code is AGPL-3.0-or-later, their changes
+  inside the other authors' files included, which a line under those files' headers says. The other
+  authors' code, headers and licence files stay as they are, and the README says what is under what.
   Another licence is asked about only when a licence in that code rules the AGPL out, such as
   GPL-2.0-only, with the clause that does. A reply, a question or a brief that names a licence for
   the user's software is written after reading this bullet, never from what the base uses or an

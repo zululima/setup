@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check the user's licences before a first push
+## Put the user's changes in others' files under the AGPL
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**36.**
+> i cant license my own code as agplv3orlater and other stuff ccbysa40
+
+## Check the user's licences before a first push
+
+2026-12-23, commit [24fa0d6](https://github.com/zululima/setup/commit/24fa0d6f4f3b14a56795dc36a621e543005d68d3), model claude-opus-5-6, effort xhigh.
 
 **35.**
 > lol what its agplv3 or later and ccbysa4.0 how did you make this
@@ -15898,6 +15905,7 @@ Stop, add it to dotclaude?)
 - agpl3orlater: GNU Affero General Public License v3.0 or later
 - agplv3: GNU Affero General Public License, version 3
 - agplv3orlater: GNU Affero General Public License 3.0 or later
+- agplv3orlater: GNU Affero General Public License, version 3 or later
 - AI: artificial intelligence
 - APK: Android application package
 - arch: Arch Linux
@@ -15907,6 +15915,7 @@ Stop, add it to dotclaude?)
 - btw: by the way
 - ccbysa4.0: Creative Commons Attribution-ShareAlike 4.0
 - ccbysa4.0: Creative Commons Attribution-ShareAlike 4.0 International
+- ccbysa40: Creative Commons Attribution-ShareAlike 4.0
 - ccybsa4.0: CC BY-SA 4.0, Creative Commons Attribution-ShareAlike 4.0
 - cd: change directory, the shell command
 - char: character
