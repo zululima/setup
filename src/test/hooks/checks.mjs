@@ -987,7 +987,7 @@ esac\n`)
     const iso = age => new Date((now - age) * 1000).toISOString().replace(/\.\d+Z$/, 'Z')
     const stub = (name, body) => { write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`); fs.chmodSync(path.join(bin, name), 0o755) }
     // The program is built from the checkout's source, outside the throwaway home, where cargo finds its crates.
-    const crate = path.join(HOOKS, '../security-news'), target = path.join(os.tmpdir(), 'security-news-target')
+    const crate = path.join(HOOKS, '../security-news'), target = path.join(os.homedir(), '.cache/claude-builds/security-news')
     const cargo = spawnSync('cargo', ['build', '--release', '--locked', '--manifest-path', path.join(crate, 'Cargo.toml'), '--target-dir', target],
       { encoding: 'utf8', env: { ...process.env, PATH: `${process.env.PATH}:/opt/homebrew/opt/rustup/bin:/usr/local/opt/rustup/bin:${os.homedir()}/.cargo/bin` } })
     if (cargo.status !== 0) throw new Error(`security-news did not build: ${cargo.stderr || cargo.error}`)

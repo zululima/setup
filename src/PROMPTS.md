@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say what the backlight cap does under a shut lid
+## Build the security-news test where macOS keeps it
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**14.** Quoted under [d557e7f](https://github.com/zululima/setup/commit/d557e7f79e2b09de01ca53c66644895f6e9d966f).
+
+## Say what the backlight cap does under a shut lid
+
+2026-12-23, commit [ba37e1e](https://github.com/zululima/setup/commit/ba37e1eee7bb05543777d1291b5e508ae254308b), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Have you shut and opened the lid, so I can read the timing?)
 > Done, looks right
