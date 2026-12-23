@@ -710,7 +710,9 @@
   [`gn.sh`](../skills/gn/gn.sh) turns the Hue lights off, asks two system units of the desktop's own
   for dark RAM lights and covers every screen in black without powering it off, so Chrome and
   running sessions go on. The first key press or mouse move from 05:00 on, or a gm typed to Claude
-  Code on either computer, brings the lights that show colours back.
+  Code on either computer, brings the lights that show colours back. Its `away` mode does the same
+  to the RAM lights and the screens while your phone is out, for a watcher of your own to start.
+  Screenshots leave the black out, so Claude can still look at the desktop.
 - [`skills/pages`](../skills/pages/SKILL.md): where a page Claude makes for you goes, and the check
   that a page meant for a glance fits one laptop screen.
 - [`skills/emoji-and-stickers`](../skills/emoji-and-stickers/SKILL.md): when you add stickers or

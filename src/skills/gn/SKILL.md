@@ -1,6 +1,6 @@
 ---
 name: gn
-description: Good night on the Linux desktop: Hue lights and RAM lights off, every screen black but still powered, and the RGB lights back on when the user is up. Load when the user types gn or good night, says they go to sleep, or says they are up while gn runs.
+description: Good night on the Linux desktop: Hue lights and RAM lights off, every screen black but still powered, and the RGB lights back on when the user is up, and the same dark while the user's phone is out. Load when the user types gn or good night, says they go to sleep, says they are up while gn runs, or says the screens or lights are dark while they are home.
 ---
 
 # Good night
@@ -27,6 +27,14 @@ off" [2026-12-23].
   a light on.
 - gn typed on another computer than the desktop goes there as a prompt file whose text is gn, as
   `~/.claude/on-demand/other-machine.md` says for the desktop, and the reply says so.
+- The same black comes by itself while the user is out: "rgb lights can also turn off when i leave
+  the wifi along with the lights. the screens also should go dark/black but so that claude can keep
+  working when i leave wifi" [2026-12-23]. The program that watches for the phone runs
+  `gn.sh away` at the departure, and the phone's return brings the RAM lights and the screens back.
+  Input lifts the black until 15 minutes pass without any. When the user is home and it is dark all
+  the same, the session runs `gn.sh back` outside the sandbox and reads the watcher's log.
+- Under either black a session works as ever: a screenshot, and a remote desktop, shows the desktop
+  without the cover.
 - White lights stay off in the morning, since the user asked for the RGB lights back.
 - A program that turns the Hue lights on by itself, such as one that watches for the phone, first
   reads `$XDG_RUNTIME_DIR/gn-until` and leaves them off while that time, in epoch seconds, lies

@@ -3,14 +3,20 @@
 # off, the RAM lights go off, and every screen is covered in black but stays powered, so Chrome
 # and the rest go on working.
 #   gn.sh start    starts the night as the user unit gn, so it outlives the session that starts it
-#   gn.sh back     ends it now and turns the RGB lights back on
-#   gn.sh status   says whether it runs, and what it logged
+#   gn.sh away     the same black and dark RAM for an empty home, as the user unit gn-away
+#   gn.sh back     ends either now and turns the RGB lights back on
+#   gn.sh status   says which one runs, and what both logged
 # The first key press or mouse move from 05:00 on ends the night: the cover goes and the RGB lights
 # come back, which are the RAM lights and the Hue lights that show colours. So does a gm, wake up,
 # good morning or huomenta typed to Claude Code on any computer that syncs ~/.claude/prompt-log,
 # except that the cover waits for a touch and the Hue lights stay off while the phone is out. Input
 # before 05:00 only lifts the cover, which is back after 5 minutes without any. A gn typed between
 # 05:00 and 20:00 is a nap, which any input ends.
+# away is for a watcher that sees the phone leave the home Wi-Fi. The watcher switches the Hue
+# lights itself and touches ~/.local/state/claude-presence/away at least every 3 minutes until the
+# phone is back, which ends away. The cover comes after a minute without input, and input lifts it
+# until 15 minutes have passed without any. A night that runs already goes on in place of away.
+# Screenshots and screen sharing see the desktop without the cover, so Claude can still look at it.
 # Hue settings come from ~/.config/hue-strip/env. The RAM lights are the system units
 # ram-lights-off and ram-lights-on. idle-events comes from plasma-undim in
 # https://github.com/zululima/arch-desktop. A watcher that switches the lights on by itself leaves
@@ -24,6 +30,9 @@ idle_events=${IDLE_EVENTS:-$HOME/.local/bin/idle-events}
 prompt_log=${PROMPT_LOG_DIR:-$HOME/.claude/prompt-log}
 away_file=${AWAY_FILE:-$HOME/.local/state/claude-presence/away}
 recover=${GN_RECOVER:-300}
+away_first=${AWAY_FIRST:-60}
+away_recover=${AWAY_RECOVER:-900}
+kwin_run=${KWIN_RUN:-$HOME/.claude/hooks/kwin-run.sh}
 
 say() { echo "$*"; }
 
@@ -84,17 +93,17 @@ phone_out() {
   [ -e "$away_file" ] && [ $(( $(date +%s) - $(stat -c %Y "$away_file") )) -le 180 ]
 }
 
-# Lights back. With "gm" the person may be typing somewhere else, so an empty home stays dark and
-# the watcher for the phone lights it at the return.
+# Lights back. With "gm" the person may be typing somewhere else, so an empty home stays dark
+# until the phone returns: the watcher lights the Hue lights then, and away the RAM.
 wake() {
   say "awake: $1"
   rm -f "$guard"
   if [ "${2:-}" = gm ] && phone_out; then
-    say "the phone is out, Hue lights left off"
+    say "the phone is out, lights left off"
     rm -f "$lit"
-  else
-    lights_on
+    return 1
   fi
+  lights_on
   ram on
 }
 
@@ -130,10 +139,23 @@ Instantiator {
 EOF
 }
 
+# KWin leaves a window out of captures only when a script asks it to, and the script stays loaded
+# for the window of a screen that is plugged in later.
+cover_uncaptured() {
+  [ -x "$kwin_run" ] || return 0
+  cat >"$run/gn-cover.js" <<EOF
+function leaveOut(w) { if (w.pid === $cover) w.excludeFromCapture = true; }
+workspace.windowList().forEach(leaveOut);
+workspace.windowAdded.connect(leaveOut);
+EOF
+  "$kwin_run" "$run/gn-cover.js" gn-cover || say "KWin refused the script: captures are black"
+}
+
 cover_on() {
   [ -s "$run/gn-cover.qml" ] || cover_qml >"$run/gn-cover.qml"
   QT_QPA_PLATFORM=wayland setpriv --pdeathsig TERM qml6 "$run/gn-cover.qml" &
   cover=$!
+  cover_uncaptured
   say "screens covered"
 }
 
@@ -142,6 +164,8 @@ cover_off() {
   kill "$cover" 2>/dev/null
   wait "$cover" 2>/dev/null
   cover=
+  busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting unloadScript s gn-cover \
+    >/dev/null 2>&1
   say "screens back"
 }
 
@@ -158,41 +182,76 @@ greeted() {
       | length > 0' >/dev/null 2>&1
 }
 
-night() {
-  local hour now line got input=0 failures=0 idle_since=0 lights_back=0 next_look=0
-  # Without a way to see input, a cover could not be lifted.
-  [ -x "$idle_events" ] || { say "no $idle_events, so no cover"; lights_off; ram off; exit 1; }
+# From here on only the phone's return ends the run.
+stay_away() {
+  mode=away
+  until=9999999999
+  cover_after=$away_recover
+}
+
+night_until() {
+  local hour
   hour=$(date +%-H)
   if [ "$hour" -ge 20 ]; then
-    until=$(date -d 'tomorrow 05:00' +%s)
+    date -d 'tomorrow 05:00' +%s
   elif [ "$hour" -lt 5 ]; then
-    until=$(date -d 'today 05:00' +%s)
+    date -d 'today 05:00' +%s
   else
-    until=$(date +%s)
+    date +%s
   fi
-  until=${GN_UNTIL:-$until}
-  echo $(( until + 7 * 3600 )) >"$guard"
+}
+
+# Runs the black for the mode night or away.
+black() {
+  local mode=$1 now line got input=0 failures=0 idle_since=0 lights_back=0 next_look=0
+  # Without a way to see input, a cover could not be lifted.
+  if [ ! -x "$idle_events" ]; then
+    say "no $idle_events, so no cover"
+    [ "$mode" = away ] || lights_off
+    ram off
+    exit 1
+  fi
+  cover=
   trap 'cover_off; exit 0' TERM INT
 
   # Plasma turns the screens off on idle unless something holds them on.
   setpriv --pdeathsig TERM kde-inhibit --power --screenSaver sleep infinity &
-  cover_on
-  lights_off &
+  if [ "$mode" = away ]; then
+    say "nobody home"
+    stay_away
+    # The phone can drop off the Wi-Fi with its owner at the desk, so the screens wait for a
+    # minute without input.
+    cover_after=$away_first
+    input=1
+  else
+    until=${GN_UNTIL:-$(night_until)}
+    cover_after=$recover
+    echo $(( until + 7 * 3600 )) >"$guard"
+    cover_on
+    lights_off &
+  fi
   ram off
   watch_input
 
   while :; do
+    if [ "$mode" = away ] && ! phone_out; then
+      say "the phone is home"
+      cover_off
+      ram on
+      exit 0
+    fi
     got=0
     read -r -t 10 -u 3 line || got=$?
     now=$(date +%s)
     if [ "$got" = 0 ] && [ "$line" = resumed ]; then
       input=1
+      [ "$mode" = night ] || cover_after=$away_recover
       if [ "$now" -ge "$until" ]; then
         cover_off
         [ "$lights_back" = 1 ] || wake "input at the desktop"
         exit 0
       fi
-      [ -z "$cover" ] || say "input before the morning"
+      [ -z "$cover" ] || say "input at the desktop"
       cover_off
     elif [ "$got" = 0 ]; then
       input=0
@@ -203,12 +262,13 @@ night() {
       if [ "$failures" -gt 3 ]; then
         say "idle-events keeps ending, so the cover goes"
         cover_off
+        [ "$mode" = night ] || ram on
         exit 1
       fi
       sleep 5
       watch_input
     fi
-    if [ -z "$cover" ] && [ "$input" = 0 ] && [ $(( now - idle_since )) -ge "$recover" ]; then
+    if [ -z "$cover" ] && [ "$input" = 0 ] && [ $(( now - idle_since )) -ge "$cover_after" ]; then
       cover_on
     elif [ -n "$cover" ] && ! kill -0 "$cover" 2>/dev/null; then
       say "the cover ended by itself"
@@ -217,8 +277,7 @@ night() {
     if [ "$lights_back" = 0 ] && [ "$now" -ge "$until" ] && [ "$now" -ge "$next_look" ]; then
       next_look=$(( now + 30 ))
       if greeted; then
-        wake "a morning greeting to Claude" gm
-        lights_back=1
+        if wake "a morning greeting to Claude" gm; then lights_back=1; else stay_away; fi
       fi
     fi
   done
@@ -227,17 +286,27 @@ night() {
 case ${1:-} in
   start)
     if systemctl --user -q is-active gn; then echo "gn runs already"; exit 0; fi
+    systemctl --user stop gn-away 2>/dev/null
     systemd-run --user --quiet --collect --unit=gn -p PartOf=graphical-session.target \
       "$(realpath "$0")" night && echo "gn started"
     ;;
-  night) night ;;
+  away)
+    for unit in gn gn-away; do
+      if systemctl --user -q is-active $unit; then echo "$unit runs already"; exit 0; fi
+    done
+    phone_out || { echo "$away_file is not fresh, so the phone counts as home"; exit 1; }
+    systemd-run --user --quiet --collect --unit=gn-away -p PartOf=graphical-session.target \
+      "$(realpath "$0")" empty-home && echo "gn-away started"
+    ;;
+  night) black night ;;
+  empty-home) black away ;;
   back)
-    systemctl --user stop gn 2>/dev/null
+    systemctl --user stop gn gn-away 2>/dev/null
     wake "gn back"
     ;;
   status)
-    systemctl --user is-active gn
-    journalctl --user -u gn --since -24h --no-pager -o cat
+    for unit in gn gn-away; do echo "$unit $(systemctl --user is-active $unit)"; done
+    journalctl --user -u gn -u gn-away --since -24h --no-pager -o cat
     ;;
   *) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

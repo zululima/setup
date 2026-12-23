@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Stop a test that turns out to hold a sound stream
+## Darken the RAM and the screens while the phone is out
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> rgb lights can also turn off when i leave the wifi along with the
+> lights. the screens also should go dark/black but so that claude can
+> keep working when i leave wifi
+
+## Stop a test that turns out to hold a sound stream
+
+2026-12-23, commit [dc9d9e7](https://github.com/zululima/setup/commit/dc9d9e729ea49595ff82194ad8a57d7b714e466f), model claude-opus-5-6, effort xhigh.
 
 **32.** (answer to: shall I turn the emulator's sound back on here once my tests are silent?)
 > Yes, unmute it
@@ -15877,6 +15886,7 @@ Stop, add it to dotclaude?)
 - r: retry
 - repo: repository
 - rest: REST, an HTTP API style
+- RGB: red, green, blue, here lights that show colours
 - rn: right now
 - ry: rekisteröity yhdistys, a registered association
 - sat: Saturday
