@@ -28,8 +28,9 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   `WFEnumeration` as a plain string: written as a `WFStringSubstitutableState` dict, it imports as
   Choose.
   When computer use holds the Shortcuts app for clicks only, a session types, presses and picks
-  nothing there, so it changes no step's text and deletes no shortcut: a new shortcut goes in as a
-  signed file under a new name. Opening that file is the user's step, since the Bash tool's sandbox
+  nothing there, so it changes no step's text and deletes no shortcut there: a new shortcut goes in
+  as a signed file under a new name, and a deletion goes through the phone's screen, as the last
+  bullet says. Opening that file is the user's step, since the Bash tool's sandbox
   refuses `open` and clicks alone import no file: the reply gives the `open` command with the
   file's full path in a `bash` block, and every question about it, before the build too, asks
   whether the user will run or has run that command, never whether the session shall open the
@@ -95,3 +96,8 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   adds up the waits of the shortcuts that run at once and writes down where the sound ends and at
   what volume. It runs a muted copy on the Mac, with `state/airpods.txt` set, for each order it can,
   and the reply gives the list, naming each order no copy ran as not run.
+- The user, 2026-12-23: "lol what you do that", said after a reply handed them the deletion of two
+  shortcuts and a look at the phone's Automation list. Claude's reading: once the user has agreed to
+  a deletion, the session does it on the phone over the cable, with the driver that
+  `~/.claude/drafts/iphone-automation/handoff.md` describes, reads the Automation list there itself,
+  and asks the user only to unlock the phone and leave it alone for a stated time.

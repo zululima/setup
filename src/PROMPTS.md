@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let a sudo prompt that no window shows wait for the user
+## Delete agreed shortcuts in the session, on the phone's screen
 
 2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> check my shortcuts too some dont have proper icons and idk if theres
+> some redundant ones
+
+Reply: The missing icons are set, and two shortcuts are redundant: `bt-pause` and `Time of Day`. Nothing runs either of them, but my access to the Shortcuts app is clicks only, so deleting them is up to you.
+
+**5.**
+> lol what you do that
+
+## Let a sudo prompt that no window shows wait for the user
+
+2026-12-23, commit [87f3f75](https://github.com/zululima/setup/commit/87f3f758df46e65c43b110b9c6471e03bcb8cdd2), model claude-opus-5-6, effort xhigh.
 
 **18.** (answer to: Shall I change the setup so sudo prompts on the CachyOS desktop wait without a time limit?)
 > Yes, let them wait
@@ -15796,6 +15809,7 @@ Stop, add it to dotclaude?)
 - i.e.: id est, that is
 - i.e.: that is
 - idc: I don't care
+- idk: I don't know
 - ip: intellectual property
 - ip: internet protocol address
 - irl: in real life
