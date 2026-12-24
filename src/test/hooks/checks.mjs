@@ -4080,6 +4080,139 @@ suites.push(['honeytokens.sh', run => {
   ]
 }])
 
+suites.push(['archive-files.sh', () => {
+  const ARCHIVE_SH = path.join(ROOT, 'mods/archive-files/archive-files.sh')
+  const there = '/elsewhere/someone'
+  // A home of its own with one desktop app: sessions maps a name to its folder, its state and the tool calls of its transcript.
+  const world = (name, sessions, { lists = {}, app = 'here-app' } = {}) => {
+    const own = path.join(home, `archive-files-${name}`)
+    const records = path.join(own, '.config/Claude/claude-code-sessions/org/account')
+    const state = path.join(own, '.local/state/claude-archive-files')
+    fs.mkdirSync(state, { recursive: true })
+    const minutes = m => (Date.now() - m * 60_000)
+    const put = (id, { away = false, archived = false, record = !away, calls = [], idle = 0, turns }) => {
+      const cwd = away ? `${there}/work` : `${own}/work`
+      const t = jsonl(path.join(own, '.claude/projects/p', `${id}.jsonl`), [{ type: 'user', cwd, message: { role: 'user', content: 'go' } }, ...calls.map(([tool, input]) => uses(tool, input))])
+      fs.utimesSync(t, minutes(idle) / 1000, minutes(idle) / 1000)
+      if (record) write(path.join(records, `local_${id}.json`), JSON.stringify({ sessionId: `local_${id}`, cliSessionId: id, cwd, title: id, createdAt: minutes(60), isArchived: archived, completedTurns: turns }))
+    }
+    for (const [id, session] of Object.entries(sessions)) put(id, session)
+    for (const [host, text] of Object.entries(lists)) write(path.join(own, '.claude/machine-sync/app-sessions', host), text)
+    const index = ids => write(path.join(records, 'archived-sessions.idx'), JSON.stringify({ archived: ids.map(id => `local_${id}`) }))
+    index([])
+    write(path.join(state, 'archived-sessions'), '')
+    const sweep = () => { const r = spawnSync('bash', [ARCHIVE_SH, '--files'], { env: { ...ENV, HOME: own }, encoding: 'utf8', timeout: 30000 }); if (r.stderr) throw new Error(r.stderr); return r }
+    return {
+      own, put, sweep,
+      folder: task => write(path.join(own, '.claude/drafts', task, 'handoff.md'), `see ~/.claude/drafts/${task}/handoff.md\n`),
+      archive: (...ids) => { for (const id of ids) put(id, { ...sessions[id], archived: true }); index(ids); return sweep() },
+      moved: task => !fs.existsSync(path.join(own, '.claude/drafts', task)) && fs.existsSync(path.join(own, '.claude/archive', task, 'handoff.md')),
+      kept: task => fs.existsSync(path.join(own, '.claude/drafts', task, 'handoff.md')) && !fs.existsSync(path.join(own, '.claude/archive', task)),
+      log: () => fs.readFileSync(path.join(own, '.local/state/claude-archive-files.log'), 'utf8'),
+      lists: () => { const dir = path.join(own, '.claude/machine-sync/app-sessions'); return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => !(f in lists)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')) : [] },
+    }
+  }
+  const D = '~/.claude/drafts/job'
+  const writes = [['Write', { file_path: '/x/.claude/drafts/job/handoff.md', content: 'a' }]]
+  const reads = [['Read', { file_path: '/x/.claude/drafts/job/handoff.md' }], ['Bash', { command: `head -40 ${D}/handoff.md; ls ~/.claude/archive`, description: 'Read an earlier handoff' }]]
+  const only = calls => { const w = world(`calls-${Math.random().toString(36).slice(2)}`, { a: { calls } }); w.folder('job'); w.archive('a'); return w }
+
+  return [
+    ['moves the folder an archived session wrote', () => { const w = only(writes); return w.moved('job') }],
+    ['leaves a folder the archived session only read', () => { const w = only(reads); return w.kept('job') && w.log().includes('job: only read by this session') }],
+    ['takes each of these commands for a read', () => [
+      `cat ${D}/a 2>/dev/null | cut -c1-80`,
+      `for f in a b; do grep -i x "$f" | cut -c1-9; done; ls -d ~/.claude/x* ${D}/* ; ls ~`,
+      `sed -n '1,9p' ${D}/a && rg -n 'one|two' ${D} 2>&1 | head`,
+      `cat \\\n  ${D}/a`,
+      `ls -la ${D}; date > /dev/null; make > ~/other.log`,
+      `if [ -d ${D} ]; then rg -i one ${D}; fi`,
+    ].every(command => { if (only([['Bash', { command }]]).kept('job')) return true; throw new Error(command) })],
+    ['takes each of these commands for a change', () => [
+      `cat ${D}/a > ${D}/b`,
+      `cd ${D} && cargo build`,
+      `W=${D}; echo x > $W/a`,
+      `sed -i 's/a/b/' ${D}/a`,
+      `sed -n -i.bak '1p' ${D}/a`,
+      `cat ${D}/list | xargs rm`,
+      `find ${D} -name '*.tmp' -delete`,
+      `bash -c 'cat x > ${D}/b'`,
+      `mv ~/.claude/archive/job ${D}`,
+      `cat x | tee ${D}/b`,
+    ].every(command => { if (only([['Bash', { command }]]).moved('job')) return true; throw new Error(command) })],
+    ['takes a write to the folder in Downloads for a change', () => only([...reads, ['Bash', { command: 'cp a.pdf ~/Downloads/job/a.pdf' }]]).moved('job')],
+    ['takes a subagent given the folder for a change', () => only([...reads, ['Agent', { prompt: `write to ${D}/out.md` }]]).moved('job')],
+    ['leaves a folder that a session of another machine used within a day, with no record or list of it here', () => {
+      const w = world('away-new', { a: { calls: writes }, b: { away: true, calls: writes } })
+      w.folder('job'); w.archive('a')
+      return w.kept('job') && w.log().includes('job: kept, a session still open names it')
+    }],
+    ['moves a folder that a session of another machine last used days ago, when no list names it', () => {
+      const w = world('away-old', { a: { calls: writes }, b: { away: true, calls: writes, idle: 3 * 1440 } })
+      w.folder('job'); w.archive('a')
+      return w.moved('job')
+    }],
+    ['leaves a folder that another machine lists as in an open session, however long it was idle', () => {
+      const w = world('away-open', { a: { calls: writes }, b: { away: true, calls: writes, idle: 9 * 1440 } }, { lists: { mac: 'b open\n' } })
+      w.folder('job'); w.archive('a')
+      return w.kept('job')
+    }],
+    ['moves a folder once the other machine lists its session as archived, with a record of it here too', () => [false, true].every(record => {
+      const w = world(`away-archived-${record}`, { a: { calls: writes }, b: { away: true, record, calls: writes } }, { lists: { mac: 'b archived\n' } })
+      w.folder('job'); w.archive('a')
+      return w.moved('job')
+    })],
+    ['leaves a folder of an imported session that goes on here, though its own machine lists it as archived', () => {
+      const w = world('away-continued', { a: { calls: writes }, b: { away: true, record: true, calls: writes, turns: 2 } }, { lists: { mac: 'b archived\n' } })
+      w.folder('job'); w.archive('a')
+      return w.kept('job')
+    }],
+    ['writes and moves nothing in a dry run', () => {
+      const w = world('dry', { a: { calls: writes, archived: true } })
+      w.folder('job')
+      const r = spawnSync('bash', [ARCHIVE_SH, '--dry-run', 'local_a'], { env: { ...ENV, HOME: w.own }, encoding: 'utf8' })
+      return !r.stderr && r.stdout.includes('job: would move') && w.kept('job') && w.lists().length === 0 && fs.readdirSync(path.join(w.own, '.local/state/claude-archive-files')).join() === 'archived-sessions'
+    }],
+    ['still counts a session of another machine with a record here as open when no list names it', () => {
+      const w = world('away-record', { a: { calls: writes }, b: { away: true, record: true, calls: writes, idle: 30 * 1440 } })
+      w.folder('job'); w.archive('a')
+      return w.kept('job')
+    }],
+    ['moves a kept folder on a later run, once the session that only read it is archived', () => {
+      const w = world('kept-local', { a: { calls: writes }, b: { calls: reads } })
+      w.folder('job'); w.archive('a')
+      const first = w.kept('job')
+      w.archive('a', 'b')
+      return first && w.moved('job')
+    }],
+    ['moves a kept folder on a later run, once the other machine lists its session as archived', () => {
+      const w = world('kept-away', { a: { calls: writes }, b: { away: true, calls: writes } })
+      w.folder('job'); w.archive('a')
+      const first = w.kept('job')
+      w.sweep()
+      const second = w.kept('job')
+      write(path.join(w.own, '.claude/machine-sync/app-sessions/mac'), 'b archived\n')
+      w.sweep()
+      return first && second && w.moved('job') && w.log().split('job: kept').length === 2
+    }],
+    ['lists its own sessions for the other machines, and none of theirs', () => {
+      const w = world('lists', { a: { calls: writes }, b: {}, c: { away: true, record: true } })
+      w.folder('job'); w.archive('a')
+      return w.lists().length === 1 && w.lists()[0] === 'a archived\nb open\n'
+    }],
+    ['keeps one list under a machine name that changes, and rewrites it only on a change', () => {
+      const w = world('list-name', { a: {} })
+      const dir = path.join(w.own, '.claude/machine-sync/app-sessions')
+      write(path.join(w.own, '.local/state/claude-archive-files/machine-name'), 'first-name\n')
+      w.sweep()
+      const file = path.join(dir, 'first-name')
+      fs.utimesSync(file, 1, 1)
+      w.sweep()
+      return fs.readdirSync(dir).join() === 'first-name' && fs.statSync(file).mtimeMs === 1000
+    }],
+  ]
+}])
+
 const hooks = fs.readdirSync(HOOKS).filter(f => f.endsWith('.sh')).sort()
 const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'settings.json'), 'utf8'))
 const wired = Object.values(settings.hooks || {}).flat().flatMap(m => m.hooks || []).map(h => (h.command || '').match(/hooks\/([\w.-]+\.sh)/)?.[1]).filter(Boolean)

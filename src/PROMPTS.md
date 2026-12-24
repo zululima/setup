@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Always start a job on another topic in a new session
+## Keep folders another computer still uses
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.** (answer to: Shall I fix the archiving tool so it leaves folders in use on your other computer?)
+> yes
+
+## Always start a job on another topic in a new session
+
+2026-12-24, commit [6e0c31a](https://github.com/zululima/setup/commit/6e0c31a63e948491775a0aeb72a7d6ca83cb4dec), model claude-opus-5-6, effort xhigh.
 
 **9.** (answer to: Shall I fix [a project]'s chat from here now, push it to main and install it, on Opus 5.6 at xhigh?)
 > yes but always in new session since the topic is different

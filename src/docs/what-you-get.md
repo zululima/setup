@@ -415,19 +415,22 @@
   Finder and your file manager show it. Memory notes, handoff notes, background files and prompt
   files still waiting for your other machine that named them point to where they went. Unarchive the
   session and the files it changed move back to where they were, with the notes pointing there
-  again. On a Mac it also closes every Chrome tab that no open session uses, the archived session's
-  and your own, such as a page you signed in on, through Chrome's AppleScript, so macOS asks once
-  whether Claude may control Google Chrome. When no tab would stay, the last one stays open at a
-  blank page, so Claude in Chrome keeps the window it connects through. Before the close, a small
-  companion extension of yours in Chrome takes those tabs out of their tab groups, which makes
-  Chrome delete each saved group rather than pin it to the bookmarks bar. Groups that were already
-  closed, by a window closing or Chrome quitting, it reopens from their chip on a New Tab page that
-  the extension opens, then ungroups and closes, only while every Chrome window is behind another
-  app. Nothing it does shows Chrome, brings it to the front or types into it, and if Chrome ever
-  comes forward, the sweep turns itself off. It reads the app's own list of archived sessions, which
-  is not documented and may change in an update. If files stop moving,
-  `~/Library/Logs/claude-archive-files.log` on a Mac, or `~/.local/state/claude-archive-files.log`
-  on Linux, shows the last time it worked.
+  again. A folder stays when the archived session only read it, or when another open session uses
+  it, on your other computer too, and moves later once that session is archived. For that, each
+  computer writes a list of its own sessions, ids and open or archived alone, to
+  `~/.claude/machine-sync/app-sessions/`, which has to sync between them. On a Mac it also closes
+  every Chrome tab that no open session uses, the archived session's and your own, such as a page
+  you signed in on, through Chrome's AppleScript, so macOS asks once whether Claude may control
+  Google Chrome. When no tab would stay, the last one stays open at a blank page, so Claude in
+  Chrome keeps the window it connects through. Before the close, a small companion extension of
+  yours in Chrome takes those tabs out of their tab groups, which makes Chrome delete each saved
+  group rather than pin it to the bookmarks bar. Groups that were already closed, by a window
+  closing or Chrome quitting, it reopens from their chip on a New Tab page that the extension opens,
+  then ungroups and closes, only while every Chrome window is behind another app. Nothing it does
+  shows Chrome, brings it to the front or types into it, and if Chrome ever comes forward, the sweep
+  turns itself off. It reads the app's own list of archived sessions, which is not documented and
+  may change in an update. If files stop moving, `~/Library/Logs/claude-archive-files.log` on a Mac,
+  or `~/.local/state/claude-archive-files.log` on Linux, shows the last time it worked.
 - [`mods/away-push`](../mods/away-push): when a session's turn ends on a question for you and you
   have left all your machines, your phone gets a push with the session's title and the question.
   Leave within 15 minutes of the question and it comes then. The mod tells Claude to send the push,

@@ -11,10 +11,12 @@
 # runs after an archive.
 #
 # A session's tasks are the ~/.claude/drafts/<task> folders its tool calls
-# name. A task moves when the session changed its folder, its ~/Downloads/<task>
-# folder or one of its ~/Downloads/<task>-* files, and no session still open
-# names it. The .origins file in each of the two folders notes where each of
-# its entries came from.
+# name. A task moves when files in its folder, in ~/Downloads/<task> or among
+# ~/Downloads/<task>-* changed since the session began, the session did more
+# than read them, and no session still open names it. One that an open session
+# keeps in place is tried again on each later run, since the session that ends
+# last may only have read it. The .origins file in each of the two folders notes
+# where each of its entries came from.
 #
 # When the user unarchives a session, each task whose archived files it
 # changed moves back to where .origins says, and the notes point back. An
@@ -27,9 +29,13 @@
 # ~/.claude is synced between machines, so the app also holds records it
 # imported from the other machine's transcripts. A record that started outside
 # this machine's home, temp and removable-drive folders is such a one: it is
-# skipped when archived and counts as open, since the other machine may still
-# work in its tasks. The list of archives already handled is kept per machine,
-# outside the synced folder.
+# skipped when archived. The app imports such records only when asked, so each
+# machine also lists its own sessions as open or archived in
+# ~/.claude/machine-sync/app-sessions/<machine>. A session of another machine
+# counts as open while its list says so. One that no list names, such as a new
+# or a terminal session, counts as open when it has a record here or its
+# transcript changed within a day. The list of archives already handled is kept
+# per machine, outside the synced folder.
 #
 # On macOS it also closes every Chrome tab that no session still open names,
 # through Chrome's AppleScript, whose tab ids are the extension's: the tabs the
@@ -61,6 +67,7 @@
 # minutes later.
 #
 #   archive-files.sh                          move for every session archived since the last run
+#   archive-files.sh --files                  the same without a look at Chrome, for the tests
 #   archive-files.sh --groups                 delete the groups left, if any, while Chrome is out of sight
 #   archive-files.sh --dry-run <local_id>...  print what would move, close or delete for those sessions
 
@@ -74,9 +81,11 @@ finished="$HOME/Archive"
 state="$HOME/Library/Application Support/claude-archive-files"
 [ -d "${state%/*}" ] || state="${XDG_STATE_HOME:-$HOME/.local/state}/claude-archive-files"
 seen="$state/archived-sessions"
+kept_tasks="$state/kept-tasks"
+lists="$HOME/.claude/machine-sync/app-sessions"
 log="$HOME/Library/Logs/claude-archive-files.log"
 [ -d "${log%/*}" ] || log="${XDG_STATE_HOME:-$HOME/.local/state}/claude-archive-files.log"
-dry= quiet=
+dry= quiet= again= files_only=
 
 # macOS records /tmp as /private/tmp, so the temp folders count resolved.
 roots=$({
@@ -103,16 +112,45 @@ transcript_of() {
   find "$HOME/.claude/projects" -mindepth 2 -maxdepth 2 -name "$cli.jsonl" 2>/dev/null | head -1
 }
 
+# This machine's own list is named once, since a Mac's name changes with its
+# network, and written only when it changed, since each write is synced.
+list_sessions() {
+  own_list="$lists/$(head -1 "$state/machine-name" 2>/dev/null || uname -n)"
+  [ -n "$dry" ] && return
+  [ -s "$state/machine-name" ] || echo "${own_list##*/}" >"$state/machine-name"
+  jq -r --argjson roots "$roots" "$here"' select(foreign | not) | select(.cliSessionId)
+    | "\(.cliSessionId) \(if .isArchived == true then "archived" else "open" end)"' \
+    "$sessions"/*/*/local_*.json 2>/dev/null >"$work/own-list" || return 0
+  LC_ALL=C sort -u -o "$work/own-list" "$work/own-list"
+  cmp -s "$work/own-list" "$own_list" && return
+  mkdir -p "$lists"
+  cp "$work/own-list" "$own_list.tmp" && mv "$own_list.tmp" "$own_list"
+}
+
 # The transcripts of the sessions not archived, read once per run.
 open_transcripts() {
+  local r t id cwd
   [ -n "${open_list:-}" ] && return
   open_list="$work/open"
   : >"$open_list"
+  find "$lists" -type f ! -name '.*' ! -name '*.tmp' ! -path "$own_list" -exec cat {} + 2>/dev/null >"$work/listed"
   for r in "$sessions"/*/*/local_*.json; do
     [ "$(jq -r --argjson roots "$roots" "$here"' .isArchived != true or foreign' "$r" 2>/dev/null)" = true ] || continue
+    # A turn here on an imported session means it goes on here, archived there or not.
+    grep -qxF "$(jq -r 'select((.completedTurns // 0) == 0) | .cliSessionId // empty' "$r") archived" "$work/listed" && continue
     t=$(transcript_of "$r")
     [ -n "$t" ] && echo "$t" >>"$open_list"
   done
+  find "$HOME/.claude/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' >"$work/transcripts" 2>/dev/null
+  sed -n 's|^\(.*\) open$|/\1.jsonl|p' "$work/listed" >"$work/listed-open"
+  [ -s "$work/listed-open" ] && grep -F -f "$work/listed-open" "$work/transcripts" >>"$open_list"
+  find "$HOME/.claude/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' -mmin -1440 2>/dev/null | while IFS= read -r t; do
+    id=${t##*/} id=${id%.jsonl}
+    grep -qF "$id " "$work/listed" && continue
+    cwd=$(grep -m1 -o '"cwd":"[^"]*"' "$t" | head -1)
+    [ -n "$cwd" ] && [ "$(jq -n --argjson roots "$roots" "$here {$cwd} | foreign")" = true ] && echo "$t"
+  done >>"$open_list"
+  sort -u -o "$open_list" "$open_list"
 }
 
 named_by_open_session() {
@@ -120,10 +158,39 @@ named_by_open_session() {
   open_transcripts
   while IFS= read -r t; do
     [ "$t" = "$current" ] && continue
-    grep -qF "drafts/$1" "$t" 2>/dev/null || continue
-    tool_inputs "$t" | grep -qE "\.claude/drafts/$1([^A-Za-z0-9._-]|$)" && return 0
+    calls_naming "$t" "drafts/$1" | jq -r '.input | tostring' | grep -qE "\.claude/drafts/$1([^A-Za-z0-9._-]|$)" && return 0
   done <"$open_list"
   return 1
+}
+
+# The tool calls in the transcript $1 on the lines that hold one of the other
+# arguments, a JSON object each.
+calls_naming() {
+  local t=$1 p names=()
+  shift
+  for p; do names+=(-e "$p"); done
+  grep -F "${names[@]}" "$t" 2>/dev/null |
+    jq -c 'select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")' 2>/dev/null
+}
+
+# Succeeds when each tool call in the transcript $1 that names the task $2 only
+# reads it. A Bash call does when every part of it that names the task starts
+# with a command that only prints and redirects nothing to a file. Whatever this
+# cannot tell counts as a change.
+only_reads() {
+  calls_naming "$1" "drafts/$2" "Downloads/$2" | jq -en --arg task "$2" '
+    def named: test("(\\.claude/drafts|Downloads)/" + $task + "(?![A-Za-z0-9_])");
+    def unquoted: gsub("(?<q>[\"\u0027])(?<s>[^\"\u0027]*)\\k<q>"; if (.s | named) then .q + .s + .q else "" end);
+    def prints: sub("^(do |then |else |! |\\{ |if |while )+"; "")
+      | test("^(cat|ls|head|tail|grep|rg|wc|stat|du|diff|cmp|cut|tree|file|realpath|jq|sed -n|find|test|\\[) ")
+        and (test(">|^find .* -(delete|exec|execdir|ok|okdir|fprint[0f]?|fls)\\b|^sed .* (-[A-Za-z]*i|--in-place)") | not);
+    def reads:
+      if .name == "Read" or .name == "Grep" or .name == "Glob" then true
+      elif .name == "Bash" then .input.command // "" | gsub("\\\\\n"; " ") | unquoted
+        | gsub("[0-9&]?>>? ?/dev/null|2>&1"; "")
+        | (test("\\bxargs\\b") | not) and ([splits("[;|&\n()`]+") | select(named) | ltrimstr(" ") | gsub("^\\s+"; "")] | all(prints))
+      else false end;
+    all(inputs | select(.input | tostring | named); reads)' >/dev/null 2>&1
 }
 
 # A handoff's time moves on by one second only, since a task whose files
@@ -168,11 +235,12 @@ move_task() {
   [ -d "$shared" ] && [ -n "$(find "$shared" -mmin "-$since" | head -1)" ] && folder=1
   [ -d "$drafts" ] && [ -n "$(find "$drafts" -type f -mmin "-$since" | head -1)" ] && changed=1
   if [ -z "$changed" ] && [ -z "$folder" ] && [ ${#files[@]} -eq 0 ]; then
-    say "  $task: nothing this session changed"
+    [ -n "$again" ] || say "  $task: nothing this session changed"
     return
   fi
   if named_by_open_session "$task"; then
-    say "  $task: kept, a session still open names it"
+    [ -n "$again" ] || say "  $task: kept, a session still open names it"
+    [ -n "$dry" ] || printf '%s\t%s\n' "$task" "$(($(date +%s) - since * 60))" >>"${again:-$kept_tasks}"
     return
   fi
   if [ -n "$dry" ]; then
@@ -628,8 +696,27 @@ handle() {
     return
   fi
   for task in $(tasks_of "$t"); do
-    [ -f "$HOME/.claude/drafts/$task" ] || move_task "$task" "$(minutes_since "$record")"
+    [ -f "$HOME/.claude/drafts/$task" ] && continue
+    if only_reads "$t" "$task"; then
+      say "  $task: only read by this session"
+    else
+      move_task "$task" "$(minutes_since "$record")"
+    fi
   done
+}
+
+# Tries each task again that an open session kept in place on an earlier run.
+retry_kept() {
+  local task from
+  [ -s "$kept_tasks" ] || return 0
+  LC_ALL=C sort -t"$(printf '\t')" -k1,1 -k2,2n "$kept_tasks" | awk -F'\t' '!($1 in had) { had[$1]; print }' >"$work/kept"
+  again="$work/still-kept" current=
+  : >"$again"
+  while IFS="$(printf '\t')" read -r task from <&3; do
+    move_task "$task" "$((($(date +%s) - from) / 60))"
+  done 3<"$work/kept"
+  cp "$again" "$kept_tasks"
+  again=
 }
 
 unarchived() {
@@ -666,6 +753,7 @@ trap 'rm -rf "$work"' EXIT
 if [ "${1:-}" = --dry-run ]; then
   dry=1
   shift
+  list_sessions
   for id in "$@"; do
     for record in "$sessions"/*/*/"$id".json; do
       [ -f "$record" ] && handle "$record"
@@ -692,6 +780,8 @@ if [ "${1:-}" = --groups ]; then
   exit 0
 fi
 
+[ "${1:-}" = --files ] && files_only=1
+
 locked=
 for _ in $(seq 60); do
   mkdir "$lock" 2>/dev/null && locked=1 && break
@@ -710,6 +800,8 @@ if [ ! -f "$seen" ] && [ -f "$old" ]; then
   rm -f "$old"
 fi
 
+list_sessions
+retry_kept
 : >"$work/now"
 for idx in "$sessions"/*/*/archived-sessions.idx; do
   [ -f "$idx" ] || continue
@@ -731,7 +823,7 @@ if [ -f "$seen" ]; then
   done
 fi
 cp "$work/now" "$seen"
-if [ -n "${archived:-}" ]; then
+if [ -n "${archived:-}" ] && [ -z "$files_only" ]; then
   close_tabs "$work/now"
   groups_left && delete_groups
 fi
