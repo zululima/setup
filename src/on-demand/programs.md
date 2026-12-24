@@ -6,9 +6,9 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
 trigger: tool :: ^PushNotification$ :: . :: context
 trigger: tool :: ^Bash$ :: mkdir[^|;&"]*Projects/|git([[:space:]]+-C[[:space:]]+[^[:space:]"]+)?[[:space:]]+init([[:space:]"]|$) :: context
 trigger: prompt :: myhelp|notif|ilmoitu|launchagent|systemd
-trigger: tool :: ^Write$ :: "file_path":"[^"]*(\.py|/manifest\.json)" :: context
+trigger: tool :: ^Write$ :: "file_path":"[^"]*(\.py|/manifest\.json|/index\.html)" :: context
 trigger: prompt :: python
-trigger: prompt :: new tool|uusi (työkalu|sovellus)|(make|build|create|write|tee|tehdä|rakenna|koodaa)[^.?!]{0,30}(tool|app|script|extension|työkalu|sovellus|skripti|ohjelma|laajennus)
+trigger: prompt :: new tool|uusi (työkalu|sovellus)|(make|build|create|write|tee|tehdä|rakenna|koodaa)[^.?!]{0,30}(tool|app|script|extension|web ?site|työkalu|sovellus|skripti|ohjelma|laajennus|sivusto|verkkosivu)
 ---
 
 # Programs made for the user
@@ -23,6 +23,16 @@ are in `~/.claude/about-me/programs.md`, a private file.
 - Anything a session builds that its platform shows with an icon, such as a browser extension in
   each browser's manifest or an app, carries that icon from its first build, since a signed or
   published build gains one only through a new release.
+- A website or app a session makes for the user has a favicon and a picture for shared links from
+  its first version: "would be nice if the kirje and vakooja would have favicons (do this for
+  websites and apps i make in the future too) and also the facebook thingy that makes a graphics
+  when shared via link" [2026-12-24]. Claude's reading: each page names a PNG favicon beside any SVG
+  one, since Safari shows SVG favicons only from version 26, an `apple-touch-icon`, and the tags
+  `og:title`, `og:description` and `og:image`, with `twitter:card` set to `summary_large_image`. The
+  picture is 1200x630, at an absolute address, and a script in the repository draws it from the real
+  app. `og:url` stays out where a shared link carries something after its `#`, such as a game code.
+  An app with no web address gets its icon alone. Once the site is published, the session fetches
+  the icon, the picture and the tags from the live address before the reply.
 - A file the user has to pick in a file dialog, such as a browser extension, goes in a folder they
   can see there, never under a hidden one such as `~/.claude`.
 - A command or background job that changes something, such as turning lights on, checks a little
