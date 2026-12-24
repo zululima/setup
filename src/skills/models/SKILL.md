@@ -72,6 +72,14 @@ the 20,000 a compaction gives back whole.
   its first button always name the model and effort of the task's row, also when the pace is
   `tight`; then its second button starts the task on the rung Stepping down gives, with the limits
   in mind.
+- Jobs that each wait for a session of their own, such as a review, a fix and a setup step saved for
+  later, are offered together in one question, never one per reply and never as prompts for the user
+  to paste: the question names every job with the model and effort they share, and its first button
+  starts them all. The reply above it gives each job a line with what its session does and what it
+  will need from the user, so the user can type the names of only some. Jobs whose rows differ are
+  named with each one's own model and effort. On the yes the turn calls `start_session` once per job
+  in its first message and `detach_session` for each in its next. Two jobs that change the same
+  files go into one session or start one after the other.
 - A job the session asks about that is no part of the work the user gave it, such as the fix for a
   security hole that a hook's note names, is offered as a session of its own, however small it is.
   On the yes this session starts that one in the folder the job concerns, with `cwd` and `context`

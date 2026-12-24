@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Offer several waiting sessions in one question
+
+2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**34.**
+> [a sign-in the user did, left out] also lol cant you just cmd enter
+> prompt to start multiple sessions like for the security, dream and
+> phone notifciations? [asks about a domain and a repository of the
+> user's, left out]
+
 ## Black out the screens while a power-off waits
 
-2026-12-23, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-23, commit [5c60189](https://github.com/zululima/setup/commit/5c6018951947ce00904fd3f9e6f8b533faa6c619), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > oi poweroff means black monitors too
