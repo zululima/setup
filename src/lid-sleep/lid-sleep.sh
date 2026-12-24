@@ -9,8 +9,8 @@
 # So it does while ~/.claude/hooks/work-awake.sh holds it for a working Claude session, since a
 # locked screen keeps a session's clicks and screen captures from reaching apps. While either
 # holds it this run stays, and display-black keeps the backlight down until the lid opens.
-# While dimmed it removes the presence marker of ~/.claude/presence, so Claude's pushes reach the
-# phone: nobody sits at a shut lid.
+# While dimmed it removes this Mac's own marker of ~/.claude/presence, so the Mac counts as left:
+# nobody sits at a shut lid.
 awake=~/Library/Caches/local.claude.hotspot-awake
 work=~/Library/Caches/local.claude.work-awake.pid
 hotspot_on() { [[ -e $awake && $(/bin/ps -p $(<$awake) -o command= 2>/dev/null) == *hotspot-return.sh* ]] }
@@ -42,7 +42,7 @@ watch_holds() {
         shut=1
         if ! external_display; then
           dimmed=1
-          rm -f /tmp/claude-client-present
+          rm -f /tmp/claude-present-here
           touch ~/Library/Caches/local.claude.lid-sleep.shut
           print -r -- "$(date '+%F %T') lid shut, display kept on and dimmed for $(holder)" >> ~/Library/Logs/lid-sleep.log
         fi
@@ -52,7 +52,7 @@ watch_holds() {
         shut=0
         rm -f ~/Library/Caches/local.claude.lid-sleep.shut
       fi
-      (( dimmed )) && unlocked && touch /tmp/claude-client-present
+      (( dimmed )) && unlocked && touch /tmp/claude-present-here
       dimmed=0
     fi
     sleep 2

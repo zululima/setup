@@ -121,7 +121,7 @@ func listed(_ path: String) -> Set<String> {
 }
 
 let args = Array(CommandLine.arguments.dropFirst())
-let presence = "/tmp/claude-client-present"
+let presence = "/tmp/claude-present-here"
 let zero: [CGGammaValue] = [0, 0]
 let stamp = DateFormatter()
 stamp.dateFormat = "yyyy-MM-dd HH:mm:ss"
@@ -275,8 +275,9 @@ func restore(_ why: String) {
   }
 }
 
-// Removing the presence file tells Claude Code that nobody watches the screen, so pushes reach the
-// phone while it is black; the lock listener only rewrites the file as the screen locks or unlocks.
+// Removing the presence file tells ~/.claude/presence/share-presence.sh that nobody is at this Mac
+// while its screen is black, with the lid shut or open. The lock listener only rewrites the file as
+// the screen locks or unlocks.
 func update() {
   let shut = lidShut()
   // Opening the lid, a display wake and an unlock by fingerprint or watch touch no key or trackpad,
@@ -306,7 +307,7 @@ func update() {
       kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
       "display-black keeps a black screen awake so the Mac does not lock" as CFString, &awake)
   }
-  if shut && !tookPresence {
+  if !tookPresence {
     try? FileManager.default.removeItem(atPath: presence)
     tookPresence = true
   }

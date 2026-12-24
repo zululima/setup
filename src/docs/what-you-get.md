@@ -527,27 +527,28 @@
 - [`lid-sleep`](../lid-sleep/lid-sleep.sh): for a Mac with sleep turned off. A LaunchAgent runs it
   every 60 seconds: with the lid shut and no external display it turns the display off, and while
   `work-awake.sh` holds the display on for a working session, or my hotspot watcher runs, it leaves
-  the display on, its backlight held down by `display-black` below, and removes the presence marker,
-  so Claude's pushes reach the phone. It logs to `~/Library/Logs/lid-sleep.log`. Mac only, with no
-  installer yet.
+  the display on, its backlight held down by `display-black` below, and removes this Mac's own
+  marker, `/tmp/claude-present-here` of `presence` above, so the Mac counts as left. It logs to
+  `~/Library/Logs/lid-sleep.log`. Mac only, with no installer yet.
 - [`display-black`](../lid-sleep/display-black.swift): keeps each external screen listed in
   [`black-screens`](../lid-sleep/black-screens) black while the lid is shut, for a desk where the
   Mac works on with its lid shut and nobody watches that screen. A LaunchAgent with KeepAlive runs
   `display-black watch` on that file. The moment the lid shuts it sets the screen's gamma to zero,
   and sets it again every half second, since macOS can put the colour profile back as the displays
   change, logging at most once a minute that it found the colours back. It holds a display sleep
-  assertion so the display never sleeps and the Mac never locks, and removes the presence marker, so
-  Claude's pushes reach the phone. As the lid opens it puts the colours back. Anyone at the desk can
-  use the unlocked Mac meanwhile. With the lid open, the file's `idle` line gives the minutes with
-  no touch after which it blacks the Mac's own screen, gamma and backlight both, while every app
-  runs on. The next touch brings the screen back within about a quarter of a second. The backlight
-  goes down to 1 nit then and whenever the lid is shut, through a cap on the brightness that macOS
-  goes on setting for the light in the room, so lifting the cap brings that level back at once. A
-  shut lid covers the light sensor, so in a brighter room macOS raises the level from there itself
-  once the lid is open. A brightness set by a program would instead teach auto brightness that level
-  for the light of that moment. The screen stays lit while an app such as a video or a call holds
-  the display awake, apart from the `caffeinate` of `work-awake.sh` and Chrome's capture of a tab.
-  It adds no lock and no sleep of its own: the display sleeps and locks when it would have anyway.
+  assertion so the display never sleeps and the Mac never locks, and removes the same marker of this
+  Mac. As the lid opens it puts the colours back. Anyone at the desk can use the unlocked Mac
+  meanwhile. With the lid open, the file's `idle` line gives the minutes with no touch after which
+  it blacks the Mac's own screen, gamma and backlight both, while every app runs on, and removes the
+  marker then too, so an open, unlocked Mac that nobody has touched for that long counts as left.
+  The next touch brings the screen back within about a quarter of a second. The backlight goes down
+  to 1 nit then and whenever the lid is shut, through a cap on the brightness that macOS goes on
+  setting for the light in the room, so lifting the cap brings that level back at once. A shut lid
+  covers the light sensor, so in a brighter room macOS raises the level from there itself once the
+  lid is open. A brightness set by a program would instead teach auto brightness that level for the
+  light of that moment. The screen stays lit while an app such as a video or a call holds the
+  display awake, apart from the `caffeinate` of `work-awake.sh` and Chrome's capture of a tab. It
+  adds no lock and no sleep of its own: the display sleeps and locks when it would have anyway.
   While no screen shows anything, so with that screen black and no other one lit, or with the lid
   shut and no lit screen outside the file, it hides every app with an open window, Finder apart,
   since macOS otherwise goes on drawing them for nobody. It quits nothing, and the apps run on,
