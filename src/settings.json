@@ -278,7 +278,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       }
@@ -326,7 +326,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -368,7 +368,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/project-memory.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -388,7 +388,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/honeytokens.sh\" guard",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -398,7 +398,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-github-posts.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -408,7 +408,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-session-cards.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -418,7 +418,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/one-draft-pr-per-repo.sh\"",
-            "timeout": 15
+            "timeout": 30
           }
         ]
       },
@@ -428,7 +428,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/claude-md-changed.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -448,7 +448,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/calendar-free-busy-only.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -458,7 +458,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/check-not-piped.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -468,7 +468,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-foreground-ci-wait.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -478,7 +478,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-git-checkout.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -488,7 +488,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-identity-override.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -498,7 +498,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-home-search.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -508,7 +508,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/stack-held-by-peer.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -518,7 +518,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/cd-fall-through.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -528,7 +528,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/cd-into-synced-folder.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -538,7 +538,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-meta-prompts.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -548,7 +548,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/abbreviations-listed.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -558,7 +558,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/prompts-md-current.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -578,7 +578,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-slow-binary-grep.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -588,7 +588,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/zsh-colon-modifier.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -608,7 +608,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/push-only-when-locked.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -618,7 +618,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/own-hunks.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -628,7 +628,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-own-email-in-requests.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -638,7 +638,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-secrets-in-commands.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -648,7 +648,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-own-chrome.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -658,7 +658,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/commit-message-width.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -668,7 +668,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/commit-signoff.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -678,7 +678,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/root-rendered-only.sh\"",
-            "timeout": 20
+            "timeout": 30
           }
         ]
       },
@@ -693,7 +693,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/models-reread.sh\"",
-            "timeout": 15
+            "timeout": 30
           }
         ]
       },
@@ -703,7 +703,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/no-built-in-browser-skill.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -721,7 +721,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },
@@ -731,7 +731,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/safeguard-step-ask.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },

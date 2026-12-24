@@ -3778,6 +3778,14 @@ suites.push(['on-demand.sh', run => {
       return decision(r) === '' && context(r).includes('Context rule text.')
     }],
     ['lets other tools through', () => quiet(run(tool('d7', 'Read', { file_path: '/tmp/a.ts' })))],
+    // Each grep is a process of its own, and dozens of them passed the hook's time limit on a loaded Mac.
+    ['starts no grep for each trigger of a tool call', () => {
+      const calls = path.join(home, 'on-demand-greps')
+      const fake = write(path.join(home, 'count-greps', 'grep'), `#!/bin/bash\necho x >> ${q(calls)}\nexec ${sh('command -v grep').trim()} "$@"\n`)
+      fs.chmodSync(fake, 0o755)
+      const r = run(tool('d34', 'Bash', { command: 'ls' }), { env: { PATH: `${path.dirname(fake)}:${process.env.PATH}` } })
+      return quiet(r) && (fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').split('\n').length - 1 : 0) <= 2
+    }],
     ['lets a call run that already has the form a rule asks for, with the rule as context', () => {
       const r = run(tool('d42', 'Bash', { command: 'make', description: '~8 min, to 15:01: build the site', run_in_background: true }))
       return decision(r) === '' && context(r).includes('Form rule text.')

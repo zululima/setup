@@ -201,13 +201,16 @@ written() {
   ' "$transcript" 2>/dev/null)"
 }
 
+# The names a state file lists, on one line with a space around each, so that
+# no trigger starts a grep of its own.
+listed() { printf ' %s ' "$(tr '\n' ' ' 2>/dev/null < "$1")"; }
+given="$(listed "$state")"
 picked=""
 blocking=""
 skipped=""
 while IFS=$'\t' read -r name kind a b c; do
   case " $kinds " in *" $kind "*) ;; *) continue ;; esac
-  case " $picked $skipped " in *" $name "*) continue ;; esac
-  grep -qxF -- "$name" "$state" 2>/dev/null && continue
+  case "$given$picked $skipped " in *" $name "*) continue ;; esac
   case "$kind" in
     start|prompt|reply)
       [[ $subject =~ $a ]] || continue
@@ -238,12 +241,14 @@ EOF
 if [ -n "$had" ]; then
   said="$(LC_ALL=C grep -F '"type":"assistant"' "$(field .transcript_path)" 2>/dev/null | LC_ALL=C grep -F '"type":"text"' | tail -n 5 |
     jq -r '.message.content[]? | select(.type == "text") | .text' 2>/dev/null)"
+  blocked="$(listed "$state.blocked")"
+  prompted="$(listed "$state.prompt")"
   while IFS=$'\t' read -r name kind a b c; do
     case "$had" in *" $name "*) ;; *) continue ;; esac
     case " $picked $back " in *" $name "*) continue ;; esac
-    if ! grep -qxF -- "$name" "$state.blocked" 2>/dev/null; then
+    if [[ $blocked != *" $name "* ]]; then
       case "$kind" in reply | reply-words) ;; *) continue ;; esac
-      [ "$kind" = reply ] || [ "${b:-1}" -le 1 ] || grep -qxF -- "$name" "$state.prompt" 2>/dev/null ||
+      [ "$kind" = reply ] || [ "${b:-1}" -le 1 ] || [[ $prompted == *" $name "* ]] ||
         [ "$(words "$a" "$(prose "$said")")" -ge "$b" ] || continue
     fi
     back="$back $name"
@@ -253,8 +258,7 @@ case "$event" in UserPromptSubmit | PreToolUse)
   if mv -f "$state.next" "$state.next.$$" 2>/dev/null; then
     while IFS= read -r name; do
       [ -f "$dir/$name" ] || continue
-      grep -qxF -- "$name" "$state" 2>/dev/null && continue
-      case " $picked $back " in *" $name "*) continue ;; esac
+      case "$given$picked $back " in *" $name "*) continue ;; esac
       if [ "$event" = PreToolUse ]; then back="$back $name"; else picked="$picked $name"; fi
     done < "$state.next.$$"
     rm -f "$state.next.$$"
