@@ -39,7 +39,7 @@ elapsed="$(ps -o etime= -p "$pid" 2>/dev/null | awk '{
   print d * 86400 + s }')"
 case "$elapsed" in "" | *[^0-9]*) started=0 ;; *) started=$(($(date +%s) - elapsed)) ;; esac
 
-skills="$(grep -E '"name":"Skill"|"invoked_skills"' "$transcript" |
+skills="$("$(dirname "$0")/transcript-lines.sh" "$transcript" '"name":"Skill"' '"invoked_skills"' |
   jq -rs --argjson started "$started" '
   [.[] | select(.type == "attachment" and .attachment.type == "invoked_skills")] as $all
   | ($all | last | .timestamp) as $at

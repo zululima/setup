@@ -101,10 +101,11 @@ for p in $names; do
   index="$config/projects/$key/memory/MEMORY.md"
   [ -s "$index" ] || continue
   printf '%s\n' "$p" >>"$state"
-  if [ -f "$own" ] && awk -v k="$key/memory/MEMORY.md" '
+  if [ -f "$own" ] && "$(dirname "$0")/transcript-lines.sh" "$own" '"subtype":"compact_boundary"' \
+    "$key/memory/MEMORY.md" | awk -v k="$key/memory/MEMORY.md" '
     index($0, "\"subtype\":\"compact_boundary\"") { seen = 0 }
     index($0, k) { seen = 1 }
-    END { exit !seen }' "$own"; then
+    END { exit !seen }'; then
     continue
   fi
   shown="$index"

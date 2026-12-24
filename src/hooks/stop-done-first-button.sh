@@ -28,7 +28,7 @@ last="$(printf '%s' "$input" | jq -r '.last_assistant_message // empty' 2>/dev/n
 transcript="$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)"
 [ -n "$last" ] && [ -f "$transcript" ] || exit 0
 
-label="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up --arg last "$last" '
+label="$("$(dirname "$0")/transcript-lines.sh" "$transcript" | jq -Rn -r --arg box mcp__ccd_turn__wrap_up --arg last "$last" '
   def reply: test("^[*_]*(reply|answer)\\b[\\s\\S]*\\bwhether I\\b"; "i")
     or test("^[*_]*vastaa\\b[\\s\\S]*\\b\\w+nk[oö]\\b"; "i");
   def steps: split("\n")
@@ -54,7 +54,7 @@ label="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up --arg last "$last" '
   | select(($call.ask // "" | tostring)
            | test("^\\s*(has|have|is|are|did|onko|ovatko)\\s+(?!you\\b)"; "i") | not)
   | $label
-' "$transcript" 2>/dev/null)"
+' 2>/dev/null)"
 [ -n "$label" ] || exit 0
 
 echo "The closing message's steps end with a reply to give about a step you take, after steps \

@@ -179,6 +179,7 @@ shared_note() {
   done
   [ "$tool" = Bash ] && [[ $call =~ \.claude/projects/[^/]*[^/A-Za-z0-9-][^/]*/memory/ ]]
 }
+reader="$(dirname "$0")/transcript-lines.sh"
 turn_text=""
 turn_read=""
 written() {
@@ -187,7 +188,7 @@ written() {
   local transcript
   transcript="$(field .transcript_path)"
   [ -f "$transcript" ] || return
-  turn_text="$(jq -rs '
+  turn_text="$("$reader" "$transcript" | jq -rs '
     (map(.type == "user" and (.isMeta | not)
          and ((.message.content | type) == "string"
               or ([.message.content[]? | .type] | index("tool_result") | not)))
@@ -198,7 +199,7 @@ written() {
       elif .type == "tool_use" and .name == "Bash" and ((.input.command // "") | test("<<")) then
         .input.command
       else empty end
-  ' "$transcript" 2>/dev/null)"
+  ' 2>/dev/null)"
 }
 
 # The names a state file lists, on one line with a space around each, so that
@@ -239,7 +240,7 @@ done <<EOF
 $triggers
 EOF
 if [ -n "$had" ]; then
-  said="$(LC_ALL=C grep -F '"type":"assistant"' "$(field .transcript_path)" 2>/dev/null | LC_ALL=C grep -F '"type":"text"' | tail -n 5 |
+  said="$("$reader" "$(field .transcript_path)" '"type":"assistant"' | LC_ALL=C grep -F '"type":"text"' | tail -n 5 |
     jq -r '.message.content[]? | select(.type == "text") | .text' 2>/dev/null)"
   blocked="$(listed "$state.blocked")"
   prompted="$(listed "$state.prompt")"

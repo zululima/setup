@@ -20,8 +20,9 @@ session="" transcript=""
 } < <(jq -r '.session_id // "", .transcript_path // ""' 2>/dev/null)
 case "$session" in "" | *[^A-Za-z0-9_-]*) exit 0 ;; esac
 [ -f "$transcript" ] || exit 0
+reader="$(dirname "$0")/transcript-lines.sh"
 
-last="$(grep -F '"name":"mcp__claude-in-chrome__' "$transcript" | jq -r '
+last="$("$reader" "$transcript" '"name":"mcp__claude-in-chrome__' | jq -r '
   select(.type == "assistant" and any(.message.content[]?;
     .type == "tool_use" and (.name | startswith("mcp__claude-in-chrome__"))))
   | .timestamp // empty | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601' 2>/dev/null | tail -n 1)"
@@ -47,14 +48,14 @@ find "$dir" -type f -mtime +30 -delete 2>/dev/null
 [ "$(cat "$dir/$session" 2>/dev/null)" != "$last" ] || exit 0
 printf '%s\n' "$last" >"$dir/$session" 2>/dev/null
 
-quit="$(grep -F -e 'quit app' -e 'ungroup' "$transcript" | jq -r --argjson last "$last" '
+quit="$("$reader" "$transcript" 'quit app' 'ungroup' | jq -r --argjson last "$last" '
   select(.type == "assistant" and (.timestamp // "" | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) >= $last)
   | .message.content[]? | select(.type == "tool_use" and .name == "Bash")
   | .input.command // "" | select(test("quit app \"Google Chrome\"|\\{\"ungroup\""))' 2>/dev/null | head -n 1)"
 [ -z "$quit" ] || exit 0
 
-tabs="$(grep -F -e 'Tab Context:' -e 'tab(s) remain' "$transcript" | tail -n 50 | jq -n -r --slurpfile uses <(
-  grep -F '"name":"mcp__claude-in-chrome__' "$transcript" | jq -c '
+tabs="$("$reader" "$transcript" 'Tab Context:' 'tab(s) remain' | tail -n 50 | jq -n -r --slurpfile uses <(
+  "$reader" "$transcript" '"name":"mcp__claude-in-chrome__' | jq -c '
     select(.type == "assistant") | .message.content[]?
     | select(.type == "tool_use" and (.name | startswith("mcp__claude-in-chrome__")))
     | {id, input}' 2>/dev/null

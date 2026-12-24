@@ -1,5 +1,5 @@
 // Feeds each hook in hooks/ the JSON Claude Code would send it, inside a throwaway home folder, and checks what it does.
-// Usage: node src/test/hooks/checks.mjs [path to hooks/]
+// Usage: node src/test/hooks/checks.mjs [path to hooks/ [hook name...]], which runs the checks of the named hooks alone
 import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -12,6 +12,7 @@ const [gitName, gitEmail] = [gitConfig('name'), gitConfig('email')]
 if (!gitName || !gitEmail) { console.error('Set a git user name and email with git config --global first: the sandbox commits under them.'); process.exit(1) }
 const ownWord = gitName.split(/\s+/)[0]
 const HOOKS = path.resolve(process.argv[2] || path.join(ROOT, 'hooks'))
+const only = process.argv.slice(3)
 const USAGE_SH = path.join(ROOT, 'mods/session-usage/usage.sh')
 const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hook-checks-')))
 const config = path.join(home, '.claude')
@@ -3718,6 +3719,20 @@ suites.push(['readme-one-screen.sh', run => {
   ]
 }])
 
+suites.push(['transcript-lines.sh', run => {
+  const t = path.join(home, 'transcript-lines.jsonl')
+  const kept = [human('a "type":"tool_result" they typed'), says('Hello.'), uses('Bash', { command: 'ls' })]
+  jsonl(t, [kept[0], toolResult('a listing'), { type: 'system', subtype: 'compact_boundary' }, kept[1], { type: 'attachment', attachment: { type: 'file' } }, kept[2]])
+  const lines = (...args) => run('', { args }).out.split('\n').filter(Boolean).map(l => JSON.parse(l))
+  return [
+    ['prints what Claude and the user wrote, without tool results and the app\'s own records', () => JSON.stringify(lines(t)) === JSON.stringify(kept)],
+    ['prints every line that holds one of the texts, taken literally', () => {
+      const found = lines(t, 'a list.ng', 'compact_boundary', 'Hello.')
+      return found.length === 2 && found[0].subtype === 'compact_boundary' && found[1].type === 'assistant'
+    }],
+    ['prints nothing without a transcript', () => quiet(run('', { args: [path.join(home, 'no-such.jsonl')] })) && quiet(run(''))],
+  ]
+}])
 suites.push(['on-demand.sh', run => {
   const dir = path.join(config, 'on-demand')
   const rule = (name, triggers, text) => write(path.join(dir, `${name}.md`), `---\n${triggers.map(t => `trigger: ${t}\n`).join('')}---\n\n# ${name}\n\n- ${text}\n`)
@@ -3971,6 +3986,13 @@ suites.push(['every hook', () => [
   // bash 3.2, which macOS ships, matches no backslash before a line break written inside $'...' there.
   ['joins a command split over lines in a way bash 3.2 reads too', () => hooks.every(h => !fs.readFileSync(path.join(HOOKS, h), 'utf8').includes("//$'\\\\\\n'/"))],
   ['has checks in this file', () => hooks.every(h => suites.some(([name]) => name === h))],
+  // jq, grep and awk need seconds for a transcript of 100 MB, and Claude Code cancels a hook at its time limit without a word.
+  ['hands no whole transcript to jq, grep or awk', () => {
+    const later = ['models-current.sh', 'no-foreground-ci-wait.sh', 'safeguard-step-ask.sh', 'prompt-log.sh']
+    const whole = hooks.filter(h => !later.includes(h) && /^\s*'\s*"\$(transcript|own)"|\b(jq|grep|awk)\b[^|\n]*"\$(transcript|own)"/m.test(fs.readFileSync(path.join(HOOKS, h), 'utf8')))
+    if (whole.length) throw new Error(whole.join(', '))
+    return true
+  }],
   ['settings.json runs only hooks that exist', () => wired.every(h => hooks.includes(h))],
   // Claude Code runs each hook's file itself, while the checks above run it through bash, which needs no execute bit.
   ['settings.json runs only hooks that can be executed', () => wired.filter(h => hooks.includes(h)).every(h => fs.statSync(path.join(HOOKS, h)).mode & 0o111)],
@@ -3978,7 +4000,7 @@ suites.push(['every hook', () => [
 
 let failed = 0
 let total = 0
-for (const [hook, make] of suites) {
+for (const [hook, make] of suites.filter(([name]) => !only.length || only.includes(name))) {
   console.log(`== ${hook}`)
   for (const [desc, check] of make((input, opts) => run(hook, input, opts))) {
     let pass = false, note = ''
@@ -3989,7 +4011,7 @@ for (const [hook, make] of suites) {
   }
 }
 const missing = hooks.filter(h => !suites.some(([name]) => name === h))
-if (missing.length) console.log(`no checks for ${missing.join(', ')}`)
+if (missing.length && !only.length) console.log(`no checks for ${missing.join(', ')}`)
 fs.rmSync(home, { recursive: true, force: true })
 console.log(failed ? `${failed} of ${total} checks failed` : `all ${total} checks passed`)
 process.exit(failed ? 1 : 0)

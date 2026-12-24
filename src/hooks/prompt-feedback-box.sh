@@ -56,6 +56,7 @@ if [ "$event" = UserPromptSubmit ] && printf '%s' "$input" | jq -e '.prompt // "
   exit 0
 fi
 [ -f "$transcript" ] || exit 0
+reader="$(dirname "$0")/transcript-lines.sh"
 box=mcp__ccd_turn__wrap_up
 
 if [ "$event" = UserPromptSubmit ]; then
@@ -66,7 +67,7 @@ if [ "$event" = UserPromptSubmit ]; then
       "The desktop app sent this message by itself to resume the turn before it, so the user typed none of it: give no feedback on it. Feedback on the prompt that turn answers still ends the reply when the user typed that prompt."}}'
     exit 0
   fi
-  if grep -F "\"$box\"" "$transcript" 2>/dev/null | jq -Rn -e --arg box "$box" --arg prompt "$prompt" '
+  if "$reader" "$transcript" "\"$box\"" | jq -Rn -e --arg box "$box" --arg prompt "$prompt" '
     def trimmed: gsub("^\\s+|\\s+$"; "");
     def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | trimmed;
     [inputs | fromjson? // empty | select(.type == "assistant") | .message.content[]?
@@ -77,14 +78,14 @@ if [ "$event" = UserPromptSubmit ]; then
       "This prompt repeats a reply button of your last next-step box, words you wrote, so leave the feedback on the prompt out."}}'
     exit 0
   fi
-  jq -Rn -e --arg prompt "$prompt" '
+  "$reader" "$transcript" | jq -Rn -e --arg prompt "$prompt" '
     def text: if type == "string" then . else [.[]? | select(.type == "text") | .text] | join("\n") end;
     def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | gsub("^\\s+|\\s+$"; "");
     ($prompt | bare | [splits("\\s+")] | length) <= 5
     and ([inputs | fromjson? // empty | select(.type == "assistant")
           | select(any(.message.content[]?; .type == "text"))] | last // {}
          | .isApiErrorMessage == true or (.message.content | text | test("\\?\\W*$")))
-  ' "$transcript" >/dev/null 2>&1 || exit 0
+  ' >/dev/null 2>&1 || exit 0
   jq -n '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext:
     "This prompt is at most five words after a reply that ended with a question, so it is likely a reply button the app drew from that question, words you wrote, whatever their case. If it answers that question, leave the feedback on the prompt out; a correction or a new ask still gets it."}}'
   exit 0
@@ -139,7 +140,7 @@ the turn's last message, without calling wrap_up again." >&2
   exit 2
 fi
 
-jq -Rn -e --arg box "$box" --argjson last "$last" "def ending: $ending;"'
+"$reader" "$transcript" | jq -Rn -e --arg box "$box" --argjson last "$last" "def ending: $ending;"'
   def text: if type == "string" then . else [.[]? | select(.type == "text") | .text] | join("\n") end;
   def trimmed: gsub("^\\s+|\\s+$"; "");
   def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | trimmed;
@@ -161,7 +162,7 @@ jq -Rn -e --arg box "$box" --argjson last "$last" "def ending: $ending;"'
     and ($last // ([$lines[$turn:][] | select(.type == "assistant") | .message.content[]?
                     | select(.type == "text") | .text] | last // "")
          | ending | '"$about"' | not)
-' "$transcript" >/dev/null 2>&1 || exit 0
+' >/dev/null 2>&1 || exit 0
 
 echo "This turn answered a typed prompt and the end of its last message says nothing about that \
 prompt. Write a few plain lines of feedback on it now, with no heading or label, at the end of the \

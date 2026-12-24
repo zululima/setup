@@ -40,13 +40,14 @@ printf '%s' "$input" | jq -e '(.last_assistant_message // "") | strings
 
 transcript="$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)"
 [ -f "$transcript" ] || exit 0
+reader="$(dirname "$0")/transcript-lines.sh"
 cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
 
 if [ -n "$cwd" ] && branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>/dev/null)"; then
   default="$(git -C "$cwd" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
   default="${default#origin/}"
   if [ -n "$default" ] && [ "$branch" != "$default" ]; then
-    jq -Rn -e --arg cwd "$cwd" '
+    "$reader" "$transcript" | jq -Rn -e --arg cwd "$cwd" '
       [inputs | fromjson? // empty | select(.type == "assistant") | .message.content[]?
        | select(.type == "tool_use")
        | select(
@@ -55,13 +56,13 @@ if [ -n "$cwd" ] && branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>
            or (.name == "Bash" and ((.input.command // "")
              | test("git[^|;&]* (commit|push|switch|merge|rebase)|gh pr (create|edit|merge|checkout)"))))]
       | length > 0
-    ' "$transcript" >/dev/null 2>&1 && exit 0
+    ' >/dev/null 2>&1 && exit 0
   fi
 fi
 
 # A session that loaded the gm skill, the morning routine, gets a message of its
 # own: it never archives itself and never asks whether the day's steps are done.
-kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
+kind="$("$reader" "$transcript" | jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
   [inputs | fromjson? // empty] as $lines
   | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
      | last) as $turn
@@ -91,21 +92,21 @@ kind="$(jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
                 != "Shall I archive this session now that its handoff is written?")
     then "archive line"
     else empty end
-' "$transcript" 2>/dev/null)"
+' 2>/dev/null)"
 [ -n "$kind" ] || exit 0
 
 # One send-back per turn: a turn that another Stop hook sent back runs this hook
 # again with stop_hook_active set, and goes back only while none of this hook's
 # own feedback lines stands after the prompt that opened the turn.
 if [ "${active:-}" = true ]; then
-  jq -Rn -e '
+  "$reader" "$transcript" | jq -Rn -e '
     [inputs | fromjson? // empty] as $lines
     | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
        | last) as $turn
     | [$lines[$turn:][] | select(.type == "user") | .message.content | strings
        | select(test("closing message ends with no question|next-step box asked nothing|asks to archive the session in the words"))]
     | length > 0
-  ' "$transcript" >/dev/null 2>&1 && exit 0
+  ' >/dev/null 2>&1 && exit 0
 fi
 
 # A spawner archives itself once its start_session call returned, as the models
@@ -114,11 +115,11 @@ fi
 # calls under the spawner's session id.
 sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
 spawner=""
-if jq -Rn -e --arg sid "$sid" '
+if "$reader" "$transcript" | jq -Rn -e --arg sid "$sid" '
   [inputs | fromjson? // empty | select(.type == "assistant" and .sessionId == $sid)
    | .message.content[]? | select(.type == "tool_use" and (.name // "" | endswith("start_session")))]
   | length > 0
-' "$transcript" >/dev/null 2>&1; then
+' >/dev/null 2>&1; then
   spawner="A spawner, a session that handed its task to another or started the next job's session \
 with nothing else left, asks nothing: when every call of the hand-over returned without an error, \
 call archive_session with self now, as the turn's last call, and write nothing more. "

@@ -317,6 +317,9 @@
   Cmd+Enter button was missing under a reply, checks every known cause in one go, such as a prompt
   you sent from another device or a command a mod ran, and logs the misses that none of them
   explains. Claude runs it itself.
+- [`transcript-lines.sh`](../hooks/transcript-lines.sh): gives the other hooks the lines of a chat's
+  log that they look at. A long chat's log passes 100 MB, and a check that read all of it was cut
+  off at its time limit, so the reply went out unchecked.
 - [`detach-started-session.sh`](../hooks/detach-started-session.sh): when Claude starts another
   session, reminds it to move that session to the top of the sidebar instead of under its own, and
   to archive itself right after when handing the task on was all it had left.

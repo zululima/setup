@@ -18,8 +18,9 @@ input="$(cat 2>/dev/null)"
 [ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)" = false ] || exit 0
 transcript="$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)"
 [ -f "$transcript" ] || exit 0
+reader="$(dirname "$0")/transcript-lines.sh"
 browser=mcp__claude-in-chrome__
-grep -qF "$browser" "$transcript" 2>/dev/null || exit 0
+[ -n "$("$reader" "$transcript" "$browser" | head -c 1)" ] || exit 0
 last="$(printf '%s' "$input" | jq -r '.last_assistant_message // empty' 2>/dev/null)"
 
 q="['\\x{2019}]"
@@ -27,7 +28,7 @@ claim="\\bI(${q}m| am| was| have)? (could ?n${q}?t|could not|can${q}?t|cannot|ca
 finnish="\\b(en (saanut|pystynyt|voinut|onnistunut)\\b[^.\\n]{0,60}\\b(auki|ava|lue|luk|hae|hak|la[dt]a|tavoit|yhtey)|en päässyt\\b|en ole (avannut|lukenut|hakenut|ladannut|tavoittanut)\\b|jäi (lukematta|avaamatta|hakematta|lataamatta|tavoittamatta)\\b|ei (auennut|latautunut)\\b)"
 claim="(${claim}|${finnish})"
 
-jq -Rn -e --arg re "$claim" --arg last "$last" --arg browser "$browser" '
+"$reader" "$transcript" | jq -Rn -e --arg re "$claim" --arg last "$last" --arg browser "$browser" '
   [inputs | fromjson? // empty] as $lines
   | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
      | last) as $turn
@@ -37,7 +38,7 @@ jq -Rn -e --arg re "$claim" --arg last "$last" --arg browser "$browser" '
             else [$said[] | select(.type == "text") | .text] | last // "" end
             | test($re; "i"))
            and all($said[] | select(.type == "tool_use") | .name; startswith($browser) | not))
-' "$transcript" >/dev/null 2>&1 || exit 0
+' >/dev/null 2>&1 || exit 0
 
 echo "This reply says something could not be opened, read, found or reached, and no Claude in Chrome tool ran this turn. Grep the project's memory for a recipe, then try it in Chrome, where the user is signed in. A page behind the user's sign-in is a step for them: open it in a Chrome tab and ask them to sign in. If Chrome cannot help, such as with the desktop app's own screen or another machine, say why in the reply." >&2
 exit 2

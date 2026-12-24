@@ -20,12 +20,12 @@ input="$(cat 2>/dev/null)"
 last="$(printf '%s' "$input" | jq -r '.last_assistant_message // empty' 2>/dev/null)"
 transcript="$(printf '%s' "$input" | jq -r '.transcript_path // empty' 2>/dev/null)"
 if [ -f "$transcript" ]; then
-  box="$(jq -rs '
+  box="$("$(dirname "$0")/transcript-lines.sh" "$transcript" | jq -rs '
     (map(.type == "user" and (.message.content | type) == "string") | rindex(true)) as $p
     | .[($p // 0):][] | select(.type == "assistant") | .message.content[]?
     | select(.type == "tool_use" and .name == "mcp__ccd_turn__wrap_up") | .input
     | (.recap // empty), (.ask // empty)
-  ' "$transcript" 2>/dev/null)"
+  ' 2>/dev/null)"
   [ -n "$box" ] && last="$last"$'\n\n'"$box"
 fi
 [ -n "$last" ] || exit 0

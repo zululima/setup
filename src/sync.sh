@@ -294,6 +294,7 @@ mirrored=(
   hooks/sync-conflicts.sh
   hooks/delete-sync-conflict.sh
   hooks/prompt-inbox.sh
+  hooks/transcript-lines.sh
   hooks/security-news.sh
   hooks/plan-limits.sh
   hooks/verify-gate.sh

@@ -9,6 +9,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   put in place with one `mv`. A hook that reads prompts is tested on a task notification, a peer
   session's message and a session's opening prompt from another session too, and acts on none of
   them unless they are what it is for.
+- A hook that reads a transcript takes its lines from `~/.claude/hooks/transcript-lines.sh`, or from
+  the end with `tail`, and never runs `jq`, `grep` or `awk` on the whole file. A long session's
+  passes 100 MB, and Claude Code cancels a hook at its limit without a word: a `Stop` hook then lets
+  the reply through unchecked, and a prompt hook holds the prompt until the limit.
 - A `UserPromptSubmit` hook in `~/.claude/settings.json` runs `~/.claude/hooks/git-fetch-prune.sh`
   in the background on every prompt. Inside a repository with remotes it fetches all of them with
   pruning at most once every 15 minutes per repository, with every credential prompt disabled so
