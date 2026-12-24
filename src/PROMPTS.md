@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add thirteen rules on apps, games, facts and plans
+## List the four new on-demand files in the docs
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**16.** (answer to: shall I add all 13 rules to your Claude setup and push them to its public repository?) Quoted under [5b89b63](https://github.com/zululima/setup/commit/5b89b63774a2be79f999a7e58f72e696850c93fd).
+
+## Add thirteen rules on apps, games, facts and plans
+
+2026-12-24, commit [5b89b63](https://github.com/zululima/setup/commit/5b89b63774a2be79f999a7e58f72e696850c93fd), model claude-opus-5-6, effort xhigh.
 
 **15.** (answer to: shall I compare the last 16 rules with your current ones and bring you the final batch?)
 > yes
