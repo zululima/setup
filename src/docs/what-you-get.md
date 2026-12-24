@@ -727,6 +727,9 @@
   saved there and nothing on Linux can delete it. Its message says that Claude in Chrome connects
   about 3 minutes after the start, since the extension signs in again only then, so Claude waits
   that long before it calls the extension missing.
+- [`windows.sh`](../hooks/windows.sh): lists the programs with a window on screen, without titles,
+  so a session sees what its work left there before it asks whether to archive, with no picture of
+  your screen.
 - [`chrome-tabs-lost.sh`](../hooks/chrome-tabs-lost.sh): Claude in Chrome forgets which tabs were a
   session's when Chrome or the computer restarts. At your next prompt in such a session, this hook
   tells Claude which pages its tabs last showed, and Claude opens again the ones its work still

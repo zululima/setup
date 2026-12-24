@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add ten rules on steps, tools and visual checks
+## List the windows by script before asking to archive
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.** (answer to a question about a downstream project)
+> [an answer about a downstream project left out]
+
+**8.** (answer to: List open windows by script before archiving, outside the    sandbox?)
+> yes
+
+## Add ten rules on steps, tools and visual checks
+
+2026-12-24, commit [a525029](https://github.com/zululima/setup/commit/a525029258618dd01d88230a90de84d1713c1c34), model claude-opus-5-6, effort xhigh.
 
 **12.** (answer to: shall I compare the 29 rules left with your current rules and bring you the next batch?)
 > yes

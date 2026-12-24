@@ -1141,7 +1141,8 @@
       "~/Projects/setup/src/sync.sh *",
       "~/Projects/setup/src/reflow.sh *",
       "~/.claude/cookie-bridge/close-tabs *",
-      "~/.claude/cookie-bridge/front-tab *"
+      "~/.claude/cookie-bridge/front-tab *",
+      "~/.claude/hooks/windows.sh *"
     ],
     "network": {
       "allowLocalBinding": true,
