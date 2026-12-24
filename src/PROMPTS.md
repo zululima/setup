@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give each new site and app a favicon and a link picture
+## Add ten more rules found in old chats
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.** (answer to: shall I compare the other 47 with your current rules and bring you the next batch?)
+> yes
+
+Reply: I compared the 47 with your current rules and dropped eight. Here are the 10 I'd add next, each with something you said that led to it. g and i come from a single case each.
+
+**10.** (answer to: shall I add all 10 rules to your Claude setup and push them to its public repository?)
+> yes
+
+## Give each new site and app a favicon and a link picture
+
+2026-12-24, commit [f4c598b](https://github.com/zululima/setup/commit/f4c598bf65020226385d92a445b67868d8dc46e1), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > would be nice if the kirje and vakooja would have favicons (do this

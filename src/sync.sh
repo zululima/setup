@@ -314,6 +314,7 @@ mirrored=(
   on-demand/away-mode.md
   on-demand/background-runs.md
   on-demand/cachyos-desktop.md
+  on-demand/ci-workflows.md
   on-demand/code-signing.md
   on-demand/connector-files.md
   on-demand/connectors.md
@@ -326,6 +327,7 @@ mirrored=(
   on-demand/drafts.md
   on-demand/dream-backlog.md
   on-demand/estimates.md
+  on-demand/faults.md
   on-demand/fine-tune-queue.md
   on-demand/finnish-terms.md
   on-demand/finnish-terms-nostr.md
@@ -352,7 +354,9 @@ mirrored=(
   on-demand/notifications.md
   on-demand/one-liners.md
   on-demand/other-machine.md
+  on-demand/page-entry.md
   on-demand/phone-screens.md
+  on-demand/plans.md
   on-demand/program-options.md
   on-demand/programs.md
   on-demand/read-aloud.md

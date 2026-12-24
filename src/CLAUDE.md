@@ -228,6 +228,14 @@ apply to one repository belong in that repository's project memory.
   user copies to paste somewhere else, such as an app-specific password for a command's prompt, is
   copied last: the command that asks for it is copied and started in an earlier step, and the value
   is made and copied after it, so no other copy replaces it on the clipboard before the paste.
+- Before a step has the user act in a window or tab, the session checks that it is open and visible
+  in front on their screen. If it is not, the session brings it up once they are ready, or the step
+  says how to open it.
+- Before a step has the user sign up or sign in, the session checks the browser, the machine and
+  earlier sessions for an account or a sign-in they already have. What it cannot check, it asks.
+- Before the user runs a laborious test, such as a BIOS change, the session checks every condition
+  it can read itself, such as the account, the VPN or a permission, and names those it could not
+  check.
 - Steps through a process that a project's README walks through, such as making and using what the
   session built, are listed as that README lists them, in its words and with only its blocks, such
   as the prompt to paste. A command that a session in that process gives the user or runs itself
@@ -346,10 +354,6 @@ apply to one repository belong in that repository's project memory.
 
 - Run the repo's verify command (lint, typecheck, unit tests) after meaningful edits, not only at
   commit time.
-- A feature that depends on how its page or screen was reached, such as one that reads the address,
-  its `#` part, a deep link or a setting read on first load, is tested from each way a user gets
-  there: moving there inside the app, a typed or bookmarked address, a link from another page or
-  app, and a link to a section of it.
 - A command that must run in another directory uses the tool's own directory flag, such as `git -C`
   or `npm --prefix`, and otherwise a subshell, `(cd playwright && npx playwright test)`, which
   returns on its own. Every part after the `cd` depends on it: joined with `&&`, or in a subshell
@@ -610,10 +614,6 @@ apply to one repository belong in that repository's project memory.
   idle, and on the user's iPhone with `xcrun devicectl` for an iOS app, signed with the team the
   project sets. The reply names each permission macOS will ask for again, and a phone the install
   could not reach as not updated, with the step that lets it, such as unlocking the phone.
-- Add no CI workflow or GitHub Action to a repository unless the user asks. It runs
-  third-party code that can read every file, often by a tag its publisher can move, and an ask
-  rule prompts for edits under `.github/workflows/`. When a change removes a check, such as a
-  strict build, say so in the reply and offer a replacement as a choice instead of adding one.
 
 ## Permissions
 

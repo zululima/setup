@@ -9,6 +9,7 @@ trigger: prompt :: myhelp|notif|ilmoitu|launchagent|systemd
 trigger: tool :: ^Write$ :: "file_path":"[^"]*(\.py|/manifest\.json|/index\.html)" :: context
 trigger: prompt :: python
 trigger: prompt :: new tool|uusi (työkalu|sovellus)|(make|build|create|write|tee|tehdä|rakenna|koodaa)[^.?!]{0,30}(tool|app|script|extension|web ?site|työkalu|sovellus|skripti|ohjelma|laajennus|sivusto|verkkosivu)
+trigger: prompt :: (replace|swap|korvaa|vaihda)[^.?!]{1,40}(with|for|to|tilalle)|(switch|migrate|move) (away )?from|alternative to|instead of (the )?(app|client|program)
 ---
 
 # Programs made for the user
@@ -37,6 +38,15 @@ are in `~/.claude/about-me/programs.md`, a private file.
   can see there, never under a hidden one such as `~/.claude`.
 - A command or background job that changes something, such as turning lights on, checks a little
   later that it worked, tries again if it did not, and tells the user when it gives up.
+- A service that acts at boot, login or shutdown waits for the network and any device it needs, and
+  is called working only after a real boot, login or shutdown. Until then the reply says that this
+  test has not been run.
+- A program that reacts to an event, such as a lid opening or a call ending, responds to the event
+  itself where the system reports it, with no polling or long delay. The session measures the time
+  from a real event to its effect before it hands the program over.
+- Before a program the user relies on is replaced, the session lists its privacy and safety
+  settings, such as traffic bound to the VPN, carries them over and shows that they hold before the
+  replacement runs.
 - A small script goes into a repository the user already has, such as the project it was made for or
   the setup repository. A new repository is proposed only when none fits.
 - A program of the user's own that a session makes, such as an app, a command, a browser extension
