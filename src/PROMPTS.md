@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask every decision at once when the user is away
+## Offer a new session when compactions leave no room
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.** (answer to a question about starting another job)
+> [an answer about another job left out]
+
+**6.** (answer to: Add the offer of a new session when memory keeps filling    up?)
+> yes
+
+## Ask every decision at once when the user is away
+
+2026-12-24, commit [9f0549b](https://github.com/zululima/setup/commit/9f0549bb98c05968ef35de2ba7ea4964e076a03e), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to a question about a downstream project)
 > [an answer about a downstream project left out]

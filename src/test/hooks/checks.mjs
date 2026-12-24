@@ -3747,6 +3747,25 @@ suites.push(['skills-lost.sh', run => {
   ]
 }])
 
+suites.push(['context-floor.sh', run => {
+  const ago = minutes => new Date(Date.now() - minutes * 60_000).toISOString()
+  const compaction = (minutes, preTokens = 267000) => ({ type: 'system', subtype: 'compact_boundary', timestamp: ago(minutes), compactMetadata: { trigger: 'auto', preTokens } })
+  const call = (minutes, tokens, extra = {}) => ({ type: 'assistant', timestamp: ago(minutes), message: { usage: { input_tokens: 2, cache_creation_input_tokens: 1000, cache_read_input_tokens: tokens - 1002 }, content: [] }, ...extra })
+  const compact = (id, records, { source = 'compact', env = {} } = {}) => run(
+    { hook_event_name: 'SessionStart', source, session_id: id, cwd: home, transcript_path: jsonl(path.join(config, `projects/-floor/${id}.jsonl`), records) }, { env })
+  const tight = [compaction(40), call(39, 230000), call(30, 262000), compaction(20), call(19, 225000), call(2, 261000)]
+  return [
+    ['asks for the offer at the third compaction in an hour that leaves little room', () => context(compact('f1', tight)).includes('started again at 225000 tokens')],
+    ['counts the compaction that just ran once when its record is already there', () => context(compact('f2', [...tight, compaction(0)])).includes('225000') && quiet(compact('f3', [...tight.slice(3), compaction(0)]))],
+    ['passes over one compaction that left enough room', () => context(compact('f4', [...tight, compaction(1), call(0.5, 120000)])).includes('started again at 120000 tokens')],
+    ['says nothing when compactions leave enough room', () => quiet(compact('f5', [compaction(40), call(39, 150000), compaction(20), call(19, 160000)]))],
+    ['says nothing when an earlier one is over an hour old', () => quiet(compact('f6', [compaction(90), call(89, 230000), ...tight.slice(3)]))],
+    ['takes no call of a subagent for the first one', () => quiet(compact('f7', [compaction(40), call(39, 230000, { isSidechain: true }), call(38, 150000), ...tight.slice(3)]))],
+    ['says nothing at a start', () => quiet(compact('f8', tight, { source: 'resume' }))],
+    ['leaves alone a session with no box for the offer', () => quiet(compact('f9', tight, { env: { HARNESS_CHAT: '1' } })) && quiet(compact('f10', tight, { env: { CLAUDE_PROMPT_BATCH: '1' } }))],
+  ]
+}])
+
 suites.push(['readme-one-screen.sh', run => {
   const repo = (name, lines, origin = '') => {
     const dir = path.join(home, 'readmes', name)

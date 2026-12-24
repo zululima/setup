@@ -131,6 +131,10 @@
   which skills to load again. For every other skill, this tells Claude which sections it lost and
   the line to read them from, or that it has to load the skill again, so it reads them before a step
   they cover.
+- [`context-floor.sh`](../hooks/context-floor.sh): a chat used for a long time can be nearly full
+  again right after Claude Code compacts it, so it compacts every few steps and uses up the plan's
+  limits. At the third compaction within an hour, this has Claude finish the part in hand, write
+  down where the work stands and ask whether to go on in a new session.
 - [`stack-held-by-peer.sh`](../hooks/stack-held-by-peer.sh): stops one Claude window from stopping
   Docker containers that another window is using.
 - [`sessions-idle-wait.sh`](../hooks/sessions-idle-wait.sh): waits until the Claude desktop sessions

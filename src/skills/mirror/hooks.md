@@ -164,6 +164,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   a pipe into `tail` or a `git -C <dir> status`, and once the batch ends names the bare command,
   its rule and the rest for a call of its own. It backs the rule in Permissions of
   `~/.claude/CLAUDE.md` that runs an allowed command bare.
+- The `SessionStart` hook `~/.claude/hooks/context-floor.sh` refuses nothing: after a compaction,
+  when the last hour held at least three and two of the earlier ones left under 60,000 tokens of
+  room, it tells the session to offer a new one. It backs the rule in `limits.md` of the `models`
+  skill on a session with little room left after its compactions.
 - The `PreToolUse` hook `~/.claude/hooks/safeguard-step-ask.sh` asks the user before a Bash, Read
   or Grep call on Opus 5.5 or Fable 5.2 reads a private key or certificate, the keychain's secrets,
   a licence, serial or DRM check, or a firmware or disk image, and names the move to Sonnet 5.5.

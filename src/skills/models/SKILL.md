@@ -120,7 +120,7 @@ the 20,000 a compaction gives back whole.
 - A task on the session's own topic runs in the session it is typed in, on that session's model and
   effort, with no question and no session started for it: handing a task on costs a second context
   and the turns that arrange it, more than a cheaper model saves, as What a session costs shows. The
-  one move is up.
+  one move is up, apart from the offer there for a session with little room left.
   A session that switches its own model or effort, with the usage mod's `switch_model`, gets the
   new one only once its turn ends, after the task it was for, so at a prompt that starts software
   that is hard or open, research across many web sources or chart reading, each more than a few tool

@@ -19,7 +19,20 @@ Part of the `models` skill, whose `SKILL.md` says before which step to read this
 - A new session writes its context again before its task starts: about 65,000 tokens beyond the
   shared prompt, $1.04 on Fable 5.2 and $0.52 on Opus 5.5. Such writes, at a session's start and
   after its cache went cold, were 21% of the window that filled. So a task moves to another
-  session only up to its row's model, and never when a few tool calls settle it.
+  session only up to its row's model, and never when a few tool calls settle it. The one exception
+  is the offer in the next bullet: in the session it was written for, each compaction on 23 December
+  2026 wrote about 195,000 tokens, three times what a new session writes.
+- A session that `~/.claude/hooks/context-floor.sh` says has little room left after its compactions
+  finishes the part in hand, and its closing reply, when work is left, offers to go on in a new
+  session, which starts with far more room. It first brings `handoff.md` up to date, with what still
+  waits on the user, and asks "Go on in a new session on Opus 5.6 at xhigh effort, or here?", with
+  its own model and effort and the new session first. On that yes the new session starts with
+  `context` "fresh" and a brief that names `handoff.md` and has it ask first what was still open,
+  and this one ends as a spawner. When the app refuses the start, as it does over Remote Control in
+  a session that another session started, the reply gives the prompt to paste instead, in a `text`
+  block, and links a session the user opened themselves to paste it in. After a no the offer comes
+  again the next day at the earliest. A `gm` session makes no such offer, since it is never a
+  spawner.
 - A session that only hands its task on costs more than that write, since it loads this skill,
   reads the limits, asks and waits for the answer. A window that filled in 2 hours 28 minutes on
   14 November 2026 held $156.05 over 1,336 responses in 27 sessions, 44% of it cache writes. Seven

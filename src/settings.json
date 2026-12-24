@@ -337,6 +337,11 @@
             "type": "command",
             "command": "\"$HOME/.claude/hooks/skills-lost.sh\"",
             "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/context-floor.sh\"",
+            "timeout": 10
           }
         ]
       },
