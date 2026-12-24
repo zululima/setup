@@ -18,6 +18,8 @@ type Read = { at: number; rows: string[][] }
 type SessionRecord = { isArchived?: boolean; title?: string; titleSource?: string }
 type RemoteSession = { ccr?: { id?: string; title?: string } }
 type AppConfig = { bootFrameLayout?: { sidebarWidth?: unknown } }
+type Heading = { id: string; name: string; misses?: number }
+type Section = { id: string; kind: string; name: string }
 
 const FIRE = '\u{1F525}'
 const ALARM = '⏰'
@@ -74,8 +76,8 @@ const FEWEST_TITLE = 16
 // weekly limit of one model, so that window has no kind a response reports.
 const WINDOWS = [
   { kind: 'five_hour', label: '5-hour limit', short: FIVE },
-  { kind: 'seven_day', label: 'Weekly \u00B7 all models', short: '' },
-  { label: 'Weekly \u00B7 Fable', short: BOOK },
+  { kind: 'seven_day', label: 'Weekly \u00B7 all models', short: '', heading: 'Week' },
+  { label: 'Weekly \u00B7 Fable', short: BOOK, heading: 'Fable' },
 ]
 
 const BLUE = '\u{1F535}'
@@ -483,6 +485,60 @@ const store = async ($: EngineInterface, fresh: Window[], isChecked = false) => 
   await $.fs.write(path, `${JSON.stringify(file)}\n`).catch(() => undefined)
 }
 
+// The app's new session screen has no place for a mod while no folder is
+// picked, but the sidebar stands beside it, so an empty section there is named
+// with the weekly limits. The session that asked the usage card names it, also
+// the one the app starts ahead of the first prompt as that screen opens. The
+// app keeps its sections per machine, as no sync carries usage-next, and draws
+// an empty one after a restart only with its Show box for empty groups ticked.
+const SIDEBAR = 'ccd_sidebar'
+const HEADING = /^Week \d+%(, Fable \d+%)?$/
+// A section missing at two asks in a row is one the user deleted, and stays so.
+const GONE = 2
+
+const sidebar = async ($: EngineInterface, tool: string, args: Record<string, unknown> = {}) => {
+  const { content, isError } = await $.mcp.call(SIDEBAR, tool, args)
+  const text = content.find(block => block.type === 'text')?.text ?? ''
+  return { text, isDone: isError !== true }
+}
+
+const addHeading = async ($: EngineInterface, name: string): Promise<Heading | undefined> => {
+  const listed = await sidebar($, 'list_sections')
+  if (!listed.isDone) return undefined
+  const sections = JSON.parse(listed.text) as Section[]
+  let heading: Heading | undefined = sections.find(s => s.kind === 'manual' && HEADING.test(s.name))
+  if (!heading) {
+    const made = await sidebar($, 'create_section', { name })
+    if (!made.isDone) return undefined
+    heading = { id: (JSON.parse(made.text) as Section).id, name }
+  }
+  const { isDone } = await sidebar($, 'set_view', { show_empty_groups: true })
+
+  return isDone ? { id: heading.id, name: heading.name } : undefined
+}
+
+const nameHeading = async ($: EngineInterface) => {
+  const now = await $.clock.now()
+  const dir = await configDir($)
+  const name = WINDOWS.flatMap(({ label, heading }) => {
+    const w = limits.find(l => l.label === label && l.resetsEpoch * 1000 > now)
+    return heading && w ? [`${heading} ${Math.round(w.percentUsed)}%`] : []
+  }).join(', ')
+  if (dir === undefined || !HEADING.test(name)) return
+
+  const path = `${dir}/usage-next/heading.json`
+  const kept = await $.fs.read(path).then(text => JSON.parse(text) as Heading).catch(() => undefined)
+  if (kept?.name === name || (kept?.misses ?? 0) >= GONE) return
+  const heading = kept ?? (await addHeading($, name))
+  if (!heading) return
+
+  const save = (h: Heading) => $.fs.write(path, `${JSON.stringify(h)}\n`)
+  if (heading.name === name) return void (await save(heading))
+  const renamed = await sidebar($, 'rename_section', { section_id: heading.id, name })
+  if (renamed.isDone) await save({ id: heading.id, name })
+  else if (renamed.text.startsWith('No section')) await save({ ...heading, misses: (heading.misses ?? 0) + 1 })
+}
+
 // The usage card counts the work done elsewhere and starts a window over at its
 // reset while no turn reports the limits. The ask runs beside the tick, so an
 // app slow to answer holds up no other part of the line.
@@ -504,6 +560,7 @@ const askCard = async ($: EngineInterface) => {
 
   await store($, fresh, true)
   await redraw($)
+  await nameHeading($).catch(() => undefined)
 }
 
 // A session shows what any session of the machine last read, and once a minute

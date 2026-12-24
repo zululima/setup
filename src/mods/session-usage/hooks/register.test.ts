@@ -246,6 +246,7 @@ test('shows the 5-hour, weekly and Fable limits of the usage card, asked once a 
     return { value: undefined }
   })
   on('mcp.call', ($, e) => {
+    if (e.server === 'ccd_sidebar') return { value: { content: [], isError: true } }
     expect([e.server, e.tool]).toEqual(['ccd_session_mgmt', 'get_usage'])
     asked++
     return card(78, 89.4)
@@ -315,6 +316,82 @@ test('shows the 5-hour, weekly and Fable limits of the usage card, asked once a 
   await clock.advance(15_000)
   expect(asked).toBe(3)
   expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 81%, ${RED} 90%, ${BOOK} ${YELLOW} 75%`)
+})
+
+// The app's sidebar as its tools show it, and the calls the mod made to it.
+const headed = async (
+  $: Parameters<TestBody>[0],
+  on: Parameters<TestBody>[1],
+  sections: { id: string; kind: string; name: string }[],
+) => {
+  const files = new Map<string, string>()
+  const calls: string[] = []
+  const app = { weekly: 89.4, sections, files, calls }
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CONFIG_DIR: '/config' })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => (e.argv[0] === 'uname' ? ran('mac.local\n') : e.argv[1] === '--status' ? warmFor(30) : ran('')))
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => {
+    const text = files.get(e.path)
+    return text === undefined ? { deny: 'missing' } : { value: text }
+  })
+  on('fs.write', ($, e) => {
+    files.set(e.path, e.text)
+    return { value: undefined }
+  })
+  on('mcp.call', ($, e) => {
+    const said = (text: string, isError = false) => ({ value: { content: [{ type: 'text' as const, text }], isError } })
+    if (e.tool === 'get_usage') return card(78, app.weekly)
+    if (e.server !== 'ccd_sidebar') return said('', true)
+    const args = e.args as { name?: string; section_id?: string; show_empty_groups?: boolean }
+    calls.push([e.tool, args.section_id, args.name, args.show_empty_groups].filter(a => a !== undefined).join(' '))
+    if (e.tool === 'list_sections') return said(JSON.stringify(app.sections, null, 2))
+    if (e.tool === 'set_view') return said('{}')
+    if (e.tool === 'create_section') {
+      const made = { id: 'cg-1', kind: 'manual', name: args.name ?? '' }
+      app.sections.push(made)
+      return said(JSON.stringify(made))
+    }
+    const section = app.sections.find(s => s.id === args.section_id)
+    if (!section) return said('No section with that id (list_sections has the current ids).', true)
+    section.name = args.name ?? ''
+    return said('Renamed the section.')
+  })
+  on('session.start', () => ({ cwd: '/' }))
+  await $.session.start(START)
+  await clock.advance(1)
+
+  return { app, clock }
+}
+
+const BUILT_IN = { id: 'sessions', kind: 'sessions', name: '' }
+
+test('heads the sidebar with the weekly limits and renames the heading as they move', async ($, on) => {
+  const { app, clock } = await headed($, on, [BUILT_IN])
+  expect(app.calls).toEqual(['list_sections', 'create_section Week 89%, Fable 51%', 'set_view true'])
+
+  await clock.advance(120_000)
+  expect(app.calls).toHaveLength(3)
+
+  app.weekly = 90.6
+  await clock.advance(60_000)
+  expect(app.calls.slice(3)).toEqual(['rename_section cg-1 Week 91%, Fable 51%'])
+  expect(app.sections.map(s => s.name)).toEqual(['', 'Week 91%, Fable 51%'])
+})
+
+test('takes over a heading it finds rather than adding a second', async ($, on) => {
+  const { app } = await headed($, on, [BUILT_IN, { id: 'cg-7', kind: 'manual', name: 'Week 12%, Fable 3%' }])
+  expect(app.calls).toEqual(['list_sections', 'set_view true', 'rename_section cg-7 Week 89%, Fable 51%'])
+})
+
+test('adds no heading again once the user deleted it', async ($, on) => {
+  const { app, clock } = await headed($, on, [BUILT_IN])
+  app.sections = [BUILT_IN]
+  app.weekly = 91
+  await clock.advance(300_000)
+  expect(app.calls.slice(3)).toEqual(['rename_section cg-1 Week 91%, Fable 51%', 'rename_section cg-1 Week 91%, Fable 51%'])
+  expect(app.sections).toEqual([BUILT_IN])
 })
 
 test('marks a limit a turn measures blue, yellow from 75% and red from 90%, and drops it at its reset', async ($, on) => {

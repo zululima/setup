@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give a prompt on another topic a new session
+## Show the weekly limits as a sidebar heading
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> id like to see the weekly usage and fable on this screen before i
+> start session. workarounds? can i modify this more according to the
+> new antrhopic claude code cusotmizatino patches?
+
+Reply: Yes, there are workarounds, but the official slot for this misses the way you start sessions. The "customization patches" are Claude Code mods, and your status line with the usage percentages already is one.
+
+**2.** (answer to: shall I build the sidebar heading into the usage mod?)
+> yes
+
+## Give a prompt on another topic a new session
+
+2026-12-24, commit [4663ecb](https://github.com/zululima/setup/commit/4663ecb3cc2ecd89c114724de60f965ac5bc598a), model claude-opus-5-6, effort xhigh.
 
 **10.** (answer to: Should a prompt you type about another topic also start its own session from now on?)
 > yes

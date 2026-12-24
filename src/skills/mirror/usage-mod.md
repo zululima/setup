@@ -18,7 +18,13 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `~/.claude/plan-limits.json` beside what `hooks/plan-limits.sh` writes from a terminal's status
   line, a window giving way only to the same window further along or to a later one, or to a usage
   card figure over 10 points under it, which an early reset gives. That script leaves the Fable
-  limit on file as it finds it and prints it after its own two. It shows the tasks pane each time
+  limit on file as it finds it and prints it after its own two. The session that asked the card also
+  names an empty section of the app's sidebar with the two weekly figures, as in `Week 97%, Fable
+  32%`, since the new session screen gives a mod no place while no folder is picked. It takes over a
+  section already named so or adds one, ticks the sidebar's Show box for empty groups that once,
+  since the app hides an empty section after a restart without it, and keeps the section's id in
+  `~/.claude/usage-next/heading.json`, per machine. A section the user deletes stays gone until that
+  file is deleted. It shows the tasks pane each time
   a window starts to show the session, from Claude's `show_pane` with `tasks` to its `close_pane`,
   reading the app's layout every 5 seconds meanwhile, and closes it on the first such read that
   finds a window showing the session after a `close_pane` that none showed. It also starts the title
