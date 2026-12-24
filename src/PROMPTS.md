@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep folders another computer still uses
+## Give a prompt on another topic a new session
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: Should a prompt you type about another topic also start its own session from now on?)
+> yes
+
+## Keep folders another computer still uses
+
+2026-12-24, commit [8a64afe](https://github.com/zululima/setup/commit/8a64afe0dfdf7eb4b3cda66d1dc42189c4c364c1), model claude-opus-5-6, effort xhigh.
 
 **11.** (answer to: Shall I fix the archiving tool so it leaves folders in use on your other computer?)
 > yes

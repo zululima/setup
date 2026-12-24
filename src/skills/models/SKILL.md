@@ -1,6 +1,6 @@
 ---
 name: models
-description: The user's model effort picker, also called the model effort spawner, never the app's effort menu. Which Claude model and effort each kind of work runs on, when a task moves up to a stronger model, the cheaper picks for work a session starts when the limits run short, and the move to Sonnet 5.5 around a safeguards flag. Load before any other step at a prompt that starts software that is hard or open, research across many web sources or chart reading, before the reply that reports a second failed try at the same task, before starting or offering a subagent, a workflow agent or a session, before a step that reads how a device or program guards itself, such as its certificates, keys, remote access or serial numbers, and when a session was stopped by a safeguards flag.
+description: The user's model effort picker, also called the model effort spawner, never the app's effort menu. Which Claude model and effort each kind of work runs on, when a task moves up to a stronger model, the cheaper picks for work a session starts when the limits run short, and the move to Sonnet 5.5 around a safeguards flag. Load before any other step at a prompt on another topic than the session's work, which gets a new session, or one that starts software that is hard or open, research across many web sources or chart reading, before the reply that reports a second failed try at the same task, before starting or offering a subagent, a workflow agent or a session, before a step that reads how a device or program guards itself, such as its certificates, keys, remote access or serial numbers, and when a session was stopped by a safeguards flag.
 ---
 
 # Models and effort
@@ -88,8 +88,12 @@ the 20,000 a compaction gives back whole.
   the start. While the user works over Remote Control, such as from a phone, the app starts no
   session in another folder, so the session leaves `cwd` out there and starts the job in its own
   folder with `use_worktree` false, and the brief names the folder the job is in, the memory index
-  and `CLAUDE.md` to read there, and this session's folder as one to change nothing in. The bullet
-  below on a task running where it is typed is about the user's own prompts, not about such a job.
+  and `CLAUDE.md` to read there, and this session's folder as one to change nothing in.
+- A prompt the user types on another topic than the session's work starts a new session the same
+  way, at once and with no question. Its brief quotes the prompt word for word, so its commits can
+  quote it, and this session does none of the task and links the new session in its reply. A quick
+  question is answered here. A follow-up, a correction or a rule for later sessions is no other
+  topic.
 - No reply suggests a task, as an offer, a next step or a job named for later, that another session
   has already suggested to the user or already works on. In the turn of the suggestion, before it,
   the session reads `list_sessions` for a session on that task and, with `list_events`, which wakes
@@ -113,9 +117,10 @@ the 20,000 a compaction gives back whole.
   Opus 5.6 56.0 against 57.6 for four times the cost per task. No row uses Fable 5.2 at xhigh
   either: on software Opus 5.6 beats it at every effort, and the 5-hour limit cannot carry it, as
   What a session costs shows.
-- A task runs in the session it is typed in, on that session's model and effort, with no question
-  and no session started for it: handing a task on costs a second context and the turns that
-  arrange it, more than a cheaper model saves, as What a session costs shows. The one move is up.
+- A task on the session's own topic runs in the session it is typed in, on that session's model and
+  effort, with no question and no session started for it: handing a task on costs a second context
+  and the turns that arrange it, more than a cheaper model saves, as What a session costs shows. The
+  one move is up.
   A session that switches its own model or effort, with the usage mod's `switch_model`, gets the
   new one only once its turn ends, after the task it was for, so at a prompt that starts software
   that is hard or open, research across many web sources or chart reading, each more than a few tool
