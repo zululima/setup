@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep confidential words out of quoted prompts
+## Always start a job on another topic in a new session
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.** (answer to: Shall I fix [a project]'s chat from here now, push it to main and install it, on Opus 5.6 at xhigh?)
+> yes but always in new session since the topic is different
+
+## Keep confidential words out of quoted prompts
+
+2026-12-24, commit [41ff83b](https://github.com/zululima/setup/commit/41ff83bf50d74b0998cd6f078674cf06e37ede08), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I hide the words you must keep confidential in    quoted prompts, in every repository?)
 > yes

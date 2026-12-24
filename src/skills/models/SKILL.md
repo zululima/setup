@@ -83,8 +83,13 @@ the 20,000 a compaction gives back whole.
 - A job the session asks about that is no part of the work the user gave it, such as the fix for a
   security hole that a hook's note names, is offered as a session of its own, however small it is.
   On the yes this session starts that one in the folder the job concerns, with `cwd` and `context`
-  "fresh", does none of the job itself and goes on with its own work. The bullet below on a task
-  running where it is typed is about the user's own prompts, not about such a job.
+  "fresh", does none of the job itself and goes on with its own work. A job on another topic always
+  gets a new session: no reply offers to do it here or through a subagent, also when the app refuses
+  the start. While the user works over Remote Control, such as from a phone, the app starts no
+  session in another folder, so the session leaves `cwd` out there and starts the job in its own
+  folder with `use_worktree` false, and the brief names the folder the job is in, the memory index
+  and `CLAUDE.md` to read there, and this session's folder as one to change nothing in. The bullet
+  below on a task running where it is typed is about the user's own prompts, not about such a job.
 - No reply suggests a task, as an offer, a next step or a job named for later, that another session
   has already suggested to the user or already works on. In the turn of the suggestion, before it,
   the session reads `list_sessions` for a session on that task and, with `list_events`, which wakes
