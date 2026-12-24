@@ -139,6 +139,12 @@ the 20,000 a compaction gives back whole.
   allow rule for `sync.sh` matches nothing else. An edit or `git restore` of a published file runs
   in a command of its own, never chained with `sync.sh`, since own-hunks records nothing for a
   command that runs it, so `--commit` would put back an edit that such a command undid.
+- A file that `sync.sh` lists as left uncommitted and another session edited is committed by the
+  session that sees it, as the one exception to leaving such an edit out, once it last changed more
+  than a day ago, no session's record in `.git/own-hunks/` names it and nothing in its diff waits
+  for the user's go. It goes in a commit of its own, whose message names the session that wrote it
+  and quotes that session's prompt, which `~/.claude/hooks/prompt-log.sh print --commit` prints with
+  `PROMPT_LOG_SESSION` set to its ID.
 - `sync.sh` also copies every published file into each directory listed in `sync-mirrors.txt`, an
   optional file beside it that git ignores, removes there what the checkout has deleted, and prints
   each directory it copied into. With `--commit` it then commits and pushes in each of them with the
