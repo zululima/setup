@@ -375,6 +375,7 @@ mirrored=(
   on-demand/training-sets.md
   on-demand/uninstalls.md
   on-demand/unseen-machines.md
+  on-demand/user-away.md
   on-demand/video.md
   rules/about-me.md
   rules/causes.md

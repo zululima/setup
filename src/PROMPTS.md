@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show the weekly limits as a sidebar heading
+## Ask every decision at once when the user is away
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to a question about a downstream project)
+> [an answer about a downstream project left out]
+
+**4.** (answer to: Add the rule that lists all decisions at once when you're    busy?)
+> yes
+
+## Show the weekly limits as a sidebar heading
+
+2026-12-24, commit [a2e626a](https://github.com/zululima/setup/commit/a2e626a74106fb1b82ede89d56a9cb98683901a1), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > id like to see the weekly usage and fable on this screen before i
