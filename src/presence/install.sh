@@ -64,11 +64,13 @@ RestartSec=5
 [Install]
 WantedBy=graphical-session.target
 EOF
+  # A target waits for each unit it wants that does not name it in After, a
+  # cycle here, which systemd breaks at login by not starting this one.
   cat >"$units/claude-presence-share.service" <<EOF
 [Unit]
 Description=Keep the Claude Code presence file while the user is at any of their machines
 PartOf=graphical-session.target
-After=claude-presence.service
+After=graphical-session.target claude-presence.service
 
 [Service]
 ExecStart="$dir/share-presence.sh" "$here" "$shared" "$marker"

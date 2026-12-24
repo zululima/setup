@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep the guard hooks from timing out on a busy Mac
+## Start the presence share at login on Linux
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> mac claude keeps sending me notifs on my iphone although im clearly
+> still in the same wifi and using my desktop
+
+## Keep the guard hooks from timing out on a busy Mac
+
+2026-12-24, commit [554641d](https://github.com/zululima/setup/commit/554641de325599eb98b96edd19beb3edd7399a11), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
