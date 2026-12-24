@@ -9,7 +9,8 @@
 # between it and the start directory. They stay on disk, and in a folder that
 # Syncthing shares they reach the other machines, which the refusal then names.
 # The sandbox's temp folder, /tmp/claude-<uid>, goes through, since the tool
-# puts the shell back after a cd into it. The shared folders come from
+# puts the shell back after a cd into it, and so does any cd of a subagent,
+# whose calls all start in its start directory. The shared folders come from
 # Syncthing's config.xml, or are ~/.claude and ~/Misc when it names none. Each
 # target is read as the shell reads a word, with ~, $HOME, $CLAUDE_PROJECT_DIR
 # and a path relative to the directory before it resolved, and $TMPDIR as the
@@ -22,6 +23,7 @@ set -u
 [ "${CD_SYNCED_OS:-$(uname)}" = Linux ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
+[ -z "$(printf '%s' "$input" | jq -r '.agent_id // empty' 2>/dev/null)" ] || exit 0
 cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0
 case "$cmd" in
   *cd[[:space:]\;\&\|]* | *cd | *pushd[[:space:]]*) ;;

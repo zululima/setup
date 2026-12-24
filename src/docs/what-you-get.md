@@ -41,7 +41,8 @@
   moving its shell away from the folder the session started in, where later commands would run in
   the wrong place and the sandbox leaves empty placeholder folders, which sync to your other
   machines from a folder that Syncthing shares, and sends it to a subshell or a full path. Claude's
-  own temporary folder is let through.
+  own temporary folder is let through, and so are subagents, whose shell goes back to the start
+  folder after every command.
 - [`no-foreground-ci-wait.sh`](../hooks/no-foreground-ci-wait.sh): stops Claude from holding its
   turn on a CI run, in the foreground, in a polling loop or in a Monitor, and sends it to the one
   background `gh run watch` per run, which wakes it when the run ends.

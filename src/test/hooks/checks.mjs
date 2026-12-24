@@ -336,6 +336,7 @@ const suites = [
       ['lets a cd into $TMPDIR, a folder under it and the scratchpad through', () => ['cd "$TMPDIR" && ls; pwd', 'mkdir -p "${TMPDIR}/x" && cd "${TMPDIR}/x" && cd y', `cd /tmp/claude-${process.getuid()}/s/1/scratchpad`, `cd "$TMPDIR" && ls; cd ${home}`].every(c => quiet(run(c)))],
       ['refuses a cd that leaves $TMPDIR again', () => ['cd "$TMPDIR/../.."', 'cd "$TMPDIR"; cd ~/.claude', 'cd "$TMPDIR" && cd ../other', `cd /tmp/claude-${process.getuid()}0`].every(c => refused(run(c)))],
       ['refuses $TMPDIR in a command that sets it and in a call outside the sandbox', () => refused(run('TMPDIR=~/.claude; cd "$TMPDIR"')) && refused(hookRun({ ...bash(''), tool_input: { command: 'cd "$TMPDIR" && ls', dangerouslyDisableSandbox: true } }, { env: { CD_SYNCED_OS: 'Linux', CLAUDE_PROJECT_DIR: home } }))],
+      ['lets a subagent cd where the main thread may not', () => ['cd ~/.claude/projects && ls', 'cd ~/Projects; ls', 'pushd ~/Misc'].every(c => refused(run(c)) && quiet(hookRun({ ...bash(c), agent_id: 'a1' }, { env: { CD_SYNCED_OS: 'Linux', CLAUDE_PROJECT_DIR: home } })))],
       ['lets a cd through on macOS', () => quiet(run('cd ~/.claude', { os: 'Darwin' }))],
       ['reads the shared folders from the Syncthing config', () => {
         write(path.join(syncthing, 'config.xml'), `<configuration>\n  <folder id="m" label="m" path="${home}/Memes" type="sendreceive">\n  </folder>\n</configuration>\n`)
