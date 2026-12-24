@@ -2901,6 +2901,13 @@ esac
         const [[before, after]] = recorded()
         return ok && paths() === 'CLAUDE.md' && blob(before) === '- one\n' && blob(after) === '- one\n- two\n'
       }],
+      ['notes which subagent made an edit, beside a record of the same form', () => {
+        const by = (id, agent) => event => ({ ...call('Edit', { file_path: readme }, id, 'oh20')(event), ...(agent && { agent_id: agent }) })
+        const first = fs.readFileSync(readme, 'utf8')
+        const ok = around(by('toolu_o20', 'a1b2'), () => write(readme, '# By a helper\n')) && around(by('toolu_o21'), () => write(readme, first))
+        const noted = fs.readFileSync(path.join(records, 'agents/oh20'), 'utf8')
+        return ok && paths('oh20') === 'README.md,README.md' && noted === `${recorded('oh20')[0][1]} a1b2 README.md\n`
+      }],
       ['records what reflow.sh rewrapped, after a failed call too', () => {
         const ok = around(call('Bash', { command: '~/Projects/setup/src/reflow.sh' }, 'toolu_o2'),
           () => { write(rules, '- one\n- two\n- three\n'); write(readme, '# Readme\n\nText.\n') }, 'PostToolUseFailure')
@@ -3315,8 +3322,13 @@ esac
       write(file, text)
       fs.appendFileSync(path.join(records, session), `${before} ${blob(file)} ${rel}\n`)
     }
-    const stop = session => run({ hook_event_name: 'Stop', session_id: session, stop_hook_active: false }, { env })
+    const stop = (session, background_tasks = []) => run({ hook_event_name: 'Stop', session_id: session, stop_hook_active: false, background_tasks }, { env })
     const reason = r => output(r).reason || ''
+    const helped = (session, agent, file, rel, text) => {
+      edited(session, file, rel, text)
+      fs.mkdirSync(path.join(records, 'agents'), { recursive: true })
+      fs.appendFileSync(path.join(records, 'agents', session), `${blob(file)} ${agent} ${rel}\n`)
+    }
     return [
       ['sends back a turn that leaves an edit of a mirrored file uncommitted', () => {
         edited('oe1', rules, 'CLAUDE.md', '- one\n- two\n')
@@ -3343,6 +3355,23 @@ esac
         return quiet(stop('oe4'))
       }],
       ['lets a session with no records through', () => quiet(stop('oe5'))],
+      ['leaves a file to the helper that edited it last while that helper runs, and names it after', () => {
+        helped('oe6', 'a1b2', guide, 'docs/guide.md', '# Guide\n\nBy a helper.\n')
+        return quiet(stop('oe6', [{ id: 'a1b2', type: 'subagent' }])) && reason(stop('oe6')).includes('uncommitted: docs/guide.md.')
+      }],
+      ['names a finished helper\'s file while another one runs', () => {
+        helped('oe7', 'a1b2', guide, 'docs/guide.md', '# Guide\n\nBy the first.\n')
+        return reason(stop('oe7', [{ id: 'c3d4', type: 'subagent' }])).includes('docs/guide.md')
+      }],
+      ['leaves every helper\'s file while a workflow runs', () => {
+        helped('oe8', 'e5f6', guide, 'docs/guide.md', '# Guide\n\nBy a workflow.\n')
+        return quiet(stop('oe8', [{ id: 'w1', type: 'workflow' }]))
+      }],
+      ['names a file the session itself edited after its helper', () => {
+        helped('oe9', 'a1b2', guide, 'docs/guide.md', '# Guide\n\nBy a helper again.\n')
+        edited('oe9', guide, 'docs/guide.md', '# Guide\n\nBy the session.\n')
+        return reason(stop('oe9', [{ id: 'a1b2', type: 'subagent' }])).includes('docs/guide.md')
+      }],
     ]
   }],
 

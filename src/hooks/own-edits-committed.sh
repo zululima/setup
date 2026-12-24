@@ -7,7 +7,9 @@
 # differs from HEAD, holds an edit the session never committed. The turn goes
 # back once per set of such paths, to commit and push them or put them back,
 # as the mirror skill's rule on committing in the same turn asks. A file that
-# another session changed since is left to that session.
+# another session changed since is left to that session. One that a subagent
+# edited last is left to it while it runs, and while a workflow runs, since the
+# input does not name a workflow's agents. The first Stop after that checks it.
 
 set -u
 
@@ -22,6 +24,18 @@ records="$checkout/.git/own-hunks/$session"
 sync="$checkout/src/sync.sh"
 [ -f "$sync" ] || sync="$checkout/sync.sh"
 [ -s "$records" ] && [ -f "$sync" ] || exit 0
+
+running="$(printf '%s' "$input" | jq -r '.background_tasks // [] | .[] | if ((.type // "") | test("workflow")) then "workflow" else .id // empty end' 2>/dev/null)"
+helpers="$checkout/.git/own-hunks/agents/$session"
+
+# Succeeds when a helper that still runs made the edit that left path $2 as
+# blob $1.
+helper_runs() {
+  [ -n "$running" ] && [ -f "$helpers" ] || return 1
+  local agent
+  agent="$(awk -v after="$1" -v p="$2" '{ path = $0; sub(/^[^ ]+ [^ ]+ /, "", path) } path == p { last = $1; id = $2 } END { if (last == after) print id }' "$helpers")"
+  [ -n "$agent" ] && printf '%s\n' "$running" | grep -qxF -e "$agent" -e workflow
+}
 
 mirrored="$(awk '/^mirrored=\(/ { on = 1; next } on && /^\)/ { exit } on { print $1 }' "$sync")"
 left=()
@@ -38,6 +52,7 @@ while IFS=' ' read -r after path; do
   now="$(git -C "$checkout" hash-object --no-filters -- "$file" 2>/dev/null)" || continue
   [ "$now" = "$after" ] || continue
   [ "$now" = "$(git -C "$checkout" rev-parse -q --verify "HEAD:src/$path" 2>/dev/null || git -C "$checkout" rev-parse -q --verify "HEAD:$path" 2>/dev/null)" ] && continue
+  helper_runs "$after" "$path" && continue
   left+=("$path")
 done < <(awk '{
   p = $0; sub(/^[^ ]+ [^ ]+ /, "", p)

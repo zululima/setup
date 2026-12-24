@@ -16,8 +16,11 @@
 # pull rewrote it meanwhile. A published file is one the checkout tracks,
 # PROMPTS.md aside, watched in the configuration directory when the mirrored
 # list in sync.sh names it and in the checkout otherwise, where an Edit or
-# Write of either copy counts. Records and snapshots left for 14 days are
-# dropped. Anything missing lets the call through without a word.
+# Write of either copy counts. An edit made by a subagent also adds "<after>
+# <agent id> <path>" to agents/<session>, by which own-edits-committed.sh knows
+# a running helper's edits from the session's own. Records and snapshots left
+# for 14 days are dropped. Anything missing lets the call through without a
+# word.
 #
 # Other sessions' edits land while a call runs, above all a long one such as a
 # test run, and its before and after would hold them too. So each line also
@@ -43,11 +46,12 @@ sync="$checkout/src/sync.sh"
 [ -d "$checkout/.git" ] && [ -f "$sync" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
-event="" session="" call="" scope="" target="" command=""
+event="" session="" call="" agent="" scope="" target="" command=""
 {
   IFS= read -r event
   IFS= read -r session
   IFS= read -r call
+  IFS= read -r agent
   IFS= read -r scope
   IFS= read -r target
   IFS= read -r -d '' command
@@ -56,6 +60,7 @@ event="" session="" call="" scope="" target="" command=""
   | .hook_event_name // "",
     .session_id // "",
     .tool_use_id // "",
+    .agent_id // "",
     (if .tool_name == "Bash" then
        if .tool_input.run_in_background == true
          or ($c | test("(^|[;&|(\\n])\\s*(\\w+=\\S*\\s+|(bash|sh|zsh|exec|time|nohup|env)\\s+)*[\"\\x27]?([^\\s;&|()<>]*/)?sync\\.sh[\"\\x27]?([\\s;&|)]|$)"))
@@ -69,6 +74,8 @@ event="" session="" call="" scope="" target="" command=""
 ' 2>/dev/null)
 case "$session" in "" | *[^A-Za-z0-9_-]*) exit 0 ;; esac
 case "$call" in "" | *[^A-Za-z0-9_-]*) exit 0 ;; esac
+case "$agent" in *[^A-Za-z0-9_-]*) agent="" ;; esac
+[ -z "$agent" ] || mkdir -p "$store/agents" 2>/dev/null
 pending="$store/pending/$session.$call"
 
 # Prints "<path>\t<file>" for each published path and the copy of it watched.
@@ -200,6 +207,7 @@ case "$event" in
         from="$before" to="$after"
       fi
       printf '%s %s %s\n' "$from" "$to" "$path" >> "$store/$session"
+      [ -z "$agent" ] || printf '%s %s %s\n' "$to" "$agent" "$path" >> "$store/agents/$session"
       printf '%s\n' "$others" | while IFS= read -r other; do
         [ -n "$other" ] && grep -q -F "$(printf '\t%s\t' "$path")" "$other" 2>/dev/null &&
           printf '%s %s %s\n' "$from" "$to" "$path" >> "$other.seen"

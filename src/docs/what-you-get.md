@@ -875,7 +875,8 @@
 - [`own-edits-committed.sh`](../hooks/own-edits-committed.sh): when a turn ends with a change the
   window made to a file published here still unpublished, and no other window has changed that file
   since, it sends Claude back once to publish it with `sync.sh --commit`, or to take it back out
-  when it waits for your yes.
+  when it waits for your yes. A file that a helper Claude started is still changing waits until that
+  helper is done.
 - [`reflow.sh`](../reflow.sh): rewraps the paragraphs an edit changed in `CLAUDE.md`, the pull
   request skill, the README or these docs at 100 characters, in this copy and in `~/.claude`.
 - [`test/dream-sim`](../test/dream-sim/): checks how `/dream` spends your usage. Not installed.
