@@ -1,5 +1,5 @@
 ---
-trigger: tool :: ^(Bash|Monitor|Agent|Workflow)$ :: "description":"~[0-9.]+ (s|min|h), to [0-9]{2}:[0-9]{2}: :: context
+trigger: tool :: ^(Bash|Monitor|Agent|Workflow)$ :: description"?:( |\\n)*\\?["'`](~[0-9.]+ (s|min|h), to [0-9]{2}:[0-9]{2}|no estimate): :: context
 trigger: tool :: ^(Bash|Agent)$ :: "run_in_background":true :: block
 trigger: tool :: ^Agent$ :: "subagent_type":"web-fetch" :: skip
 trigger: tool :: ^(Monitor|Agent|Workflow)$ :: . :: block
@@ -36,6 +36,9 @@ trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
   whenever a window opens the session. Each reply while it goes on says the run is in the tasks
   pane. The turn that learns its last run ended, a task notification's too, calls `close_pane` with
   `tasks` once before the reply.
+- A reply that ends a turn before the run does names the run it waits on. A wait another tool
+  already wakes the session for, such as Auto-fix on a pull request or `gh run watch` on CI, keeps
+  that tool.
 - A status line or a reply gives a background run's result, or how far it has got, only from what
   the run's own output shows at that moment: the exit code the job wrote into its log, or a count
   of the jobs its batch log lists as finished. The exit status a task reports belongs to the last

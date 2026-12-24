@@ -61,8 +61,7 @@ apply to one repository belong in that repository's project memory.
   one. The wait is one `gh run watch <id> --exit-status` per run, started with the Bash tool's
   `run_in_background` and its output sent to a file, which costs nothing until it exits and wakes
   the session then. It is the one wait on CI a session runs, in place of the app's instruction never
-  to poll CI, so no loop, `Monitor`, `CronCreate` or `ScheduleWakeup` of its own. A reply that ends
-  a turn before the run does names the run it waits on.
+  to poll CI, so no loop, `Monitor`, `CronCreate` or `ScheduleWakeup` of its own.
 - Never post a comment, a review thread reply, a review or an issue comment on GitHub, and never
   draft one for the user to post, apart from the review to paste and the approval comment the
   `pull-requests` skill gives a review: every word posted goes out under the user's name, and the
@@ -483,9 +482,10 @@ apply to one repository belong in that repository's project memory.
   each reply names the next read's time and what ends the reads, such as the answer or the end of
   the workday. A wait on another company's fix, such as replies in a thread about an outage, and a
   wait of days, such as a request to another company, get no timed reads: the session reads its
-  source when the user asks, such as with `r`, or when its work next needs it. A wait another tool
-  already wakes the session for, such as Auto-fix on a pull request or `gh run watch` on CI, keeps
-  that tool.
+  source when the user asks, such as with `r`, or when its work next needs it.
+- The description of a background command, `Monitor`, subagent or workflow (`meta.description`)
+  opens with its length on earlier runs and its end, as in `~20 min, to 09:42:`, or `no estimate:`
+  if none compares.
 - Before a reply says that something cannot be done, moved, run or automated, the session looks for
   a workaround, such as a mod, an emulator, a browser version or synced files. The reply names each
   one with whether it works, what it takes and what it risks.

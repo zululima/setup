@@ -3776,7 +3776,7 @@ suites.push(['on-demand.sh', run => {
   rule('count-rule', ['prompt-words :: alpha|beta|gamma :: 2', 'reply-words :: alpha|beta|gamma :: 3'], 'Count rule text.')
   rule('tool-block', ['tool :: ^Bash$ :: frobnicate :: block'], 'Block rule text.')
   rule('tool-context', ['tool :: ^mcp__demo__open$ :: . :: context'], 'Context rule text.')
-  rule('form-rule', ['tool :: ^(Bash|Agent)$ :: "description":"~[0-9.]+ (s|min|h), to [0-9]{2}:[0-9]{2}: :: context', 'tool :: ^(Bash|Agent)$ :: "run_in_background":true :: block', 'tool :: ^Agent$ :: "subagent_type":"web-fetch" :: skip', 'tool :: ^Agent$ :: . :: block'], 'Form rule text.')
+  rule('form-rule', ['tool :: ^(Bash|Agent|Workflow)$ :: description"?:( |\\\\n)*\\\\?["\'`](~[0-9.]+ (s|min|h), to [0-9]{2}:[0-9]{2}|no estimate): :: context', 'tool :: ^Workflow$ :: . :: block', 'tool :: ^(Bash|Agent)$ :: "run_in_background":true :: block', 'tool :: ^Agent$ :: "subagent_type":"web-fetch" :: skip', 'tool :: ^Agent$ :: . :: block'], 'Form rule text.')
   rule('note-rule', ['tool :: ^(Write|Bash)$ :: \\.claude/projects/[^/]+/memory/ :: block-shared'], 'Note rule text.')
   rule('ask-rule', ['prompt :: gizmo', 'reply :: shall i start '], 'Reply rule text.')
   rule('big-rule', ['prompt :: hugeword'], 'y'.repeat(9700))
@@ -3861,7 +3861,12 @@ suites.push(['on-demand.sh', run => {
       const r = run(tool('d42', 'Bash', { command: 'make', description: '~8 min, to 15:01: build the site', run_in_background: true }))
       return decision(r) === '' && context(r).includes('Form rule text.')
     }],
-    ['holds a call without that form', () => ['build the site', 'no estimate: build the site'].every((description, i) =>
+    ['lets one with no earlier run to measure through, and a workflow whose script has the form', () => {
+      const flow = (id, description) => run(tool(id, 'Workflow', { script: `export const meta = {\n  name: 'build',\n  description: '${description}',\n}\n` }))
+      return decision(run(tool('d64', 'Bash', { command: 'make', description: 'no estimate: build the site', run_in_background: true }))) === ''
+        && decision(flow('d65', '~8 min, to 15:01: build the site')) === '' && decision(flow('d66', 'build the site')) === 'deny'
+    }],
+    ['holds a call without that form', () => ['build the site', '~8 min: build the site'].every((description, i) =>
       decision(run(tool(`d43-${i}`, 'Bash', { command: 'make', description, run_in_background: true }))) === 'deny')],
     ['passes over a call a skip trigger matches and still holds a later one', () =>
       quiet(run(tool('d44', 'Agent', { subagent_type: 'web-fetch', description: 'Read a page', prompt: 'x' })))
