@@ -37,7 +37,11 @@
 # number, nor does a cross-session notice or the app's note that it compacted
 # the conversation. A pasted block comes out as [pasted: n lines], URLs and
 # email addresses as [pasted: an address], a home path with ~, a temporary path
-# as [a temporary path] and a password or token value as [redacted].
+# as [a temporary path] and a password or token value as [redacted]. A word
+# listed in setup-lists/confidential.txt, one per line, comes out as
+# [a confidential detail left out] in any case and with any ending, but not
+# inside another word, and print names on stderr the prompts that held one, so
+# the rest of the message can leave it out too.
 # A prompt identical to the one before it, such as one sent again after a hook
 # blocked it, is printed once.
 # mask applies those last masks alone, so prompts-md.sh can apply them to
@@ -79,6 +83,14 @@ masks=(
   's#((PASSWORD|PASSWD|TOKEN|SECRET|PWD|[Pp]assword|[Pp]asswd|[Tt]oken|[Ss]ecret)=)[^[:space:]]+#\1[redacted]#g'
 )
 
+hidden='[a confidential detail left out]'
+if [ -f "$config_dir/setup-lists/confidential.txt" ]; then
+  while read -r word || [ -n "$word" ]; do
+    case "$word" in ""|"#"*) continue ;; esac
+    masks+=("s#(^|[^[:alnum:]])$(printf '%s\n' "$word" | sed 's/[][\\.*^$+?(){}|#]/\\&/g')#\\1$hidden#gI")
+  done <"$config_dir/setup-lists/confidential.txt"
+fi
+
 mask() {
   local args=() m
   for m in "${masks[@]}"; do args+=(-e "$1$m"); done
@@ -119,6 +131,7 @@ model=
 effort=
 repo=.
 quoted=
+held=
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --commit) form=commit ;;
@@ -222,6 +235,7 @@ abbreviations() {
   while IFS= read -r -d '' n && IFS= read -r -d '' prompt && IFS= read -r -d '' reply; do
     prompt="$(printf '%s\n' "$prompt" | mask "")"
     [ -z "$reply" ] || reply="Reply: $(printf '%s\n' "$reply" | mask "" | sed -e 's/\[pasted: an address\]/[an address]/g')"
+    case "$prompt$reply" in *"$hidden"*) held+="${held:+, }$n" ;; esac
     if [ "$form" = commit ]; then
       printf '%s.\n' "$n"
       lines="$(printf '%s\n' "$prompt" | fold -s -w 70 | sed -e 's/ *$//' -e 's/^/> /' -e 's/^> $/>/')"
@@ -235,6 +249,7 @@ abbreviations() {
     fi
     printf '\n'
   done
+  [ -z "$held" ] || echo "prompt-log: confidential words were left out of these prompts or their replies: $held; keep them out of the rest of the text too, its Abbreviations: lines included" >&2
   named="$(abbreviations "$quoted")"
   [ -z "$named" ] || printf 'prompt-log: %s\n%s\n' "earlier commits gave these Abbreviations: lines for words of the prompts; add each whose word stays in the message and means the same here:" "$named" >&2
   [ -z "$problem" ] || { echo "prompt-log: $problem" >&2; exit 1; }

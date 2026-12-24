@@ -1827,6 +1827,24 @@ esac`)
         const r = run(`> see https://example.com/a and ${address('bob')}\nsee https://example.com/a and ${address('bob')} in ${otherHome}/p, TOKEN=abc\n`, { args: ['mask', '--unquoted-links'] })
         return r.out === `> see https://example.com/a and ${address('bob')}\nsee https://example.com/a and [an address] in ~/p, TOKEN=[redacted]\n`
       }],
+      ['leaves out the words of the confidential list in any case, though not inside another word, and names their prompts', () => {
+        const list = write(path.join(config, 'setup-lists/confidential.txt'), '# one per line\n\nproject falcon\nx.9 (beta)')
+        jsonl(path.join(config, 'prompt-log/p9.jsonl'), [
+          { timestamp: '2020-01-01T00:00:00Z', prompt: 'add Project Falconin to the page' },
+          { timestamp: '2020-01-01T00:01:00Z', prompt: 'keep xy9 (beta) and ax.9 (beta)' },
+          { timestamp: '2020-01-01T00:02:00Z', prompt: 'and test it' },
+        ])
+        jsonl(path.join(config, 'projects/x/p9.jsonl'), [
+          { type: 'assistant', timestamp: '2020-01-01T00:02:10Z', message: { id: 'm1', model: 'm', content: [{ type: 'text', text: 'X.9 (Beta) passes.' }] } },
+        ])
+        const printed = () => run('', { args: ['print', '--commit', '--model', 'm', '--effort', 'high'], env: { PROMPT_LOG_SESSION: 'p9' } })
+        const hidden = printed(), masked = run('> x.9 (beta)\n', { args: ['mask', '--quoted'] }).out
+        fs.rmSync(list)
+        const plain = printed()
+        return hidden.code === 0 && hidden.err.includes('or their replies: 1, 3;') && masked === '> [a confidential detail left out]\n'
+          && hidden.out.endsWith('\n1.\n> add [a confidential detail left out]in to the page\n\n2.\n> keep xy9 (beta) and ax.9 (beta)\n\n3.\n> and test it\nReply: [a confidential detail left out] passes.\n\n')
+          && plain.err === '' && plain.out.includes('\n> add Project Falconin to the page\n')
+      }],
       ['cuts a long reply at 300 characters and wraps it at 72 columns for a commit', () => {
         jsonl(path.join(config, 'prompt-log/p8.jsonl'), [{ timestamp: '2020-01-01T00:00:00Z', prompt: 'explain' }])
         jsonl(path.join(config, 'projects/x/p8.jsonl'), [

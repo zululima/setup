@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add ten more rules found in old chats
+## Keep confidential words out of quoted prompts
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Shall I hide the words you must keep confidential in    quoted prompts, in every repository?)
+> yes
+
+## Add ten more rules found in old chats
+
+2026-12-24, commit [bfee5b4](https://github.com/zululima/setup/commit/bfee5b4514d32250e8b3f515e55a0ff0e1a112f0), model claude-opus-5-6, effort xhigh.
 
 **9.** (answer to: shall I compare the other 47 with your current rules and bring you the next batch?)
 > yes

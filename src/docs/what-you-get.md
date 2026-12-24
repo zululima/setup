@@ -165,7 +165,7 @@
 
 - [`prompt-log.sh`](../hooks/prompt-log.sh): saves every prompt you type, on your computer only, so
   commits and pull requests can quote the prompts behind them, each with a short summary of Claude's
-  reply.
+  reply. It leaves out each word you list in `~/.claude/setup-lists/confidential.txt`.
 - [`prompts-md.sh`](../hooks/prompts-md.sh): builds a `PROMPTS.md` file that lists those prompts per
   commit, like the one in this repo. A branch for a pull request leaves the file as the main branch
   has it, so two open pull requests never conflict over it. A `PROMPTS.md` you wrote yourself is

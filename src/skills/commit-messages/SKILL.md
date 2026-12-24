@@ -130,6 +130,13 @@ reaches a running one through the hook that the `mirror` skill describes.
   `[an ask about a downstream project left out]`, and what stays is redacted as for upstream
   PRs, a content type's name in the project's language included, since it names the project
   as surely as the project's name does.
+- A word the user is bound to keep confidential, such as the name of an unreleased product, stays
+  out of every commit message, PR body and file of prompts, in a private repository too, its
+  `Abbreviations:` line included. Such words stand one per line in the private
+  `~/.claude/setup-lists/confidential.txt`: the print gives each as
+  `[a confidential detail left out]` and names on stderr the prompts that held one. A session that
+  reads an agreement or a mail that makes a word confidential adds it to that list in the same
+  turn.
 - A repository with a `PROMPTS.md` at its root keeps it current in every commit: write the commit
   message to a file, run `~/.claude/hooks/prompts-md.sh --message <file>` in the checkout, and
   commit the rebuilt file with the change, with `git commit -F <file>`. The script writes the
