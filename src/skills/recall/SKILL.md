@@ -18,6 +18,11 @@ description: One local search over what earlier Claude Code sessions said, typed
   `qwen3-embedding:0.6b` unless `RECALL_MODEL` names another) and merges the two lists. A query in
   Finnish finds English text by meaning and the other way round, so write it in the words the
   answer would use, or run it once in each language.
+- A Bash call that searches holds nothing else. `settings.json` lets a call out of the sandbox only
+  when every command in it is `python3 ~/.claude/skills/recall/recall.py`, the path written that
+  way, with its arguments, so several searches may be joined with `;`. Beside a pipe, an `echo` or
+  any other command, a search cannot update the index and misses what was said since the last one
+  that could. `--limit` shortens the output in place of `head`.
 - Filters: `--kind` with a comma list of session, subagent, memory, meeting, prompt or a kind
   `sources.txt` names; `--project` with part of a project's name; `--role user` for what the user
   typed, `--role assistant` for Claude's replies, `--role '!assistant'` for all but those; `--since`
