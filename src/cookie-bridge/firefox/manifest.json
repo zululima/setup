@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Cookie bridge",
-  "version": "1.4",
-  "description": "Sends Firefox's cookies and local storage to Chrome through a program on this computer.",
+  "version": "1.5",
+  "description": "Sends Firefox's cookies and local storage to Chrome on this computer, and its cookies, encrypted, to Firefox on your other one.",
   "icons": {
     "16": "icons/16.png",
     "48": "icons/48.png",
@@ -11,10 +11,13 @@
   "permissions": [
     "cookies",
     "nativeMessaging",
+    "publicSuffix",
+    "storage",
     "<all_urls>"
   ],
   "background": {
     "scripts": [
+      "sync.js",
       "background.js"
     ]
   },
@@ -32,7 +35,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "@cookie-bridge-4",
-      "strict_min_version": "140.0",
+      "strict_min_version": "153.0",
       "data_collection_permissions": {
         "required": [
           "authenticationInfo"

@@ -6,9 +6,24 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read long transcripts fast enough for the hooks
+## Sync Firefox's cookies between two computers
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> do the cookies sync between macbook and cachyos when on same wifi
+
+Reply: No, cookies don't sync between the MacBook and the CachyOS desktop, whether or not they're on the same Wi-Fi.
+
+**2.**
+> sync them. you can also encrypt them although i own the [home
+> network's name] wifi its my home and thata only place where i do that
+> unless its safe to somehow send my cookies over the internet encrypted
+> to desktop from for example work
+
+## Read long transcripts fast enough for the hooks
+
+2026-12-24, commit [2da9f78](https://github.com/zululima/setup/commit/2da9f7822f42f5a9f6144e7d7c5b968e6a9ce045), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

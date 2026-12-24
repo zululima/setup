@@ -6,7 +6,14 @@
 # Chrome's half in chrome/, it reads that socket, waiting for Firefox while it
 # is not running, and passes each message on to Chrome. Messages are
 # {"set": [cookies]}, {"remove": [cookies]} or {"storage": {origin, items}}.
-# No cookie is written to disk.
+# No cookie is written to disk, except sealed for the user's other computer:
+# {"sync": ...} messages carry files that firefox/sync.js seals and opens
+# between Firefox and SYNC, a folder a file sync carries between the two, where
+# each computer writes only the folder of its own name. SYNC's parent has to
+# exist for that. The host sees neither the key nor what is inside. skip.txt
+# in SYNC lists sites to leave out, one a line. A key other than the first one
+# seen is refused until run/forget-peer exists, which the host then removes.
+# run/sync.log gets counts, never a site or a value.
 # Chrome's half runs only while Chrome has a window, so removals made while no
 # client is connected are kept and sent to the next one after the cookies.
 # Google's cookies stay in Firefox: a Google session copied into Chrome ends,
@@ -29,6 +36,7 @@
 import contextlib
 import json
 import os
+import platform
 import re
 import socket
 import struct
@@ -42,8 +50,14 @@ SOCKET = os.environ.get(
 )
 LOG = os.path.join(os.path.dirname(SOCKET), "proton.log")
 CONTROL = os.path.join(os.path.dirname(SOCKET), "chrome.sock")
-# Chrome takes at most 1 MB in one message from a host.
+SYNC = os.environ.get("COOKIE_BRIDGE_SYNC", os.path.expanduser("~/Misc/.cookie-bridge"))
+SYNC_LOG = os.path.join(os.path.dirname(SOCKET), "sync.log")
+FORGET = os.path.join(os.path.dirname(SOCKET), "forget-peer")
+DEVICE = re.compile(r"^[a-z0-9-]{1,64}$")
+SEALED = re.compile(r"^(key|[0-9a-f]{32})$")
+# Both browsers take at most 1 MB in one message from a host.
 LIMIT = 512 * 1024
+SEALED_LIMIT = 1000 * 1024
 GOOGLE = re.compile(r"(^|\.)(google\.[a-z.]+|youtube\.com)$")
 PROTON = re.compile(r"(^|\.)proton\.me$")
 ALLOW_GOOGLE = os.path.join(os.path.dirname(SOCKET), "allow-google")
@@ -119,6 +133,102 @@ def key(cookie):
     return cookie["domain"], cookie["path"], cookie["name"]
 
 
+def sync_log(text):
+    with open(SYNC_LOG, "a") as file:
+        file.write(f"{time.strftime('%Y-%m-%dT%H:%M:%S')} {text}\n")
+
+
+def device_name():
+    # Kept in run/, since a network can hand a computer another host name.
+    path = os.path.join(os.path.dirname(SOCKET), "device")
+    try:
+        with open(path) as file:
+            name = file.read().strip()
+    except FileNotFoundError:
+        name = re.sub(r"[^a-z0-9-]", "-", platform.node().split(".")[0].lower())
+        with open(path, "w") as file:
+            file.write(name + "\n")
+    if not DEVICE.match(name):
+        raise ValueError(f"no usable device name in {path}")
+    return name
+
+
+class Sync:
+    """Files between SYNC and Firefox's half, once that half says hello."""
+
+    def __init__(self, to_firefox):
+        self.to_firefox = to_firefox
+        self.device = device_name()
+        self.folder = os.path.join(SYNC, self.device)
+        self.started = False
+
+    def take(self, message):
+        if message.get("hello"):
+            if not self.started and os.path.isdir(os.path.dirname(SYNC)):
+                self.started = True
+                os.makedirs(self.folder, mode=0o700, exist_ok=True)
+                threading.Thread(target=self.watch, daemon=True).start()
+        elif "log" in message:
+            sync_log(message["log"])
+        elif self.started and SEALED.match(message.get("name", "")):
+            path = os.path.join(self.folder, message["name"])
+            with contextlib.suppress(FileNotFoundError), open(path) as file:
+                if file.read() == message["data"]:
+                    return
+            with open(path + ".tmp", "w") as file:
+                file.write(message["data"])
+            os.replace(path + ".tmp", path)
+
+    def skipped(self):
+        try:
+            with open(os.path.join(SYNC, "skip.txt")) as file:
+                return [line.strip().lower() for line in file if line.strip() and not line.startswith("#")]
+        except FileNotFoundError:
+            return []
+
+    def watch(self):
+        skip, seen, folders = None, {}, {}
+        while True:
+            try:
+                forget = os.path.exists(FORGET)
+                if forget:
+                    os.unlink(FORGET)
+                if forget or self.skipped() != skip:
+                    skip, seen, folders = self.skipped(), {}, {}
+                    have = [name for name in os.listdir(self.folder) if SEALED.match(name)]
+                    self.to_firefox({"device": self.device, "skip": skip, "have": have, "forget": forget})
+                self.read_peers(seen, folders)
+            except OSError as error:
+                sync_log(f"{type(error).__name__}: {error.strerror}")
+            time.sleep(3)
+
+    def read_peers(self, seen, folders):
+        for device in sorted(os.listdir(SYNC)):
+            folder = os.path.join(SYNC, device)
+            if device == self.device or not DEVICE.match(device) or not os.path.isdir(folder):
+                continue
+            # A replaced file changes its folder's time; a second change within
+            # the clock's grain might not, so a fresh folder is read again.
+            changed = os.stat(folder).st_mtime
+            if folders.get(device) == changed and time.time() - changed > 10:
+                continue
+            folders[device] = changed
+            names = [name for name in os.listdir(folder) if SEALED.match(name)]
+            for name in sorted(names, key=lambda name: name != "key"):
+                path = os.path.join(folder, name)
+                with contextlib.suppress(FileNotFoundError):
+                    state = os.stat(path)
+                    stamp = state.st_mtime_ns, state.st_size, state.st_ino
+                    if seen.get(path) == stamp:
+                        continue
+                    seen[path] = stamp
+                    if state.st_size > SEALED_LIMIT:
+                        sync_log("left out a file too large for one message")
+                        continue
+                    with open(path) as file:
+                        self.to_firefox({"from": device, "name": name, "data": file.read()})
+
+
 def send(client, message):
     client.sendall(json.dumps(message, separators=(",", ":")).encode() + b"\n")
 
@@ -137,6 +247,12 @@ def serve_firefox():
     bound = os.stat(SOCKET).st_ino
     cookies, gone, storage, clients = {}, {}, {}, []
     lock, out = threading.Lock(), threading.Lock()
+
+    def sync_to_firefox(message):
+        with out:
+            write_message(sys.stdout.buffer, {"sync": message})
+
+    sync = Sync(sync_to_firefox)
 
     def to_firefox(client):
         try:
@@ -169,6 +285,12 @@ def serve_firefox():
 
     threading.Thread(target=accept, daemon=True).start()
     while (message := read_message(sys.stdin.buffer)) is not None:
+        if "sync" in message:
+            try:
+                sync.take(message["sync"])
+            except OSError as error:
+                sync_log(f"{type(error).__name__}: {error.strerror}")
+            continue
         log("firefox", message)
         with lock:
             if "storage" in message:

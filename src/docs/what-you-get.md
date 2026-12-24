@@ -650,7 +650,16 @@
   Claude in Chrome drives, without ever typing a password there. An extension in Firefox sends
   Firefox's cookies and each site's local storage, then every change, through
   [`host.py`](../cookie-bridge/host.py) to an extension in Chrome, or Chromium on Linux, which sets
-  them. The host keeps nothing on disk, and container tabs and private windows stay in Firefox.
+  them. The host writes no readable cookie to disk, and container tabs and private windows stay in
+  Firefox. [`sync.js`](../cookie-bridge/firefox/sync.js) does the same between Firefox on two
+  computers: a site you sign in to on one is signed in on the other, and a sign-out goes over too.
+  Each site's cookies travel as one file, encrypted with a key only the two Firefoxes can derive,
+  through `~/Misc/.cookie-bridge`, in a folder that a file sync of yours, such as Syncthing, carries
+  between them. Left out are Google, whose session ends when copied, Proton, whose renewal tokens
+  work once, cookies that show a bot check was passed, cookies that end within a day or with the
+  browser, and each site you list in `skip.txt` there. A site you had signed in to on both keeps
+  each one's own sign-in while both hold as many of the cookies a sign-in sets. A site that keeps
+  its sign-in in local storage still needs one on each computer.
   [`install-host.sh`](../cookie-bridge/install-host.sh) registers the host for both browsers, and
   you add the extensions from [`firefox/`](../cookie-bridge/firefox/manifest.json) and
   [`chrome/`](../cookie-bridge/chrome/manifest.json) yourself.
@@ -659,8 +668,8 @@
   window back in the taskbar and raises it, without giving it focus.
   [`ungroup`](../cookie-bridge/ungroup) takes Claude's tabs out of their tab group before they
   close, so Chrome deletes the group rather than saving it on the bookmarks bar.
-  [`close-tabs`](../cookie-bridge/close-tabs) closes Claude's tabs when a session is done with
-  them, ungrouping each first, and keeps only a window's last tab, at a blank page.
+  [`close-tabs`](../cookie-bridge/close-tabs) closes Claude's tabs when a session is done with them,
+  ungrouping each first, and keeps only a window's last tab, at a blank page.
 - [`machine-sync`](../machine-sync/link-project-keys.sh): for two computers that share `~/.claude`
   through a file sync, one a Mac and one on Linux. Claude Code files each project's transcripts and
   memory under its full path, which differs between the two, so the script merges the folders of the

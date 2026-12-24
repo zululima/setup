@@ -390,6 +390,7 @@ mirrored=(
   cookie-bridge/firefox/manifest.json
   cookie-bridge/firefox/background.js
   cookie-bridge/firefox/storage.js
+  cookie-bridge/firefox/sync.js
   cookie-bridge/firefox/icons/16.png
   cookie-bridge/firefox/icons/48.png
   cookie-bridge/firefox/icons/128.png

@@ -6,6 +6,7 @@
 // Each site's localStorage, which storage.js reads in the default store's
 // tabs, goes along, and Proton's session cookies come back from Chrome, where
 // the copy that expires later wins, since Proton spends a refresh token on use.
+// sync.js shares the port, for the cookies of the user's other computer.
 
 const HOST = "cookie_bridge";
 const BATCH = 500;
@@ -60,6 +61,7 @@ async function connect() {
     port = null;
     setTimeout(connect, RETRY_MS);
   });
+  syncOver(port);
   const cookies = await browser.cookies.getAll({});
   for (let i = 0; i < cookies.length; i += BATCH) {
     port?.postMessage({ set: cookies.slice(i, i + BATCH).map(pick) });
