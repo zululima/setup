@@ -1,6 +1,8 @@
 ---
 trigger: prompt-words :: että|mutta|myös|tämä|tässä|tätä|tuo|tuon|tuosta|tuota|edelleen|koska|joka|jotka|kanssa|mitä|mikä|miksi|miten|missä|kuinka|vain|niin|jos|ovat|olla|olen|olet|voit|voisitko|voitko|kun|eikä|sekä|joten|jotta|teidän|sinun|mulle|sulle|mun|kiitos|siitä|niitä|onko|onks|ole|oli|ei|ja|tai|vai|eli|hei|moi|joo|vielä|pitää|pitäisi|tehdä|ihan|kaikki|jotain|.*(ä|ö|Ä|Ö).* :: 2
 trigger: reply-words :: että|mutta|myös|tämä|tässä|tätä|tuo|tuon|koska|joka|jotka|kanssa|mitä|mikä|miksi|miten|missä|kuinka|vain|niin|jos|ovat|olla|olen|olet|voit|voisitko|voitko|kun|eikä|sekä|joten|jotta|teidän|sinun|mulle|sulle|mun|kiitos|siitä|niitä|onko|onks|ole|oli|ei|ja|tai|vai|eli|hei|moi|joo|vielä|pitää|pitäisi|tehdä|ihan|kaikki|jotain :: 5
+trigger: tool :: ^Bash$ :: gh[[:space:]]+(pr|issue)[[:space:]]+(create|edit)[[:space:]].*(\\n|[^[:alpha:]])(että|mutta|myös|tämä|tässä|koska|jotka|ovat|eikä|sekä|joten|jotta|siitä|niitä|mitä|vielä|pitää)[^[:alpha:]]|(\\n|[^[:alpha:]])(että|mutta|myös|tämä|tässä|koska|jotka|ovat|eikä|sekä|joten|jotta|siitä|niitä|mitä|vielä|pitää)[^[:alpha:]].*gh[[:space:]]+(pr|issue)[[:space:]]+(create|edit)[[:space:]] :: block
+trigger: tool :: ^(Write|Edit|Bash)$ :: (\\n|[^[:alpha:]])(että|mutta|myös|tämä|tässä|koska|jotka|ovat|eikä|sekä|joten|jotta|siitä|niitä|mitä|vielä|pitää)[^[:alpha:]].*(\\n|[^[:alpha:]])(että|mutta|myös|tämä|tässä|koska|jotka|ovat|eikä|sekä|joten|jotta|siitä|niitä|mitä|vielä|pitää)[^[:alpha:]] :: context
 ---
 
 # Finnish words for terms from English

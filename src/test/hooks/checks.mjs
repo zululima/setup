@@ -3782,6 +3782,19 @@ suites.push(['on-demand.sh', run => {
       return ['Both sound right', 'no need for the videos yet', 'what is their phone number'].every((text, i) => !context(real(`d57-${i}`, text)).includes('iphone-photos.md'))
         && ['i just sent you a video', 'the last image i took', 'it is on my phone', 'why does the fan noise come back'].every((text, i) => context(real(`d58-${i}`, text)).includes('iphone-photos.md'))
     }],
+    ...(() => {
+      const real = (id, name, input) => run(tool(id, name, input), { env: { CLAUDE_CONFIG_DIR: path.join(home, 'real-rules') } })
+      const pr = 'gh pr create --title Vienti --body "Raportti avautuu nyt, mutta vienti puuttuu."'
+      return [
+        ['holds a pull request with a Finnish body once, until the glossary is read', () => {
+          const r = real('d60', 'Bash', { command: pr })
+          return decision(r) === 'deny' && r.out.includes('finnish-terms.md') && quiet(real('d60', 'Bash', { command: pr }))
+        }],
+        ['adds the glossary to a file written in Finnish', () => context(real('d61', 'Write', { file_path: '/tmp/a.md', content: 'Vienti toimii, mutta raportti ei.\nSe korjataan, koska asiakas pyysi.' })).includes('finnish-terms.md')],
+        ['holds no commit whose message quotes Finnish', () => decision(real('d62', 'Bash', { command: 'git commit -m "Fix it" -m "> se on hyvä, mutta hidas, koska lataa kaiken"' })) !== 'deny'],
+        ['adds nothing for one Finnish word in an English file', () => quiet(real('d63', 'Write', { file_path: '/tmp/a.md', content: 'The word "mutta" means but.' }))],
+      ]
+    })(),
     ['leaves the word inside another word alone', () => quiet(run(prompt('d4', 'widgets and gadgetwidget')))],
     ['counts whole words for a word trigger', () => quiet(run(prompt('d5', 'alphabet beta'))) && context(run(prompt('d6', 'alpha, beta'))).includes('Count rule text.')],
     ['holds a matching tool call once', () => decision(run(bash('frobnicate --all'))) === 'deny'],
