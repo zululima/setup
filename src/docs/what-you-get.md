@@ -290,7 +290,7 @@
   `~/.claude/rules/pronouns.md`. Everyone else is they.
 - [`stop-links-whole.sh`](../hooks/stop-links-whole.sh): sends Claude back when its reply gives a
   web link whose text is not the whole address, or names a pull request or issue by number without
-  linking it, so you always see where a click leads.
+  linking it, other than in the title of a linked session, so you always see where a click leads.
 - [`stop-prose-lint.sh`](../hooks/stop-prose-lint.sh): sends Claude back when its reply or next-step
   box uses a dash, typographic quote, arrow or ellipsis character, gives a company with its form
   such as Oy, opens a Finnish answer with a yes word such as joo, or points to an earlier reply or

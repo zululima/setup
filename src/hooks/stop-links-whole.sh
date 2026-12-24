@@ -5,8 +5,10 @@
 # number, as PR 12, pull request 12, issue 12 or IS 12, with no /pull/12 or
 # /issues/12 address in it, it sends the turn back once with each link and
 # number to fix. Fenced blocks, code spans and images are skipped, and so are
-# a source link whose text is its number, as [1], and a draft's label such as
-# Issue 1 title. It backs the link rule under Prose in CLAUDE.md.
+# a source link whose text is its number, as [1], a draft's label such as
+# Issue 1 title, and a link to another session, as [PR 12 merge](#local_x),
+# whose text is that session's title. It backs the link rule under Prose in
+# CLAUDE.md.
 
 set -u
 
@@ -23,6 +25,7 @@ found="$(jq -rn --arg last "$last" '
       elif .fence then .
       else .out += [$l] end)
     | .out | join("\n")
+    | gsub("\\[[^\\[\\]\\n]*\\]\\(#local_[^()\\s]*\\)"; " ")
     | gsub("(?<!\\[)`[^`\\n]+`(?!\\])"; " ");
   ($last | prose) as $p
   | [$p | scan("(?<!!)\\[([^\\[\\]\\n]*)\\]\\((https?://(?:[^()\\s]|\\([^()\\s]*\\))+)\\)")

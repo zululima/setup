@@ -2345,6 +2345,11 @@ esac
         return refused(r) && r.err.includes('343') && r.err.includes('296')
       }],
       ['lets a PR through whose address the reply gives', () => quiet(run(stop(`PR 343 is [${pr}](${pr}), and PR 343 merged.`)))],
+      ['lets a number in the title of a linked session through', () => quiet(run(stop('Running: [PR 225 on staging](#local_x) now.')))],
+      ['sends back a number the reply also names outside that title', () => {
+        const r = run(stop('PR 225 is up, see [PR 225 on staging](#local_x).'))
+        return refused(r) && r.err.includes('225')
+      }],
       ['lets a source number, an image and a file link through', () => quiet(run(stop('It holds [1](https://example.org/a). ![shot](https://example.org/b.png) [notes.md](notes.md)')))],
       ['skips code blocks, code spans and a draft label', () => quiet(run(stop('Run `gh pr view 12`.\n\n```\nPR 12\n```\n\nIssue 1 title: fix it')))],
       ['lets the second stop of a turn through', () => quiet(run(stop('Landed with PR 343.', true)))],
