@@ -13,6 +13,12 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   the end with `tail`, and never runs `jq`, `grep` or `awk` on the whole file. A long session's
   passes 100 MB, and Claude Code cancels a hook at its limit without a word: a `Stop` hook then lets
   the reply through unchecked, and a prompt hook holds the prompt until the limit.
+- A script that a mod starts on a timer runs for every open session, often over a dozen at once. It
+  starts no run while its own last one goes, takes one lock for the whole machine, which a run that
+  hangs loses after a set time, and reads a transcript on from where its last run stopped, since a
+  long one passes 100 MB. Before the commit, one run is timed on the largest transcripts under
+  `~/.claude/projects`, and the commit message gives the processor time that 14 open sessions would
+  use in a minute.
 - A `UserPromptSubmit` hook in `~/.claude/settings.json` runs `~/.claude/hooks/git-fetch-prune.sh`
   in the background on every prompt. Inside a repository with remotes it fetches all of them with
   pruning at most once every 15 minutes per repository, with every credential prompt disabled so

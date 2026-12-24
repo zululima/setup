@@ -13,7 +13,8 @@ Read the file beside this one before its step, unless this session read it since
 compaction:
 
 - `hooks.md`, Hooks that back rules: before changing a hook, its entry in `settings.json` or a rule
-  that a hook backs, and for how an edit reaches a session that is already running.
+  that a hook backs, before a mod starts a script on a timer, and for how an edit reaches a session
+  that is already running.
 - `usage-mod.md`, The usage mod: before changing the `usage` mod or its scripts, or explaining its
   status line, session titles or model switch.
 - `sync.md`, how a `sync.sh` run pulls, reconciles and scans: when a run stops, reports a hit or
