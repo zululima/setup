@@ -10,6 +10,7 @@ trigger: tool :: ^Write$ :: "file_path":"[^"]*(\.py|/manifest\.json|/index\.html
 trigger: prompt :: python
 trigger: prompt :: new tool|uusi (työkalu|sovellus)|(make|build|create|write|tee|tehdä|rakenna|koodaa)[^.?!]{0,30}(tool|app|script|extension|web ?site|työkalu|sovellus|skripti|ohjelma|laajennus|sivusto|verkkosivu)
 trigger: prompt :: (replace|swap|korvaa|vaihda)[^.?!]{1,40}(with|for|to|tilalle)|(switch|migrate|move) (away )?from|alternative to|instead of (the )?(app|client|program)
+trigger: prompt :: installer|asennuspaket|notari[sz]|(^|[^[:alpha:]])(dmg|msi|exe|apk|appimage)([^[:alpha:]]|$)|lock ?screen|screen (is )?locked|lukitusnäy|lukittu
 ---
 
 # Programs made for the user
@@ -44,6 +45,12 @@ are in `~/.claude/about-me/programs.md`, a private file.
 - A program that reacts to an event, such as a lid opening or a call ending, responds to the event
   itself where the system reports it, with no polling or long delay. The session measures the time
   from a real event to its effect before it hands the program over.
+- An automation that runs in the background is tested with the screen locked as well as unlocked, and
+  through every order its events can come in, such as a pause before locking and a resume after it. A
+  case left out is named as untested before the work is called done.
+- An app meant for other people comes from the start as a signed installer or store package that
+  opens without security warnings, on macOS signed and notarized. Installing and updating it needs no
+  developer tools, and the proposal names what the signing takes.
 - Before a program the user relies on is replaced, the session lists its privacy and safety
   settings, such as traffic bound to the VPN, carries them over and shows that they hold before the
   replacement runs.

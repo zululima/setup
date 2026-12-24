@@ -34,6 +34,8 @@ below the 20,000 a compaction gives back whole.
 - Public and upstream repositories: never name a downstream project, its client or its customer. Say
   "a downstream project". Redact them in quoted prompts with square brackets, and redact absolute
   paths and container names that carry them.
+- Public text, such as a GitHub issue or a pull request, uses made-up examples and leaves out the
+  user's shops, orders, prices and other private details, in quoted prompts too.
 - Remote layout decides the flow. If the repo has an `upstream` remote, it is a fork checkout:
   `origin` is the user's fork and `upstream` is the canonical repo. If there is only `origin`, the
   user has write access and works on it directly.

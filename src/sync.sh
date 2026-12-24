@@ -341,6 +341,7 @@ mirrored=(
   on-demand/iphone-photos.md
   on-demand/iphone-shortcuts.md
   on-demand/later-costs.md
+  on-demand/launch-changes.md
   on-demand/libreoffice.md
   on-demand/local-stacks.md
   on-demand/machine-settings.md
@@ -350,6 +351,7 @@ mirrored=(
   on-demand/memory-sharing.md
   on-demand/microphone.md
   on-demand/missing-box.md
+  on-demand/new-tools.md
   on-demand/next-step-box.md
   on-demand/no-folder.md
   on-demand/notifications.md
@@ -370,14 +372,17 @@ mirrored=(
   on-demand/screen-captures.md
   on-demand/service-output.md
   on-demand/session-messages.md
+  on-demand/shared-entries.md
   on-demand/simulators.md
   on-demand/sleep-settings.md
+  on-demand/submodules.md
   on-demand/terminal-tabs.md
   on-demand/training-sets.md
   on-demand/uninstalls.md
   on-demand/unseen-machines.md
   on-demand/user-away.md
   on-demand/video.md
+  on-demand/visual-checks.md
   rules/about-me.md
   rules/causes.md
   rules/known-abbreviations.md

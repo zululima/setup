@@ -208,13 +208,15 @@
   [`forms.md`](../on-demand/forms.md), [`games.md`](../on-demand/games.md),
   [`help-articles.md`](../on-demand/help-articles.md),
   [`in-place-edits.md`](../on-demand/in-place-edits.md),
-  [`later-costs.md`](../on-demand/later-costs.md), [`libreoffice.md`](../on-demand/libreoffice.md),
+  [`later-costs.md`](../on-demand/later-costs.md),
+  [`launch-changes.md`](../on-demand/launch-changes.md),
+  [`libreoffice.md`](../on-demand/libreoffice.md),
   [`local-stacks.md`](../on-demand/local-stacks.md),
   [`matching-a-reference.md`](../on-demand/matching-a-reference.md),
   [`meeting-dates.md`](../on-demand/meeting-dates.md),
   [`memory-notes.md`](../on-demand/memory-notes.md),
   [`memory-sharing.md`](../on-demand/memory-sharing.md),
-  [`missing-box.md`](../on-demand/missing-box.md),
+  [`missing-box.md`](../on-demand/missing-box.md), [`new-tools.md`](../on-demand/new-tools.md),
   [`next-step-box.md`](../on-demand/next-step-box.md), [`no-folder.md`](../on-demand/no-folder.md),
   [`notifications.md`](../on-demand/notifications.md),
   [`page-entry.md`](../on-demand/page-entry.md),
@@ -228,21 +230,23 @@
   [`screen-captures.md`](../on-demand/screen-captures.md),
   [`service-output.md`](../on-demand/service-output.md),
   [`session-messages.md`](../on-demand/session-messages.md),
+  [`shared-entries.md`](../on-demand/shared-entries.md),
   [`simulators.md`](../on-demand/simulators.md),
   [`sleep-settings.md`](../on-demand/sleep-settings.md),
+  [`submodules.md`](../on-demand/submodules.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
   [`training-sets.md`](../on-demand/training-sets.md),
   [`uninstalls.md`](../on-demand/uninstalls.md),
-  [`unseen-machines.md`](../on-demand/unseen-machines.md) and [`video.md`](../on-demand/video.md). A
-  rule that needs a fact about you, such as your work email for forms, reads it from a file of yours
-  under `~/.claude/about-me/` that it names, so the rule itself holds nothing private. These hold
-  for me alone and show the same mechanism at work: [`away-mode.md`](../on-demand/away-mode.md) for
-  steps left in Chrome while a shut lid puts apps away,
-  [`cachyos-desktop.md`](../on-demand/cachyos-desktop.md) for every session on my Linux desktop,
-  [`code-signing.md`](../on-demand/code-signing.md) for the certificate my tools are signed with,
-  [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn and GitHub,
-  [`desktop-word.md`](../on-demand/desktop-word.md) for what "desktop" means in my prompts,
-  [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
+  [`unseen-machines.md`](../on-demand/unseen-machines.md), [`video.md`](../on-demand/video.md) and
+  [`visual-checks.md`](../on-demand/visual-checks.md). A rule that needs a fact about you, such as
+  your work email for forms, reads it from a file of yours under `~/.claude/about-me/` that it
+  names, so the rule itself holds nothing private. These hold for me alone and show the same
+  mechanism at work: [`away-mode.md`](../on-demand/away-mode.md) for steps left in Chrome while a
+  shut lid puts apps away, [`cachyos-desktop.md`](../on-demand/cachyos-desktop.md) for every session
+  on my Linux desktop, [`code-signing.md`](../on-demand/code-signing.md) for the certificate my
+  tools are signed with, [`cv-review.md`](../on-demand/cv-review.md) for reviews of a CV, LinkedIn
+  and GitHub, [`desktop-word.md`](../on-demand/desktop-word.md) for what "desktop" means in my
+  prompts, [`drafts.md`](../on-demand/drafts.md) for drafts in my voice,
   [`dream-backlog.md`](../on-demand/dream-backlog.md) for the count of dream proposals that wait for
   my answer, [`downloads.md`](../on-demand/downloads.md) for downloads, which run without asking and
   name the network they ran over, [`estimates.md`](../on-demand/estimates.md) for estimates of my

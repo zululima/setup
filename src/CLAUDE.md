@@ -32,13 +32,6 @@ apply to one repository belong in that repository's project memory.
   files, from a commit with `--source <commit> --staged --worktree`, in commands run and in
   commands given to the user. `git checkout` does both jobs and picks one by what its argument
   names, so a typo or a stray path can overwrite work where a switch would refuse.
-- After every branch switch in a repository with submodules, run `git submodule update --init`.
-  The switch moves each submodule's pin in the index but leaves its work tree where it was, so a
-  stack that bind-mounts the submodule keeps running the old code, and a cache built by the
-  previous pin can fail in ways nothing logs. Run the update every time, without checking first
-  whether the pin moved. `gh pr checkout` is a switch too and leaves submodules alone unless
-  given `--recurse-submodules`. This holds for switches run and for switch commands given to the
-  user.
 
 ## Pull requests
 
@@ -228,6 +221,9 @@ apply to one repository belong in that repository's project memory.
   user copies to paste somewhere else, such as an app-specific password for a command's prompt, is
   copied last: the command that asks for it is copied and started in an earlier step, and the value
   is made and copied after it, so no other copy replaces it on the clipboard before the paste.
+- Steps for the user or other people are the fewest that reach the goal, by the shortest route, with
+  the fewest links, repetitions and preconditions. Anything beyond that is left out or marked
+  optional, and a session is asked to be idle, not closed, when idle is enough.
 - Before a step has the user act in a window or tab, the session checks that it is open and visible
   in front on their screen. If it is not, the session brings it up once they are ready, or the step
   says how to open it.
@@ -437,6 +433,13 @@ apply to one repository belong in that repository's project memory.
 - Nothing the user did not ask for goes into an app, a document or a set of files, such as an extra
   control, a setup guide, a reminder text or a second subtitle track. The reply suggests it, and
   only a yes adds it.
+- The setup a session proposes is the simplest one that meets the need and changes the least of what
+  the user and their people already have and do. Extra equipment, steps, limits or controls are only
+  an option, each with its reason.
+- When a setting, text, name or fact kept in several places changes, the session searches for every
+  current copy, such as the repository, the published build, a shared document or the other
+  computer, and updates them all in the same turn. The reply names each copy it could not update or
+  that only the user may publish.
 - The ask for a go on a build the user described, a next-step box's question included, names what
   the round will deliver when that falls short of the description, such as an engine and a terminal
   tool with the app next, never the product's name alone. Until the described product exists, every
@@ -584,10 +587,6 @@ apply to one repository belong in that repository's project memory.
   assumed it or a source contradicts it. Once the user says the personal input is done, the session
   carries on with the rest of the task without another go, apart from what a permission check
   refuses.
-- Another person's own entry in a shared document, such as their row in a contact list with their
-  phone number, title and photo, is theirs to add, change or remove. A session never writes one or
-  carries it over for them, also when it shows up in another copy such as an old wiki, and never
-  proposes to; it may say that the entry is missing from the copy in use.
 - A session never calls AskUserQuestion, whose card of options the user finds no fun to click
   through, and a deny rule in `settings.json` removes the tool. A question the session must put to
   the user goes in the next-step box, however many answers it has: its first button is the session's

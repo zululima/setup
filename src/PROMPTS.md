@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Offer a new session when compactions leave no room
+## Add ten rules on steps, tools and visual checks
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**12.** (answer to: shall I compare the 29 rules left with your current rules and bring you the next batch?)
+> yes
+
+Reply: I compared the last 29 with your current rules. Three were already covered, and these are the 10 I'd add next.
+
+**14.** (answer to: shall I add all 10 rules to your Claude setup and push them to its public repository?)
+> yes
+
+## Offer a new session when compactions leave no room
+
+2026-12-24, commit [c874f91](https://github.com/zululima/setup/commit/c874f911adf96760b3ccb64921c2ff48d254200f), model claude-opus-5-6, effort xhigh.
 
 **5.** (answer to a question about starting another job)
 > [an answer about another job left out]
