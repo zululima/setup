@@ -18,8 +18,8 @@ type Read = { at: number; rows: string[][] }
 type SessionRecord = { isArchived?: boolean; title?: string; titleSource?: string }
 type RemoteSession = { ccr?: { id?: string; title?: string } }
 type AppConfig = { bootFrameLayout?: { sidebarWidth?: unknown } }
-type Heading = { id: string; name: string; misses?: number }
-type Section = { id: string; kind: string; name: string }
+type Heading = { name: string; misses?: number }
+type Section = { id: string; kind: string; name: string; session_count?: number }
 
 const FIRE = '\u{1F525}'
 const ALARM = '⏰'
@@ -489,32 +489,18 @@ const store = async ($: EngineInterface, fresh: Window[], isChecked = false) => 
 // picked, but the sidebar stands beside it, so an empty section there is named
 // with the weekly limits. The session that asked the usage card names it, also
 // the one the app starts ahead of the first prompt as that screen opens. The
-// app keeps its sections per machine, as no sync carries usage-next, and draws
-// an empty one after a restart only with its Show box for empty groups ticked.
+// app keeps sections in the account, so every machine names the same one, and
+// draws an empty one after a restart only with its Show box for empty groups
+// ticked.
 const SIDEBAR = 'ccd_sidebar'
 const HEADING = /^Week \d+%(, Fable \d+%)?$/
-// A section missing at two asks in a row is one the user deleted, and stays so.
+// A heading missing at two asks in a row is one the user deleted, and stays so.
 const GONE = 2
 
 const sidebar = async ($: EngineInterface, tool: string, args: Record<string, unknown> = {}) => {
   const { content, isError } = await $.mcp.call(SIDEBAR, tool, args)
   const text = content.find(block => block.type === 'text')?.text ?? ''
   return { text, isDone: isError !== true }
-}
-
-const addHeading = async ($: EngineInterface, name: string): Promise<Heading | undefined> => {
-  const listed = await sidebar($, 'list_sections')
-  if (!listed.isDone) return undefined
-  const sections = JSON.parse(listed.text) as Section[]
-  let heading: Heading | undefined = sections.find(s => s.kind === 'manual' && HEADING.test(s.name))
-  if (!heading) {
-    const made = await sidebar($, 'create_section', { name })
-    if (!made.isDone) return undefined
-    heading = { id: (JSON.parse(made.text) as Section).id, name }
-  }
-  const { isDone } = await sidebar($, 'set_view', { show_empty_groups: true })
-
-  return isDone ? { id: heading.id, name: heading.name } : undefined
 }
 
 const nameHeading = async ($: EngineInterface) => {
@@ -529,14 +515,25 @@ const nameHeading = async ($: EngineInterface) => {
   const path = `${dir}/usage-next/heading.json`
   const kept = await $.fs.read(path).then(text => JSON.parse(text) as Heading).catch(() => undefined)
   if (kept?.name === name || (kept?.misses ?? 0) >= GONE) return
-  const heading = kept ?? (await addHeading($, name))
-  if (!heading) return
 
+  const listed = await sidebar($, 'list_sections')
+  if (!listed.isDone) return
   const save = (h: Heading) => $.fs.write(path, `${JSON.stringify(h)}\n`)
-  if (heading.name === name) return void (await save(heading))
-  const renamed = await sidebar($, 'rename_section', { section_id: heading.id, name })
-  if (renamed.isDone) await save({ id: heading.id, name })
-  else if (renamed.text.startsWith('No section')) await save({ ...heading, misses: (heading.misses ?? 0) + 1 })
+  // Two machines that add one before the account brings them the other's leave
+  // two, and both keep the same one.
+  const [heading, ...copies] = (JSON.parse(listed.text) as Section[])
+    .filter(s => s.kind === 'manual' && HEADING.test(s.name))
+    .sort((a, b) => (b.session_count ?? 0) - (a.session_count ?? 0) || (a.id < b.id ? -1 : 1))
+  if (kept && !heading) return void (await save({ name: kept.name, misses: (kept.misses ?? 0) + 1 }))
+  for (const { id, session_count } of copies) if (!session_count) await sidebar($, 'delete_section', { section_id: id })
+
+  if (!kept && !(await sidebar($, 'set_view', { show_empty_groups: true })).isDone) return
+  const isNamed =
+    heading?.name === name ||
+    (await (heading
+      ? sidebar($, 'rename_section', { section_id: heading.id, name })
+      : sidebar($, 'create_section', { name }))).isDone
+  if (isNamed) await save({ name })
 }
 
 // The usage card counts the work done elsewhere and starts a window over at its

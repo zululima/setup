@@ -20,11 +20,14 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   card figure over 10 points under it, which an early reset gives. That script leaves the Fable
   limit on file as it finds it and prints it after its own two. The session that asked the card also
   names an empty section of the app's sidebar with the two weekly figures, as in `Week 97%, Fable
-  32%`, since the new session screen gives a mod no place while no folder is picked. It takes over a
-  section already named so or adds one, ticks the sidebar's Show box for empty groups that once,
-  since the app hides an empty section after a restart without it, and keeps the section's id in
-  `~/.claude/usage-next/heading.json`, per machine. A section the user deletes stays gone until that
-  file is deleted. It shows the tasks pane each time
+  32%`, since the new session screen gives a mod no place while no folder is picked. The app keeps
+  sections in the account, so every machine shows and names the same one: at each change of a figure
+  the mod looks the section up by its name, deletes any further empty one named so, which two
+  machines can add before the account brings them each other's, and keeps the one with the lowest
+  id. With none it adds one. The first time on a machine it ticks the sidebar's Show box for empty
+  groups, since the app hides an empty section after a restart without it. The last name it gave
+  stands in `~/.claude/usage-next/heading.json`, per machine. A section the user deletes stays gone
+  until that file is deleted on a machine. It shows the tasks pane each time
   a window starts to show the session, from Claude's `show_pane` with `tasks` to its `close_pane`,
   reading the app's layout every 5 seconds meanwhile, and closes it on the first such read that
   finds a window showing the session after a `close_pane` that none showed. It also starts the title

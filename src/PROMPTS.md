@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Share one usage heading between the machines
+
+2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> yeah but like two of them. wasnt there like an anthropic blog post on
+> customization of the graphical things too
+
 ## List the four new on-demand files in the docs
 
-2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-24, commit [47523be](https://github.com/zululima/setup/commit/47523be47e18fbb1ca8b97784a1e06ed07a859c7), model claude-opus-5-6, effort xhigh.
 
 **16.** (answer to: shall I add all 13 rules to your Claude setup and push them to its public repository?) Quoted under [5b89b63](https://github.com/zululima/setup/commit/5b89b63774a2be79f999a7e58f72e696850c93fd).
 

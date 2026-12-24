@@ -318,13 +318,16 @@ test('shows the 5-hour, weekly and Fable limits of the usage card, asked once a 
   expect(shown.at(-1)).toBe(`${FIVE} ${YELLOW} 81%, ${RED} 90%, ${BOOK} ${YELLOW} 75%`)
 })
 
+const HEADED = '/config/usage-next/heading.json'
+
 // The app's sidebar as its tools show it, and the calls the mod made to it.
 const headed = async (
   $: Parameters<TestBody>[0],
   on: Parameters<TestBody>[1],
-  sections: { id: string; kind: string; name: string }[],
+  sections: { id: string; kind: string; name: string; session_count?: number }[],
+  kept?: string,
 ) => {
-  const files = new Map<string, string>()
+  const files = new Map<string, string>(kept === undefined ? [] : [[HEADED, JSON.stringify({ name: kept })]])
   const calls: string[] = []
   const app = { weekly: 89.4, sections, files, calls }
   const clock = mock.clock(on, { now: NOW })
@@ -355,6 +358,10 @@ const headed = async (
     }
     const section = app.sections.find(s => s.id === args.section_id)
     if (!section) return said('No section with that id (list_sections has the current ids).', true)
+    if (e.tool === 'delete_section') {
+      app.sections = app.sections.filter(s => s !== section)
+      return said('Deleted the section.')
+    }
     section.name = args.name ?? ''
     return said('Renamed the section.')
   })
@@ -369,14 +376,14 @@ const BUILT_IN = { id: 'sessions', kind: 'sessions', name: '' }
 
 test('heads the sidebar with the weekly limits and renames the heading as they move', async ($, on) => {
   const { app, clock } = await headed($, on, [BUILT_IN])
-  expect(app.calls).toEqual(['list_sections', 'create_section Week 89%, Fable 51%', 'set_view true'])
+  expect(app.calls).toEqual(['list_sections', 'set_view true', 'create_section Week 89%, Fable 51%'])
 
   await clock.advance(120_000)
   expect(app.calls).toHaveLength(3)
 
   app.weekly = 90.6
   await clock.advance(60_000)
-  expect(app.calls.slice(3)).toEqual(['rename_section cg-1 Week 91%, Fable 51%'])
+  expect(app.calls.slice(3)).toEqual(['list_sections', 'rename_section cg-1 Week 91%, Fable 51%'])
   expect(app.sections.map(s => s.name)).toEqual(['', 'Week 91%, Fable 51%'])
 })
 
@@ -390,8 +397,31 @@ test('adds no heading again once the user deleted it', async ($, on) => {
   app.sections = [BUILT_IN]
   app.weekly = 91
   await clock.advance(300_000)
-  expect(app.calls.slice(3)).toEqual(['rename_section cg-1 Week 91%, Fable 51%', 'rename_section cg-1 Week 91%, Fable 51%'])
+  expect(app.calls.slice(3)).toEqual(['list_sections', 'list_sections'])
   expect(app.sections).toEqual([BUILT_IN])
+})
+
+test('keeps one heading of those several machines added, the one with the lowest id', async ($, on) => {
+  const heading = (id: string, session_count: number) => ({ id, kind: 'manual', name: 'Week 12%, Fable 3%', session_count })
+  const { app } = await headed($, on, [BUILT_IN, heading('cg-9', 0), heading('cg-5', 0), heading('cg-7', 0)], 'Week 12%, Fable 3%')
+  expect(app.calls).toEqual([
+    'list_sections',
+    'delete_section cg-7',
+    'delete_section cg-9',
+    'rename_section cg-5 Week 89%, Fable 51%',
+  ])
+})
+
+test('deletes no heading that holds sessions', async ($, on) => {
+  const heading = (id: string, session_count: number) => ({ id, kind: 'manual', name: 'Week 12%, Fable 3%', session_count })
+  const { app } = await headed($, on, [heading('cg-5', 0), heading('cg-7', 1), heading('cg-9', 2)], 'Week 12%, Fable 3%')
+  expect(app.calls).toEqual(['list_sections', 'delete_section cg-5', 'rename_section cg-9 Week 89%, Fable 51%'])
+})
+
+test('leaves a heading another machine has already named', async ($, on) => {
+  const { app } = await headed($, on, [{ id: 'cg-5', kind: 'manual', name: 'Week 89%, Fable 51%' }], 'Week 88%, Fable 51%')
+  expect(app.calls).toEqual(['list_sections'])
+  expect(JSON.parse(app.files.get(HEADED) ?? '')).toEqual({ name: 'Week 89%, Fable 51%' })
 })
 
 test('marks a limit a turn measures blue, yellow from 75% and red from 90%, and drops it at its reset', async ($, on) => {
