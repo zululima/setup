@@ -6,7 +6,7 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
 trigger: tool :: ^PushNotification$ :: . :: context
 trigger: tool :: ^Bash$ :: mkdir[^|;&"]*Projects/|git([[:space:]]+-C[[:space:]]+[^[:space:]"]+)?[[:space:]]+init([[:space:]"]|$) :: context
 trigger: prompt :: myhelp|notif|ilmoitu|launchagent|systemd
-trigger: tool :: ^Write$ :: "file_path":"[^"]*\.py" :: context
+trigger: tool :: ^Write$ :: "file_path":"[^"]*(\.py|/manifest\.json)" :: context
 trigger: prompt :: python
 trigger: prompt :: new tool|uusi (työkalu|sovellus)|(make|build|create|write|tee|tehdä|rakenna|koodaa)[^.?!]{0,30}(tool|app|script|extension|työkalu|sovellus|skripti|ohjelma|laajennus)
 ---
@@ -23,11 +23,17 @@ are in `~/.claude/about-me/programs.md`, a private file.
 - Anything a session builds that its platform shows with an icon, such as a browser extension in
   each browser's manifest or an app, carries that icon from its first build, since a signed or
   published build gains one only through a new release.
+- A file the user has to pick in a file dialog, such as a browser extension, goes in a folder they
+  can see there, never under a hidden one such as `~/.claude`.
+- A command or background job that changes something, such as turning lights on, checks a little
+  later that it worked, tries again if it did not, and tells the user when it gives up.
+- A small script goes into a repository the user already has, such as the project it was made for or
+  the setup repository. A new repository is proposed only when none fits.
 - A program of the user's own that a session makes, such as an app, a command, a browser extension
-  or a watch face, and that has no repository on the user's GitHub account yet, gets the question
-  whether the session publishes it. It comes in the next-step box of the first reply that hands
-  over a working build, in the session that made it or in a later one that works on it. Publishing
-  is its recommended answer, the first button, which Cmd+Enter presses, since what a session finds
+  or a watch face, and that fits no repository on the user's GitHub account, gets the question
+  whether the session publishes it in one of its own. It comes in the next-step box of the first
+  reply that hands over a working build, in the session that made it or in a later one that works on
+  it. Publishing is its recommended answer, the first button, which Cmd+Enter presses, since what a session finds
   and builds for the user can help others too. The question names the public repository and each other place people get such a program from where one fits, such
   as Flathub or a browser's add-on store but never the AUR, with any personal detail that would go
   public with it, read from the code and from every commit's author, committer and message, such as

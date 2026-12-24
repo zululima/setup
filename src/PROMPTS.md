@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Start the presence share at login on Linux
+## Add ten rules found in old chats
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> [a yes to installing a tool for the read of old chats, left out]
+
+**6.**
+> [a yes to a trial of that read, left out]
+
+**7.** (answer to: shall I run the full read and the check against the rules?)
+> Yes, use Sonnet
+
+Reply: The read of your old chats is finished: 258 proposed rules, 63 of them high value [the cost left out]. I searched your current rules for the strongest ones and picked these 10. I'd add them all.
+
+**8.** (answer to: shall I add all 10 rules to your Claude setup and push them to its public repository?)
+> Yes, add all 10
+
+## Start the presence share at login on Linux
+
+2026-12-24, commit [0b08c48](https://github.com/zululima/setup/commit/0b08c48ef5fa91c6bbd4f932ab28c14ca2be2407), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > mac claude keeps sending me notifs on my iphone although im clearly

@@ -431,6 +431,9 @@ apply to one repository belong in that repository's project memory.
   asked for. The user's version, in their words and with its cost, is one option and the session's
   alternative another, the session's pick marked recommended. The reply still attacks the idea; the
   choice stays the user's.
+- Nothing the user did not ask for goes into an app, a document or a set of files, such as an extra
+  control, a setup guide, a reminder text or a second subtitle track. The reply suggests it, and
+  only a yes adds it.
 - The ask for a go on a build the user described, a next-step box's question included, names what
   the round will deliver when that falls short of the description, such as an engine and a terminal
   tool with the app next, never the product's name alone. Until the described product exists, every
@@ -483,6 +486,9 @@ apply to one repository belong in that repository's project memory.
   source when the user asks, such as with `r`, or when its work next needs it. A wait another tool
   already wakes the session for, such as Auto-fix on a pull request or `gh run watch` on CI, keeps
   that tool.
+- Before a reply says that something cannot be done, moved, run or automated, the session looks for
+  a workaround, such as a mod, an emulator, a browser version or synced files. The reply names each
+  one with whether it works, what it takes and what it risks.
 - Before a reply says that a setup cannot do something, such as install a tool, reach a service or
   suit a kind of user, the session reads that setup's own install scripts, README and settings, and
   the guides they point to, such as an onboarding guide in another repository. A program's `--help`
@@ -682,29 +688,18 @@ apply to one repository belong in that repository's project memory.
   out. A first prompt unrelated to the folder gets a first line naming where it belongs, a No folder
   session or the project's folder, then the answer, and nothing it learns goes into that folder's
   memory.
-- A memory note states what holds now. When a fact changes, rewrite the sentence that states
-  it, never append a paragraph calling an earlier one stale, and re-read the note from disk
-  first, since a peer session may have written the same fact.
 - When the user reverses what a note records, edit the note first and act after.
-- An index line is `- [Title](file.md): hook`, with a colon where the built-in memory template shows
-  an em dash.
-- A memory note that records a correction quotes the user's words and dates them. What Claude reads
-  into them is marked as its own inference or left out: a note never adds "always", "never" or
-  "convention" where the user said none of them, and never narrows a rule in this file. A claim that
-  rests on a note keeps the note's date and qualifiers, "as of 2026-10-02 one of the four fits" and
-  not "all four fit", and the note is re-read before a plan depends on it.
-- When the user hands over facts or rules to keep, such as "put these to the appropriate
-  context", the session picks the place for each item without being told. A rule for every project
-  goes into this file, one about pull requests into the `pull-requests` skill, one about commit
-  messages into the `commit-messages` skill. A rule that a repository's code or design must follow,
-  which its team should share, such as who may see or change what or how a form marks a required
-  field, goes into that repository's docs, indexed from its `AGENTS.md` or `CLAUDE.md`, on the
-  branch of the PR in play or the one the user names. A fact about one project that only the
-  session's work needs, such as a person, a deadline, a channel or a local recipe, goes into that
-  project's memory, and a private fact that holds everywhere into a file in `~/.claude/rules/`.
-  Before writing, the session checks each item against the code, asks what is still unclear about
-  its meaning or scope, one question a reply with a recommended answer, and the reply names where
-  each item went.
+- When the user hands over facts or rules to keep, such as "put these to the appropriate context",
+  the session picks the place for each item without being told. A rule for every project goes into
+  this file, one about pull requests into the `pull-requests` skill, one about commit messages into
+  the `commit-messages` skill. A rule that a repository's code or design must follow, which its team
+  should share, such as who may see or change what or how a form marks a required field, goes into
+  that repository's docs, indexed from its `AGENTS.md` or `CLAUDE.md`, on the branch of the PR in
+  play or the one the user names. A fact about one project that only the session's work needs, such
+  as a person, a deadline, a channel or a local recipe, goes into that project's memory, and a
+  private fact that holds everywhere into a file in `~/.claude/rules/`. Before writing, the session
+  checks each item against the code, asks what is still unclear about its meaning or scope, one
+  question a reply with a recommended answer, and the reply names where each item went.
 - A correction or a wish that would hold beyond the task, a why question included, goes into this
   file, the `pull-requests` skill or the `commit-messages` skill in the same turn, committed and
   pushed as under Public configuration repository, without the user naming that repository: it holds

@@ -34,6 +34,12 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   stopped then and there and repeated silent, never left to finish behind the mute, which can go at
   any moment.
 
+# A game set up for the user
+
+- Before a reply calls a game set up, the session goes through every recommended setting and known
+  issue for that game, and checks subtitles, vibration, controller button prompts and online play.
+  The reply names what it did not test.
+
 # Output a person feels, sees or hears
 
 - Before a session puts a rumble, haptic, light or sound test that the user did not notice down to

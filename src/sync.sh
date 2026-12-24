@@ -340,7 +340,9 @@ mirrored=(
   on-demand/libreoffice.md
   on-demand/local-stacks.md
   on-demand/machine-settings.md
+  on-demand/matching-a-reference.md
   on-demand/meeting-dates.md
+  on-demand/memory-notes.md
   on-demand/memory-sharing.md
   on-demand/microphone.md
   on-demand/missing-box.md
@@ -349,6 +351,7 @@ mirrored=(
   on-demand/notifications.md
   on-demand/one-liners.md
   on-demand/other-machine.md
+  on-demand/phone-screens.md
   on-demand/program-options.md
   on-demand/programs.md
   on-demand/read-aloud.md
@@ -366,6 +369,7 @@ mirrored=(
   on-demand/terminal-tabs.md
   on-demand/training-sets.md
   on-demand/uninstalls.md
+  on-demand/unseen-machines.md
   on-demand/video.md
   rules/about-me.md
   rules/causes.md

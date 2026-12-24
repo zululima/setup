@@ -141,8 +141,8 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
 - The `Stop` hook `usage-waiting.sh` sends back once a turn that ends with none in flight while the
   pane stays shown. It backs the rule in Running things of `~/.claude/CLAUDE.md` on the tasks pane.
 - The `PostToolUse` hook `~/.claude/hooks/memory-plain-characters.sh` hands back every em dash in a
-  memory file changed in the last two minutes. It backs the rule in Memory hygiene of
-  `~/.claude/CLAUDE.md` on index lines.
+  memory file changed in the last two minutes. It backs the rule in
+  `~/.claude/on-demand/memory-notes.md` on index lines.
 - The `UserPromptSubmit` hook `~/.claude/hooks/safeguard-flag-suggest.sh` holds, once a session,
   the first typed prompt on Opus 5.5 or Fable 5.2 that holds a word from its list, such as exploit
   or injection, with a notice that suggests Sonnet 5.5 or a rewording. It also holds the first

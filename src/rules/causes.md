@@ -9,6 +9,9 @@
   session tests which one does it before building a fix on one, such as by taking a change out and
   repeating the step, or asks to run that test, and no reply calls a fix done before a repeat of
   the step shows it.
+- When a reply explains or repairs a fault that can come back, the session finds the cause in the
+  logs or code in the same turn and makes or proposes a lasting fix, before it calls the work done
+  or asks to archive.
 - A cause a reply names is a change that a source shows happened between the time without the
   effect and the time with it, such as a log line, a file's date or the user's own words.
 - Steps the user carried out that held more than one possible fix, such as a setting to turn on
