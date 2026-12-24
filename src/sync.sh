@@ -313,6 +313,7 @@ mirrored=(
   hooks/root-rendered-only.sh
   on-demand/app-automation.md
   on-demand/app-code.md
+  on-demand/apps.md
   on-demand/away-mode.md
   on-demand/background-runs.md
   on-demand/cachyos-desktop.md
@@ -334,6 +335,7 @@ mirrored=(
   on-demand/finnish-terms.md
   on-demand/finnish-terms-nostr.md
   on-demand/finnish-words.md
+  on-demand/for-a-friend.md
   on-demand/forms.md
   on-demand/games.md
   on-demand/heavy-local-work.md
@@ -348,6 +350,7 @@ mirrored=(
   on-demand/machine-settings.md
   on-demand/matching-a-reference.md
   on-demand/meeting-dates.md
+  on-demand/meeting-facts.md
   on-demand/memory-notes.md
   on-demand/memory-sharing.md
   on-demand/microphone.md
@@ -374,6 +377,7 @@ mirrored=(
   on-demand/service-output.md
   on-demand/session-messages.md
   on-demand/shared-entries.md
+  on-demand/sign-ins.md
   on-demand/simulators.md
   on-demand/sleep-settings.md
   on-demand/submodules.md

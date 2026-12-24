@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## List the windows by script before asking to archive
+## Add thirteen rules on apps, games, facts and plans
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**15.** (answer to: shall I compare the last 16 rules with your current ones and bring you the final batch?)
+> yes
+
+Reply: Here are the last 13 high-value rules from your old chats. I'd add them all, each shown with the words of yours that led to it. The other three of the 16 were already covered.
+
+**16.** (answer to: shall I add all 13 rules to your Claude setup and push them to its public repository?)
+> yes
+
+## List the windows by script before asking to archive
+
+2026-12-24, commit [b4e65ff](https://github.com/zululima/setup/commit/b4e65ff776ff863e571a6de18d05d0c413a5bd04), model claude-opus-5-6, effort xhigh.
 
 **7.** (answer to a question about a downstream project)
 > [an answer about a downstream project left out]

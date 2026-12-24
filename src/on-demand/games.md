@@ -39,6 +39,13 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
 - Before a reply calls a game set up, the session goes through every recommended setting and known
   issue for that game, and checks subtitles, vibration, controller button prompts and online play.
   The reply names what it did not test.
+- In a setup of a game meant to be like the original, the session researches how the original
+  release ran, such as its frame rate, filtering and effects, and bases every default on that. An
+  enhancement a mod forces is turned off or put behind a switch, and no default of Claude's is
+  called the user's choice.
+- Anything a session adds to the Steam Machine or Steam's Gaming Mode starts, takes every input and
+  closes with a controller alone. It never waits for a key press, and it opens the on-screen
+  keyboard only where text such as a password is needed.
 
 # Output a person feels, sees or hears
 

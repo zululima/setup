@@ -1,6 +1,7 @@
 ---
 trigger: prompt :: (^|[^[:alpha:]])(how long|kauanko|kuinka kauan|estimate|estimates|arvio|arvioi|arvioida|työmäärä)([^[:alpha:]]|$)
 trigger: prompt :: (^|[^[:alpha:]])(how much|paljonko|kuinka paljon)([^[:alpha:]]|$)
+trigger: prompt :: (^|[^[:alpha:]])(budgets?|budgeting|budjet[a-zäö]*|kustannusarvio[a-zäö]*|apuraha[a-zäö]*|grants?)([^[:alpha:]]|$)|running costs?|cost (estimate|breakdown)|what (would|will|does) [^.?!]{1,40} cost
 trigger: prompt :: (should|shall|could) (we|i) (build|make|write)|(build|make) (our|my) own|own version|(local|own|custom) ([[:alpha:]]+ )?(app|client|player|tool)|kannattaako (rakentaa|tehdä)|tehdäänkö oma|rakennetaanko
 trigger: reply :: ((hours?|days?|weeks?|months?) of ((my|your|our|hand) )?(work|coding|development)|(tunnin|tuntia|päivän|päivää|viikon|viikkoa) (työ|työtä|koodaus|koodausta))([^[:alpha:]]|$)
 trigger: reply :: (minutes|hours?|days?|weeks?|months?)[^.?!]{0,60}, (my|an) estimate|my (earlier )?estimate of [0-9]+ (to [0-9]+ )?(minutes|hours?|days?|weeks?|months?)([^[:alpha:]]|$)
@@ -22,6 +23,12 @@ shouldnt be a 6h coding", said after a reply put four small changes at 5 to 6 ho
   to buy each month, also counts the user's recent pace: the hours they logged and the pull requests
   they merged per month, the latest month apart from the earlier ones, and whether they worked alone
   or with others. The reply gives those counts beside the estimate.
+
+# Budgets
+
+- A budget for something the user would build or run assumes they do the work with AI and free or
+  cheap tools. Each paid line says in plain words what is bought, from whom and why the user cannot
+  do that part.
 
 # How much of something
 
