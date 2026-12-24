@@ -55,7 +55,8 @@
 # one the desktop app puts in front of a No folder session's first prompt, is cut
 # out first. A task notification and a subagent's report come in as prompts but
 # fire no prompt trigger, since no one typed them. A message from another session
-# does, since it can ask for work.
+# can ask for work, so its first line fires prompt triggers, and so does each
+# line it quotes behind >, such as a prompt of the user's. The rest fires none.
 
 set -u
 
@@ -106,7 +107,10 @@ case "$event" in
   UserPromptSubmit)
     kinds="prompt prompt-words"
     subject="$(field '.prompt // "" | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | gsub("^\\s+"; "")')"
-    case "$subject" in '<task-notification>'* | '<agent-message '*) kinds="" ;; esac
+    case "$subject" in
+      '<task-notification>'* | '<agent-message '*) kinds="" ;;
+      '<cross-session-message '*) subject="$(printf '%s\n' "${subject#*>}" | awk '/^[[:space:]]*>/ || (NF && !n++)')" ;;
+    esac
     if [ -s "$state.prompt" ] && tail -n 20 "$(field .transcript_path)" 2>/dev/null | jq -Rn -e '
       [inputs | fromjson? | select(.type == "user" or .type == "assistant" or .type == "system") | .content] | last
       | strings | startswith("UserPromptSubmit operation blocked by hook:")' >/dev/null 2>&1; then

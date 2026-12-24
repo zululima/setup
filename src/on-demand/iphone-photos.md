@@ -1,5 +1,9 @@
 ---
-trigger: prompt :: iphone|phone|puhelin|kuva|photo|picture|image|screenshot|kuvakaappau|shortcut|pikakomen|double tap|video|back tap|car-volume|automation|automaatio|noise|sound|audio|record|melu|ääni|nauhoi
+trigger: prompt :: iphone|shortcut|pikakomen|automation|automaatio|car-volume|back tap|double[ -]?tap|screenshot|kuvakaappau|send-to-mac|send[ -]photos?[ -]to[ -]mac
+trigger: prompt :: (^|[^[:alpha:]])(my|on|from) phone([^[:alpha:] ]|$| [^n])|(^|[^[:alpha:]])puheli(n|me[[:alpha:]]*)([^[:alpha:]]|$)
+trigger: prompt :: (^|[^[:alpha:]])(sent|send|sending|took|take|taking|shared|film|filmed|otin|otan|otettu|ottanut|ottaa|lähet[[:alpha:]]*)[^[:alpha:].?!]([^.?!]{0,30}[^[:alpha:]])?(photo|picture|image|video|clip|kuva)
+trigger: prompt :: (photo|picture|image|video|clip)s? (that )?i[^[:alpha:]]|(kuva|video)[[:alpha:]]* (on )?(otettu|lähetetty)
+trigger: prompt :: (^|[^[:alpha:]])(fan|the|make|makes) noise([^[:alpha:]]|$)|(^|[^[:alpha:]])melu
 trigger: tool :: . :: iphone-shots|iCloud~is~workflow|shortcuts (run|list|sign) :: context
 ---
 

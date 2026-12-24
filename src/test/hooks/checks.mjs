@@ -3754,7 +3754,7 @@ suites.push(['on-demand.sh', run => {
   rule('wide-start', ['start :: cwd=.*wide-space'], 'w'.repeat(9500))
   rule('narrow-start', ['start :: cwd=.*wide-space'], 'Narrow start text.')
   const real = path.join(home, 'real-rules')
-  for (const f of ['downloads.md', 'estimates.md', 'finnish-terms.md', 'finnish-words.md']) write(path.join(real, 'on-demand', f), fs.readFileSync(path.join(ROOT, 'on-demand', f), 'utf8'))
+  for (const f of ['downloads.md', 'estimates.md', 'finnish-terms.md', 'finnish-words.md', 'iphone-photos.md']) write(path.join(real, 'on-demand', f), fs.readFileSync(path.join(ROOT, 'on-demand', f), 'utf8'))
   rule('in-place-edits', ['tool :: ^(Bash|Edit)$ :: held-file :: block'], 'Edit rule text.')
   const start = (session_id, cwd, source = 'startup') => ({ hook_event_name: 'SessionStart', session_id, cwd, source })
   const prompt = (session_id, text) => ({ hook_event_name: 'UserPromptSubmit', session_id, prompt: text })
@@ -3773,6 +3773,15 @@ suites.push(['on-demand.sh', run => {
       return c.includes('First word text.') && c.includes('Widget rule text.')
     }],
     ['fires no prompt trigger on a subagent\'s report, and does on a message from another session', () => quiet(run(prompt('d33', '<agent-message from="a1">\n[Subagent hand-back] Build a widget.\n</agent-message>'))) && context(run(prompt('d33', '<cross-session-message from="s1">\nBuild a widget.\n</cross-session-message>'))).includes('Widget rule text.')],
+    ['fires on the first line of a message from another session and on what it quotes, never on the rest', () => {
+      const from = (id, text) => run(prompt(id, `<cross-session-message from="s1" title="Widget work">\n${text}\n</cross-session-message>`))
+      return quiet(from('d56', 'Staging is done.\nThe widget came last.')) && context(from('d56', 'Staging is done. The user wrote:\n> build a widget')).includes('Widget rule text.')
+    }],
+    ['brings the iPhone picture rules for the user\'s own pictures, not for any word on sound or video', () => {
+      const real = (id, text) => run(prompt(id, text), { env: { CLAUDE_CONFIG_DIR: path.join(home, 'real-rules') } })
+      return ['Both sound right', 'no need for the videos yet', 'what is their phone number'].every((text, i) => !context(real(`d57-${i}`, text)).includes('iphone-photos.md'))
+        && ['i just sent you a video', 'the last image i took', 'it is on my phone', 'why does the fan noise come back'].every((text, i) => context(real(`d58-${i}`, text)).includes('iphone-photos.md'))
+    }],
     ['leaves the word inside another word alone', () => quiet(run(prompt('d4', 'widgets and gadgetwidget')))],
     ['counts whole words for a word trigger', () => quiet(run(prompt('d5', 'alphabet beta'))) && context(run(prompt('d6', 'alpha, beta'))).includes('Count rule text.')],
     ['holds a matching tool call once', () => decision(run(bash('frobnicate --all'))) === 'deny'],
