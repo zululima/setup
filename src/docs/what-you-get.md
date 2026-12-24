@@ -862,6 +862,8 @@
 - [`test/dream-sim`](../test/dream-sim/): checks how `/dream` spends your usage. Not installed.
 - [`test/hooks`](../test/hooks/checks.mjs): feeds every hook the input Claude Code sends it, in a
   throwaway home folder, and checks what it lets through. Not installed.
+- [`test/recall`](../test/recall/checks.mjs): searches an index that `recall.py` cannot write, as in
+  the sandbox. Not installed.
 - [`test/rules`](../test/rules/adherence.mjs): counts how often Claude kept the rules in your own
   sessions of the last week. It prints counts only, never what was said.
 - [`test/sync`](../test/sync/checks.mjs): runs `sync.sh` between a throwaway remote, copy and

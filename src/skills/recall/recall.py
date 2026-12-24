@@ -134,7 +134,16 @@ def message_text(o):
 
 def connect():
     if READ_ONLY:
-        return sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(DB_PATH), uri=True, timeout=30)
+        uri = "file:%s?mode=ro" % urllib.parse.quote(DB_PATH)
+        db = sqlite3.connect(uri, uri=True, timeout=30)
+        try:
+            db.execute("SELECT 1 FROM meta")
+            return db
+        except sqlite3.OperationalError:
+            # On Linux the last writer to close removes the -wal and -shm files, and mode=ro
+            # has to make them again. immutable needs neither, but misses what a log still holds.
+            db.close()
+            return sqlite3.connect(uri + "&immutable=1", uri=True, timeout=30)
     os.makedirs(STATE, exist_ok=True)
     db = sqlite3.connect(DB_PATH, timeout=30)
     db.execute("PRAGMA journal_mode=WAL")

@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Offer several waiting sessions in one question
+## Read recall's index in the sandbox with no log beside it
 
 2026-12-24, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+## Offer several waiting sessions in one question
+
+2026-12-24, commit [c5b1495](https://github.com/zululima/setup/commit/c5b1495b3dfc2981f01bd6011eb2d215c7b216de), model claude-opus-5-6, effort xhigh.
 
 **34.**
 > [a sign-in the user did, left out] also lol cant you just cmd enter
