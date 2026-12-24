@@ -336,7 +336,7 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/skills-lost.sh\"",
-            "timeout": 10
+            "timeout": 30
           }
         ]
       },

@@ -28,8 +28,10 @@
 # that would send the reply back or refuse the next call: each that had refused
 # a call and each with a reply trigger, one that counts several words only when
 # it came with the turn's prompt or Claude's last five messages hold them. One
-# of these that does not fit comes with the next tool call or prompt. Hook
-# output over 10,000 characters reaches Claude only as a preview, so any other
+# of these that does not fit comes with the next tool call or prompt. A run
+# killed at its timeout there leaves the list in <session>.had, and the next
+# start, prompt or tool call brings the same rules back, those of the session's
+# start too. Hook output over 10,000 characters reaches Claude only as a preview, so any other
 # file that does not fit beside the rest is named for Claude to read instead. At
 # a start other than after a compaction, such a file waits for the first
 # prompt's hook, which comes before Claude acts, unless it is too long to fit
@@ -93,8 +95,8 @@ case "$event" in
   SessionStart)
     source="$(field .source)"
     case "$source" in
-      compact) had=" $(cat "$state" "$state.next" 2>/dev/null | tr '\n' ' ')"; rm -f "$state" "$state.next" ;;
-      clear) rm -f "$state" "$state.next" "$state.prompt" "$state.blocked" ;;
+      compact) cat "$state" "$state.next" >> "$state.had" 2>/dev/null; rm -f "$state" "$state.next" ;;
+      clear) rm -f "$state" "$state.next" "$state.prompt" "$state.blocked" "$state.had" ;;
     esac
     [ "$source" = compact ] || can_wait=1
     find "$state_dir" -type f -mtime +14 -exec rm -f {} + 2>/dev/null
@@ -206,6 +208,7 @@ written() {
 # no trigger starts a grep of its own.
 listed() { printf ' %s ' "$(tr '\n' ' ' 2>/dev/null < "$1")"; }
 given="$(listed "$state")"
+[ "$event" = Stop ] || [ ! -s "$state.had" ] || had="$(listed "$state.had")"
 picked=""
 blocking=""
 skipped=""
@@ -240,15 +243,15 @@ done <<EOF
 $triggers
 EOF
 if [ -n "$had" ]; then
-  said="$("$reader" "$(field .transcript_path)" '"type":"assistant"' | LC_ALL=C grep -F '"type":"text"' | tail -n 5 |
-    jq -r '.message.content[]? | select(.type == "text") | .text' 2>/dev/null)"
+  said="$(tail -c 8000000 "$(field .transcript_path)" 2>/dev/null | LC_ALL=C grep -F '"type":"assistant"' | LC_ALL=C grep -F '"type":"text"' | tail -n 5 |
+    jq -Rr 'fromjson? | .message.content[]? | select(.type == "text") | .text' 2>/dev/null)"
   blocked="$(listed "$state.blocked")"
   prompted="$(listed "$state.prompt")"
   while IFS=$'\t' read -r name kind a b c; do
     case "$had" in *" $name "*) ;; *) continue ;; esac
     case " $picked $back " in *" $name "*) continue ;; esac
     if [[ $blocked != *" $name "* ]]; then
-      case "$kind" in reply | reply-words) ;; *) continue ;; esac
+      case "$kind" in reply | reply-words) ;; start) [ "$event" != SessionStart ] || continue ;; *) continue ;; esac
       [ "$kind" = reply ] || [ "${b:-1}" -le 1 ] || [[ $prompted == *" $name "* ]] ||
         [ "$(words "$a" "$(prose "$said")")" -ge "$b" ] || continue
     fi
@@ -266,11 +269,12 @@ case "$event" in UserPromptSubmit | PreToolUse)
   fi
   ;;
 esac
-[ -n "$picked$back" ] || exit 0
+[ -n "$picked$back" ] || { [ -z "$had" ] || rm -f "$state.had"; exit 0; }
 
 by_size() { for name in "$@"; do printf '%s %s\n' "$(wc -c < "$dir/$name")" "$name"; done | sort -rn | awk '{ print $2 }'; }
 body=""
 late=""
+handed=""
 for name in $(by_size $picked) $(by_size $back); do
   text="$(awk 'NR == 1 && $0 == "---" { fm = 1; next } fm && $0 == "---" { fm = 0; next } !fm && (seen || $0 != "") { seen = 1; print }' "$dir/$name")"
   chunk="From ~/.claude/on-demand/$name:"$'\n\n'"$text"
@@ -282,8 +286,7 @@ for name in $(by_size $picked) $(by_size $back); do
   else
     late="$late${late:+, }~/.claude/on-demand/$name"
   fi
-  printf '%s\n' "$name" >> "$state"
-  [ "$event" = UserPromptSubmit ] && printf '%s\n' "$name" >> "$state.prompt"
+  handed="$handed$name"$'\n'
 done
 [ -n "$late" ] && body="$body${body:+$'\n\n'}These apply too and did not fit here, so read each in full before going on: $late."
 
@@ -310,3 +313,6 @@ case "$event" in
       '{hookSpecificOutput: {hookEventName: $e, additionalContext: $c}}'
     ;;
 esac
+printf '%s' "$handed" >> "$state"
+[ "$event" != UserPromptSubmit ] || printf '%s' "$handed" >> "$state.prompt"
+[ -z "$had" ] || rm -f "$state.had"

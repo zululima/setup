@@ -3898,6 +3898,29 @@ suites.push(['on-demand.sh', run => {
       const compact = () => context(run(start('d38', path.join(home, 'project'), 'compact'))).includes('Block rule text.')
       return decision(call()) === 'deny' && compact() && quiet(call()) && compact() && quiet(call())
     }],
+    ...(() => {
+      // A tail that hangs stands in for a loaded Mac, and the run is killed as Claude Code kills one at its time limit.
+      const slow = path.join(home, 'slow-tail')
+      const killed = id => {
+        fs.chmodSync(write(path.join(slow, 'tail'), '#!/bin/bash\nexec sleep 3\n'), 0o755)
+        spawnSync('bash', [path.join(HOOKS, 'on-demand.sh')], { cwd: home, env: { ...ENV, PATH: `${slow}:${ENV.PATH}` }, input: JSON.stringify(start(id, path.join(home, 'scratch-space'), 'compact')), timeout: 1200, killSignal: 'SIGKILL' })
+      }
+      const call = id => run(tool(id, 'Bash', { command: 'frobnicate --all' }))
+      const begin = id => context(run(start(id, path.join(home, 'scratch-space')))).includes('Folder rule text.') && decision(call(id)) === 'deny'
+      const both = r => context(r).includes('Block rule text.') && context(r).includes('Folder rule text.')
+      return [
+        ['gives the rules back with the next prompt when the run after a compaction was killed', () => begin('d51') && (killed('d51'), both(run(prompt('d51', 'hello')))) && quiet(call('d51')) && quiet(run(prompt('d51', 'hello')))],
+        ['gives them back after two such runs in a row', () => begin('d52') && (killed('d52'), killed('d52'), both(run(prompt('d52', 'hello'))))],
+        ['gives them back at the next compaction', () => begin('d53') && (killed('d53'), both(run(start('d53', path.join(home, 'scratch-space'), 'compact'))))],
+        ['forgets them at a clear', () => begin('d54') && (killed('d54'), run(start('d54', path.join(home, 'project'), 'clear')), quiet(run(prompt('d54', 'hello')))) && decision(call('d54')) === 'deny'],
+        ['reads Claude\'s last messages from the end of a transcript over 8 MB', () => {
+          run(prompt('d55', 'alpha beta'))
+          run(prompt('d55', 'hello'))
+          const transcript_path = jsonl(path.join(home, 'on-demand-d55.jsonl'), [toolResult('x'.repeat(9e6)), says('alpha beta gamma')])
+          return context(run({ ...start('d55', path.join(home, 'project'), 'compact'), transcript_path })).includes('Count rule text.')
+        }],
+      ]
+    })(),
     ['holds no test run after a compaction for a call refused before it', () => {
       run(tool('d39', 'Bash', { command: 'frobnicate' }))
       run(start('d39', path.join(home, 'project'), 'compact'))
