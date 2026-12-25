@@ -32,9 +32,10 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   body is. A later prompt about the issue, such as one that changes its body or its assignees, is
   added to the block in the same turn, with the body read and written back as a PR body's is. An
   issue someone else opened keeps the body they wrote.
-- A scheduled task or other unattended run posts no comment on GitHub:
-  `~/.claude/hooks/no-github-posts.sh` passes only words the user typed in a prompt of that run's
-  own session, and a task's stored prompt is none. So an offer of such a task says that each comment
-  it would post reaches the user as a command to run, and its prompt tells the run to hand the
-  comment over that way without trying to post it. A body edit of the user's own issue is no post
-  and stays the run's.
+- A scheduled task or other unattended run posts no comment on GitHub before the user's go in that
+  run's own session, since a task's stored prompt is no prompt of the user's. So an offer of such a
+  task says that each comment waits for that go, and its prompt tells the run to write out each
+  comment word for word, with the issue it goes to and the account it is posted from. The user's go
+  to such a reply, a button's yes included, gives every word of the comment, so the session then
+  posts it itself and hands over no command. A body edit of the user's own issue is no post and
+  stays the run's.

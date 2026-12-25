@@ -6,9 +6,37 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Switch off the hook that blocks GitHub posts
+
+2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** (answer to: have you posted the comment on the issue?)
+> cant you do it?
+
+Reply: Yes, once you type the comment's words here yourself. Your guard, `~/.claude/hooks/no-github-posts.sh`, only lets me post a comment whose exact words are in one of your own prompts in this session. So far you've typed it with "x", not with the version number.
+
+**5.** (answer to: what exact words should I post as your comment?)
+> yes
+
+Reply: The comment isn't posted yet: the guard checks your typed prompts for the exact words, and "yes" doesn't contain them. That's my fault, because my question could be answered with a button.
+
+**6.** (answer to: have you pressed Run on the comment?)
+> just do it yourself or take guard out
+
+Reply: The comment isn't posted yet. I tried in Chrome just now, but GitHub is signed out there. The session Firefox Chrome sign-ins cleared that sign-in at 19:10, as part of the GitHub test you asked it for.
+
+**7.** (answer to: will you type the line, or take the guard out?)
+> took the guard out myself. you can just give this to opencode next
+> time
+
+Reply: Your comment is posted, and the bot has already taken the stale label off, so Monday's sweep won't close the issue: [an address]. Your settings edit is fine too: the file is valid, and only the guard's block is gone.
+
+**8.** (answer to: is the guard out for good, so I can update the rules?)
+> Yes, out for good
+
 ## Offer iPhone steps over the cable, not as a list for the user
 
-2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model id left out, effort xhigh.
+2026-12-25, commit [fe89197](https://github.com/zululima/setup/commit/fe891973dea87ac1f926069d0d12bc66bfd6abf5), model id left out, effort xhigh.
 
 **3.**
 > can you do that  Did the "Running Wi-Fi" banner stay away after you

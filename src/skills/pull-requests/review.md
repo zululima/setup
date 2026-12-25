@@ -65,9 +65,7 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   author to paste it, then the prompt in a fenced `text` block. The user's yes to approve and merge
   covers the comment, so the session posts it with the approval and asks nothing more about it.
   Right before the approval it reads the PR's comments again, and when the user has posted the
-  prompt there themself, it approves with no comment. While `~/.claude/hooks/no-github-posts.sh`
-  refuses it, the session approves with no comment and merges, and the reply says so first, then
-  gives the PR's address and the comment in a `text` block for the user to post there as a comment.
+  prompt there themself, it approves with no comment.
 - Where the PR's steps fall short, the session works out the missing ones, the two command steps
   when the PR lacks them and a step for a change the PR's steps skip, in the standing form of
   `steps.md`, from the screen, and runs them too. Open every picture of the PR at full size before

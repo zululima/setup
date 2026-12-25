@@ -136,9 +136,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `test/dream-sim/` while a check fails on `~/.claude/workflows/dream.js`. A run started by the name
   dream, as the timers start it, passes unchecked. Both back the rule in Running things of
   `~/.claude/CLAUDE.md` to run the verify command after meaningful edits.
-- The `PreToolUse` hook `~/.claude/hooks/no-github-posts.sh` refuses a GitHub post that no prompt
-  asked for and gave every word of, apart from an approval with no comment. It backs the rule in
-  `~/.claude/CLAUDE.md` that never posts on GitHub.
+- The hook `~/.claude/hooks/no-github-posts.sh`, which refuses a GitHub post that no prompt gave
+  every word of, is switched off: no entry in `settings.json` runs it. The rule in
+  `~/.claude/CLAUDE.md` that never posts on GitHub holds without it.
 - The `Stop` hook `~/.claude/hooks/prompt-feedback-box.sh` sends a turn back once when a typed
   prompt opened it and none of the last three paragraphs of its last message, code blocks left out,
   speaks of the prompt or gives it rewritten, in English or Finnish, or when they say the fault

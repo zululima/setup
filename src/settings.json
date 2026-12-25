@@ -408,16 +408,6 @@
         ]
       },
       {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/hooks/no-github-posts.sh\"",
-            "timeout": 30
-          }
-        ]
-      },
-      {
         "matcher": "^mcp__ccd_session__start_session$",
         "hooks": [
           {
