@@ -4339,6 +4339,10 @@ console.log(eval(process.argv[process.argv.indexOf('-e') + 1]))
       ], { FAKE_LOCKED: '1' }))
       return head.startsWith('The screen is locked') && rest.join() === 'Firefox 12'
     }],
+    ['with nothing on screen, as with the lid shut, says so and lists the hidden windows', () => {
+      const [head, ...rest] = lines(mac([win('Window Server', 1, { layer: 24 }), win('Firefox', 12, { hidden: true }), win('Siri', 2, { hidden: true })]))
+      return head.startsWith('No window is on screen') && rest.join() === 'Firefox 12'
+    }],
     ['fails with the reason when macOS gives no list', () => { const r = run('', { env: { ...env, FAKE_OS: 'Darwin' } }); return r.code === 1 && r.out === '' && r.err.includes('run this outside it') }],
     ['hands over to kwin-windows.sh on Linux', () => lines(run('', { env: { ...env, FAKE_OS: 'Linux' } })).join() === 'kwin'],
   ]

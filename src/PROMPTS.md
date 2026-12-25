@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let themes of the same load take turns on a Mac
+## List the hidden windows when nothing is on screen
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**15.** (answer to: do you see the two buttons below this message?) Quoted under [1ea1e7b](https://github.com/zululima/setup/commit/1ea1e7b683ac8a8d1750030b339caecf4fb2d876).
+
+## Let themes of the same load take turns on a Mac
+
+2026-12-25, commit [a03f8c1](https://github.com/zululima/setup/commit/a03f8c13582fff73dcb423492ec69f40d5772d88), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > are all wallpapers now cycling?
