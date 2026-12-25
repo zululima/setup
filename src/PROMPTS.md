@@ -6,9 +6,44 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Send an email in Chrome, not as text to paste
+## Pick a moving theme by charge and load on a Mac
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> do these themes take a lot of resources
+
+Reply: Yes, the animated ones do while they are on screen. While you previewed themes, the Claude app kept the graphics chip (GPU) busy 42% of the time on average, up from 2% just before. It fell back to 0% once the previews ended.
+
+**2.**
+> maybe measure cost of all of those
+
+Reply: The Mac is now charging, at 13%, and the add-on that switches the themes has loaded. I haven't started, because a message from you during the run would stop it.
+
+**3.**
+> Yes, start it
+
+Reply: No theme has been measured yet. The player waited its full 40 minutes, but this session was never on screen, so it played nothing.
+
+**4.**
+> start the 4 minute run
+
+Reply: All 38 themes cost something while they're on screen, and some cost a lot. With no theme, the Claude app used 0% of the graphics chip (GPU) and about 11% CPU.
+
+**5.**
+> is it possible to put dynamic dark theme that works only when in
+> charging cable? if resources low on cable pick no theme or according
+> to usage
+
+Reply: Yes, it's possible. A small mod can check the charger, battery level and load every 30 seconds and switch the theme by itself. Reading those takes about 0.01 seconds each on this Mac, and the temporary player already showed today that a mod can switch themes. The combination isn't built or...
+
+**6.**
+> on the charger only once its 80% pick a theme based on resource
+> usage. if quiet choose the heaviest theme etc
+
+## Send an email in Chrome, not as text to paste
+
+2026-12-25, commit [2725667](https://github.com/zululima/setup/commit/2725667b96e79ef3b6d8dbfba18dfac17fe87d1d), model claude-opus-5-6, effort xhigh.
 
 **17.** -19. [prompts about cancelling a subscription left out]
 

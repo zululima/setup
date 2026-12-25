@@ -4234,6 +4234,64 @@ suites.push(['archive-files.sh', () => {
   ]
 }])
 
+suites.push(['theme.sh', () => {
+  const THEME_SH = path.join(ROOT, 'mods/theme-by-charge/theme.sh')
+  // A Mac made of files: each look sets the seconds since the last one, the power source, the charge and the load of the other apps.
+  const world = name => {
+    const own = path.join(home, `theme-${name}`)
+    const at = file => path.join(own, file)
+    const fake = (tool, body) => fs.chmodSync(write(at(`bin/${tool}`), `#!/bin/bash\n${body}\n`), 0o755)
+    fake('uname', 'echo Darwin')
+    fake('sysctl', 'echo 10')
+    fake('date', `cat ${q(at('now'))}`)
+    fake('pmset', `cat ${q(at('power'))}`)
+    fake('ps', `echo " $(cat ${q(at('cpu'))})0.0 /Applications/Other.app/Contents/MacOS/Other"; echo " 900.0 /Applications/Claude.app/Contents/MacOS/Claude"`)
+    fake('ioreg', `t=$(($(cat ${q(at('spent'))}) + $(cat ${q(at('step'))}))); echo $t >${q(at('spent'))}
+echo '"IOUserClientCreator" = "pid 5, Other"'; echo '"AppUsage" = ({"accumulatedGPUTime"='$t'})'
+echo '"IOUserClientCreator" = "pid 6, Claude Helper (G"'; echo '"AppUsage" = ({"accumulatedGPUTime"='$((t * 90))'})'`)
+    write(at('spent'), '0')
+    let now = 1_000_000
+    return (after, source, charge, cpu = 5, gpu = 0) => {
+      now += after
+      write(at('now'), `${now}\n`)
+      write(at('power'), `Now drawing from '${source} Power'\n -InternalBattery-0 (id=1)\t${charge}%; charging\n`)
+      write(at('cpu'), `${cpu}`)
+      write(at('step'), `${gpu * after * 1e7}`)
+      const r = spawnSync('bash', [THEME_SH], { env: { ...ENV, PATH: `${at('bin')}:${ENV.PATH}`, THEME_BY_CHARGE_DIR: at('state'), THEME_BY_CHARGE_PAUSE: '0.1' }, encoding: 'utf8', timeout: 20000 })
+      if (r.stderr) throw new Error(r.stderr)
+      return r.stdout.trim()
+    }
+  }
+  const same = (got, want) => { if (got.join() !== want.join()) throw new Error(`got ${got.join()}, want ${want.join()}`); return true }
+
+  return [
+    ['shows nothing on battery, nor on the charger below 80%', () => {
+      const look = world('charge')
+      return same([look(30, 'Battery', 95), look(30, 'AC', 79), look(30, 'AC', 80), look(30, 'Battery', 80)], ['none', 'none', 'deep-water', 'none'])
+    }],
+    ['stays on while a battery held at its limit sags to 75%', () => {
+      const look = world('sag')
+      return same([look(30, 'AC', 80), look(30, 'AC', 75), look(30, 'AC', 74), look(30, 'AC', 79)], ['deep-water', 'deep-water', 'none', 'none'])
+    }],
+    ['picks a lighter theme as the other apps use more of the processor or the graphics chip', () => {
+      const look = world('load')
+      return same([look(30, 'AC', 80), look(30, 'AC', 80, 30), look(30, 'AC', 80, 5, 60), look(30, 'AC', 80, 80, 60), look(30, 'AC', 80, 95)], ['deep-water', 'vector-range', 'dither-dunes-night', 'departure-board', 'none'])
+    }],
+    ['picks a heavier one only after five calm minutes, counted anew after a busy look', () => {
+      const look = world('calm')
+      return same([look(30, 'AC', 80, 60), look(30, 'AC', 80), look(290, 'AC', 80), look(30, 'AC', 80, 60), look(30, 'AC', 80), look(301, 'AC', 80)], ['dither-dunes-night', 'dither-dunes-night', 'dither-dunes-night', 'dither-dunes-night', 'dither-dunes-night', 'deep-water'])
+    }],
+    ['stays on the lighter one while the load sits just under a limit', () => {
+      const look = world('limit')
+      return same([look(30, 'AC', 80, 27), look(30, 'AC', 80, 24), look(400, 'AC', 80, 24)], ['vector-range', 'vector-range', 'vector-range'])
+    }],
+    ['gives the next session the answer of the last 25 seconds', () => {
+      const look = world('fresh')
+      return same([look(30, 'AC', 80), look(10, 'AC', 80, 95), look(20, 'AC', 80, 95)], ['deep-water', 'deep-water', 'none'])
+    }],
+  ]
+}])
+
 suites.push(['windows.sh', run => {
   const own = path.join(home, 'windows')
   const bin = path.join(own, 'bin')

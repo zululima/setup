@@ -477,6 +477,16 @@ mirrored=(
   mods/theme-everywhere/hooks/hooks.json
   mods/theme-everywhere/hooks/register.ts
   mods/theme-everywhere/hooks/register.test.ts
+  mods/theme-by-charge/.claude-plugin/plugin.json
+  mods/theme-by-charge/hooks/hooks.json
+  mods/theme-by-charge/hooks/register.tsx
+  mods/theme-by-charge/hooks/register.test.tsx
+  mods/theme-by-charge/hooks/scenes/LICENSE
+  mods/theme-by-charge/hooks/scenes/classic.ts
+  mods/theme-by-charge/hooks/scenes/departure-board.ts
+  mods/theme-by-charge/hooks/scenes/dither-dunes.ts
+  mods/theme-by-charge/hooks/scenes/vector-range.ts
+  mods/theme-by-charge/theme.sh
   skills/commit-messages/SKILL.md
   skills/mirror/SKILL.md
   skills/mirror/hooks.md

@@ -16,4 +16,5 @@ work](src/docs/how-i-work.md), [my Mac](src/docs/mac.md), [my Linux desktop](src
 iPhone](src/docs/iphone.md), [evals](src/docs/evals.md), [install](src/docs/install.md).
 
 [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0): `CLAUDE.md`, `PROMPTS.md`, `docs/`, `SKILL.md` files, this
-README. [AGPL-3.0-or-later](LICENSE): the rest.
+README. [Apache-2.0](src/mods/theme-by-charge/hooks/scenes/LICENSE): the four theme scenes copied
+from Anthropic's Theme Examples. [AGPL-3.0-or-later](LICENSE): the rest.
