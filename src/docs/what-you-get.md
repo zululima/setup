@@ -455,6 +455,12 @@
   permission prompts and question cards, not a question in the text. It goes by the file that
   `presence` below keeps, and `/tmp/claude-away-push.log` shows each request and push with Claude
   Code's answer.
+- [`mods/theme-everywhere`](../mods/theme-everywhere): the theme you pick with `/custom-theme` shows
+  in every session on that computer, not only in the project you picked it in. The Theme Examples
+  plugin keeps one pick per project folder, so a session with no folder would never see it. This
+  makes the plugin store one pick for all of them, so its "this project" now means every project. A
+  theme picked for one session alone still covers only that session. If an update of the plugin
+  renames what it stores, picks go back to one per project.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None

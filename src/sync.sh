@@ -473,6 +473,10 @@ mirrored=(
   mods/away-push/hooks/hooks.json
   mods/away-push/hooks/register.ts
   mods/away-push/hooks/register.test.ts
+  mods/theme-everywhere/.claude-plugin/plugin.json
+  mods/theme-everywhere/hooks/hooks.json
+  mods/theme-everywhere/hooks/register.ts
+  mods/theme-everywhere/hooks/register.test.ts
   skills/commit-messages/SKILL.md
   skills/mirror/SKILL.md
   skills/mirror/hooks.md

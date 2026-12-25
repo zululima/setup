@@ -1,0 +1,5 @@
+{
+  "name": "theme-everywhere",
+  "version": "0.1.0",
+  "description": "Shows the theme picked with /custom-theme in every project, not only the one it was picked in"
+}

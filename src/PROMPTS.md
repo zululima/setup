@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let a hook's checks pass in a run of their own
+## Show the picked theme in every session, not in one project
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> /custom-theme
+
+Reply: I've found why the command was missing; here is what to do.
+
+**2.** (answer to: did the theme card open when you typed /custom-theme again?)
+> Yes, it opened
+
+Reply: Good, the plugin works on the M5 Air. It has no saved theme there as of 11:40, so picking one is all that's left:
+
+**3.** (answer to: shall I build a small mod that shows the theme you pick in every session?)
+> Yes, build the mod
+
+## Let a hook's checks pass in a run of their own
+
+2026-12-25, commit [bea9b9a](https://github.com/zululima/setup/commit/bea9b9a48831f891c655482d38a35a4b8bec4196), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
