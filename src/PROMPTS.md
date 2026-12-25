@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check the window list script on made-up windows
+## Stop the banner search from crashing on the lock screen
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+**2.** (answer to: Have you opened and closed Notification Center and then locked the Mac?)
+> Done
+
+## Check the window list script on made-up windows
+
+2026-12-25, commit [2ef1b03](https://github.com/zululima/setup/commit/2ef1b030cbca75a86880a6b3d0b61f8630a5b709), model claude-opus-5-6, effort xhigh.
 
 **9.** (answer to: sign the Linux desktop's commits, set up there by Sonnet 5.6 at medium?)
 > yes

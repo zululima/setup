@@ -49,9 +49,20 @@ func close(_ element: AXUIElement, _ title: String) {
     log(result == .success ? "closed: \(title)" : "Close failed with \(result.rawValue) on: \(title)")
 }
 
-func scan(_ element: AXUIElement) {
-    if let title = unwantedTitle(element) { return close(element, title) }
-    children(element).forEach(scan)
+// Behind the lock screen macOS 27.3 gives no banner to read: the only window it lists there is
+// Notification Center itself, which is also its own child. So each element is read once, and no
+// deeper than 12 levels, twice as deep as a banner sits.
+func scan(_ window: AXUIElement) {
+    var seen = Set<AXUIElement>()
+    var level = [window]
+    for _ in 0..<12 {
+        level = level.flatMap { element -> [AXUIElement] in
+            guard seen.insert(element).inserted else { return [] }
+            guard let title = unwantedTitle(element) else { return children(element) }
+            close(element, title)
+            return []
+        }
+    }
 }
 
 // Access to Notification Center alone, which macOS 27.3 lets a user pick, is refused when it is used.
