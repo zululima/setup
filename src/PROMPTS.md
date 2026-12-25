@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Offer iPhone steps over the cable, not as a list for the user
+
+2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model id left out, effort xhigh.
+
+**3.**
+> can you do that  Did the "Running Wi-Fi" banner stay away after you
+> turned that setting on? for me instead in cable? next time suggest
+> that
+
 ## cookie-bridge: keep listed sites out of Chrome
 
-2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-25, commit [ca7db89](https://github.com/zululima/setup/commit/ca7db898df940b0f7cbb5d836d7fe74c2524bdb0), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I stop copying GitHub's sign-in from Firefox to Chrome on this Mac for a week, as a test?)
 > yes. also cant claude drive my firefox,
