@@ -3,3 +3,5 @@
 30ae:61af LEN P27h-10
 # With the lid open it blacks the Mac's own screen after this many minutes with no touch.
 idle 5
+# After this many the user counts as having left the Mac, so Claude's pushes go to their phone.
+left 20

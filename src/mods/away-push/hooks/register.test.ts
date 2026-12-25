@@ -13,7 +13,6 @@ const world = (on: On, { isHere = false, titles = '' }: { isHere?: boolean; titl
   const requested: string[] = []
   const texts: string[] = []
   const prompts: (readonly string[])[] = []
-  const notes: string[] = []
   const logged: string[] = []
   const state = { isHere, refusal: undefined as string | undefined }
   const clock = mock.clock(on, { now: 0 })
@@ -23,10 +22,6 @@ const world = (on: On, { isHere = false, titles = '' }: { isHere?: boolean; titl
   on('process.run', ($, e) => {
     if (e.argv[0] === 'sh') logged.push(e.argv.at(-1) ?? '')
     return { value: { exitCode: 0, stdout: titles, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
-  })
-  on('session.append', ($, e, next) => {
-    notes.push(JSON.stringify(e.message.content))
-    return next(e)
   })
   on('prompt.submit', ($, e) => {
     if (e.text === 'hi') prompts.push(e.context ?? [])
@@ -40,19 +35,21 @@ const world = (on: On, { isHere = false, titles = '' }: { isHere?: boolean; titl
   on('turn.start', ($, e) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))
 
-  return { requested, texts, prompts, notes, logged, state, clock }
+  return { requested, texts, prompts, logged, state, clock }
 }
 
 const start = ($: Engine, agentId?: string) =>
   $.turn.start({ turnId: 't1', text: 'hi', ...(agentId === undefined ? {} : { agentId }) } as never)
 const type = ($: Engine) => $.prompt.submit({ text: 'hi' } as never)
-const bash = ($: Engine) => $.tool.call({ tool: 'Bash', command: 'ls' } as never)
+// Resolves with what Claude reads after the call's result.
+const bash = async ($: Engine, more: Record<string, string> = {}) =>
+  (await $.tool.call({ tool: 'Bash', command: 'ls', ...more } as never)).context ?? []
 
 test('tells Claude after the first call that nobody is there', async ($, on) => {
   const row = (customTitle: string) => `${JSON.stringify({ type: 'custom-title', customTitle, sessionId: 'a' })}\n`
-  const { notes } = world(on, { titles: row('Old') + row('\u{1F427} \u{1F525} 12m Tekken online') })
+  world(on, { titles: row('Old') + row('\u{1F427} \u{1F525} 12m Tekken online') })
   await start($)
-  await bash($)
+  const notes = await bash($)
 
   expect(notes).toHaveLength(1)
   expect(notes[0]).toMatch(/call PushNotification/)
@@ -60,17 +57,16 @@ test('tells Claude after the first call that nobody is there', async ($, on) => 
 })
 
 test('tells Claude beside the prompt, and not again in its turn', async ($, on) => {
-  const { prompts, notes } = world(on)
+  const { prompts } = world(on)
   for (let i = 0; i < 2; i++) {
     await type($)
     await start($)
-    await bash($)
+    expect(await bash($)).toEqual([])
     await $.turn.complete({ ...TURN, answer: 'Done.' })
   }
 
   expect(prompts.map(context => context.length)).toEqual([1, 1])
   expect(prompts[0]?.[0]).toMatch(/call PushNotification/)
-  expect(notes).toEqual([])
 })
 
 test('leaves a prompt as typed while the user is there', async ($, on) => {
@@ -93,32 +89,39 @@ test('starts no turn after the one it started, known by its text', async ($, on)
 })
 
 test('tells Claude once the user leaves in the middle of a turn', async ($, on) => {
-  const { notes, state } = world(on, { isHere: true })
+  const { state } = world(on, { isHere: true })
   await start($)
-  await bash($)
-  expect(notes).toEqual([])
+  expect(await bash($)).toEqual([])
 
   state.isHere = false
-  await bash($)
-  await bash($)
-  expect(notes).toHaveLength(1)
+  expect(await bash($)).toHaveLength(1)
+  expect(await bash($)).toEqual([])
 })
 
 test('tells Claude once when several calls end together', async ($, on) => {
-  const { notes, state } = world(on, { isHere: true })
+  const { state } = world(on, { isHere: true })
   await start($)
   state.isHere = false
-  await Promise.all([bash($), bash($), bash($)])
+  const notes = await Promise.all([bash($), bash($), bash($)])
 
-  expect(notes).toHaveLength(1)
+  expect(notes.flat()).toHaveLength(1)
+})
+
+test('leaves the note for the next prompt when another mod calls a tool in an idle session', async ($, on) => {
+  const { prompts } = world(on)
+  await start($)
+  await $.turn.complete({ ...TURN, answer: 'Done.' })
+  expect(await bash($, { tool_use_id: 'toolu_plugin_1' })).toEqual([])
+
+  await type($)
+  expect(prompts[0]).toHaveLength(1)
 })
 
 test('tells a subagent nothing', async ($, on) => {
-  const { notes } = world(on)
+  world(on)
   await start($, 'a1')
-  await $.tool.call({ tool: 'Bash', command: 'ls', agentId: 'a1' } as never)
 
-  expect(notes).toEqual([])
+  expect(await bash($, { agentId: 'a1' })).toEqual([])
 })
 
 test('asks for nothing more when Claude pushed in the turn', async ($, on) => {
@@ -154,16 +157,16 @@ test('requests the push of the question a turn ended on without one', async ($, 
 })
 
 test('starts no turn after the one it started, whatever that one says', async ($, on) => {
-  const { requested, texts, notes, clock } = world(on)
+  const { requested, texts, clock } = world(on)
   await start($)
   await $.turn.complete({ ...TURN, answer: ASKS })
   await clock.advance(3_000)
   await $.turn.start({ turnId: 't1', text: texts[0] } as never)
+  expect(await bash($)).toEqual([])
   await $.turn.complete({ ...TURN, answer: 'The push failed. Shall I look into it?' })
-  await clock.advance(20 * 60_000)
+  await clock.advance(30 * 60_000)
 
   expect(requested).toHaveLength(1)
-  expect(notes).toEqual([])
 })
 
 test('never requests the same question twice in a row', async ($, on) => {
@@ -217,7 +220,7 @@ test('stays quiet for a statement, an archive question, an agent and an interrup
 test('waits for the user to leave, and requests once', async ($, on) => {
   const { requested, state, clock } = world(on, { isHere: true })
   await $.turn.complete({ ...TURN, answer: ASKS })
-  await clock.advance(9 * 60_000)
+  await clock.advance(19 * 60_000)
   expect(requested).toEqual([])
 
   state.isHere = false
@@ -225,10 +228,10 @@ test('waits for the user to leave, and requests once', async ($, on) => {
   expect(requested).toEqual(['Shall I take the first one?'])
 })
 
-test('gives up on a question the user stayed with for 15 minutes', async ($, on) => {
+test('gives up on a question the user stayed with for 25 minutes', async ($, on) => {
   const { requested, state, clock } = world(on, { isHere: true })
   await $.turn.complete({ ...TURN, answer: ASKS })
-  await clock.advance(16 * 60_000)
+  await clock.advance(26 * 60_000)
   state.isHere = false
   await clock.advance(10 * 60_000)
 
@@ -247,13 +250,6 @@ test('requests nothing for a question a queued prompt answers, and the next one 
   await clock.advance(3_000)
 
   expect(requested).toEqual(['Shall I deploy it now?'])
-})
-
-test('appends no note at the start of a turn, where it could wait for the next one', async ($, on) => {
-  const { notes } = world(on)
-  await start($)
-
-  expect(notes).toEqual([])
 })
 
 test('requests a question again once the user has typed since', async ($, on) => {

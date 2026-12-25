@@ -448,7 +448,7 @@
   or `~/.local/state/claude-archive-files.log` on Linux, shows the last time it worked.
 - [`mods/away-push`](../mods/away-push): when a session's turn ends on a question for you and you
   have left all your machines, your phone gets a push with the session's title and the question.
-  Leave within 15 minutes of the question and it comes then. The mod tells Claude to send the push,
+  Leave within 25 minutes of the question and it comes then. The mod tells Claude to send the push,
   since one a mod sends itself never reaches the phone, and asks once more when a turn ended without
   it, which shows as a second turn that repeats the answer. A question about archiving the session
   and a turn that ends with no question send nothing. Claude Code's own setting pushes only
@@ -483,7 +483,7 @@
   ```
 - [`presence`](../presence/install.sh): my phone gets Claude's pushes, such as a question waiting
   for an answer, only once I have left every computer: each is locked, asleep or off, has its
-  displays off, or on Linux was left on while I went out.
+  displays off, or was left on: on a Mac with no touch for 20 minutes, on Linux while I went out.
   [`lock-listener.swift`](../presence/lock-listener.swift) on a Mac and
   [`lock-listener-kde.sh`](../presence/lock-listener-kde.sh) on Linux with KDE Plasma keep
   `/tmp/claude-present-here` in step with the screen: it is there while the screen is unlocked, and
@@ -574,23 +574,24 @@
   assertion so the display never sleeps and the Mac never locks, and removes the same marker of this
   Mac. As the lid opens it puts the colours back. Anyone at the desk can use the unlocked Mac
   meanwhile. With the lid open, the file's `idle` line gives the minutes with no touch after which
-  it blacks the Mac's own screen, gamma and backlight both, while every app runs on, and removes the
-  marker then too, so an open, unlocked Mac that nobody has touched for that long counts as left.
-  The next touch brings the screen back within about a quarter of a second. The backlight goes down
-  to 1 nit then and whenever the lid is shut, through a cap on the brightness that macOS goes on
-  setting for the light in the room, so lifting the cap brings that level back at once. A shut lid
-  covers the light sensor, so in a brighter room macOS raises the level from there itself once the
-  lid is open. A brightness set by a program would instead teach auto brightness that level for the
-  light of that moment. The screen stays lit while an app such as a video or a call holds the
-  display awake, apart from the `caffeinate` of `work-awake.sh` and Chrome's capture of a tab. It
-  adds no lock and no sleep of its own: the display sleeps and locks when it would have anyway.
-  While no screen shows anything, so with that screen black and no other one lit, or with the lid
-  shut and no lit screen outside the file, it hides every app with an open window, Finder apart,
-  since macOS otherwise goes on drawing them for nobody. It quits nothing, and the apps run on,
-  though a page in a hidden browser counts as a background tab. The next touch or an opened lid
-  shows the same apps again, with the same one in front, and behind a lock screen they come back by
-  the unlock. Apps the user had hidden stay hidden. It logs to `~/Library/Logs/lid-sleep.log`. Mac
-  only, with no installer yet.
+  it blacks the Mac's own screen, gamma and backlight both, while every app runs on, and its `left`
+  line gives those after which it removes the marker too, so an open, unlocked Mac that nobody has
+  touched for that long counts as left. Keep that one well above `idle`, since reading or a coffee
+  leaves the Mac untouched for longer than a screen needs to stay lit. The next touch brings the
+  screen back within about a quarter of a second. The backlight goes down to 1 nit then and whenever
+  the lid is shut, through a cap on the brightness that macOS goes on setting for the light in the
+  room, so lifting the cap brings that level back at once. A shut lid covers the light sensor, so in
+  a brighter room macOS raises the level from there itself once the lid is open. A brightness set by
+  a program would instead teach auto brightness that level for the light of that moment. The screen
+  stays lit while an app such as a video or a call holds the display awake, apart from the
+  `caffeinate` of `work-awake.sh` and Chrome's capture of a tab. It adds no lock and no sleep of its
+  own: the display sleeps and locks when it would have anyway. While no screen shows anything, so
+  with that screen black and no other one lit, or with the lid shut and no lit screen outside the
+  file, it hides every app with an open window, Finder apart, since macOS otherwise goes on drawing
+  them for nobody. It quits nothing, and the apps run on, though a page in a hidden browser counts
+  as a background tab. The next touch or an opened lid shows the same apps again, with the same one
+  in front, and behind a lock screen they come back by the unlock. Apps the user had hidden stay
+  hidden. It logs to `~/Library/Logs/lid-sleep.log`. Mac only, with no installer yet.
 - [`overload`](../overload/install.sh): a menu bar app for the Mac. One item shows the battery: the
   percentage over a bar as full as it, yellow at 20% and red at 10%. The other stays hidden until
   something needs a look, then shows one symbol for the first that applies: the CPU, memory

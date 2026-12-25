@@ -1,9 +1,10 @@
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
 const WRAP_UP = 'mcp__ccd_turn__wrap_up'
-// The phone counts as gone from the home Wi-Fi only after ten minutes, so a
-// question asked just after the user left waits this long for them to be away.
-const WAIT_LIMIT = 15 * 60_000
+// The Mac counts as left only after 20 minutes without a touch, and the phone as
+// gone from the home Wi-Fi after ten, so a question asked just after the user
+// left waits this long for them to be away.
+const WAIT_LIMIT = 25 * 60_000
 const POLL = 30_000
 // A prompt queued during the turn, such as an answer from the phone, starts within this.
 const SETTLE = 2_000
@@ -32,6 +33,9 @@ const APPEND = 'printf "%s %s\\n" "$(date "+%F %T")" "$2" >>"$1"'
 // The marks the usage mod puts before a title.
 const MARKS = /^[^\p{L}\p{N}]*(\d+m\s+)?/u
 
+// How the id of a call that a mod makes starts. Such a call can come while the
+// session is idle, and Claude reads no note on its result.
+const MOD_CALL = 'toolu_plugin_'
 const WAKES = ['plugin', 'task-notification', 'scheduled-trigger']
 
 let asked: string | undefined
@@ -96,10 +100,10 @@ const noteText = async ($: EngineInterface) => note(await titleOf($).catch(() =>
 const tell = async ($: EngineInterface) => {
   const own = round
   // Calls of one message end together, so each looks again after the wait.
-  if (hasNote || !(await isAway($)) || hasNote || own !== round) return
+  if (hasNote || !(await isAway($)) || hasNote || own !== round) return undefined
   hasNote = true
-  const text = await noteText($)
-  await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } })
+
+  return noteText($)
 }
 
 const push = async ($: EngineInterface, question: string, isBox: boolean) => {
@@ -131,8 +135,9 @@ const offer = async ($: EngineInterface, question: string, isBox: boolean) => {
 }
 
 export const register: Register = on => {
-  // A row appended at turn.start misses the turn's first request, so it could
-  // wait for the next turn, when the user may be back.
+  // A note goes on the prompt or on a tool's result, never into the session on
+  // its own ($.session.append): there it can wait for the next turn, when the
+  // user may be back.
   on('prompt.submit', async ($, e, next) => {
     round++
     // Work that wakes the session again and again may end on one question each time.
@@ -158,9 +163,11 @@ export const register: Register = on => {
 
   on('tool.call', async ($, e, next) => {
     const result = await next(e)
-    if (e.agentId === undefined) await tell($).catch(() => undefined)
+    if (e.agentId !== undefined || e.tool_use_id.startsWith(MOD_CALL) || result.deny !== undefined || result.isError)
+      return result
+    const text = await tell($).catch(() => undefined)
 
-    return result
+    return text === undefined ? result : { ...result, context: [...(result.context ?? []), text] }
   })
 
   on('tool.call', { tool: WRAP_UP }, async ($, e, next) => {

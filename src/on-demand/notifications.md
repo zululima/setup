@@ -8,12 +8,15 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
 - A `PushNotification` goes out only once the user has left every machine: "when macbook and desktop
   im clearly afk from send me notification when session needs my input" [2026-12-23]. A machine
   counts as left while its screen is locked or off, or while the user has left it on, as their phone
-  gone from the home Wi-Fi shows on the Linux desktop. A session that no window shows says nothing
-  about whether the user is away, since they may be in another session, and at either machine the
-  reply and the sidebar reach them.
+  gone from the home Wi-Fi shows on the Linux desktop and 20 minutes without a touch show on an open
+  Mac, the `left` line of `~/.claude/lid-sleep/black-screens`. A shorter pause is no sign of it:
+  "claude still shows notifications to my iphoen although im clearly on the keybaord at mac"
+  [2026-12-25], said after 5 untouched minutes had counted. A session that no window shows says
+  nothing about whether the user is away, since they may be in another session, and at either
+  machine the reply and the sidebar reach them.
 - The `away-push` mod has the session send the question a turn ends on: while the user is away it
   tells the session to call `PushNotification` before its closing message, and a turn that ended on
-  a question without one, or that the user left within 15 minutes, gets one more prompt that asks
+  a question without one, or that the user left within 25 minutes, gets one more prompt that asks
   for the push. A session sends that push only when the mod's words say so. The mod leaves out a
   question about archiving and a turn that ends with no question.
 - `"pushSent":true` in the tool's answer does not show that a push reached the phone: one that a

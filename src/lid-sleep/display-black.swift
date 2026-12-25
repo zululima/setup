@@ -103,11 +103,11 @@ func watched() -> Bool {
   }
 }
 
-func idleMinutes(_ path: String) -> Double? {
+func minutes(_ word: String, _ path: String) -> Double? {
   guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return nil }
   for line in text.split(separator: "\n") {
     let words = line.split(separator: " ")
-    if words.count > 1, words[0] == "idle", let minutes = Double(words[1]), minutes > 0 { return minutes }
+    if words.count > 1, words[0] == word, let minutes = Double(words[1]), minutes > 0 { return minutes }
   }
   return nil
 }
@@ -251,7 +251,7 @@ func updateWindows() {
   let untouched = untouchedSeconds()
   let unused = shutSince.map { since in
     untouched > Date().timeIntervalSince(since) - 2
-      || idleMinutes(listFile).map { untouched >= $0 * 60 } ?? false
+      || minutes("idle", listFile).map { untouched >= $0 * 60 } ?? false
   } ?? (blackFor == "idle")
   if unused && !lit {
     showBy = nil
@@ -275,9 +275,11 @@ func restore(_ why: String) {
   }
 }
 
-// Removing the presence file tells ~/.claude/presence/share-presence.sh that nobody is at this Mac
-// while its screen is black, with the lid shut or open. The lock listener only rewrites the file as
-// the screen locks or unlocks.
+// Removing the presence file tells ~/.claude/presence/share-presence.sh that nobody is at this Mac,
+// so Claude's pushes go to the phone. With the lid shut that is at once. With it open it is after
+// the minutes the file's left line gives, more than the idle line's, since a user who reads or steps
+// away for a moment is still there. The lock listener only rewrites the file as the screen locks or
+// unlocks.
 func update() {
   let shut = lidShut()
   // Opening the lid, a display wake and an unlock by fingerprint or watch touch no key or trackpad,
@@ -289,8 +291,7 @@ func update() {
   }
   wasAway = away
   let quiet = min(untouchedSeconds(), Date().timeIntervalSince(lastReturn))
-  let minutes = idleMinutes(listFile)
-  let idle = !shut && minutes.map { quiet >= $0 * 60 } ?? false
+  let idle = !shut && minutes("idle", listFile).map { quiet >= $0 * 60 } ?? false
     && (blackFor == "idle" || (!away && !watched()))
   setBacklight(down: shut || idle)
   let mode = shut ? "lid shut" : idle ? "idle" : ""
@@ -307,7 +308,8 @@ func update() {
       kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
       "display-black keeps a black screen awake so the Mac does not lock" as CFString, &awake)
   }
-  if !tookPresence {
+  let left = shut || minutes("left", listFile).map { quiet >= $0 * 60 } ?? true
+  if left && !tookPresence {
     try? FileManager.default.removeItem(atPath: presence)
     tookPresence = true
   }
