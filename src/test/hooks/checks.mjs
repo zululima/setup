@@ -4234,6 +4234,45 @@ suites.push(['archive-files.sh', () => {
   ]
 }])
 
+suites.push(['windows.sh', run => {
+  const own = path.join(home, 'windows')
+  const bin = path.join(own, 'bin')
+  const stub = (file, body) => { write(file, body); fs.chmodSync(file, 0o755) }
+  stub(path.join(bin, 'uname'), '#!/usr/bin/env bash\necho "$FAKE_OS"\n')
+  // Runs the script's own JavaScript on made-up windows. Option 1 of the list is macOS's "on screen only".
+  stub(path.join(bin, 'osascript'), `#!${process.execPath}
+if (process.env.FAKE_WINDOWS === undefined) process.exit(1)
+const ObjC = { import() {}, deepUnwrap: x => x, castRefToObject: x => x }
+const $ = {
+  CGSessionCopyCurrentDictionary: () => (process.env.FAKE_LOCKED ? { CGSSessionScreenIsLocked: true } : {}),
+  CGWindowListCopyWindowInfo: option => JSON.parse(process.env.FAKE_WINDOWS).filter(w => !(option & 1) || !w.hidden),
+}
+console.log(eval(process.argv[process.argv.indexOf('-e') + 1]))
+`)
+  stub(path.join(own, '.claude/skills/cachyos/kwin-windows.sh'), '#!/usr/bin/env bash\necho kwin\n')
+  const win = (kCGWindowOwnerName, kCGWindowNumber, { layer = 0, side = 500, alpha = 1, hidden = false } = {}) => ({
+    kCGWindowOwnerName, kCGWindowNumber, kCGWindowLayer: layer, kCGWindowAlpha: alpha, hidden,
+    kCGWindowBounds: { Width: side, Height: side }, kCGWindowName: 'A private chat',
+  })
+  const env = { HOME: own, PATH: `${bin}:${ENV.PATH}` }
+  const mac = (windows, extra = {}) => run('', { env: { ...env, FAKE_OS: 'Darwin', FAKE_WINDOWS: JSON.stringify(windows), ...extra } })
+  const lines = r => (r.code === 0 && r.err === '' ? r.out.trim().split('\n') : [])
+  return [
+    ['lists each window on screen as its program and window id, and no title', () => lines(mac([win('Firefox', 12), win('Notes', 7), win('Mail', 9, { hidden: true })])).join() === 'Firefox 12,Notes 7'],
+    ['leaves out the Dock, the menu bar and its icons and the desktop, and keeps an open menu', () => lines(mac([
+      win('Dock', 1, { layer: 20 }), win('Window Server', 2, { layer: 24 }), win('Wi-Fi', 3, { layer: 25 }), win('Finder', 4, { layer: -2147483603 }), win('Finder', 5, { layer: 101 }),
+    ])).join() === 'Finder 5'],
+    ['behind the lock screen says so and lists hidden windows, less macOS helpers and empty or tiny ones', () => {
+      const [head, ...rest] = lines(mac([
+        win('loginwindow', 1), win('Firefox', 12, { hidden: true }), win('Siri', 2), win('Notes', 7, { alpha: 0 }), win('Mail', 9, { side: 40 }),
+      ], { FAKE_LOCKED: '1' }))
+      return head.startsWith('The screen is locked') && rest.join() === 'Firefox 12'
+    }],
+    ['fails with the reason when macOS gives no list', () => { const r = run('', { env: { ...env, FAKE_OS: 'Darwin' } }); return r.code === 1 && r.out === '' && r.err.includes('run this outside it') }],
+    ['hands over to kwin-windows.sh on Linux', () => lines(run('', { env: { ...env, FAKE_OS: 'Linux' } })).join() === 'kwin'],
+  ]
+}])
+
 const hooks = fs.readdirSync(HOOKS).filter(f => f.endsWith('.sh')).sort()
 const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'settings.json'), 'utf8'))
 const wired = Object.values(settings.hooks || {}).flat().flatMap(m => m.hooks || []).map(h => (h.command || '').match(/hooks\/([\w.-]+\.sh)/)?.[1]).filter(Boolean)

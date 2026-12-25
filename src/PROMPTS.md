@@ -6,9 +6,31 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name each folder in a bulk delete's list
+## Check the window list script on made-up windows
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.** (answer to: sign the Linux desktop's commits, set up there by Sonnet 5.6 at medium?)
+> yes
+
+Reply: All six dream questions are answered. Commit signing on the CachyOS desktop is ready but not sent: it goes out at your first message here after Friday 07:00. The app refused again to start the blankrow job from here.
+
+**10.** (answer to: fix the banner crashes and 6 failing hook checks in a new session, from Friday?)
+> yes
+
+Reply: The brief for fixing the banner crashes and the six failing checks is written. That session and the desktop's signing job start at your first message here after Friday 07:00, when the weekly limit resets. Neither has started, and nor has blankrow.
+
+**11.** (answer to: shall I start blankrow, the job that stops the phone server from opening an empty session, after Friday 07:00?)
+> Yes, after Friday 07:00
+
+Reply: Commit signing is on for the CachyOS desktop, and the search fix and window list both work there. No signed commit has been pushed from it yet, so GitHub's Verified mark isn't confirmed. Of the 23 December proposals, only p16 is left.
+
+**12.** (answer to: shall I test p16, the usage mod closing a leftover tasks pane, here once you're at the Mac?)
+> Yes, test it here
+
+## Name each folder in a bulk delete's list
+
+2026-12-25, commit [b57fcbd](https://github.com/zululima/setup/commit/b57fcbdd36e183fa8b56d563ae302f81c4ab5861), model claude-opus-5-6, effort xhigh.
 
 **12.** -15. [prompts about a music library left out]
 
