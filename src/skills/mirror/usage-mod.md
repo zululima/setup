@@ -58,6 +58,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   session whose process ends while warm keeps its last minutes, since Claude Code has closed its MCP
   servers by `session.end`. A server named `claude-code-remote` in an MCP config is not loaded, so a
   dry run gives a copy of the mod another name for it.
+- The mod also closes a tasks pane Claude left shown. When a turn ends with no background work in
+  flight, the `Stop` hook `usage-waiting.sh` writes `close` into `~/.claude/usage-tasks/<transcript
+  id>`, which the mod reads every 5 seconds and empties, closing the pane then or once a window
+  shows the session.
 - The mod switches a session's model and effort once the turn it is in ends, so that turn finishes
   on the model it started on. `/switch opus xhigh`, typed in any session even while it works, or
   Claude's `switch_model` tool, `mcp__usage__switch_model`, writes the request to

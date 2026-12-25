@@ -1605,6 +1605,49 @@ test('marks the tasks pane shown for the Stop hook until Claude closes it', asyn
   ])
 })
 
+test('closes the tasks pane the Stop hook found left open, once a window shows the session', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  mock.env(on, { CLAUDE_CONFIG_DIR: '/config' })
+  const file = '/config/usage-tasks/abc'
+  const files = new Map([[file, `${NOW}\n`]])
+  let isOnScreen = true
+  const asked: string[] = []
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', () => warmFor(15))
+  on('fs.read', ($, e) => {
+    const text = files.get(e.path)
+    return text === undefined ? { deny: 'missing' } : { value: text }
+  })
+  on('fs.write', ($, e) => {
+    files.set(e.path, e.text)
+    return { value: undefined }
+  })
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'get_layout') return layoutOf(isOnScreen, ['tasks'])
+    if (e.tool === 'close_pane') asked.push(`${e.tool} ${String(e.args.pane)}`)
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+
+  await $.session.start(START)
+  await clock.advance(5_000)
+  expect(asked).toEqual([])
+
+  files.set(file, 'close\n')
+  await clock.advance(5_000)
+  expect(asked).toEqual(['close_pane tasks'])
+  expect(files.get(file)).toBe('')
+
+  isOnScreen = false
+  files.set(file, 'close\n')
+  await clock.advance(10_000)
+  expect(asked).toEqual(['close_pane tasks'])
+
+  isOnScreen = true
+  await clock.advance(10_000)
+  expect(asked).toEqual(['close_pane tasks', 'close_pane tasks'])
+})
+
 const settle = () => new Promise(resolve => setTimeout(resolve, 20))
 const SWITCH_FILE = '/config/model-switch/abc.json'
 const OTHER = '3b0cf5ce-cc1e-4783-ab0f-2358a58133d5'

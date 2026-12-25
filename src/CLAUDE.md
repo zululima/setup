@@ -228,6 +228,8 @@ apply to one repository belong in that repository's project memory.
 - Before a step has the user act in a window or tab, the session checks that it is open and visible
   in front on their screen. If it is not, the session brings it up once they are ready, or the step
   says how to open it.
+- A step or question on what a screen shows names the device: the Mac, the iPhone or the desktop.
+  What a picture of a window can show, the session photographs itself before it asks the user.
 - Before a step has the user sign up or sign in, the session checks the browser, the machine and
   earlier sessions for an account or a sign-in they already have. What it cannot check, it asks.
 - Before the user runs a laborious test, such as a BIOS change, the session checks every condition

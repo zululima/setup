@@ -744,6 +744,7 @@ const signal = async ($: EngineInterface) => {
 }
 
 const listen = async ($: EngineInterface) => {
+  void closeLeftTasks($).catch(() => undefined)
   await hear($)
   const wasDue = isUsageDue
   if (wasDue) await show($)
@@ -864,15 +865,32 @@ const closeWhenOnScreen = async ($: EngineInterface) => {
   if (seen.open_panes.includes('tasks')) await $.mcp.call(VIEW, 'close_pane', { pane: 'tasks' }).catch(() => undefined)
 }
 
-// The Stop hook usage-waiting.sh sends a turn back once when it ends with no
-// background work in flight while this file says Claude left the pane shown.
+// The Stop hook usage-waiting.sh writes close into this file when a turn ends
+// with no background work in flight while it says Claude left the pane shown.
+const tasksPath = async ($: EngineInterface) => {
+  const dir = await configDir($)
+  return dir && `${dir}/usage-tasks/${await $.session.id()}`
+}
+
 const markTasks = async ($: EngineInterface, isShown: boolean) => {
   try {
-    const dir = await configDir($)
-    if (dir) await $.fs.write(`${dir}/usage-tasks/${await $.session.id()}`, isShown ? `${await $.clock.now()}\n` : '')
+    const path = await tasksPath($)
+    if (path) await $.fs.write(path, isShown ? `${await $.clock.now()}\n` : '')
   } catch {
-    // A session that cannot write the file only loses the reminder.
+    // A session that cannot write the file only leaves the pane open.
   }
+}
+
+const closeLeftTasks = async ($: EngineInterface) => {
+  const path = await tasksPath($)
+  const text = path && (await $.fs.read(path).catch(() => ''))
+  if (text !== 'close\n') return
+
+  await markTasks($, false)
+  tasksWatch?.cancel()
+  tasksWatch = undefined
+  closeWatch ??= $.clock.every(5_000, () => void closeWhenOnScreen($))
+  await closeWhenOnScreen($)
 }
 
 // The model switch: /switch, and Claude's switch_model, change a session's model

@@ -2558,6 +2558,7 @@ esac
 
   ['usage-waiting.sh', run => {
     const file = path.join(config, 'usage-waiting/s1'), beacon = path.join(config, 'usage-beacon')
+    const pane = path.join(config, 'usage-tasks/s1')
     const stop = tasks => ({ hook_event_name: 'Stop', session_id: 's1', stop_hook_active: false, background_tasks: tasks })
     const watch = { id: 'b1', type: 'shell', status: 'running', description: 'gh run watch', command: 'gh run watch 1' }
     const text = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null
@@ -2570,14 +2571,17 @@ esac
       ['empties the file when a later turn leaves none', () => quiet(run(stop([]))) && text(file) === ''],
       ['takes a missing list for none', () => quiet(run({ hook_event_name: 'Stop', session_id: 's1' })) && text(file) === ''],
       ['ignores a session id that is not a plain name', () => quiet(run({ ...stop([watch]), session_id: '../s2' })) && text(path.join(config, 's2')) === null],
-      ['sends a turn back once when it leaves no run and the tasks pane shown', () => {
-        write(path.join(config, 'usage-tasks/s1'), '1\n')
-        return refused(run(stop([]))) && quiet(run({ ...stop([]), stop_hook_active: true }))
+      ['asks the mod to close the tasks pane when a turn leaves no run and the pane shown', () => {
+        write(pane, '1\n')
+        return quiet(run(stop([]))) && text(pane) === 'close\n'
       }],
-      ['lets the pane stay while a run is in flight', () => quiet(run(stop([watch])))],
-      ['lets a turn end once the pane is closed', () => {
-        write(path.join(config, 'usage-tasks/s1'), '')
-        return quiet(run(stop([])))
+      ['lets the pane stay while a run is in flight', () => {
+        write(pane, '1\n')
+        return quiet(run(stop([watch]))) && text(pane) === '1\n'
+      }],
+      ['asks for no close once the pane is closed', () => {
+        write(pane, '')
+        return quiet(run(stop([]))) && text(pane) === ''
       }],
     ]
   }],

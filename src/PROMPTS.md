@@ -6,9 +6,31 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show an eval suite that was cut short as not run
+## Have the usage mod close a tasks pane left open
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**12.** (answer to: shall I test p16, the usage mod closing a leftover tasks pane, here once you're at the Mac?) Quoted under [2ef1b03](https://github.com/zululima/setup/commit/2ef1b030cbca75a86880a6b3d0b61f8630a5b709).
+
+Reply: The p16 test is loaded and waits for you at the Mac with this session open. Meanwhile I added the missing checks for the window list script and pushed them; the hook suite passes. p16 itself isn't in place yet.
+
+**13.** (answer to: are you at the Mac with this session open, so I can start the test?)
+> Yes, start the test
+
+Reply: The p16 test now starts by itself once you open this session in the Claude app on the Mac, where it wasn't open at 13:23. The tasks pane opens, then closes about 10 seconds later. p16 isn't in place yet, and nothing was pushed this turn.
+
+**14.**
+> what
+
+Reply: The side pane opened and closed by itself when you opened this session at 13:27, as planned. I can't see whether the reply buttons survived that, so the test runs once more when you open the session. The change isn't in place yet.
+
+**15.** (answer to: do you see the two buttons below this message?)
+> yes although you should take a screenshot yourself and tell if you
+> mean mac, iphoen or desktop
+
+## Show an eval suite that was cut short as not run
+
+2026-12-25, commit [673739d](https://github.com/zululima/setup/commit/673739d3b143bdacae4acf0a48ef505b3e935e00), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: Shall I make the evals mark a suite that runs out of time as not run?)
 > yes
@@ -16510,6 +16532,7 @@ Stop, add it to dotclaude?)
 - p13: step 13 of the dream review
 - p14: step 14 of the dream review
 - p15: step 15 of the dream review
+- p16: the 16th proposal of the dream run of 23 December 2026
 - p18: proposal 18 of the weekly review of 2026-10-14
 - p1: step 1 of the dream review
 - p3: step 3 of the dream review

@@ -62,6 +62,12 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   trace shows done leaves the list and the box, and the reply says what the read showed. The box
   asks only about a step whose trace shows it still open or that leaves none, and after a Done the
   session reads the trace again before it goes on.
+- A question about what a screen shows, such as whether a button is still there, is the session's to
+  answer from a picture of that window, taken as `~/.claude/on-demand/screen-captures.md` says. A
+  test of something that shows only once a turn has ended, such as this box, takes its picture
+  itself, with a command that waits until a window shows the session, and the session reads it in
+  its next turn. The user is asked only where the session can take no such picture, such as on the
+  iPhone, and the question names the device, as in "On the Mac, are the buttons still there?".
 - A step of the session's that a wait on someone else holds up and that needs the user's go, such
   as a copy that takes the Mac over, is still asked in the box ahead, as in "ready for the copy
   once the watch is in?".

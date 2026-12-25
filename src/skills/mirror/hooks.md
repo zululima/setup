@@ -148,8 +148,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   closed with a question. A message the desktop app sends by itself to resume a turn counts as part
   of that turn. It backs the Prompt feedback rules of `~/.claude/CLAUDE.md` and its rule in Running
   things that a part of a request that reads two ways is asked before it is built.
-- The `Stop` hook `usage-waiting.sh` sends back once a turn that ends with none in flight while the
-  pane stays shown. It backs the rule in Running things of `~/.claude/CLAUDE.md` on the tasks pane.
+- The `Stop` hook `usage-waiting.sh` has the `usage` mod close the tasks pane after a turn that ends
+  with no background run in flight and the pane still shown. It sends no turn back. It backs the
+  rule in `~/.claude/on-demand/background-runs.md` on the tasks pane.
 - The `PostToolUse` hook `~/.claude/hooks/memory-plain-characters.sh` hands back every em dash in a
   memory file changed in the last two minutes. It backs the rule in
   `~/.claude/on-demand/memory-notes.md` on index lines.
