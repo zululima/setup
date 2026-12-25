@@ -85,10 +85,12 @@ the 20,000 a compaction gives back whole.
   On the yes this session starts that one in the folder the job concerns, with `cwd` and `context`
   "fresh", does none of the job itself and goes on with its own work. A job on another topic always
   gets a new session: no reply offers to do it here or through a subagent, also when the app refuses
-  the start. While the user works over Remote Control, such as from a phone, the app starts no
-  session in another folder, so the session leaves `cwd` out there and starts the job in its own
-  folder with `use_worktree` false, and the brief names the folder the job is in, the memory index
-  and `CLAUDE.md` to read there, and this session's folder as one to change nothing in.
+  the start. The user's step is then to open one session the reply names and paste a prompt there,
+  never a condition to match, such as "a session you opened yourself". While the user works over
+  Remote Control, such as from a phone, the app starts no session in another folder, so the session
+  leaves `cwd` out there and starts the job in its own folder with `use_worktree` false, and the
+  brief names the folder the job is in, the memory index and `CLAUDE.md` to read there, and this
+  session's folder as one to change nothing in.
 - A prompt the user types on another topic than the session's work starts a new session the same
   way, at once and with no question. Its brief quotes the prompt word for word, so its commits can
   quote it, and this session does none of the task and links the new session in its reply. A quick

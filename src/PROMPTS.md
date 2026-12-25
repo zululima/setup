@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Switch off the hook that blocks GitHub posts
+## Name the session to open when the app refuses a start
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> what does that even mean? i opened myself? past tense?
+
+## Switch off the hook that blocks GitHub posts
+
+2026-12-25, commit [760af4c](https://github.com/zululima/setup/commit/760af4c73ccb7a1849b2cdf1d36e39c0561253f4), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: have you posted the comment on the issue?)
 > cant you do it?
