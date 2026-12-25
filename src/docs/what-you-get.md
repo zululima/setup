@@ -698,12 +698,12 @@
   through `~/Misc/.cookie-bridge`, in a folder that a file sync of yours, such as Syncthing, carries
   between them. Left out are Google, whose session ends when copied, Proton, whose renewal tokens
   work once, cookies that show a bot check was passed, cookies that end within a day or with the
-  browser, and each site you list in `skip.txt` there. A site you had signed in to on both keeps
-  each one's own sign-in while both hold as many of the cookies a sign-in sets. A site that keeps
-  its sign-in in local storage still needs one on each computer. A site listed in
-  `run/keep-out.txt` stays out of Chrome on that computer.
-  [`install-host.sh`](../cookie-bridge/install-host.sh) registers the host for both browsers, and
-  you add the extensions from [`firefox/`](../cookie-bridge/firefox/manifest.json) and
+  browser, and each site you list in `skip.txt` there. Where you had signed in on both, each keeps
+  its own sign-in, unless the other holds all the same sign-in cookies and more. A site that keeps
+  its sign-in in local storage still needs one on each computer. A site listed in `run/keep-out.txt`
+  stays out of Chrome on that computer. [`install-host.sh`](../cookie-bridge/install-host.sh)
+  registers the host for both browsers, and you add the extensions from
+  [`firefox/`](../cookie-bridge/firefox/manifest.json) and
   [`chrome/`](../cookie-bridge/chrome/manifest.json) yourself.
   [`front-tab`](../cookie-bridge/front-tab) shows a tab of Claude's in Chrome's window without
   bringing Chrome in front of what you are doing. On KDE Plasma it also puts the hidden Chromium

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Cookie bridge",
-  "version": "1.5",
+  "version": "1.6",
   "description": "Sends Firefox's cookies and local storage to Chrome on this computer, and its cookies, encrypted, to Firefox on your other one.",
   "icons": {
     "16": "icons/16.png",

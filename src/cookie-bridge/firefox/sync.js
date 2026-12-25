@@ -12,21 +12,26 @@
 // their own key pair and the other's public key. The private key cannot leave
 // this browser, and the first public key seen from the other computer is the
 // only one trusted until the host is told to forget it.
-// Each site's jar has an id. Two computers that hold the same one keep the
-// later write of each cookie, a removal included. Two that signed in apart
-// hold different ones, and there the jar with more HttpOnly cookies, the kind
-// a sign-in sets, replaces the other; with as many, each keeps its own.
+// A site travels in one file, and each of its hosts has an id. Two computers
+// that hold the same one keep the later write of each cookie there, a removal
+// included. Two that signed in apart hold different ones, and there a host is
+// taken from the other computer when only that one has HttpOnly cookies, the
+// kind a sign-in sets, or any cookies at all. The hosts where both have some
+// are taken together, since a sign-in can span several, and only from a
+// computer that has each of this one's and more; else each keeps its own.
 
 const DAY = 86_400;
 const KEEP_REMOVED = 90 * DAY * 1000;
 const PUBLISH_MS = 3_000;
 const PUBLISH_MAX_MS = 15_000;
+const FORMAT = 2;
 const FILE = /^[0-9a-f]{32}$/;
 const NEVER = /(^|\.)(google\.[a-z.]+|youtube\.com|proton\.me|protonvpn\.com)$/;
 const BOT_CHECK =
   /^(cf_clearance|__cf_bm|_cfuvid|datadome|_abck|bm_s[a-z]|ak_bmsc|aws-waf-token|reese84|_px\w*|incap_ses_.*|visid_incap_.*)$/;
 
-// site -> { id, out, marks: { key: [time, hash, expiry] } }, hash 0 for a removal
+// site -> { hosts: { host: { id, out } }, marks: { key: [time, hash, expiry] } },
+// hash 0 for a removal
 const sites = new Map();
 const expected = new Map();
 const waiting = new Map();
@@ -55,6 +60,7 @@ function siteOf(domain) {
 }
 
 const keyOf = (cookie) => `${cookie.domain}|${cookie.path}|${cookie.name}`;
+const hostOf = (key) => key.slice(0, key.indexOf("|")).replace(/^\./, "");
 
 const lasts = (cookie) =>
   !cookie.session && cookie.expirationDate > Date.now() / 1000 + DAY && !BOT_CHECK.test(cookie.name);
@@ -78,13 +84,18 @@ async function jar(site) {
   return cookies.filter((cookie) => lasts(cookie) && siteOf(cookie.domain) === site);
 }
 
-const signIns = (cookies) => cookies.filter((cookie) => cookie.httpOnly).length;
+const signIns = (cookies) => cookies.filter((cookie) => cookie.httpOnly).map(keyOf);
 
 const save = (site) => browser.storage.local.set({ [`site:${site}`]: sites.get(site) });
 
 function record(site) {
-  if (!sites.has(site)) sites.set(site, { id: crypto.randomUUID(), out: false, marks: {} });
+  if (!sites.has(site)) sites.set(site, { hosts: {}, marks: {} });
   return sites.get(site);
+}
+
+function hostIn(site, key) {
+  const { hosts } = record(site);
+  return (hosts[hostOf(key)] ??= { id: crypto.randomUUID(), out: false });
 }
 
 function touch(site) {
@@ -123,6 +134,8 @@ function changed({ removed, cookie, cause }) {
     const mark = sites.get(site)?.marks[key];
     if (!mark?.[1]) return;
     sites.get(site).marks[key] = [Date.now(), 0, 0];
+    // Until publish finds another sign-in left on that host.
+    if (cookie.httpOnly) hostIn(site, key).out = true;
   } else if (!lasts(cookie) || !note(site, cookie, Date.now())) {
     return;
   }
@@ -166,8 +179,9 @@ async function pairWith(device, publicKey) {
   };
 }
 
-// The sender and the file's name are sealed in, so no file can stand in for another.
-const bound = (device, name) => utf8(`${device}/${name}`);
+// The sender and the file's name are sealed in, so no file can stand in for
+// another, and the format, so no version opens a file it would misread.
+const bound = (device, name) => utf8(`${FORMAT}/${device}/${name}`);
 
 async function nameOf(site) {
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", peer.names, utf8(site)));
@@ -180,8 +194,10 @@ async function publish(site) {
   const here = sites.get(site);
   if (!here) return;
   const cookies = await jar(site);
-  if (signIns(cookies)) here.out = false;
-  else if (Object.values(here.marks).some(([, value]) => !value)) here.out = true;
+  for (const cookie of cookies) {
+    const entry = hostIn(site, keyOf(cookie));
+    if (cookie.httpOnly) entry.out = false;
+  }
   for (const [key, [time, value]] of Object.entries(here.marks)) {
     if (!value && time < Date.now() - KEEP_REMOVED) delete here.marks[key];
   }
@@ -193,7 +209,7 @@ async function publish(site) {
   for (const [key, [time, value]] of Object.entries(here.marks)) if (!value) removed[key] = time;
   const content = {
     site,
-    id: here.id,
+    hosts: Object.fromEntries(Object.entries(here.hosts).map(([name, { id }]) => [name, id])),
     cookies: cookies.map((cookie) => ({ ...pick(cookie), time: here.marks[keyOf(cookie)]?.[0] ?? 0 })),
     removed,
   };
@@ -224,46 +240,67 @@ async function drop(cookie) {
   if (!done) expected.delete(key);
 }
 
-async function merge({ site, id, cookies, removed }) {
+// The hosts whose cookies the other computer's replace here.
+function toTake(here, hosts, mine, theirs) {
+  const on = (cookies, name) => cookies.filter((cookie) => hostOf(keyOf(cookie)) === name);
+  const apart = Object.keys(hosts).filter((name) => here.hosts[name]?.id !== hosts[name]);
+  const contested = apart.filter((name) => signIns(on(mine, name)).length && signIns(on(theirs, name)).length);
+  const held = contested.flatMap((name) => signIns(on(mine, name)));
+  const offered = contested.flatMap((name) => signIns(on(theirs, name)));
+  const more = offered.length > held.length && held.every((key) => offered.includes(key));
+  return apart.filter((name) => {
+    if (contested.includes(name)) return more;
+    // A host signed out of here stays so until it is signed in to here again.
+    if (here.hosts[name]?.out) return false;
+    return signIns(on(theirs, name)).length || (on(theirs, name).length && !on(mine, name).length);
+  });
+}
+
+async function merge({ site, hosts, cookies, removed }) {
   if (siteOf(site) !== site) return;
   const now = Date.now();
   const theirs = cookies.filter((cookie) => lasts(cookie) && siteOf(cookie.domain) === site);
   const mine = await jar(site);
-  const here = sites.get(site);
-  const same = here?.id === id;
-  if (!same) {
-    // A site signed out of here stays so until it is signed in to here again.
-    if (here?.out || (mine.length && signIns(theirs) <= signIns(mine)) || !theirs.length) return;
-    const kept = new Set(theirs.map(keyOf));
-    for (const cookie of mine) if (!kept.has(keyOf(cookie))) await drop(cookie);
-    sites.set(site, { id, out: false, marks: {} });
-  }
-  const { marks } = sites.get(site);
+  const here = sites.get(site) ?? { hosts: {}, marks: {} };
+  const { marks } = here;
   const held = new Map(mine.map((cookie) => [keyOf(cookie), cookie]));
+  const taken = new Set(toTake(here, hosts, mine, theirs));
+  if (taken.size) {
+    const kept = new Set(theirs.map(keyOf));
+    for (const [key, cookie] of held) {
+      if (!taken.has(hostOf(key))) continue;
+      if (!kept.has(key)) await drop(cookie);
+      held.delete(key);
+    }
+    for (const key of Object.keys(marks)) if (taken.has(hostOf(key))) delete marks[key];
+    for (const name of taken) here.hosts[name] = { id: hosts[name], out: false };
+    sites.set(site, here);
+  }
+  const shared = new Set(Object.keys(hosts).filter((name) => here.hosts[name]?.id === hosts[name]));
   // A change made here a moment ago, whose event still waits its turn, stands.
-  const fresh = (key) => same && held.has(key) && hash(held.get(key).value) !== marks[key]?.[1];
+  const fresh = (key) => held.has(key) && hash(held.get(key).value) !== marks[key]?.[1];
+  const stands = (key, at) => !shared.has(hostOf(key)) || at <= (marks[key]?.[0] ?? -1) || fresh(key);
   let written = 0;
   for (const { time, ...cookie } of theirs) {
     const key = keyOf(cookie);
     const at = Math.min(time, now);
-    if ((same && at <= (marks[key]?.[0] ?? 0)) || fresh(key)) continue;
-    if (!(await put(cookie))) continue;
+    if (stands(key, at) || !(await put(cookie))) continue;
     marks[key] = [at, hash(cookie.value), Math.floor(cookie.expirationDate)];
     written++;
   }
   for (const [key, time] of Object.entries(removed)) {
     const at = Math.min(time, now);
-    if (at <= (marks[key]?.[0] ?? 0) || fresh(key)) continue;
+    if (stands(key, at)) continue;
     marks[key] = [at, 0, 0];
-    if (!same || !held.has(key)) continue;
+    if (!held.has(key)) continue;
     await drop(held.get(key));
     written++;
   }
-  if (!written) return;
+  if (!written && !taken.size) return;
   await save(site);
   log(`cookies taken for one site: ${written}`);
-  // The other computer still holds this one's old jar, which could win later.
-  if (!same) await publish(site);
+  // The other computer still holds this one's old cookies, which could win later.
+  if (taken.size) await publish(site);
 }
 
 async function receive({ from, name, data }) {
@@ -292,8 +329,11 @@ async function receive({ from, name, data }) {
 async function restore(device) {
   own = { device, pair: await ownKeys() };
   const stored = await browser.storage.local.get(null);
-  for (const [key, value] of Object.entries(stored)) {
-    if (key.startsWith("site:")) sites.set(key.slice(5), value);
+  for (const [key, { id, out, hosts, marks }] of Object.entries(stored)) {
+    if (!key.startsWith("site:")) continue;
+    // 1.5 stored one id for all of a site.
+    const old = () => Object.fromEntries(Object.keys(marks).map((mark) => [hostOf(mark), { id, out }]));
+    sites.set(key.slice(5), { hosts: hosts ?? old(), marks });
   }
   if (stored.peer) await pairWith(stored.peer.device, stored.peer.key);
 }
@@ -330,10 +370,13 @@ async function begin({ device, skip, have, forget }) {
   const publicKey = await crypto.subtle.exportKey("raw", own.pair.publicKey);
   host?.postMessage({ sync: { name: "key", data: base64(publicKey) } });
   if (!peer) return;
-  const present = new Set(have);
+  // Files of another format keep their names, so have does not tell them apart.
+  const { format } = await browser.storage.local.get("format");
+  const present = new Set(format === FORMAT ? have : []);
   for (const site of [...sites.keys()]) {
     if (news.has(site) || unsent.has(site) || !present.has(await nameOf(site))) await publish(site);
   }
+  if (host) await browser.storage.local.set({ format: FORMAT });
 }
 
 // background.js calls this for each new port to the host.
