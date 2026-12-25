@@ -10,7 +10,7 @@ const EVALS = path.join(ROOT, 'docs/evals.md')
 const START = '<!-- evals:start -->'
 const END = '<!-- evals:end -->'
 
-const MINUTES = 45
+const MINUTES = 90
 const exec = (cmd, args) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', timeout: MINUTES * 60000, maxBuffer: 64 * 1024 * 1024 })
 const firstLine = text => String(text || '').trim().split('\n')[0]
 // A run stopped halfway still returns what it printed until then, which would read as the count of the whole suite.

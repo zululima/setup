@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## List the hidden windows when nothing is on screen
+## Give each eval suite 90 minutes
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: Shall I make the evals mark a suite that runs out of time as not run?) Quoted under [673739d](https://github.com/zululima/setup/commit/673739d3b143bdacae4acf0a48ef505b3e935e00).
+
+## List the hidden windows when nothing is on screen
+
+2026-12-25, commit [59e7c4d](https://github.com/zululima/setup/commit/59e7c4dab263f95a6d6023f232183ec5fb8af8b6), model claude-opus-5-6, effort xhigh.
 
 **15.** (answer to: do you see the two buttons below this message?) Quoted under [1ea1e7b](https://github.com/zululima/setup/commit/1ea1e7b683ac8a8d1750030b339caecf4fb2d876).
 
