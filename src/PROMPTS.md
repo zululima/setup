@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Pick a moving theme by charge and load on a Mac
+## Send one push for all waiting questions
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.**
+> cant tell so many notifications from you
+
+Reply: That answers it: the problem is how many I send. From both computers together, 81 notifications went out yesterday and 25 today by 15:45.
+
+**3.** (answer to: Shall I send one notification for all waiting questions, 5 minutes after you last typed?)
+> yes
+
+## Pick a moving theme by charge and load on a Mac
+
+2026-12-25, commit [e9e8c5b](https://github.com/zululima/setup/commit/e9e8c5b83a7f584a9cfe95b6e28f0555917b4b91), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > do these themes take a lot of resources

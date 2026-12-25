@@ -14,11 +14,17 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
   [2026-12-25], said after 5 untouched minutes had counted. A session that no window shows says
   nothing about whether the user is away, since they may be in another session, and at either
   machine the reply and the sidebar reach them.
-- The `away-push` mod has the session send the question a turn ends on: while the user is away it
-  tells the session to call `PushNotification` before its closing message, and a turn that ended on
-  a question without one, or that the user left within 25 minutes, gets one more prompt that asks
-  for the push. A session sends that push only when the mod's words say so. The mod leaves out a
-  question about archiving and a turn that ends with no question.
+- The `away-push` mod has one push sent for all the questions that wait: "cant tell so many
+  notifications from you" [2026-12-25], said after a reply asked which push they had seen, on a day
+  after 81 had gone out, then "yes" [2026-12-25] to one notification for all waiting questions, 5
+  minutes after they last typed. A session whose turn ends on a question notes it in
+  `~/Misc/.claude-away-push`, which Syncthing carries between the machines. Once the user is away,
+  and for 5 minutes has typed to no session and been at no machine, the session that asked last gets
+  a prompt that asks for the push. After it none goes out until the user types or is at a machine
+  again. A session sends that push only when the mod's words say so. Claude's reading: it sends none
+  of its own accord for a question that waits, and a push the user asked for, such as at the end of
+  a lid test, still goes out by itself. The mod leaves out a question about archiving and a turn
+  that ends with no question.
 - `"pushSent":true` in the tool's answer does not show that a push reached the phone: one that a
   mod sends itself, through `$.tool.call`, gets that answer and never arrives, while one that
   Claude sends does. Only the user can say that a push arrived.

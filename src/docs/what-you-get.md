@@ -446,13 +446,16 @@
   turns itself off. It reads the app's own list of archived sessions, which is not documented and
   may change in an update. If files stop moving, `~/Library/Logs/claude-archive-files.log` on a Mac,
   or `~/.local/state/claude-archive-files.log` on Linux, shows the last time it worked.
-- [`mods/away-push`](../mods/away-push): when a session's turn ends on a question for you and you
-  have left all your machines, your phone gets a push with the session's title and the question.
-  Leave within 25 minutes of the question and it comes then. The mod tells Claude to send the push,
-  since one a mod sends itself never reaches the phone, and asks once more when a turn ended without
-  it, which shows as a second turn that repeats the answer. A question about archiving the session
+- [`mods/away-push`](../mods/away-push): when sessions wait for your answer and you have left all
+  your machines, your phone gets one push for all of them, once you have typed to no session for 5
+  minutes. A single question comes with its session's title, several as a count and the titles. The
+  next push waits until you have typed or been at a machine again, so a question asked in between
+  stays quiet until then. The sessions keep their questions in `~/Misc/.claude-away-push`, which has
+  to sync between your machines for one push to cover them all. The mod has Claude send the push,
+  since one a mod sends itself never reaches the phone, which shows as a second turn that repeats
+  the answer. A question you stay at a machine with for 25 minutes, one about archiving the session
   and a turn that ends with no question send nothing. Claude Code's own setting pushes only
-  permission prompts and question cards, not a question in the text. It goes by the file that
+  permission prompts and question cards, not a question in the text. The mod goes by the file that
   `presence` below keeps, and `/tmp/claude-away-push.log` shows each request and push with Claude
   Code's answer.
 - [`mods/theme-everywhere`](../mods/theme-everywhere): the theme you pick with `/custom-theme` shows
