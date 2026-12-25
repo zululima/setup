@@ -30,3 +30,12 @@ trigger: start :: os=Linux
   prompt into `~/Misc/claude-prompts/pending/`, as `claude-issue-recheck.timer` does, and a one-time
   timer's prompt ends by removing it. The reply says that a run shows only as a report in
   `~/Misc/claude-prompts/done/`.
+- A setting in a desktop app is the session's to change, and only the sign-in is the user's: "pick
+  the lossless yourself" [2026-12-25], said after three replies listed opening a music app, signing
+  in and choosing its audio quality as the user's steps. Claude's reading: once the user has signed
+  in, the session starts the app on a virtual screen, `Xvfb`, which opens no window on theirs,
+  clicks there through the X test extension on that display alone, never with `ydotool`, which moves
+  the user's own mouse, and reads the result from `import -window root`. It does so only while the
+  app is not already open, leaves what the user is playing or doing in it on another device alone,
+  checks that the setting holds after the app has really quit and started again, and then closes the
+  app and the virtual screen.

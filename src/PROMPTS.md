@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Turn on Anthropic's Theme Examples plugin
+## Have sessions change desktop app settings
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** -10. [prompts about a music subscription and a library move left out]
+
+**11.** (answer to: have you signed in to the app and picked Lossless?)
+> pick the lossless yourself
+
+## Turn on Anthropic's Theme Examples plugin
+
+2026-12-25, commit [5a79411](https://github.com/zululima/setup/commit/5a794113834511282cfeb4ceb9a392c2654a2ac8), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: shall I install the Theme Examples plugin?)
 > yes
