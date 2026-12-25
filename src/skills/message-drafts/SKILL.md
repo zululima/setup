@@ -34,6 +34,12 @@ another session, such as a line width.
   `includeSignature` can append nothing, so the session copies the signature into the body itself
   and reads the draft back with `get_draft`. A draft the user has edited in Gmail is the base for
   every later change: the session reads it with `get_draft` first and keeps their edits.
+- An email is the session's to send, in the user's own mail in Claude in Chrome, never blocks for
+  the user to paste. The reply that gives a draft shows the sender, the recipient, the subject and
+  the whole text, and its closing question asks whether the session sends it. On the user's yes the
+  session writes it in the mail client's composer, reads those four back there and sends it, and the
+  user takes only a sign-in. An email the user wants to send themselves waits in the composer as a
+  saved draft.
 - Social media posts, such as a company's post on LinkedIn, Instagram and Facebook: the post text
   is at most 80 characters in all, counted with `len()` in Python before the draft is shown, and
   what does not fit goes into the picture or is left out, never into a longer text. The limit

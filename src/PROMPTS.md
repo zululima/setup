@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Count an open Mac as left after 20 minutes, not 5
+## Send an email in Chrome, not as text to paste
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**17.** -19. [prompts about cancelling a subscription left out]
+
+**20.**
+> can you not do that in chrome
+
+## Count an open Mac as left after 20 minutes, not 5
+
+2026-12-25, commit [92d56eb](https://github.com/zululima/setup/commit/92d56ebd2077e3ea834a28828eca76888d8e67db), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > claude still shows notifications to my iphoen although im clearly on
