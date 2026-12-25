@@ -10,19 +10,24 @@ const EVALS = path.join(ROOT, 'docs/evals.md')
 const START = '<!-- evals:start -->'
 const END = '<!-- evals:end -->'
 
-const exec = (cmd, args) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', timeout: 900000, maxBuffer: 64 * 1024 * 1024 })
+const MINUTES = 45
+const exec = (cmd, args) => spawnSync(cmd, args, { cwd: ROOT, encoding: 'utf8', timeout: MINUTES * 60000, maxBuffer: 64 * 1024 * 1024 })
 const firstLine = text => String(text || '').trim().split('\n')[0]
+// A run stopped halfway still returns what it printed until then, which would read as the count of the whole suite.
+const stopped = r => r.error && (r.error.code === 'ETIMEDOUT' ? `it was stopped after ${MINUTES} minutes` : r.error.message)
 
 function checks(file) {
   const r = exec(process.execPath, [file])
+  if (r.error) return { error: stopped(r) }
   const pass = (r.stdout.match(/^ +PASS:/gm) || []).length
   const fail = (r.stdout.match(/^ +FAIL:/gm) || []).length + (r.stdout.match(/^CRASH /gm) || []).length
+  if (pass && !fail && r.status !== 0) return { error: 'it ended before its last check' }
   return pass + fail ? { pass, fail } : { error: firstLine(r.stderr) || 'it printed no checks' }
 }
 
 function modTests(dir) {
   const r = exec(process.env.CLAUDE_CODE_EXECPATH || 'claude', ['plugin', 'test', dir])
-  if (r.error) return { error: 'the claude command was not found' }
+  if (r.error) return { error: r.error.code === 'ENOENT' ? 'the claude command was not found' : stopped(r) }
   const out = `${r.stdout}\n${r.stderr}`
   const pass = out.match(/^\s*(\d+) pass$/m), fail = out.match(/^\s*(\d+) fail$/m)
   return pass && fail ? { pass: Number(pass[1]), fail: Number(fail[1]) } : { error: firstLine(r.stderr) || 'it printed no results' }
@@ -54,7 +59,7 @@ const section = [
     '| Rule | Kept |',
     '| --- | --- |',
     ...rules.rules.map(r => `| ${r.name} | ${share(r)} |`),
-  ] : [`The rule counts could not be made: ${firstLine(counted.stderr) || 'no output'}.`]),
+  ] : [`The rule counts could not be made: ${stopped(counted) || firstLine(counted.stderr) || 'no output'}.`]),
   END,
 ].join('\n')
 

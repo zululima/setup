@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Stop a test server together with every process it started
+## Show an eval suite that was cut short as not run
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: Shall I make the evals mark a suite that runs out of time as not run?)
+> yes
+
+## Stop a test server together with every process it started
+
+2026-12-25, commit [bd75052](https://github.com/zululima/setup/commit/bd750529e4e9f36f5c6ef5bdb01b3f201a7ed9e3), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [an ask about a warm laptop left out]
