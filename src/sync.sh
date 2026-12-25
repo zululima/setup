@@ -547,7 +547,7 @@ mirrored=(
 )
 
 install_file() {
-  mkdir -p "$(dirname "$2")"
+  [ -d "${2%/*}" ] || mkdir -p "${2%/*}"
   cp "$1" "$2"
   case "$2" in "$source_dir"/*) echo "$(date +%s) $2" >> "$installed_log" ;; esac
 }
@@ -558,7 +558,7 @@ to_mirror() {
 }
 
 same_file() {
-  [ "$(git hash-object "$1" 2>/dev/null)" = "$(git hash-object "$2" 2>/dev/null)" ]
+  cmp -s "$1" "$2" 2>/dev/null
 }
 
 same_as_commit() {
@@ -819,6 +819,11 @@ fi
 
 had_file="$(git rev-parse --absolute-git-dir)/sync-local-files"
 deleted_here=()
+pulled_files=$'\n'"$(git -c core.quotePath=false diff --name-only --no-renames "$before" HEAD)"$'\n'
+pulled() {
+  case "$pulled_files" in *$'\n'"src/$1"$'\n'*) return 0 ;; esac
+  return 1
+}
 for path in "${mirrored[@]}"; do
   local_file="$source_dir/$path"
   repo_file="$checkout/$path"
@@ -826,7 +831,7 @@ for path in "${mirrored[@]}"; do
     if git rev-parse --verify --quiet '@{upstream}' >/dev/null 2>&1 &&
       ! git cat-file -e "@{upstream}:src/$path" 2>/dev/null; then
       echo "sync: $path is gone upstream, left out locally"
-    elif ! grep -Fxq -- "$path" "$had_file" 2>/dev/null || ! git diff --quiet "$before" HEAD -- "src/$path" ||
+    elif ! grep -Fxq -- "$path" "$had_file" 2>/dev/null || pulled "$path" ||
       ! same_as_commit HEAD "$path" "$repo_file"; then
       install_file "$repo_file" "$local_file"
     else
@@ -834,7 +839,7 @@ for path in "${mirrored[@]}"; do
     fi
     continue
   fi
-  if git diff --quiet "$before" HEAD -- "src/$path"; then
+  if ! pulled "$path"; then
     case "$path" in *.json) keep_key_order "$repo_file" "$local_file" ;; esac
     if ! same_file "$local_file" "$repo_file"; then
       if same_as_commit HEAD "$path" "$local_file"; then
@@ -1256,9 +1261,10 @@ done
 for path in ${scan_files[@]+"${scan_files[@]}"}; do
   case "$path" in *.sh) syntax_check "$path" || failed=1 ;; esac
 done
+entries="$(grep -o '(\.\./[^)]*)' src/docs/what-you-get.md || true)"
 for path in "${mirrored[@]}"; do
   entry="$path"
-  until grep -q -F -e "(../$entry)" -e "(../$entry/" src/docs/what-you-get.md; do
+  until case "$entries" in *"(../$entry)"* | *"(../$entry/"*) true ;; *) false ;; esac; do
     case "$entry" in
       */*/*) entry="${entry%/*}" ;;
       *)
@@ -1381,12 +1387,12 @@ if [ "$failed" -eq 0 ] && [ "${#mirror_dirs[@]}" -gt 0 ]; then
       if [ "$path" = README.md ]; then
         to_mirror README.md < "$repo/README.md" > "$dir/README.md"
       else
-        install_file "$repo/$path" "$dir/${path#src/}"
+        same_file "$repo/$path" "$dir/${path#src/}" || install_file "$repo/$path" "$dir/${path#src/}"
       fi
     done
     for path in ${private[@]+"${private[@]}"}; do
       if [ -f "$source_dir/$path" ]; then
-        install_file "$source_dir/$path" "$dir/$path"
+        same_file "$source_dir/$path" "$dir/$path" || install_file "$source_dir/$path" "$dir/$path"
       fi
     done
     published=$'\n'"$(printf '%s\n' "${files[@]#src/}")"$'\n'

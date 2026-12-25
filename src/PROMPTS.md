@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## chrome: hand a sign-in to Firefox, not to Chrome
+## Make a sync run three times as fast
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** (answer to: Shall I make sync.sh, which runs at every prompt and takes 14 seconds, faster?)
+> Yes, speed it up
+
+## chrome: hand a sign-in to Firefox, not to Chrome
+
+2026-12-25, commit [e20d302](https://github.com/zululima/setup/commit/e20d3029d79370dff025081997b48222776c4b63), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > when signing to github and other places in chrome firefox needs
