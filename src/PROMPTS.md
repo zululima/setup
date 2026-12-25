@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Share one usage heading between the machines
+## Turn on Anthropic's Theme Examples plugin
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** (answer to: shall I install the Theme Examples plugin?)
+> yes
+
+## Share one usage heading between the machines
+
+2026-12-25, commit [fffd0d5](https://github.com/zululima/setup/commit/fffd0d588586c052b3b755d25a9006d6049b2295), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > yeah but like two of them. wasnt there like an anthropic blog post on

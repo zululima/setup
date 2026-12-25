@@ -401,7 +401,9 @@
 ## Extras
 
 - [`settings.json`](../settings.json): turns the hooks on, picks my model, blocks a few tools,
-  leaves "Co-Authored-By: Claude" off commits and keeps old sessions for 90 days instead of 30.
+  leaves "Co-Authored-By: Claude" off commits and keeps old sessions for 90 days instead of 30. It
+  also turns on Anthropic's Theme Examples plugin, 38 animated backdrops behind the chat in the
+  desktop app, which show nothing until you pick one with `/custom-theme`.
 - [`mods/session-usage`](../mods/session-usage): a line under the prompt box that shows how much of
   your plan's 5-hour and weekly limits is used and, after an open book, how much of its weekly limit
   of Fable, which only the desktop app's usage card reports, each with a blue circle, which Fable's
