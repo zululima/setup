@@ -59,13 +59,19 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   `/k/`, keep a login under different keys. It reads the page's own code for signed-in state kept
   elsewhere, such as in IndexedDB or session storage, which the bridge does not carry, and names the
   cause in the reply. When only an unloaded Firefox tab stands in the way, the step for the user is
-  to open that tab in Firefox, never the sign-in. The user calls the cookie bridge the bridge or the
+  to open that tab in Firefox, never the sign-in. The bridge copies sign-ins from Firefox to Chrome
+  and, apart from Proton's, never back, so a sign-in the user makes in Chrome leaves Firefox signed
+  out and they sign in twice. For a site the bridge carries, the step is therefore to open the
+  site's sign-in address, given in a `text` block, in Firefox and sign in there, and the session
+  reloads its Chrome tab once the user says done. The user signs in in Chrome only on a site the
+  bridge leaves out, or when the reload after a sign-in in Firefox still shows Chrome signed out,
+  and the step says which of the two it is. The user calls the cookie bridge the bridge or the
   proton bridge too, so those words mean it, never Proton Mail Bridge or another program of that
   name. On a machine where it is not set up, with no `run/` folder in `~/.claude/cookie-bridge`,
   setting it up is the step before any sign-in: `install-host.sh` registers the host for both
-  browsers, and the user adds each half. When a step needs the user in the browser, such as a
-  sign-in, personal data to type or a click the session may not make, the session opens the page
-  that step happens on in a tab of its group, leaves that tab open, selects it with
+  browsers, and the user adds each half. When a step needs the user in Chrome, such as a
+  sign-in that has to be made there, personal data to type or a click the session may not make, the
+  session opens the page that step happens on in a tab of its group, leaves that tab open, selects it with
   `~/.claude/cookie-bridge/front-tab <tab id>`, puts the cursor in the field to fill and names the
   tab in the reply, and the turn ends with `wrap_up` and `blocked`, so the sidebar marks the session
   as waiting on the user. A source behind the user's sign-in, such as Apple's developer downloads,

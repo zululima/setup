@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give each eval suite 90 minutes
+## chrome: hand a sign-in to Firefox, not to Chrome
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> when signing to github and other places in chrome firefox needs
+> another signin after that. should i use chrome then only or is there
+> another remedy? firefox ublock origin is the reason i use firefox
+
+## Give each eval suite 90 minutes
+
+2026-12-25, commit [128e114](https://github.com/zululima/setup/commit/128e11428fa5358ae7f1a7a77821111b1bbf5b3e), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: Shall I make the evals mark a suite that runs out of time as not run?) Quoted under [673739d](https://github.com/zululima/setup/commit/673739d3b143bdacae4acf0a48ef505b3e935e00).
 
