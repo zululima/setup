@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Reopen phone sessions after a restart
+## Declare website content in the cookie bridge
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: shall I upload Cookie bridge 1.5 to your Mozilla add-on account for signing, unlisted?)
+> yes
+
+Reply: Nothing is uploaded yet: Mozilla's sign-in in Chrome on the Mac has expired, and only you can type the password. Chrome is on the right tab with the cursor in the password field.
+
+**4.** (answer to: are you signed in to Mozilla in the Chrome tab on the Mac?)
+> yes rqeuest was blocked for security reasons
+
+Reply: Sign in to Mozilla in Firefox on the Mac instead. The cookie bridge should then pass that sign-in to Chrome, and I'll do the upload from there.
+
+**5.** (answer to: are you signed in to Mozilla's add-on site in Firefox now?)
+> Yes, signed in
+
+## Reopen phone sessions after a restart
+
+2026-12-25, commit [dffdab1](https://github.com/zululima/setup/commit/dffdab1f080b073e0e6f761296dade2b8c818e34), model claude-opus-5-6, effort xhigh.
 
 **1.** (with a screenshot of a phone session shown as disconnected)
 > fix

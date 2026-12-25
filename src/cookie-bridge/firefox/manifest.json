@@ -38,7 +38,8 @@
       "strict_min_version": "153.0",
       "data_collection_permissions": {
         "required": [
-          "authenticationInfo"
+          "authenticationInfo",
+          "websiteContent"
         ]
       }
     }
