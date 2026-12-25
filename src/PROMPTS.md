@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep the second row of phone sessions hidden
+## Say when a synced plugin is ready on the other machine
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> oops didnt work on mac
+
+## Keep the second row of phone sessions hidden
+
+2026-12-25, commit [1228323](https://github.com/zululima/setup/commit/1228323ab61e6b71988c72171bf6001b04d7a8d7), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > these seem stuck

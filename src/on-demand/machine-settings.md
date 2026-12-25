@@ -1,6 +1,7 @@
 ---
 trigger: tool :: ^(Write|Edit|MultiEdit)$ :: \.claude/settings(\.local)?\.json :: block
 trigger: tool :: . :: settings(\.local)?\.json|managed-settings :: context
+trigger: tool :: ^Bash$ :: plugin[[:space:]]+(install|enable|disable|uninstall)[[:space:]] :: context
 trigger: tool :: ^mcp__ccd_(sidebar__(set_view|create_|rename_|delete_|move_)|settings__set_setting) :: . :: context
 trigger: tool :: ^mcp__scheduled-tasks__create_scheduled_task$ :: . :: block
 trigger: tool :: ^mcp__scheduled-tasks__update_scheduled_task$ :: "enabled":true :: block
@@ -27,6 +28,14 @@ trigger: tool :: ^mcp__scheduled-tasks__update_scheduled_task$ :: "enabled":true
   app's own state on one machine makes the same change on the other in that turn, through a prompt
   file as `~/.claude/on-demand/other-machine.md` says, unless the change is meant for that machine
   alone.
+- A plugin switched on in the synced `settings.json` crosses as that line alone, since Syncthing
+  leaves `~/.claude/plugins` out: "oops didnt work on mac" [2026-12-25], said after a reply called
+  the plugin's command ready on the M5 Air from the next session there. Claude's reading: the first
+  session started on the other machine fetches the plugin's files seconds after it begins, so a
+  command of the plugin typed as that session's first message does not exist yet. A reply that
+  gives such a command says to start one session on the other machine first, wait about ten seconds
+  and type the command in a second new one, and calls the plugin ready there only once a transcript
+  or a file from that machine shows it loaded.
 - Claude Code on the CachyOS desktop signs in with the user's personal Claude account: "bruh lets
   not do that to the cachyos desktop because that claude uses my personal claude account"
   [2026-11-23], said after a session put the feedback switches that the employer's rule on AI tools
