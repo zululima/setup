@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Send one push for all waiting questions
+## Stop a test server together with every process it started
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> [an ask about a warm laptop left out]
+
+**2.**
+> [an answer on which programs to stop left out]
+
+**3.** (answer to: Shall I add a rule that a session stops every process its server tests start?)
+> yes
+
+## Send one push for all waiting questions
+
+2026-12-25, commit [628cadc](https://github.com/zululima/setup/commit/628cadc270ad06fdb43c8d360f324b1f2d20ca87), model claude-opus-5-6, effort xhigh.
 
 **2.**
 > cant tell so many notifications from you
