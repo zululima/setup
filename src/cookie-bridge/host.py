@@ -21,6 +21,8 @@
 # in to Google or not. While run/allow-google exists on a machine, which the file sync
 # leaves out, they pass there for a test, and run/google.log gets each change
 # to Google's session cookies, by name and without values.
+# run/keep-out.txt lists more sites that stay in Firefox on its machine, one a
+# line, subdomains included, read when Firefox starts the host.
 # Proton's session cookies also go back from Chrome to Firefox: Proton spends
 # a refresh token on use, so a refresh in Chrome has to reach Firefox before
 # Firefox refreshes with the old one. After the full set a client gets
@@ -60,13 +62,27 @@ LIMIT = 512 * 1024
 SEALED_LIMIT = 1000 * 1024
 GOOGLE = re.compile(r"(^|\.)(google\.[a-z.]+|youtube\.com)$")
 PROTON = re.compile(r"(^|\.)proton\.me$")
+KEEP_OUT = os.path.join(os.path.dirname(SOCKET), "keep-out.txt")
 ALLOW_GOOGLE = os.path.join(os.path.dirname(SOCKET), "allow-google")
 GOOGLE_LOG = os.path.join(os.path.dirname(SOCKET), "google.log")
 GOOGLE_SESSION = re.compile(r"^(__Secure-[13])?(L?SID|HSID|SSID|A?PSID|SAPISID|APISID|PSIDTS|SIDCC|PSIDCC)$")
 
 
+def listed(path):
+    try:
+        with open(path) as file:
+            return [line.strip().lower() for line in file if line.strip() and not line.startswith("#")]
+    except FileNotFoundError:
+        return []
+
+
+KEPT_OUT = listed(KEEP_OUT)
+
+
 def kept_out(host):
-    return GOOGLE.search(host) and not os.path.exists(ALLOW_GOOGLE)
+    if GOOGLE.search(host):
+        return not os.path.exists(ALLOW_GOOGLE)
+    return any(host == site or host.endswith(f".{site}") for site in KEPT_OUT)
 
 
 def storage_host(message):
@@ -180,11 +196,7 @@ class Sync:
             os.replace(path + ".tmp", path)
 
     def skipped(self):
-        try:
-            with open(os.path.join(SYNC, "skip.txt")) as file:
-                return [line.strip().lower() for line in file if line.strip() and not line.startswith("#")]
-        except FileNotFoundError:
-            return []
+        return listed(os.path.join(SYNC, "skip.txt"))
 
     def watch(self):
         skip, seen, folders = None, {}, {}

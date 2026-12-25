@@ -64,10 +64,12 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   out and they sign in twice. For a site the bridge carries, the step is therefore to open the
   site's sign-in address, given in a `text` block, in Firefox and sign in there, and the session
   reloads its Chrome tab once the user says done. The user signs in in Chrome only on a site the
-  bridge leaves out, or when the reload after a sign-in in Firefox still shows Chrome signed out,
-  and the step says which of the two it is. The user calls the cookie bridge the bridge or the
+  bridge leaves out, which is Google, YouTube or one that `~/.claude/cookie-bridge/run/keep-out.txt`
+  lists on that machine, or when the reload after a sign-in in Firefox still shows Chrome signed
+  out, and the step says which of the two it is. The user calls the cookie bridge the bridge or the
   proton bridge too, so those words mean it, never Proton Mail Bridge or another program of that
-  name. On a machine where it is not set up, with no `run/` folder in `~/.claude/cookie-bridge`,
+  name.
+  On a machine where it is not set up, with no `run/` folder in `~/.claude/cookie-bridge`,
   setting it up is the step before any sign-in: `install-host.sh` registers the host for both
   browsers, and the user adds each half. When a step needs the user in Chrome, such as a
   sign-in that has to be made there, personal data to type or a click the session may not make, the

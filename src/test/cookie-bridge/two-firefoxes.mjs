@@ -225,6 +225,10 @@ const parts = {
     await mac.set(".from-mac.com", "session", "m2");
     await mac.set(".while-off.com", "session", "w1");
     await mac.remove(".from-pc.co.uk", "session");
+    await mac.set(".kept-out.com", "session", "k1");
+    await mac.set(".www.kept-out.com", "session", "k2");
+    await mac.set(".not-kept-out.com", "session", "n1");
+    writeFileSync(join(pc.run, "keep-out.txt"), "kept-out.com\n");
     await settle();
     await pc.start();
     check("a renewal made while the desktop was off arrives", await until(() => pc.get(".from-mac.com", "session"), "m2"), "m2");
@@ -232,6 +236,8 @@ const parts = {
     check("a sign-out made while it was off arrives", await until(() => pc.get(".from-pc.co.uk", "session"), null), null);
     await pc.set(".from-mac.com", "session", "m3");
     check("the desktop's own renewals go out after a restart", await until(() => mac.get(".from-mac.com", "session"), "m3"), "m3");
+    check("a site in keep-out.txt is in this Firefox", await until(() => pc.get(".www.kept-out.com", "session"), "k2"), "k2");
+    check("and so is one with a longer name", await until(() => pc.get(".not-kept-out.com", "session"), "n1"), "n1");
     // Chrome's half of the bridge still gets what this Firefox holds.
     const line = await new Promise((resolve) => {
       const client = createConnection(join(pc.run, "bridge.sock"));
@@ -241,6 +247,8 @@ const parts = {
       setTimeout(() => { client.destroy(); resolve(text); }, 1_500);
     });
     check("Chrome's half is still served, the synced cookie included", /"while-off\.com"|"\.while-off\.com"/.test(line) && /"synced":\s*true/.test(line), true);
+    check("a site in keep-out.txt does not reach it", /"\.(www\.)?kept-out\.com"/.test(line), false);
+    check("one with a longer name does", /"\.not-kept-out\.com"/.test(line), true);
     check("and gets no sync message", /"sync"/.test(line), false);
   },
 };

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Make a sync run three times as fast
+## cookie-bridge: keep listed sites out of Chrome
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Shall I stop copying GitHub's sign-in from Firefox to Chrome on this Mac for a week, as a test?)
+> yes. also cant claude drive my firefox,
+
+## Make a sync run three times as fast
+
+2026-12-25, commit [75854db](https://github.com/zululima/setup/commit/75854dbdb3b7011f58bbc75793a6b4a59c6d3958), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: Shall I make sync.sh, which runs at every prompt and takes 14 seconds, faster?)
 > Yes, speed it up
