@@ -482,6 +482,7 @@ mirrored=(
   mods/theme-by-charge/hooks/register.tsx
   mods/theme-by-charge/hooks/register.test.tsx
   mods/theme-by-charge/hooks/scenes/LICENSE
+  mods/theme-by-charge/hooks/scenes/braille-stars.ts
   mods/theme-by-charge/hooks/scenes/classic.ts
   mods/theme-by-charge/hooks/scenes/departure-board.ts
   mods/theme-by-charge/hooks/scenes/dither-dunes.ts

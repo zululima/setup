@@ -106,7 +106,7 @@ const backdrop = (scene: string, plugin = 'theme-by-charge') =>
   }) as const
 
 test('draws each theme the script can name', async $ => {
-  for (const scene of ['departure-board', 'dither-dunes-night', 'vector-range', 'deep-water']) {
+  for (const scene of ['departure-board', 'braille-stars', 'dither-dunes-night', 'vector-range', 'ember', 'aurora', 'deep-water']) {
     const ui = await $.ui.mount(backdrop(scene))
     expect((await ui.find({ type: 'Svg' }))?.props.source).toContain('<svg')
     await ui.unmount()

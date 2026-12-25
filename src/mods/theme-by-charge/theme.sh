@@ -5,8 +5,9 @@
 # limit of 80% lets it sag a little, so it stays ready down to 75%.
 # From there, the heaviest dark theme whose GPU share fits beside the other
 # apps, as measured on an M5 MacBook Air with theme-examples 0.6.0:
-#   deep-water 73%, vector-range 42%, dither-dunes-night 22%,
-#   departure-board 9%
+#   deep-water 73%, aurora 67%, ember 64%, vector-range 42%,
+#   dither-dunes-night 22%, braille-stars 13%, departure-board 9%
+# Themes of about the same share take turns of 30 minutes by the clock.
 # A lighter one shows at once, a heavier one after five calm minutes.
 # Every open session asks. One at a time measures, the others get its answer.
 
@@ -14,15 +15,20 @@ set -u
 [ "$(uname)" = Darwin ] || { echo none; exit; }
 
 dir=${THEME_BY_CHARGE_DIR:-$HOME/.cache/theme-by-charge}
-fresh=25 calm=300 pause=${THEME_BY_CHARGE_PAUSE:-3}
-themes=(none departure-board dither-dunes-night vector-range deep-water)
+fresh=25 calm=300 turn=1800 pause=${THEME_BY_CHARGE_PAUSE:-3}
+themes=(none 'departure-board braille-stars' dither-dunes-night vector-range 'deep-water aurora ember')
 mkdir -p "$dir" || exit 1
 now=$(date +%s)
 
 at=0 level=0 ready=0 since=0
 [ -r "$dir/state" ] && read -r at level ready since <"$dir/state"
 
-answer() { echo "${themes[$level]}"; exit; }
+answer() {
+  local turns
+  read -ra turns <<<"${themes[$level]}"
+  echo "${turns[now / turn % ${#turns[@]}]}"
+  exit
+}
 
 save() {
   echo "$now $level $ready $since" >"$dir/state.$$" && mv "$dir/state.$$" "$dir/state"

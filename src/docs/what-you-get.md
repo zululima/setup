@@ -466,12 +466,13 @@
   renames what it stores, picks go back to one per project.
 - [`mods/theme-by-charge`](../mods/theme-by-charge): on a Mac on its charger, once the battery has
   reached 80%, every session in the desktop app gets a moving dark backdrop, the heaviest the Mac
-  has room for. With the other apps under 25% busy that is Deep Water, then Vector Range, Dither
-  Dunes Night and Departure Board as they use more, and none from 90% or on battery. It looks every
-  30 seconds, goes lighter at once and heavier only after five calm minutes. A theme you pick with
+  has room for. With the other apps under 25% busy that is Deep Water, Aurora or Ember, then Vector
+  Range, Dither Dunes Night, and Departure Board or Braille Stars as they use more, and none from
+  90% or on battery. Themes that share a level take turns of 30 minutes. It looks every 30 seconds,
+  goes lighter at once and heavier only after five calm minutes. A theme you pick with
   `/custom-theme` stays until you clear it. The limits come from measuring each theme on an M5
-  MacBook Air, so another Mac may want others, which stand in `theme.sh`. The four scenes are
-  copied unchanged from the Theme Examples plugin 0.6.0, under the Apache License 2.0 beside them.
+  MacBook Air, so another Mac may want others, which stand in `theme.sh`. The scenes are copied
+  unchanged from the Theme Examples plugin 0.6.0, under the Apache License 2.0 beside them.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None

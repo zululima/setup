@@ -1,6 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-import { deepWaterSvg } from './scenes/classic'
+import { brailleStarsSvg } from './scenes/braille-stars'
+import { auroraSvg, deepWaterSvg, emberSvg } from './scenes/classic'
 import { departureBoardSvg } from './scenes/departure-board'
 import { ditherDunesNightSvg } from './scenes/dither-dunes'
 import { vectorRangeSvg } from './scenes/vector-range'
@@ -10,8 +11,11 @@ const POLL = 30_000
 // The scenes and their glass are those of theme-examples 0.6.0, which draws only a theme it set itself.
 const THEMES: Record<string, { draw: () => string; glass: { blur: number; tint: string; opacity: number } }> = {
   'deep-water': { draw: deepWaterSvg, glass: { blur: 14, tint: '#062c3a', opacity: 0.34 } },
+  aurora: { draw: auroraSvg, glass: { blur: 18, tint: '#14123a', opacity: 0.3 } },
+  ember: { draw: emberSvg, glass: { blur: 12, tint: '#2a0d12', opacity: 0.3 } },
   'vector-range': { draw: vectorRangeSvg, glass: { blur: 22, tint: '#0e2f27', opacity: 0.42 } },
   'dither-dunes-night': { draw: ditherDunesNightSvg, glass: { blur: 18, tint: '#1c1712', opacity: 0.4 } },
+  'braille-stars': { draw: brailleStarsSvg, glass: { blur: 20, tint: '#0a1430', opacity: 0.3 } },
   'departure-board': { draw: departureBoardSvg, glass: { blur: 14, tint: '#1a120b', opacity: 0.34 } },
 }
 

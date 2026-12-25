@@ -4254,7 +4254,8 @@ suites.push(['theme.sh', () => {
 echo '"IOUserClientCreator" = "pid 5, Other"'; echo '"AppUsage" = ({"accumulatedGPUTime"='$t'})'
 echo '"IOUserClientCreator" = "pid 6, Claude Helper (G"'; echo '"AppUsage" = ({"accumulatedGPUTime"='$((t * 90))'})'`)
     write(at('spent'), '0')
-    let now = 1_000_000
+    // A half hour in which the first theme of each load has its turn.
+    let now = 600 * 1800
     return (after, source, charge, cpu = 5, gpu = 0) => {
       now += after
       write(at('now'), `${now}\n`)
@@ -4292,6 +4293,14 @@ echo '"IOUserClientCreator" = "pid 6, Claude Helper (G"'; echo '"AppUsage" = ({"
     ['gives the next session the answer of the last 25 seconds', () => {
       const look = world('fresh')
       return same([look(30, 'AC', 80), look(10, 'AC', 80, 95), look(20, 'AC', 80, 95)], ['deep-water', 'deep-water', 'none'])
+    }],
+    ['gives themes of about the same load turns of 30 minutes', () => {
+      const quiet = world('turns-quiet')
+      const busy = world('turns-busy')
+      return same([
+        quiet(30, 'AC', 80), quiet(1740, 'AC', 80), quiet(30, 'AC', 80), quiet(1800, 'AC', 80), quiet(1800, 'AC', 80),
+        busy(30, 'AC', 80, 80), busy(1770, 'AC', 80, 80), busy(1800, 'AC', 80, 80),
+      ], ['deep-water', 'deep-water', 'aurora', 'ember', 'deep-water', 'departure-board', 'braille-stars', 'departure-board'])
     }],
   ]
 }])
