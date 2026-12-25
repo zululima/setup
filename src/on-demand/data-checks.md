@@ -17,6 +17,9 @@ trigger: tool :: ^Bash$ :: [.]claude/projects :: context
   leaves alone, is such a check: before the delete starts, count the empty ids and labels in it, and
   test that each entry matches the item as the page the delete runs in shows it, since the same
   item can carry another id in another view.
+- The list a user approves a bulk delete from groups the items as the app shows them, each folder or
+  other group by its own name with what it holds under it, since the user may know the items by that
+  name alone. A folder the delete would leave empty is on that list, or stays.
 - A step that removes or changes many items, such as a bulk delete or move, is bracketed by counts
   it should leave as they are, such as each album's or folder's size, taken before and after it. A
   count that moved is put right before the reply, which names it.

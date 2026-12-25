@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show the picked theme in every session, not in one project
+## Name each folder in a bulk delete's list
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**12.** -15. [prompts about a music library left out]
+
+**16.**
+> yoo the 20xx were great
+
+## Show the picked theme in every session, not in one project
+
+2026-12-25, commit [c041aa2](https://github.com/zululima/setup/commit/c041aa25385f3f4004c271e83d230867603425ee), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > /custom-theme
