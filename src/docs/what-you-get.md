@@ -470,9 +470,10 @@
   has room for. With the other apps under 25% busy that is Deep Water, Aurora or Ember, then Vector
   Range, Dither Dunes Night, and Departure Board or Braille Stars as they use more, and none from
   90% or on battery. Themes that share a level take turns of 30 minutes. It looks every 30 seconds,
-  goes lighter at once and heavier only after five calm minutes. A theme you pick with
-  `/custom-theme` stays until you clear it. The limits come from measuring each theme on an M5
-  MacBook Air, so another Mac may want others, which stand in `theme.sh`. The scenes are copied
+  goes lighter at once and heavier only after five calm minutes. A Linux PC with an NVIDIA card gets
+  one by load alone, and a Linux laptop or a machine with another card gets none. A theme you pick
+  with `/custom-theme` stays until you clear it. The limits come from measuring each theme on an M5
+  MacBook Air, so another machine may want others, which stand in `theme.sh`. The scenes are copied
   unchanged from the Theme Examples plugin 0.6.0, under the Apache License 2.0 beside them.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to

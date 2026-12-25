@@ -4267,9 +4267,49 @@ echo '"IOUserClientCreator" = "pid 6, Claude Helper (G"'; echo '"AppUsage" = ({"
       return r.stdout.trim()
     }
   }
+  // A Linux PC made of files: while nvidia-smi reads the graphics chip, 1000 processor ticks pass. Program 6 is the Claude app.
+  const pc = name => {
+    const own = path.join(home, `theme-pc-${name}`)
+    const at = file => path.join(own, file)
+    const fake = (tool, body) => fs.chmodSync(write(at(`bin/${tool}`), `#!/bin/bash\n${body}\n`), 0o755)
+    const ticks = (folder, busy, idle, app) => {
+      write(at(`${folder}/stat`), `cpu  ${busy} 0 0 ${idle} 0 0 0 0 0 0\n`)
+      write(at(`${folder}/6/stat`), `6 (claude-desktop) S ${'0 '.repeat(10)}${app} 0 0\n`)
+    }
+    fake('uname', 'echo Linux')
+    fake('date', `cat ${q(at('now'))}`)
+    fake('pgrep', 'echo 6')
+    fake('nvidia-smi', `cp -R ${q(at('later'))}/. ${q(at('proc'))}; cat ${q(at('pmon'))}`)
+    let now = 600 * 1800
+    return ({ cpu = 5, gpu = 0, app = 0 } = {}) => {
+      now += 30
+      write(at('now'), `${now}\n`)
+      ticks('proc', 0, 0, 0)
+      ticks('later', 10 * (cpu + app), 1000 - 10 * (cpu + app), 10 * app)
+      const look = `    0          5     G     ${gpu || '-'}      -    Other\n    0          6   C+G     ${app || '-'}      -    claude\n`
+      write(at('pmon'), `# gpu         pid   type     sm    mem    command\n${look.repeat(3)}`)
+      const r = spawnSync('/bin/bash', [THEME_SH], { env: { ...ENV, PATH: `${at('bin')}:${ENV.PATH}`, THEME_BY_CHARGE_DIR: at('state'), THEME_BY_CHARGE_ROOT: own }, encoding: 'utf8', timeout: 20000 })
+      if (r.stderr) throw new Error(r.stderr)
+      return r.stdout.trim()
+    }
+  }
   const same = (got, want) => { if (got.join() !== want.join()) throw new Error(`got ${got.join()}, want ${want.join()}`); return true }
 
   return [
+    ['picks by load alone on a Linux PC, which has no battery', () => {
+      const look = pc('load')
+      return same([look(), look({ cpu: 30 }), look({ gpu: 60 }), look({ cpu: 80, gpu: 60 }), look({ gpu: 95 })], ['deep-water', 'vector-range', 'dither-dunes-night', 'departure-board', 'none'])
+    }],
+    ["leaves the Claude app's own load out on Linux", () => same([pc('own')({ app: 80 })], ['deep-water'])],
+    ['shows nothing on a Linux laptop, nor on Linux without nvidia-smi', () => {
+      const look = pc('laptop')
+      write(path.join(home, 'theme-pc-laptop/sys/class/power_supply/BAT0/capacity'), '90\n')
+      pc('bare')
+      const bare = path.join(home, 'theme-pc-bare/bin')
+      fs.rmSync(path.join(bare, 'nvidia-smi'))
+      const r = spawnSync('/bin/bash', [THEME_SH], { env: { ...ENV, PATH: bare }, encoding: 'utf8' })
+      return same([look(), r.stdout.trim()], ['none', 'none'])
+    }],
     ['shows nothing on battery, nor on the charger below 80%', () => {
       const look = world('charge')
       return same([look(30, 'Battery', 95), look(30, 'AC', 79), look(30, 'AC', 80), look(30, 'Battery', 80)], ['none', 'none', 'deep-water', 'none'])

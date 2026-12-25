@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
-# Prints the theme-examples backdrop this Mac has room for, or none.
-# None off the charger, and on it until the battery has reached 80%. A charge
-# limit of 80% lets it sag a little, so it stays ready down to 75%.
+# Prints the theme-examples backdrop this machine has room for, or none.
+# On a Mac none off the charger, and on it until the battery has reached 80%. A
+# charge limit of 80% lets it sag a little, so it stays ready down to 75%.
+# On Linux none with a battery or without nvidia-smi, which reads the GPU.
 # From there, the heaviest dark theme whose GPU share fits beside the other
 # apps, as measured on an M5 MacBook Air with theme-examples 0.6.0:
 #   deep-water 73%, aurora 67%, ember 64%, vector-range 42%,
@@ -12,7 +13,17 @@
 # Every open session asks. One at a time measures, the others get its answer.
 
 set -u
-[ "$(uname)" = Darwin ] || { echo none; exit; }
+root=${THEME_BY_CHARGE_ROOT:-}
+os=$(uname)
+case $os in
+  Darwin) ;;
+  Linux)
+    if ! command -v nvidia-smi >/dev/null || compgen -G "$root/sys/class/power_supply/BAT*" >/dev/null; then
+      echo none
+      exit
+    fi ;;
+  *) echo none; exit ;;
+esac
 
 dir=${THEME_BY_CHARGE_DIR:-$HOME/.cache/theme-by-charge}
 fresh=25 calm=300 turn=1800 pause=${THEME_BY_CHARGE_PAUSE:-3}
@@ -36,20 +47,24 @@ save() {
 
 [ $((now - at)) -lt "$fresh" ] && answer
 if ! mkdir "$dir/lock" 2>/dev/null; then
-  locked=$(stat -f %m "$dir/lock" 2>/dev/null || echo "$now")
+  locked=$(stat -c %Y "$dir/lock" 2>/dev/null || stat -f %m "$dir/lock" 2>/dev/null || echo "$now")
   [ $((now - locked)) -gt 60 ] && rmdir "$dir/lock" 2>/dev/null
   answer
 fi
 trap 'rmdir "$dir/lock" 2>/dev/null' EXIT
 
-power=$(pmset -g batt)
-percent=$(grep -oE '[0-9]+%' <<<"$power" | head -1)
-percent=${percent%\%}
 was=$ready
-if [[ $power != *"'AC Power'"* ]] || [ "${percent:-0}" -lt 75 ]; then
-  ready=0
-elif [ "$percent" -ge 80 ]; then
+if [ "$os" = Linux ]; then
   ready=1
+else
+  power=$(pmset -g batt)
+  percent=$(grep -oE '[0-9]+%' <<<"$power" | head -1)
+  percent=${percent%\%}
+  if [[ $power != *"'AC Power'"* ]] || [ "${percent:-0}" -lt 75 ]; then
+    ready=0
+  elif [ "$percent" -ge 80 ]; then
+    ready=1
+  fi
 fi
 
 if [ "$ready" = 0 ]; then
@@ -72,21 +87,45 @@ gpu_times() {
     END { for (pid in time) printf "%s %.0f\n", pid, time[pid] }'
 }
 
-seconds=$((now - at))
-if [ ! -s "$dir/gpu" ] || [ "$seconds" -gt 120 ]; then
-  gpu_times >"$dir/gpu"
-  sleep "$pause"
-  seconds=$pause
-fi
-gpu_times >"$dir/gpu.new"
-gpu=$(awk -v seconds="$seconds" '
-  NR == FNR { before[$1] = $2; next }
-  $2 > before[$1] { spent += $2 - before[$1] }
-  END { printf "%d", spent / seconds / 1e7 }' "$dir/gpu" "$dir/gpu.new")
-mv "$dir/gpu.new" "$dir/gpu"
-cpu=$(ps -A -o %cpu=,comm= | awk -v cores="$(sysctl -n hw.ncpu)" '
-  !/\/Claude\.app\// { used += $1 }
-  END { printf "%d", used / cores }')
+mac_load() {
+  local seconds
+  seconds=$((now - at))
+  if [ ! -s "$dir/gpu" ] || [ "$seconds" -gt 120 ]; then
+    gpu_times >"$dir/gpu"
+    sleep "$pause"
+    seconds=$pause
+  fi
+  gpu_times >"$dir/gpu.new"
+  gpu=$(awk -v seconds="$seconds" '
+    NR == FNR { before[$1] = $2; next }
+    $2 > before[$1] { spent += $2 - before[$1] }
+    END { printf "%d", spent / seconds / 1e7 }' "$dir/gpu" "$dir/gpu.new")
+  mv "$dir/gpu.new" "$dir/gpu"
+  cpu=$(ps -A -o %cpu=,comm= | awk -v cores="$(sysctl -n hw.ncpu)" '
+    !/\/Claude\.app\// { used += $1 }
+    END { printf "%d", used / cores }')
+}
+
+# Processor ticks spent by all programs, ticks passed, and ticks spent by the app.
+ticks() {
+  awk '/^cpu / { print $2 + $3 + $4 + $7 + $8, $2 + $3 + $4 + $5 + $6 + $7 + $8; exit }' "$root/proc/stat"
+  for pid in $app; do cat "$root/proc/$pid/stat" 2>/dev/null; done | awk '{ spent += $14 + $15 } END { print spent + 0 }'
+}
+
+linux_load() {
+  local app before shares
+  app=$(pgrep -f '^/usr/lib/claude-desktop/' | tr '\n' ' ')
+  before=$(ticks | tr '\n' ' ')
+  shares=$(nvidia-smi pmon -c 3 -s u)
+  cpu=$(echo "$before $(ticks | tr '\n' ' ')" | awk '{
+    used = $4 - $1 - ($6 - $3)
+    printf "%d", (used > 0 && $5 > $2 ? 100 * used / ($5 - $2) : 0) }')
+  gpu=$(awk -v app=" $app " '
+    $4 ~ /^[0-9]+$/ && !index(app, " " $2 " ") { spent += $4 }
+    END { printf "%d", spent / 3 }' <<<"$shares")
+}
+
+if [ "$os" = Linux ]; then linux_load; else mac_load; fi
 busy=$((cpu > gpu ? cpu : gpu))
 
 heaviest() {

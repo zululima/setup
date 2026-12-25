@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Show a Claude backdrop on a Linux PC by load alone
+
+2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> why no emojis in titles. also why no custom background on my desktop
+> like mac has on claude
+
 ## Decide the cookie sync's first meeting per host
 
-2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-25, commit [2e3072c](https://github.com/zululima/setup/commit/2e3072c27f95acc82a5e98247b971f87a440cb8b), model claude-opus-5-6, effort xhigh.
 
 **6.** (answer to: shall I accept Mozilla's add-on agreement and policies for you and upload Cookie bridge 1.5?)
 > yes
