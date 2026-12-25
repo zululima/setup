@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Declare website content in the cookie bridge
+## Let a hook's checks pass in a run of their own
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+## Declare website content in the cookie bridge
+
+2026-12-25, commit [acca08e](https://github.com/zululima/setup/commit/acca08e9530d1a10cf0a224eb52f7d0cb570ac6b), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: shall I upload Cookie bridge 1.5 to your Mozilla add-on account for signing, unlisted?)
 > yes

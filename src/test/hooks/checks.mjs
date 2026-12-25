@@ -28,7 +28,8 @@ const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: tr
 const jsonl = (file, records) => write(file, records.map(r => JSON.stringify(r)).join('\n') + '\n')
 const q = s => `'${s.replace(/'/g, `'\\''`)}'`
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
-fs.mkdirSync(ENV.TMPDIR, { recursive: true })
+// Claude Code always has a configuration directory, and in a run of one hook alone no earlier check has made it.
+for (const dir of [ENV.TMPDIR, config]) fs.mkdirSync(dir, { recursive: true })
 write(path.join(home, '.gitconfig'), `[user]\n\tname = ${gitName}\n\temail = ${gitEmail}\n[init]\n\tdefaultBranch = main\n[protocol "file"]\n\tallow = always\n[commit]\n\tgpgsign = false\n`)
 
 function sh(cmd, cwd = home) {
