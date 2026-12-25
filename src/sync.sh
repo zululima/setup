@@ -414,6 +414,8 @@ mirrored=(
   machine-sync/linux/claude-project-keys.path
   machine-sync/linux/claude-project-keys.service
   machine-sync/linux/claude-project-keys.timer
+  phone-sessions/phone-sessions.sh
+  phone-sessions/phone-sessions.service
   presence/install.sh
   presence/lock-listener.swift
   presence/lock-listener-kde.sh

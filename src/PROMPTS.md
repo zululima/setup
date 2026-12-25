@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say when a synced plugin is ready on the other machine
+## Reopen phone sessions after a restart
 
 2026-12-25, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** (with a screenshot of a phone session shown as disconnected)
+> fix
+
+Reply: The [name left out] conversation works again, but at a new address. [the rest, about a family matter, left out]
+
+**2.** (answer to: Shall I make phone-started sessions reopen by themselves after a restart?)
+> yes, make them reopen after a restart
+
+## Say when a synced plugin is ready on the other machine
+
+2026-12-25, commit [2f7a2b4](https://github.com/zululima/setup/commit/2f7a2b4dcc568fdc920918743c890757d0cbbff8), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > oops didnt work on mac

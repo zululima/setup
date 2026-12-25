@@ -1,0 +1,12 @@
+[Unit]
+Description=Reopen the Claude Code sessions started from the phone that a restart closed
+# Stops before the server does, so its last list still has the server's sessions on it.
+After=claude-remote-control.service
+
+[Service]
+ExecStart=/bin/bash --login -c 'exec "$HOME/.claude/phone-sessions/phone-sessions.sh" run'
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=default.target

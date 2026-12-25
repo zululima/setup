@@ -704,6 +704,13 @@
   empty. The app on the Linux one adds the same second row, under the session's first prompt. At the
   start of such a session and at each prompt, since Claude Code takes the mark off at the second,
   the hook marks its transcript as archived, which leaves the second row out. Linux only.
+- [`phone-sessions`](../phone-sessions/phone-sessions.sh): on a Linux computer that runs `claude
+  remote-control` as a systemd service, the sessions you start from your phone end when the computer
+  restarts, and their rows stay disconnected. This
+  [service](../phone-sessions/phone-sessions.service) lists the open ones every minute and reopens
+  them after a restart, with their conversation, name, model and effort. Each gets a new claude.ai
+  address the first time and keeps it from then on. One you archive closes for good, and one unused
+  for 7 days is left closed. It needs tmux and jq.
 - [`skills/commit-messages`](../skills/commit-messages/SKILL.md): how Claude writes a commit
   message: the order of its parts, the prompts behind the change, and what it leaves out or redacts.
 - [`skills/pull-requests`](../skills/pull-requests/SKILL.md): how Claude writes a pull request: the
