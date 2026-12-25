@@ -701,8 +701,9 @@
 - [`hide-remote-rows.sh`](../hooks/hide-remote-rows.sh): for the same two computers. The desktop app
   on the Mac lists the transcripts that the sync brings from the Linux one, so a session you start
   there through Remote Control shows twice: under its name, and as an "Untitled" row that opens
-  empty. At the start of such a session the hook marks its transcript as archived, which leaves the
-  second row out. Linux only.
+  empty. The app on the Linux one adds the same second row, under the session's first prompt. At the
+  start of such a session and at each prompt, since Claude Code takes the mark off at the second,
+  the hook marks its transcript as archived, which leaves the second row out. Linux only.
 - [`skills/commit-messages`](../skills/commit-messages/SKILL.md): how Claude writes a commit
   message: the order of its parts, the prompts behind the change, and what it leaves out or redacts.
 - [`skills/pull-requests`](../skills/pull-requests/SKILL.md): how Claude writes a pull request: the

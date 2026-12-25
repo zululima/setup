@@ -242,6 +242,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/hide-remote-rows.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/chrome-tabs-lost.sh\"",
             "timeout": 10
           }

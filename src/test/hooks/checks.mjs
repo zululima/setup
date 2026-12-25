@@ -1721,13 +1721,14 @@ esac`)
       fs.chmodSync(path.join(bin, 'uname'), 0o755)
       return `${bin}:${process.env.PATH}`
     }
-    const start = (id, { os = 'Linux', kind = 'bridge', file = `${id}.jsonl` } = {}) =>
-      run({ hook_event_name: 'SessionStart', source: 'startup', session_id: id, transcript_path: path.join(projects, file) }, { env: { PATH: stubs(os), ...(kind && { CLAUDE_CODE_ENVIRONMENT_KIND: kind }) } })
+    const start = (id, { os = 'Linux', kind = 'bridge', file = `${id}.jsonl`, event = 'SessionStart' } = {}) =>
+      run({ hook_event_name: event, source: 'startup', session_id: id, transcript_path: path.join(projects, file) }, { env: { PATH: stubs(os), ...(kind && { CLAUDE_CODE_ENVIRONMENT_KIND: kind }) } })
     const mark = id => { try { return JSON.parse(fs.readFileSync(path.join(projects, id, 'archived.json'), 'utf8')) } catch { return null } }
     return [
       ['marks a session Remote Control started on Linux, before its transcript exists', () => quiet(start('hr1')) && mark('hr1').archived === true && mark('hr1').at.startsWith('2099')],
       ['finds the folder from a transcript kept inside it', () => quiet(start('hr2', { file: 'hr2/remote-control/hr2.jsonl' })) && mark('hr2') !== null],
       ['keeps a mark that is there already', () => { write(path.join(projects, 'hr3/archived.json'), '{"archived":false}'); return quiet(start('hr3')) && mark('hr3').archived === false }],
+      ['puts back a mark Claude Code took off at a later prompt', () => { write(path.join(projects, 'hr8/archived.json'), '{"archived":false,"at":"2026-01-01T00:00:00.000Z","by":"cli"}'); return quiet(start('hr8', { event: 'UserPromptSubmit' })) && mark('hr8').archived === true && mark('hr8').at.startsWith('2099') }],
       ['leaves a session started any other way alone', () => quiet(start('hr4', { kind: '' })) && mark('hr4') === null],
       ['leaves a session on a Mac alone', () => quiet(start('hr5', { os: 'Darwin' })) && mark('hr5') === null],
       ['writes nothing for a transcript of another name or an id that is no plain one', () => quiet(start('hr6', { file: 'other.jsonl' })) && mark('hr6') === null && quiet(start('../hr7')) && !fs.existsSync(path.join(config, 'projects/hr7'))],
