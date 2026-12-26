@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep a shut Mac unlocked for the hotspot, lock it as the lid opens
+## Reopen phone sessions on the Mac when their server stops
 
 2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** (with a screenshot of a phone session shown as disconnected)
+> cant reach [the name of the Mac]? this is literally me from macbook
+> watching this
+
+Reply: Yes, you're on [it]. The message isn't about the Mac itself, but about a background server on it that runs the chats you start from your iPhone, and that server had stopped.
+
+**2.** (answer to: Shall I update the phone server, install tmux and make dropped phone chats reopen by themselves?)
+> Yes, go ahead
+
+## Keep a shut Mac unlocked for the hotspot, lock it as the lid opens
+
+2026-12-26, commit [e2b970a](https://github.com/zululima/setup/commit/e2b970acfcb2add50264c8a9de64deb7cc6eae8f), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > why dont the automatic hotspot connection work anymore on this mac +

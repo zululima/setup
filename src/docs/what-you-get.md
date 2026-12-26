@@ -742,7 +742,11 @@
   [service](../phone-sessions/phone-sessions.service) lists the open ones every minute and reopens
   them after a restart, with their conversation, name, model and effort. Each gets a new claude.ai
   address the first time and keeps it from then on. One you archive closes for good, and one unused
-  for 7 days is left closed. It needs tmux and jq.
+  for 7 days is left closed. It needs tmux and jq. On a Mac,
+  [`phone-sessions-mac.sh`](../phone-sessions/phone-sessions-mac.sh) does the same whenever the
+  server stops, also when it gives up after 10 minutes without a network, as on a laptop that lost
+  its Wi-Fi. [`install-mac.sh`](../phone-sessions/install-mac.sh) sets it up, for a server that runs
+  as the LaunchAgent `local.claude.remote-control`.
 - [`skills/commit-messages`](../skills/commit-messages/SKILL.md): how Claude writes a commit
   message: the order of its parts, the prompts behind the change, and what it leaves out or redacts.
 - [`skills/pull-requests`](../skills/pull-requests/SKILL.md): how Claude writes a pull request: the

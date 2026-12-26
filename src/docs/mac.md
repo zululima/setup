@@ -192,8 +192,12 @@ The `gm` and `restart` aliases are in [how I work](how-i-work.md#start-of-day).
 LaunchAgents in `~/Library/LaunchAgents` start these at login:
 
 - The Claude app, with `open -a Claude`.
-- `claude remote-control --spawn same-dir --permission-mode auto`, kept running, so I can reach
-  Claude Code on this Mac from claude.ai/code or the Claude mobile app.
+- `claude remote-control --spawn same-dir --permission-mode auto --no-create-session-in-dir`, kept
+  running, so I can start sessions on this Mac from claude.ai/code or the Claude mobile app.
+- [`phone-sessions-mac.sh`](../phone-sessions/phone-sessions-mac.sh), which reopens those sessions
+  after that server stopped, as it does after 10 minutes without a network.
+- `claude update`, at login and every hour, since neither that server nor the Claude app updates
+  Claude Code in the terminal.
 - Firefox, once the network answers. Firefox here loads every tab it restores at launch, and a tab
   loaded before the Wi-Fi is up keeps its error page, so this script replaces Firefox's own Open at
   Login:
