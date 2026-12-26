@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Give the author's agent a prompt for every fix a PR needs
+## Check a pull request's labels in every review
 
 2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> also pr didnt have labels. maybe it should have had some? [an ask
+> about a project board left out]
+
+## Give the author's agent a prompt for every fix a PR needs
+
+2026-12-26, commit [af759f2](https://github.com/zululima/setup/commit/af759f2f55dd76a2bc915107ab75bdbe94bff195), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [pasted: the address of a pull request] thoughts

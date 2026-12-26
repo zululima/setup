@@ -86,6 +86,9 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   comment and links it, and the reply's results carry the check, with how many corrections applied
   and how many of those the PR follows. A correction about the How to verify section is left out of
   a review, as the last bullet says.
+- Every review, and every reply on what the session thinks of a PR, reads the PR's labels beside `gh
+  label list`. A PR without the label for its kind, as The body in `SKILL.md` picks one, is a low
+  finding, and on a PR another author opened the prompt for the author's agent has it add the label.
 - Each finding carries its severity, high, medium or low. Every finding that is not low gets the
   shortest reproduction that shows it, so the reviewer can send the author back to fix it before
   reviewing anything by hand: from the stack running the PR's branch on its seed data, the fewest
