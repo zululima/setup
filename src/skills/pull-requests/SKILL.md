@@ -19,8 +19,8 @@ compaction:
 - `steps.md`, the rest of How to verify and Sites in more than one language: before writing, giving,
   running or checking test steps, and before a PR on a site served in more than one language is
   handed over or pushed to.
-- `review.md`, Reviewing a PR and Merging: before reviewing or merging a PR, or offering to or
-  listing its merge as a step.
+- `review.md`, Reviewing a PR and Merging: before reviewing a PR, saying what you think of one or
+  merging one, or offering to or listing its merge as a step.
 - `pictures.md`, Screenshots and recordings: before the reply that opens a PR, or reports a push to
   one, that changes what a page shows, and before capturing a picture or recording a video.
 - `repository.md`, The repository: before creating, forking, renaming or publishing a repository of

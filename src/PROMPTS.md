@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let gn power the desktop off in place of poweroff
+## Give the author's agent a prompt for every fix a PR needs
 
 2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> [pasted: the address of a pull request] thoughts
+
+Reply: It's a good change and I'd keep it, but it was already merged when you sent the link. [the rest, on that pull request, left out]
+
+**3.**
+> clearly we had something to fix in the pr. always give prompts for
+> their claude/llm so they would have fixed it
+
+## Let gn power the desktop off in place of poweroff
+
+2026-12-26, commit [303e290](https://github.com/zululima/setup/commit/303e290afb1f42a29efb47e7b200931f6a535c65), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > gn

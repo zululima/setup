@@ -11,16 +11,18 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   answer only. A fix the request, the code or a source cannot settle, such as a choice between two
   layouts, is asked as under Running things in `~/.claude/CLAUDE.md`, and a step beyond the branch,
   such as a merge or a change outside the repository, stays a proposal. A review of a PR another
-  author opened, on a branch the user cannot push to, stays findings for that author, as this
-  section says, and no session pushes to that author's branch, a fix it has made and tested
-  included: the fix goes into the finding as the change the review would make, for the author to
-  commit. Where the user can push to the PR's branch, as `.permissions.push` from `gh api
-  repos/<owner>/<repo>` shows for a branch in the base repository, or `maintainerCanModify` with
-  that permission on the base shows for a fork, or where the repository's project memory says its
-  reviewers fix findings themselves rather than send them back, the review commits each fix on the
-  PR's branch in the checkout in the same turn and tests it, and its next-step box asks whether the
-  session pushes them to the author's branch. No reply there tells the user to pass the findings to
-  the author.
+  author opened stays findings for that author, as this section says, also where the user can push
+  to its branch, and no session pushes to that branch, a fix it has made and tested included: the
+  fix goes into the finding as the change the review would make, for the author's agent to commit.
+  Only where the repository's project memory says its reviewers fix findings themselves rather than
+  send them back does the review commit each fix on the PR's branch in the checkout in the same turn
+  and test it, and its next-step box asks whether the session pushes them to the author's branch. No
+  reply there tells the user to pass the findings to the author.
+- Every reply that names something to fix in a PR another author opened gives the prompt for the
+  author's agent described below, whatever the user asked for, such as thoughts on the PR, and also
+  once the PR is merged, so that the author's side makes the fix. Where the reply ends with a review
+  to paste, that review ends with the prompt. Otherwise it stands in a `text` block of its own, and
+  the reply lists sending it to the author among the user's steps.
 - A PR review switches the checkout to the PR's branch and leaves it there, runs the two command
   steps of `steps.md` itself, and checks the PR's manual steps against the screen, or where its body
   holds none, the steps it works out as How to verify in `steps.md` says. "Here" or "only" in a
@@ -42,24 +44,28 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   merge it, as Merging says. Approving and merging are never listed as the user's steps: the session
   takes both on the yes, the approval with no comment unless the session fixed findings on the PR's
   branch, as the bullets below say.
-- A review of a PR another author opened, on a branch the user cannot push to, ends with the review
-  the user posts on GitHub, in one fenced `text` block whose fence has four backticks, so the blocks
-  inside it stay whole. It is in the user's voice there, lowercase and terse, with code, paths,
-  commands and quotes keeping their case. It opens with the line `Model: <id>, effort: <level>`,
-  from `get_session` with `self`, and the line `commit reviewed: <full hash>`, then gives each
-  finding with its severity, what goes wrong, its reproduction with each command in a fenced block,
-  and its fix, and ends with the prompt for the author's setup that the next bullet describes. The
-  reply lists posting it among the user's steps, and the later approval carries no comment.
-- A review with findings on a PR another author opened gives a prompt for that author's own agent
-  setup, fixed findings included, after one line that asks the author to paste it into their agent.
-  It opens with "Add these rules to your agent setup, where the rules load in every session", naming
-  Claude Code or the author's other harness in place of "agent" where the PR body, its commits or
-  the project memory shows which one, never with "my": it goes out under the user's name, where a
-  first person reads as the user's own setup, and any other text for someone else posted under the
-  user's name speaks of that person's things as theirs the same way. It tells their agent to add,
-  generalised past the case, the rule or check that would have caught each finding before the PR
-  opened, each with the case that prompted it, and to commit it where their setup is kept, named
-  where a source shows it.
+- A review of an open PR another author opened, in a repository whose reviewers do not fix findings
+  themselves, ends with the review the user posts on GitHub, in one fenced `text` block whose fence
+  has four backticks, so the blocks inside it stay whole. It is in the user's voice there, lowercase
+  and terse, with code, paths, commands and quotes keeping their case. It opens with the line
+  `Model: <id>, effort: <level>`, from `get_session` with `self`, and the line `commit reviewed:
+  <full hash>`, then gives each finding with its severity, what goes wrong, its reproduction with
+  each command in a fenced block, and its fix, and ends with the prompt for the author's agent that
+  the next bullet describes. The reply lists posting it among the user's steps, and the later
+  approval carries no comment.
+- The prompt for the author's agent follows one line that asks the author to paste it into their
+  agent, and has two numbered parts, under a line that says to start part 2 only once part 1 worked
+  and to stop and name the part that failed. Part 1 fixes each finding still open: what is wrong,
+  the change to make and the check that shows it is fixed, on the PR's branch or, once the PR is
+  merged, on a new branch with a pull request of its own. A prompt with no finding left open has
+  part 2 alone. Part 2 covers the fixed findings too and opens with "Add these rules to your agent
+  setup, where the rules load in every session", naming Claude Code or the author's other harness in
+  place of "agent" where the PR body, its commits or the project memory shows which one, never with
+  "my": it goes out under the user's name, where a first person reads as the user's own setup, and
+  any other text for someone else posted under the user's name speaks of that person's things as
+  theirs the same way. It tells their agent to add, generalised past the case, the rule or check
+  that would have caught each finding before the PR opened, each with the case that prompted it, and
+  to commit it where their setup is kept, named where a source shows it.
 - A review whose findings the session fixed on the PR's branch approves with that prompt as its
   comment, so the author pastes it and their setup learns from the review: the line that asks the
   author to paste it, then the prompt in a fenced `text` block. The user's yes to approve and merge
