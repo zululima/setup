@@ -512,12 +512,13 @@ mirrored=(
   skills/game-artwork/SKILL.md
   skills/cachyos/SKILL.md
   skills/cachyos/poweroff-after.sh
-  skills/cachyos/poweroff-when-idle.sh
+  skills/cachyos/reboot-when-idle.sh
   skills/cachyos/dream-when.sh
   skills/cachyos/kwin-windows.sh
-  skills/cachyos/poweroff.md
+  skills/cachyos/reboot.md
   skills/gn/SKILL.md
   skills/gn/gn.sh
+  skills/gn/sessions-at-work.sh
   skills/emoji-and-stickers/SKILL.md
   skills/pages/SKILL.md
   skills/portfolio-work/SKILL.md

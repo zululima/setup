@@ -1,6 +1,6 @@
 ---
 name: cachyos
-description: The user's CachyOS desktop: upgrades through arch-autoupdate, AUR packages by git clone, unused packages, and Spectacle screenshots. Load at a greeting such as hi on that machine, and before running pacman -Syu or makepkg, installing or removing packages, any other sudo step, or capturing the screen there, and before any other step at a prompt that asks to power off, reboot or suspend it once the work is done.
+description: The user's CachyOS desktop: upgrades through arch-autoupdate, AUR packages by git clone, unused packages, and Spectacle screenshots. Load at a greeting such as hi on that machine, and before running pacman -Syu or makepkg, installing or removing packages, any other sudo step, or capturing the screen there, and before any other step at a prompt that asks to reboot or suspend it once the work is done. A power-off then is the gn skill.
 ---
 
 # The CachyOS desktop
@@ -252,12 +252,12 @@ line of RustDesk's main log with `cut -c1-200`, and one line held the code of a 
 sign-in. A session reads a log by grepping for the event lines its step needs, such as connection,
 rendezvous and error lines, and never prints the whole log or every line of it.
 
-## Power-off once the work is done
+## Power-off, reboot or suspend once the work is done
 
-`poweroff.md` beside this file holds these rules. At a prompt that asks to power off, reboot or
-suspend this machine once the work is done, the word poweroff alone included, the turn reads it
-first and then makes the call it names, before any other step. A reply about a shutdown that waits
-on an app, and a prompt that says the user is back after such an ask, read it first too.
+A power-off once the work is done is gn, so such a prompt loads the `gn` skill. At one that asks to
+reboot or suspend this machine once the work is done, the turn first reads `reboot.md` beside this
+file and makes the call it names, before any other step. A reply about a shutdown that waits on an
+app, and a prompt that says the user is back after such an ask, read it first too.
 
 ## Placing a window
 

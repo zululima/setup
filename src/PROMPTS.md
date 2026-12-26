@@ -6,9 +6,25 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Show a Claude backdrop on a Linux PC by load alone
+## Let gn power the desktop off in place of poweroff
 
 2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> gn
+
+Reply: Good night. The one Hue light that was on is off, the RAM lights are off, and all screens are black while everything keeps running. The first key press or mouse move from 05:00 on brings the screens and the RGB lights back.
+
+**2.**
+> yes add retry. also remove the poweroff prompt. replace with gn. gn
+> should also still put all lights off and screens black but only when
+> the session are done with theri turns, not just with conventient
+> pause break, the machien shoudl poweroff. dreamihng is ofc usually
+> something which turn dont end. gn now
+
+## Show a Claude backdrop on a Linux PC by load alone
+
+2026-12-26, commit [b57fec1](https://github.com/zululima/setup/commit/b57fec1249e41d1d99811399fffbf274467acf22), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > why no emojis in titles. also why no custom background on my desktop
