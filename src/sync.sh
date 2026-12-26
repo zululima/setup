@@ -341,6 +341,7 @@ mirrored=(
   on-demand/heavy-local-work.md
   on-demand/help-articles.md
   on-demand/in-place-edits.md
+  on-demand/iphone-cable.md
   on-demand/iphone-photos.md
   on-demand/iphone-shortcuts.md
   on-demand/later-costs.md

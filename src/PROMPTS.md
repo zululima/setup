@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## chrome: look in Firefox after the work in Chrome
+## Check the Mac's network before a Wi-Fi test on the phone
 
 2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** (answer to: Are both steps done, so I can run the banner test on the iPhone 16e?)
+> done
+
+## chrome: look in Firefox after the work in Chrome
+
+2026-12-26, commit [dede1f0](https://github.com/zululima/setup/commit/dede1f0de9caf60958e52acc7f880eb641c8294f), model claude-opus-5-6, effort xhigh.
 
 **8.** (answer to: if it shows the sign-in page, shall I upload Cookie bridge 1.6 to Mozilla for signing, unlisted?)
 > yes

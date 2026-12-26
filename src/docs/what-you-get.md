@@ -261,10 +261,11 @@
   [`finnish-terms-nostr.md`](../on-demand/finnish-terms-nostr.md),
   [`heavy-local-work.md`](../on-demand/heavy-local-work.md) for model work on my Mac, which runs lid
   open or shut and says how much memory and time it takes,
-  [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures from [my iPhone](iphone.md),
-  [`iphone-shortcuts.md`](../on-demand/iphone-shortcuts.md) for the shortcuts and apps sessions
-  build for it, [`machine-settings.md`](../on-demand/machine-settings.md) for settings and the
-  Claude app's own state on the Mac and the Linux desktop,
+  [`iphone-cable.md`](../on-demand/iphone-cable.md) for what sessions do on my iPhone over the
+  cable, [`iphone-photos.md`](../on-demand/iphone-photos.md) for pictures from [my
+  iPhone](iphone.md), [`iphone-shortcuts.md`](../on-demand/iphone-shortcuts.md) for the shortcuts
+  and apps sessions build for it, [`machine-settings.md`](../on-demand/machine-settings.md) for
+  settings and the Claude app's own state on the Mac and the Linux desktop,
   [`microphone.md`](../on-demand/microphone.md) for my microphones, which come on only once I say
   yes, [`one-liners.md`](../on-demand/one-liners.md) for what I mean by a one-liner,
   [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux desktop that share
