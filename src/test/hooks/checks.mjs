@@ -4310,13 +4310,9 @@ echo '"IOUserClientCreator" = "pid 6, Claude Helper (G"'; echo '"AppUsage" = ({"
       const r = spawnSync('/bin/bash', [THEME_SH], { env: { ...ENV, PATH: bare }, encoding: 'utf8' })
       return same([look(), r.stdout.trim()], ['none', 'none'])
     }],
-    ['shows nothing on battery, nor on the charger below 80%', () => {
+    ['shows one on the charger at any battery level, and nothing on battery', () => {
       const look = world('charge')
-      return same([look(30, 'Battery', 95), look(30, 'AC', 79), look(30, 'AC', 80), look(30, 'Battery', 80)], ['none', 'none', 'deep-water', 'none'])
-    }],
-    ['stays on while a battery held at its limit sags to 75%', () => {
-      const look = world('sag')
-      return same([look(30, 'AC', 80), look(30, 'AC', 75), look(30, 'AC', 74), look(30, 'AC', 79)], ['deep-water', 'deep-water', 'none', 'none'])
+      return same([look(30, 'Battery', 95), look(30, 'AC', 4), look(30, 'AC', 80), look(30, 'Battery', 80), look(30, 'AC', 79)], ['none', 'deep-water', 'deep-water', 'none', 'deep-water'])
     }],
     ['picks a lighter theme as the other apps use more of the processor or the graphics chip', () => {
       const look = world('load')

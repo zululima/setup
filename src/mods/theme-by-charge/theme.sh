@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 
 # Prints the theme-examples backdrop this machine has room for, or none.
-# On a Mac none off the charger, and on it until the battery has reached 80%. A
-# charge limit of 80% lets it sag a little, so it stays ready down to 75%.
+# On a Mac none off the charger, and on it at any battery level.
 # On Linux none with a battery or without nvidia-smi, which reads the GPU.
 # From there, the heaviest dark theme whose GPU share fits beside the other
 # apps, as measured on an M5 MacBook Air with theme-examples 0.6.0:
@@ -53,19 +52,8 @@ if ! mkdir "$dir/lock" 2>/dev/null; then
 fi
 trap 'rmdir "$dir/lock" 2>/dev/null' EXIT
 
-was=$ready
-if [ "$os" = Linux ]; then
-  ready=1
-else
-  power=$(pmset -g batt)
-  percent=$(grep -oE '[0-9]+%' <<<"$power" | head -1)
-  percent=${percent%\%}
-  if [[ $power != *"'AC Power'"* ]] || [ "${percent:-0}" -lt 75 ]; then
-    ready=0
-  elif [ "$percent" -ge 80 ]; then
-    ready=1
-  fi
-fi
+was=$ready ready=1
+[ "$os" = Darwin ] && [[ $(pmset -g batt) != *"'AC Power'"* ]] && ready=0
 
 if [ "$ready" = 0 ]; then
   level=0 since=0

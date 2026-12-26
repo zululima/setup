@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check the Mac's network before a Wi-Fi test on the phone
+## Show a Claude backdrop whenever the Mac charges
 
 2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> holdup why no theme on the chats
+
+Reply: The theme is off because the battery is at 29%, and the rule you set yesterday was "on the charger only once its 80%". Nothing is broken: I ran the theme picker with made-up battery levels, and it gave no theme at 79% and Vector Range at 80%.
+
+**2.** (answer to: should I keep the 80% rule, or show themes whenever the charger is in?)
+> Show whenever charging
+
+## Check the Mac's network before a Wi-Fi test on the phone
+
+2026-12-26, commit [e357c8b](https://github.com/zululima/setup/commit/e357c8b851c3220875c9ad910b37815713f7d79b), model claude-opus-5-6, effort xhigh.
 
 **1.** (answer to: Are both steps done, so I can run the banner test on the iPhone 16e?)
 > done
