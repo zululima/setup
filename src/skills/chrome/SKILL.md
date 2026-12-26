@@ -63,7 +63,10 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   and, apart from Proton's, never back, so a sign-in the user makes in Chrome leaves Firefox signed
   out and they sign in twice. For a site the bridge carries, the step is therefore to open the
   site's sign-in address, given in a `text` block, in Firefox and sign in there, and the session
-  reloads its Chrome tab once the user says done. The user signs in in Chrome only on a site the
+  reloads its Chrome tab once the user says done. A step that has the user only look at such a site
+  in Firefox waits until the session's own work on it in Chrome is done, since a site such as
+  addons.mozilla.org gives a signed-out Firefox a new session cookie, which the bridge copies over
+  Chrome's sign-in. The user signs in in Chrome only on a site the
   bridge leaves out, which is Google, YouTube or one that `~/.claude/cookie-bridge/run/keep-out.txt`
   lists on that machine, or when the reload after a sign-in in Firefox still shows Chrome signed
   out, and the step says which of the two it is. The user calls the cookie bridge the bridge or the

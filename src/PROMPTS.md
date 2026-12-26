@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Reopen phone sessions on the Mac when their server stops
+## chrome: look in Firefox after the work in Chrome
 
 2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** (answer to: if it shows the sign-in page, shall I upload Cookie bridge 1.6 to Mozilla for signing, unlisted?)
+> yes
+
+## Reopen phone sessions on the Mac when their server stops
+
+2026-12-26, commit [b209600](https://github.com/zululima/setup/commit/b209600e6b8c83a2740ba34e1f55d5ba6b4c0603), model claude-opus-5-6, effort xhigh.
 
 **1.** (with a screenshot of a phone session shown as disconnected)
 > cant reach [the name of the Mac]? this is literally me from macbook
