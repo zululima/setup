@@ -1,11 +1,14 @@
 // display-black keeps chosen displays black while the lid is shut: it sets their gamma to zero
-// and keeps them awake, so they show nothing and the Mac does not lock. With the lid open it
-// blacks the built-in display once nobody has touched the Mac for the minutes the file's idle line
-// gives, until the next touch: apps run on, and the display sleeps and locks when it would have
-// anyway. The built-in display's backlight is down meanwhile, and while the lid is shut. While no
-// screen shows anything, so too with the lid shut, it hides the open windows, which macOS would go
-// on drawing. The LaunchAgent local.claude.display-black runs it with the black-screens file beside
-// this source.
+// and keeps them awake, so they show nothing and the Mac does not lock. With the lid shut and no
+// other screen it keeps the built-in one on, its backlight down, until the battery is down to the
+// percentage the file's battery line gives: macOS refuses to join an iPhone's hotspot by itself
+// while locked. It locks the Mac as the lid opens or a screen the file does not list is plugged
+// in. With the lid open it blacks the built-in display once nobody has touched the Mac for the
+// minutes the file's idle line gives, until the next touch: apps run on, and the display sleeps and
+// locks when it would have anyway. The built-in display's backlight is down meanwhile, and while
+// the lid is shut. While no screen shows anything, so too with the lid shut, it hides the open
+// windows, which macOS would go on drawing. The LaunchAgent local.claude.display-black runs it with
+// the black-screens file beside this source.
 // Build: swiftc -O -o ~/bin/display-black ~/.claude/lid-sleep/display-black.swift
 //   display-black               lists the online displays as vendor:model and name
 //   display-black watch <file>  keeps the displays <file> lists black while the lid is shut, and
@@ -15,6 +18,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 import IOKit
+import IOKit.ps
 import IOKit.pwr_mgt
 
 typealias InfoDictionary = @convention(c) (CGDirectDisplayID) -> Unmanaged<CFDictionary>?
@@ -62,6 +66,30 @@ func screenLocked() -> Bool {
   (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
 }
 
+let loginFramework = dlopen(
+  "/System/Library/PrivateFrameworks/login.framework/Versions/Current/login", RTLD_NOW)
+
+func askForLock() {
+  guard let symbol = dlsym(loginFramework, "SACLockScreenImmediate") else { return }
+  _ = unsafeBitCast(symbol, to: (@convention(c) () -> Int32).self)()
+}
+
+func sleepDisplay() {
+  _ = try? Process.run(URL(fileURLWithPath: "/usr/bin/pmset"), arguments: ["displaysleepnow"])
+}
+
+// Nil on the charger.
+func batteryLeft() -> Double? {
+  guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+        IOPSGetProvidingPowerSourceType(info)?.takeUnretainedValue() as String? == kIOPSBatteryPowerValue
+  else { return nil }
+  let sources = IOPSCopyPowerSourcesList(info)?.takeRetainedValue() as? [CFTypeRef] ?? []
+  let battery = sources.lazy.compactMap {
+    IOPSGetPowerSourceDescription(info, $0)?.takeUnretainedValue() as? [String: Any]
+  }.first { $0[kIOPSTypeKey] as? String == kIOPSInternalBatteryType }
+  return (battery?[kIOPSCurrentCapacityKey] as? Int).map(Double.init) ?? 0
+}
+
 @objc protocol BrightnessClient {
   @objc(activateWithError:) func activate(_ error: UnsafeMutableRawPointer?) -> Bool
   @objc(setProperty:withKey:andDisplay:)
@@ -103,11 +131,11 @@ func watched() -> Bool {
   }
 }
 
-func minutes(_ word: String, _ path: String) -> Double? {
+func setting(_ word: String, _ path: String) -> Double? {
   guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { return nil }
   for line in text.split(separator: "\n") {
     let words = line.split(separator: " ")
-    if words.count > 1, words[0] == word, let minutes = Double(words[1]), minutes > 0 { return minutes }
+    if words.count > 1, words[0] == word, let value = Double(words[1]), value > 0 { return value }
   }
   return nil
 }
@@ -147,6 +175,11 @@ var hid = FileManager.default.fileExists(atPath: hiddenFile)
 var showBy: Date?
 var shutSince: Date?
 var stopBy: Date?
+// Since when the lid has been shut with no other screen.
+var aloneSince: Date?
+var owesLock = false
+var lockAsked: Date?
+var forcedLock = false
 
 func pace(_ seconds: Double) {
   guard seconds != interval else { return }
@@ -244,6 +277,7 @@ func showWindows() -> Bool {
 // shut a touch, such as one from a remote desktop, shows them until the idle minutes have passed.
 func updateWindows() {
   let shut = lidShut()
+  if lockAsked != nil { return }
   if !shut { shutSince = nil } else if shutSince == nil { shutSince = Date() }
   let lit = online().contains {
     CGDisplayIsBuiltin($0) == 0 && CGDisplayIsAsleep($0) == 0 && blacked[key($0)] == nil
@@ -251,26 +285,55 @@ func updateWindows() {
   let untouched = untouchedSeconds()
   let unused = shutSince.map { since in
     untouched > Date().timeIntervalSince(since) - 2
-      || minutes("idle", listFile).map { untouched >= $0 * 60 } ?? false
+      || setting("idle", listFile).map { untouched >= $0 * 60 } ?? false
   } ?? (blackFor == "idle")
   if unused && !lit {
     showBy = nil
     if !hid { hideWindows() }
   } else if hid && !showWindows() {
-    pace(screenLocked() ? 2 : 0.2)
+    pace(!screenLocked() ? 0.2 : Date() > liftBy ? 2 : 0.5)
   }
+}
+
+// Called on every tick until the lock is there. When none has come after 2 s it puts the display to
+// sleep, which locks the Mac too.
+func lock() {
+  let now = Date()
+  guard let asked = lockAsked else {
+    lockAsked = now
+    return askForLock()
+  }
+  let waited = now.timeIntervalSince(asked)
+  if screenLocked() {
+    log(String(format: "locked %.2f s after the lid opened or a screen was plugged in", waited))
+  } else if waited < 2 {
+    return
+  } else if !forcedLock {
+    forcedLock = true
+    lockAsked = now
+    log("no lock after 2 s, putting the display to sleep")
+    return sleepDisplay()
+  } else {
+    log("the Mac did not lock")
+  }
+  owesLock = false
+  forcedLock = false
+  lockAsked = nil
+}
+
+func restoreColours(_ why: String) {
+  guard !blacked.isEmpty else { return }
+  CGDisplayRestoreColorSyncSettings()
+  log("\(why), colours back on " + blacked.values.sorted().joined(separator: ", "))
+  blacked = [:]
 }
 
 func restore(_ why: String) {
   blackFor = ""
-  if !blacked.isEmpty {
-    CGDisplayRestoreColorSyncSettings()
-    log("\(why), colours back on " + blacked.values.sorted().joined(separator: ", "))
-    blacked = [:]
-  }
+  restoreColours(why)
   if awake != 0 { IOPMAssertionRelease(awake); awake = 0 }
   if tookPresence {
-    if !screenLocked() { FileManager.default.createFile(atPath: presence, contents: nil) }
+    if !screenLocked() && !owesLock { FileManager.default.createFile(atPath: presence, contents: nil) }
     tookPresence = false
   }
 }
@@ -282,6 +345,17 @@ func restore(_ why: String) {
 // unlocks.
 func update() {
   let shut = lidShut()
+  let wanted = listed(listFile)
+  let lowest = setting("battery", listFile)
+  let others = online().filter { CGDisplayIsBuiltin($0) == 0 }
+  let alone = shut && others.isEmpty
+  // An external screen can be offline for a moment as the lid shuts, which is no reason to lock.
+  if let since = aloneSince, Date().timeIntervalSince(since) >= 2, lockAsked == nil {
+    owesLock = lowest != nil && !screenLocked()
+  }
+  if !alone { aloneSince = nil } else if aloneSince == nil { aloneSince = Date() }
+  let seen = !shut || others.contains { !wanted.contains(key($0)) }
+  if lockAsked != nil || (owesLock && seen) { lock() }
   // Opening the lid, a display wake and an unlock by fingerprint or watch touch no key or trackpad,
   // so each counts as a touch.
   let away = shut || screenLocked() || online().allSatisfy { CGDisplayIsAsleep($0) != 0 }
@@ -291,24 +365,31 @@ func update() {
   }
   wasAway = away
   let quiet = min(untouchedSeconds(), Date().timeIntervalSince(lastReturn))
-  let idle = !shut && minutes("idle", listFile).map { quiet >= $0 * 60 } ?? false
+  let idle = !shut && setting("idle", listFile).map { quiet >= $0 * 60 } ?? false
     && (blackFor == "idle" || (!away && !watched()))
-  setBacklight(down: shut || idle)
+  setBacklight(down: shut || idle || lockAsked != nil)
   let mode = shut ? "lid shut" : idle ? "idle" : ""
   if mode != blackFor && blackFor != "" {
     restore(shut ? "lid shut" : blackFor == "idle" ? "touched" : "lid open")
   }
-  let wanted = listed(listFile)
   let targets = online().filter { shut ? wanted.contains(key($0)) : idle && CGDisplayIsBuiltin($0) != 0 }
-  pace(idle ? 0.2 : targets.isEmpty && Date() > liftBy ? 2 : 0.5)
-  if targets.isEmpty { return restore(shut ? "screen gone" : "lid open") }
+  pace(lockAsked != nil ? 0.05 : idle ? 0.2 : targets.isEmpty && Date() > liftBy ? 2 : 0.5)
+  if targets.isEmpty && !alone { return restore(shut ? "screen gone" : "lid open") }
+  if targets.isEmpty { restoreColours("screen gone") }
   blackFor = mode
-  if shut && awake == 0 {
+  let charged = lowest.map { (batteryLeft() ?? 100) > $0 } ?? false
+  let hold = shut && (!targets.isEmpty || (charged && !screenLocked()))
+  if hold && awake == 0 {
     IOPMAssertionCreateWithName(
       kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
       "display-black keeps a black screen awake so the Mac does not lock" as CFString, &awake)
+    if alone { log("lid shut, display kept on and dimmed so the Mac can join the hotspot") }
+  } else if !hold && awake != 0 {
+    IOPMAssertionRelease(awake)
+    awake = 0
+    log(screenLocked() ? "locked, display no longer kept on" : "battery low, display no longer kept on")
   }
-  let left = shut || minutes("left", listFile).map { quiet >= $0 * 60 } ?? true
+  let left = shut || setting("left", listFile).map { quiet >= $0 * 60 } ?? true
   if left && !tookPresence {
     try? FileManager.default.removeItem(atPath: presence)
     tookPresence = true

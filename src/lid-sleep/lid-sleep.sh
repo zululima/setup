@@ -9,12 +9,16 @@
 # So it does while ~/.claude/hooks/work-awake.sh holds it for a working Claude session, since a
 # locked screen keeps a session's clicks and screen captures from reaching apps. While either
 # holds it this run stays, and display-black keeps the backlight down until the lid opens.
+# With neither, display-black still keeps the display on, so that the Mac stays unlocked for the
+# iPhone's hotspot, until the battery is down to the percentage black-screens gives. It locks the
+# Mac as the lid opens, so its assertion is what counts here: with it gone, the displays sleep.
 # While dimmed it removes this Mac's own marker of ~/.claude/presence, so the Mac counts as left:
 # nobody sits at a shut lid.
 awake=~/Library/Caches/local.claude.hotspot-awake
 work=~/Library/Caches/local.claude.work-awake.pid
 hotspot_on() { [[ -e $awake && $(/bin/ps -p $(<$awake) -o command= 2>/dev/null) == *hotspot-return.sh* ]] }
 work_on() { [[ -e $work && $(/bin/ps -p $(<$work) -o command= 2>/dev/null) == *work-awake.sh\ hold* ]] }
+black_on() { [[ $(/usr/bin/pmset -g assertions) == *'named: "display-black keeps'* ]] }
 lid_shut() { [[ $(/usr/sbin/ioreg -r -k AppleClamshellState -d 1) == *'"AppleClamshellState" = Yes'* ]] }
 unlocked() { [[ $(/usr/bin/osascript -l JavaScript -e 'ObjC.import("CoreGraphics"); ObjC.deepUnwrap(ObjC.castRefToObject($.CGSessionCopyCurrentDictionary())).CGSSessionScreenIsLocked ? "locked" : "unlocked"') == unlocked ]] }
 external_display() {
@@ -57,7 +61,7 @@ watch_holds() {
     fi
     sleep 2
   done
-  if (( dimmed )) && lid_shut; then
+  if (( dimmed )) && lid_shut && ! black_on; then
     /usr/bin/pmset displaysleepnow
     print -r -- "$(date '+%F %T') no Claude session or hotspot watcher left, displays put to sleep" >> ~/Library/Logs/lid-sleep.log
   fi
@@ -70,6 +74,7 @@ if [[ $state != *'"AppleClamshellState" = Yes'* || $state != *'"AppleClamshellCa
 fi
 # cat here, since zsh -n opens the file of a top-level $(<file) though it runs no line.
 hotspot_on && keep_on "the hotspot watcher, pid $(cat $awake)"
+black_on && keep_on "display-black"
 external_display && keep_on "an external display"
 /usr/bin/pmset displaysleepnow
 [[ -e ~/Library/Caches/local.claude.lid-sleep.shut ]] && exit 0

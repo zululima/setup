@@ -5,3 +5,6 @@
 idle 5
 # After this many the user counts as having left the Mac, so Claude's pushes go to their phone.
 left 20
+# With the lid shut and no other screen it keeps the Mac's own on, dimmed and unlocked, so that the
+# Mac joins the iPhone's hotspot by itself, until the battery is down to this percentage.
+battery 30

@@ -574,11 +574,12 @@
   shell and hands it to the session's Bash commands through the env file Claude Code gives
   `SessionStart` hooks, and tells Claude when even the login shell gives none. Mac only.
 - [`lid-sleep`](../lid-sleep/lid-sleep.sh): for a Mac with sleep turned off. A LaunchAgent runs it
-  every 60 seconds: with the lid shut and no external display it turns the display off, and while
-  `work-awake.sh` holds the display on for a working session, or my hotspot watcher runs, it leaves
-  the display on, its backlight held down by `display-black` below, and removes this Mac's own
-  marker, `/tmp/claude-present-here` of `presence` above, so the Mac counts as left. It logs to
-  `~/Library/Logs/lid-sleep.log`. Mac only, with no installer yet.
+  every 60 seconds: with the lid shut and no external display it turns the display off, unless
+  `display-black` below holds it on for the hotspot, and while `work-awake.sh` holds the display on
+  for a working session, or my hotspot watcher runs, it leaves the display on, its backlight held
+  down by `display-black` below, and removes this Mac's own marker, `/tmp/claude-present-here` of
+  `presence` above, so the Mac counts as left. It logs to `~/Library/Logs/lid-sleep.log`. Mac only,
+  with no installer yet.
 - [`display-black`](../lid-sleep/display-black.swift): keeps each external screen listed in
   [`black-screens`](../lid-sleep/black-screens) black while the lid is shut, for a desk where the
   Mac works on with its lid shut and nobody watches that screen. A LaunchAgent with KeepAlive runs
@@ -587,20 +588,29 @@
   change, logging at most once a minute that it found the colours back. It holds a display sleep
   assertion so the display never sleeps and the Mac never locks, and removes the same marker of this
   Mac. As the lid opens it puts the colours back. Anyone at the desk can use the unlocked Mac
-  meanwhile. With the lid open, the file's `idle` line gives the minutes with no touch after which
-  it blacks the Mac's own screen, gamma and backlight both, while every app runs on, and its `left`
-  line gives those after which it removes the marker too, so an open, unlocked Mac that nobody has
-  touched for that long counts as left. Keep that one well above `idle`, since reading or a coffee
-  leaves the Mac untouched for longer than a screen needs to stay lit. The next touch brings the
-  screen back within about a quarter of a second. The backlight goes down to 1 nit then and whenever
-  the lid is shut, through a cap on the brightness that macOS goes on setting for the light in the
-  room, so lifting the cap brings that level back at once. A shut lid covers the light sensor, so in
-  a brighter room macOS raises the level from there itself once the lid is open. A brightness set by
-  a program would instead teach auto brightness that level for the light of that moment. The screen
-  stays lit while an app such as a video or a call holds the display awake, apart from the
-  `caffeinate` of `work-awake.sh` and Chrome's capture of a tab. It adds no lock and no sleep of its
-  own: the display sleeps and locks when it would have anyway. While no screen shows anything, so
-  with that screen black and no other one lit, or with the lid shut and no lit screen outside the
+  meanwhile. With the lid shut and no other screen it holds the Mac's own display on in the same
+  way, so that the Mac joins my iPhone's hotspot by itself, which macOS refuses while the screen is
+  locked. It does so on the charger, and on battery until the charge is down to the percentage in
+  the file's `battery` line, and it lets go once the screen is locked. The Mac is unlocked while
+  shut, so it locks the screen as the lid opens, or as a screen the file does not list is plugged
+  in, and keeps the backlight down until the lock is there. The lock is a call into a private macOS
+  framework, and when none has come after 2 seconds it puts the display to sleep, which locks the
+  Mac too. With the lid shut for under 2 seconds, or without the `battery` line, it adds no lock. A
+  display held on uses more battery, so leave the line out if you do not need the hotspot. With the
+  lid open, the file's `idle` line gives the minutes with no touch after which it blacks the Mac's
+  own screen, gamma and backlight both, while every app runs on, and its `left` line gives those
+  after which it removes the marker too, so an open, unlocked Mac that nobody has touched for that
+  long counts as left. Keep that one well above `idle`, since reading or a coffee leaves the Mac
+  untouched for longer than a screen needs to stay lit. The next touch brings the screen back within
+  about a quarter of a second. The backlight goes down to 1 nit then and whenever the lid is shut,
+  through a cap on the brightness that macOS goes on setting for the light in the room, so lifting
+  the cap brings that level back at once. A shut lid covers the light sensor, so in a brighter room
+  macOS raises the level from there itself once the lid is open. A brightness set by a program would
+  instead teach auto brightness that level for the light of that moment. The screen stays lit while
+  an app such as a video or a call holds the display awake, apart from the `caffeinate` of
+  `work-awake.sh` and Chrome's capture of a tab. With the lid open it adds no lock and no sleep of
+  its own: the display sleeps and locks when it would have anyway. While no screen shows anything,
+  so with that screen black and no other one lit, or with the lid shut and no lit screen outside the
   file, it hides every app with an open window, Finder apart, since macOS otherwise goes on drawing
   them for nobody. It quits nothing, and the apps run on, though a page in a hidden browser counts
   as a background tab. The next touch or an opened lid shows the same apps again, with the same one

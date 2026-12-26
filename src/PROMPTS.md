@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check a pull request's labels in every review
+## Keep a shut Mac unlocked for the hotspot, lock it as the lid opens
 
 2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> why dont the automatic hotspot connection work anymore on this mac +
+> new iphoen
+
+Reply: Your new iPhone isn't the cause. The Mac's screen was locked, and macOS refuses to join a hotspot by itself while locked. It's locked more often since 18 December because of a change I made to save battery.
+
+**2.** (answer to: Shall I build a, so the Mac joins your hotspot with the lid shut?)
+> Yes, build it
+
+## Check a pull request's labels in every review
+
+2026-12-26, commit [bcf3c6e](https://github.com/zululima/setup/commit/bcf3c6eac7987d6acde016e86c9356ccb033b6af), model claude-opus-5-6, effort xhigh.
 
 **4.**
 > also pr didnt have labels. maybe it should have had some? [an ask

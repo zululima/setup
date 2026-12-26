@@ -244,6 +244,8 @@ read from the Mac itself:
 
 - [lid-sleep](../lid-sleep/lid-sleep.sh), which turns the display off when the lid closes, with
   sleep kept off, and keeps it on but dimmed while a Claude session works, so the Mac does not lock.
+  Since 26 December 2026 `display-black` beside it keeps it on until the battery is down to 30%, so
+  that the Mac joins the iPhone's hotspot with the lid shut, and locks the Mac as the lid opens.
 - [display-maximise](../display-maximise/install.sh) and [dock-gap](../dock-gap/install.sh) from
   this repository.
 - [archive-banners](../archive-banners/install.sh), which closes the Claude app's "Claude archived"
