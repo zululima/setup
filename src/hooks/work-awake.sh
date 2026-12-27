@@ -4,9 +4,10 @@
 # (pmset SleepDisabled 1) a Mac keeps running with the lid shut, but macOS locks the screen as
 # the display turns off, and a locked screen keeps clicks and screen captures from reaching apps.
 # So while any session works, this keeps the display on with caffeinate, from a prompt or tool
-# call until a Stop that leaves no background work, or until 15 minutes pass with no write to the
-# session's transcript or its agents' transcripts. A hook call alone counts for nothing, since the
-# tool calls a mod makes, such as the session-usage mod's, fire PreToolUse in idle sessions too.
+# call until a Stop that leaves no background work, or until 15 minutes pass with no prompt, answer
+# or tool result in the session's transcript or its agents' transcripts. Nothing else counts, since
+# the session-usage mod works in idle sessions too: its tool calls fire PreToolUse, and each title
+# it changes adds lines to the transcript.
 # An agent that sleeps the display while the lid is shut can read the holder's pid from
 # ~/Library/Caches/local.claude.work-awake.pid and leave the display on, dimmed.
 
@@ -22,11 +23,22 @@ holder_running() {
   return 1
 }
 
+# Reads a transcript from its end, since a long session's passes 100 MB.
+if command -v tac >/dev/null 2>&1; then backwards=(tac); else backwards=(tail -r); fi
+last_active() {
+  "${backwards[@]}" "$1" 2>/dev/null | grep -m 1 -E '"type":"(user|assistant)"' |
+    grep -oE '"timestamp":"[0-9T:.-]+Z"' | cut -d '"' -f 4 | sort | tail -n 1
+}
+
 working() {
-  local m t
+  local m t f since
+  since="$(date -u -v-15M +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -d '15 minutes ago' +%Y-%m-%dT%H:%M:%S)"
   for m in "$dir"/*; do
     t="$(cat "$m" 2>/dev/null)"
-    [ -n "$t" ] && [ -n "$(find "$t" "${t%.jsonl}" -name '*.jsonl' -mmin -15 2>/dev/null | head -n 1)" ] && return 0
+    [ -n "$t" ] || continue
+    while IFS= read -r f; do
+      [[ "$(last_active "$f")" > "$since" ]] && return 0
+    done < <(find "$t" "${t%.jsonl}" -name '*.jsonl' -mmin -15 2>/dev/null)
   done
   return 1
 }

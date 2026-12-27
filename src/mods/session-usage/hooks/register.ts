@@ -55,6 +55,9 @@ const TITLES_LIMIT = 5_000
 // minutes, which runs that have to wait for others bring later.
 const START_LIMIT = 3_000
 const TURN_LIMIT = 500
+// How long a turn counts as warm before its prompt is read from the transcript,
+// which a tick does every 15 seconds.
+const TURN_READ = 60_000
 // The tools of a session that Remote Control started, on Anthropic's server.
 const REMOTE = 'claude-code-remote'
 // How often such a session's title is read again, also the first wait after a
@@ -106,6 +109,7 @@ let archives: string[] | undefined
 const heardAt = new Map<string, number>()
 let shown: string | undefined
 let isBusy = false
+let turnAt = -Infinity
 let isWaiting = false
 let flip: Timer | undefined
 const titled = new Map<string, Titled>()
@@ -118,8 +122,9 @@ let remoteReadAt = -Infinity
 let remoteRetryAt = 0
 let remoteWait = REMOTE_READ
 let remoteRenames = 0
-// Every open session's mod renames every session, so one that read a title
-// before Claude renamed it can write the old one back after the rename.
+// Until another session's mod finds this one's running it renames this session
+// too, so one that read a title before Claude renamed it can write the old one
+// back after the rename.
 const claimed = new Map<string, { base: string; was: string }>()
 
 const bare = (title: string) => title.replace(MARK, '')
@@ -327,7 +332,7 @@ const markOf = (t: Pick<Titled, 'coldAt' | 'isOwn' | 'sessionId'>, now: number, 
   if ((t.isOwn ? isWaiting : waiting.has(t.sessionId)) || isQueued) return GEAR
   const left = (t.isOwn ? Math.max(usage?.coldAt ?? 0, isUsageLate() ? t.coldAt : 0) : t.coldAt) - now
 
-  return t.isOwn && isBusy && left < 60_000 ? FIRE : warmth(left)
+  return t.isOwn && isBusy && left < 60_000 && now - turnAt < TURN_READ ? FIRE : warmth(left)
 }
 
 const startedRemotely = async ($: EngineInterface) =>
@@ -387,16 +392,18 @@ const retitleRemote = async ($: EngineInterface, state: string, now: number) => 
 
 // Each desktop session's title starts with a fire and the minutes its cache
 // stays warm, an alarm clock in its last minute and an ice cube once it is
-// cold. This session's own is warm while a turn runs, before the transcript
-// shows when it goes cold, and never called cold on what an earlier read said.
+// cold. This session's own is warm in the first minute of a turn, before the
+// transcript shows when it goes cold, and never called cold on what an earlier
+// read said. A turn that waits longer, as for the user, goes cold as any does.
 // A gear stands for both while a session's turn has ended with background work
 // in flight, or between its turns while a job it queued outside it waits or
-// runs, never for a session it started. One pass at a time, so two never
-// rename the same session.
+// runs, never for a session it started. A session whose own mod runs is left to
+// that mod, since two that read at different times would each write over the
+// other's mark. One pass at a time, so two never rename the same session.
 const retitle = ($: EngineInterface) =>
   (titling = titling.then(async () => {
     const now = await $.clock.now()
-    const waiting = await waitingSessions($, now)
+    const { waiting, live } = await waitingSessions($, now)
     const queued = await queuedSessions($)
     const icon = await iconOf($)
     const sessionId = await $.session.id()
@@ -406,6 +413,7 @@ const retitle = ($: EngineInterface) =>
       if (state !== ICE || (isUsageKnown && !isUsageLate())) await retitleRemote($, state, now)
     }
     for (const t of titled.values()) {
+      if (!t.isOwn && live.has(t.sessionId)) continue
       const state = markOf(t, now, waiting, queued)
       if (t.isOwn && isUsageLate() && state === ICE) continue
       const mark = [icon, state].filter(Boolean).join(' ')
@@ -590,7 +598,9 @@ const beaconPath = async ($: EngineInterface) => {
 // last process left goes stale, since only a file written since this process
 // started counts as its own. A reload starts this module over while the
 // process goes on, and one that lands as a turn ends comes after the Stop hook
-// wrote the file, so the session's state keeps when the process started.
+// wrote the file, so the session's state keeps when the process started. A
+// second file, the id and LIVE, stays fresh while the mod runs, waiting or not.
+const LIVE = '.live'
 let waitingDir: string | undefined
 let startedAt = 0
 let hasOwnFile = false
@@ -625,6 +635,11 @@ const keepWaiting = async ($: EngineInterface) => {
   if (path) await $.fs.write(path, `${await $.clock.now()}\n`).catch(() => undefined)
 }
 
+const keepLive = async ($: EngineInterface) => {
+  const path = [...titled.values()].some(t => t.isOwn) && (await ownWaitingPath($))
+  if (path) await $.fs.write(`${path}${LIVE}`, `${await $.clock.now()}\n`).catch(() => undefined)
+}
+
 const clearWaiting = async ($: EngineInterface) => {
   if (!isWaiting && !hasOwnFile) return
   isWaiting = false
@@ -635,14 +650,18 @@ const clearWaiting = async ($: EngineInterface) => {
 
 const waitingSessions = async ($: EngineInterface, now: number) => {
   const dir = titled.size > 0 || (await startedRemotely($)) ? await waitingPath($) : ''
-  if (!dir) return new Set<string>()
+  if (!dir) return { waiting: new Set<string>(), live: new Set<string>() }
 
   const id = await $.session.id()
   const entries = (await $.fs.list(dir).catch(() => [])).filter(e => e.kind === 'file' && e.size > 0)
   hasOwnFile = entries.some(e => e.name === id)
   const isFresh = (e: (typeof entries)[number]) => now - e.mtimeMs < STALE && (e.name !== id || e.mtimeMs >= startedAt)
 
-  return new Set(entries.filter(isFresh).map(e => e.name))
+  const names = entries.filter(isFresh).map(e => e.name)
+  return {
+    waiting: new Set(names.filter(name => !name.endsWith(LIVE))),
+    live: new Set(names.filter(name => name.endsWith(LIVE)).map(name => name.slice(0, -LIVE.length))),
+  }
 }
 
 // A queue outside the sessions, such as fine-tune-queue, writes a file under
@@ -805,6 +824,7 @@ const show = async ($: EngineInterface) => {
 
 const readFirst = async ($: EngineInterface) => {
   await readOthers($)
+  await keepLive($)
   await readLimits($)
   await show($)
   await sweep($)
@@ -814,6 +834,7 @@ const readFirst = async ($: EngineInterface) => {
 // A running turn keeps refreshing the cache, so the transcript is read again.
 // The other sessions are read once a minute too, for what neither file shows.
 const tick = async ($: EngineInterface) => {
+  await keepLive($)
   if ((await $.clock.now()) - othersReadAt >= 60_000) await readOthers($)
   if (!isSwept) await sweep($)
   await readLimits($)
@@ -1174,6 +1195,7 @@ export const register: Register = on => {
     if (e.agentId === undefined) {
       await Promise.race([checkSwitch($), $.clock.sleep(2_500)]).catch(() => undefined)
       isBusy = true
+      turnAt = await $.clock.now()
       resetRetry()
       await clearWaiting($)
       await signal($)

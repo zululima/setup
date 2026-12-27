@@ -6,8 +6,8 @@
 # ends with some, it writes the time into the session's file under
 # usage-waiting/, and when it ends with none it empties that file. Then it
 # rewrites the usage beacon, so every session's mod reads the folder again
-# within seconds and puts a gear before the title of each session whose file is
-# fresh. The session's own mod keeps the file fresh while its process runs.
+# within seconds. The session's own mod puts a gear before its title while the
+# file is fresh, and keeps the file fresh while its process runs.
 # The mod also writes the time into usage-tasks/<session> when Claude shows the
 # tasks pane and empties it when Claude closes the pane. When a turn ends with
 # no background work in flight and the pane still shown, this hook writes close

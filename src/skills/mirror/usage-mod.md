@@ -39,10 +39,15 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `Stop` hook's input lists, or between its turns while a job it added to a queue outside the session
   waits or runs, which the queue marks in `usage-queued` with the session's id and the path of the
   job's file, and never for a session it started, after a rename too, unless the user set the title
-  by hand. It refuses a rename to a title longer than the sidebar shows less 4 for the
-  minutes and 3 for the machine's emoji, `floor((width - 112) / 7) - 7` characters, `- 4` on a
-  system that `MACHINES` gives no emoji, and never under 16, from `bootFrameLayout.sidebarWidth` in
-  the app's `config.json`, which the user drags per machine, and
+  by hand. Each session's own mod marks its title and keeps `usage-waiting/<session id>.live` fresh
+  while it runs, and the other sessions leave a title alone while that file is under a minute old,
+  since two that read a transcript at different times would write over each other's marks. A turn
+  counts as warm for its first minute, before its prompt is read from the transcript, and one that
+  waits past the cache's end, as for the user's answer, gets the ice cube. It refuses a rename to a
+  title longer than the sidebar shows less 4 for the minutes and 3 for the machine's emoji,
+  `floor((width - 112) / 7) - 7` characters, `- 4` on a system that `MACHINES` gives no emoji, and
+  never under 16, from `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user
+  drags per machine, and
   ends the descriptions of `set_session_title`, `start_session` and `hand_off_to_session` with that
   number, read again after each compaction.
 - A session that Remote Control started, such as from the phone, has no record in the app, so only

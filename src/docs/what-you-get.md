@@ -566,8 +566,9 @@
   locked screen keeps Claude's clicks and screenshots from reaching your apps. The hook marks each
   session as working from your prompt until it finishes, holds the display on with `caffeinate`
   while any is, and lets go about 40 seconds after the last one finishes, or once no marked session
-  or its agents have written to their transcripts for 15 minutes, since a display held on with the
-  lid shut uses more battery. It does nothing while sleep is on. Mac only.
+  or its agents have had a prompt, an answer or a tool result for 15 minutes, such as while Claude
+  waits for you, since a display held on with the lid shut uses more battery. It does nothing while
+  sleep is on. Mac only.
 - [`login-path.sh`](../hooks/login-path.sh): the desktop app starts Claude Code with the `PATH` of
   your login shell, and when reading it fails it falls back to a fixed list of folders, which leaves
   out what your `~/.zshrc` adds and puts the oldest nvm Node first, so a tool such as a project's

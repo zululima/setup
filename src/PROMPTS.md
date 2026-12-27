@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Let the display sleep while a session waits
+
+2026-12-27, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [3097a0b](https://github.com/zululima/setup/commit/3097a0b65d68b5f5cccb6e5776c6b46c96c16317).
+
+Reply: Your Mac's battery ran flat overnight and it lost power at about 05:53. It wasn't a crash: there is no panic report. [when it was used again left out]
+
+**2.** (answer to: Shall I fix the screen hold script and the title marks in your setup?)
+> Yes, fix both
+
 ## Show a Claude backdrop whenever the Mac charges
 
-2026-12-26, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-26, commit [ce31c69](https://github.com/zululima/setup/commit/ce31c69e058b412d6a8a381f8898a5b32b237f0a), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > holdup why no theme on the chats

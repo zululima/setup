@@ -1915,6 +1915,8 @@ const twoSessions = (on: Parameters<TestBody>[1], answer: (args: string[]) => un
   ])
   const argvs: string[][] = []
   const limits: (number | undefined)[] = []
+  const renamed: string[] = []
+  const waiting = new Map<string, { text: string; at: number }>()
   const clock = mock.clock(on, { now: NOW })
   mock.env(on, { CLAUDE_CONFIG_DIR: '/config' })
   on('session.id', () => ({ value: 'abc' }))
@@ -1929,7 +1931,17 @@ const twoSessions = (on: Parameters<TestBody>[1], answer: (args: string[]) => un
       ? { value: { kind: 'file', size: 4, mtimeMs: beaconAt(), isLink: false } }
       : { deny: 'missing' },
   )
-  on('fs.write', () => ({ value: undefined }))
+  on('fs.write', ($, e) => {
+    const [, name] = e.path.split('/usage-waiting/')
+    if (name) waiting.set(name, { text: e.text, at: clock.now() })
+    return { value: undefined }
+  })
+  on('fs.list', ($, e) => ({
+    value:
+      e.path === '/config/usage-waiting'
+        ? [...waiting].map(([name, { text, at }]) => ({ name, kind: 'file' as const, size: text.length, mtimeMs: at, isLink: false }))
+        : [],
+  }))
   on('fs.read', ($, e) => {
     const file = files.get(e.path)
     if (file !== undefined) return { value: file }
@@ -1939,6 +1951,7 @@ const twoSessions = (on: Parameters<TestBody>[1], answer: (args: string[]) => un
   on('mcp.call', ($, e) => {
     if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
     const { session_id: id, title } = e.args as { session_id: string; title: string }
+    renamed.push(`${id}: ${title}`)
     const path = `/me/sessions/org/account/${id}.json`
     records.set(path, { ...records.get(path)!, title, titleSource: 'tool' })
     return { value: { content: [], isError: false } }
@@ -1950,6 +1963,8 @@ const twoSessions = (on: Parameters<TestBody>[1], answer: (args: string[]) => un
   return {
     clock,
     limits,
+    renamed,
+    waiting,
     count: (mode: string) => argvs.filter(a => a[0] === mode).length,
     titles: () => ['own', 'store', 'old'].map(id => records.get(record(id))?.title),
   }
@@ -2278,4 +2293,71 @@ test('starts within three seconds while its runs wait for others, and shows what
   finish()
   await clock.advance(1)
   expect(titles()).toEqual([`${FIRE} 29m This work`, `${FIRE} 9m Store status`, 'Old work'])
+})
+
+test('marks a turn that waits past the end of its cache with the ice, as every other session does', async ($, on) => {
+  let coldAt = 0
+  const { clock, renamed, titles } = twoSessions(on, ([mode]) => {
+    if (mode === '--next') return ran(storeWarmFor(0))
+    return mode === '--status' ? ran(`${coldAt / 1000}\n0\n`) : ran('')
+  })
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()[0]).toBe(`${ICE} This work`)
+
+  // The fire stands without minutes until the prompt is in the transcript.
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(1)
+  expect(titles()[0]).toBe(`${FIRE} This work`)
+  coldAt = NOW + 5 * 60_000
+  await clock.advance(15_000)
+  expect(titles()[0]).toBe(`${FIRE} 4m This work`)
+
+  // No answer comes, as while a tool call waits for the user.
+  await clock.advance(4 * 60_000)
+  expect(titles()[0]).toBe(`${ALARM} <1m This work`)
+  await clock.advance(60_000)
+  expect(titles()[0]).toBe(`${ICE} This work`)
+
+  const { length } = renamed
+  await clock.advance(60 * 60_000)
+  expect(renamed).toHaveLength(length)
+})
+
+test('leaves the title of a session whose own mod runs to that mod, until its process ends', async ($, on) => {
+  const { clock, renamed, titles, waiting } = twoSessions(on, ([mode]) => {
+    if (mode === '--next') return ran(storeWarmFor(60))
+    return mode === '--status' ? warmFor(30) : ran('')
+  })
+  const beat = () => waiting.set('def.live', { text: '1\n', at: clock.now() })
+
+  beat()
+  await $.session.start(START)
+  for (let i = 0; i < 8; i++) {
+    await clock.advance(15_000)
+    beat()
+  }
+  expect(titles()).toEqual([`${FIRE} 28m This work`, 'Store status', 'Old work'])
+
+  await clock.advance(60_000)
+  expect(titles()[1]).toBe(`${FIRE} 57m Store status`)
+  expect(renamed.filter(r => r.startsWith('local_store'))).toHaveLength(1)
+})
+
+test('keeps its file for the other sessions fresh while its process runs, in a turn and between turns', async ($, on) => {
+  const { clock, waiting } = twoSessions(on, ([mode]) => {
+    if (mode === '--next') return ran(storeWarmFor(60))
+    return mode === '--status' ? warmFor(30) : ran('')
+  })
+  const age = () => clock.now() - (waiting.get('abc.live')?.at ?? 0)
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(age()).toBeLessThan(15_000)
+  await clock.advance(10 * 60_000)
+  expect(age()).toBeLessThanOrEqual(15_000)
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(10 * 60_000)
+  expect(age()).toBeLessThanOrEqual(15_000)
 })

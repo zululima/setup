@@ -3485,30 +3485,56 @@ esac
     stub('uname', 'echo Darwin')
     stub('pmset', 'exit 0')
     stub('caffeinate', 'exit 0')
-    // Each sleep of the holder returns at once; the third makes the agent's transcript old.
-    stub('sleep', `n=$(( $(cat ${q(sleeps)} 2>/dev/null || echo 0) + 1 )); echo "$n" > ${q(sleeps)}; [ "$n" -lt 3 ] || touch -t 202001010000 ${q(agent)}`)
+    // Each sleep of the holder returns at once; the third makes both transcripts old.
+    stub('sleep', `n=$(( $(cat ${q(sleeps)} 2>/dev/null || echo 0) + 1 )); echo "$n" > ${q(sleeps)}; [ "$n" -lt 3 ] || touch -t 202001010000 ${q(transcript)} ${q(agent)}`)
     const env = { PATH: `${bin}:${process.env.PATH}` }
     const hook = (hook_event_name, extra = {}) => run({ hook_event_name, session_id: 's1', transcript_path: transcript, ...extra }, { env })
     const marker = () => fs.existsSync(path.join(dir, 's1')) ? fs.readFileSync(path.join(dir, 's1'), 'utf8') : null
     const old = file => sh(`touch -t 202001010000 ${q(file)}`)
-    write(transcript, '{}\n')
-    write(agent, '{}\n')
+    const line = (type, minutes, extra = {}) => ({ type, ...extra, timestamp: new Date(Date.now() - minutes * 60_000).toISOString() })
+    const titles = Array.from({ length: 3000 }, (_, i) => ({ type: 'custom-title', customTitle: `${i % 2} Some work`, sessionId: 's1' }))
+    // How often the holder slept before it let go: twice when it found no work, four times when only the third sleep ended it.
+    const held = () => {
+      hook('PreToolUse')
+      fs.rmSync(sleeps, { force: true })
+      return run('', { args: ['hold'], env }).code === 0 && fs.readFileSync(sleeps, 'utf8').trim()
+    }
+    jsonl(transcript, [line('assistant', 0)])
+    jsonl(agent, [line('assistant', 0)])
     return [
       ['marks a session with its transcript at a tool call', () => quiet(hook('PreToolUse')) && marker() === `${transcript}\n`],
       ['keeps the mark at a Stop that leaves background work', () => quiet(hook('Stop', { background_tasks: [{ id: 'b1' }] })) && marker() === `${transcript}\n`],
       ['drops the mark at a Stop that leaves none', () => quiet(hook('Stop')) && marker() === null],
       ['drops the mark at SessionEnd', () => hook('PreToolUse') && quiet(hook('SessionEnd')) && marker() === null],
       ['lets go of the display when no marked transcript changed for 15 minutes, though the mark is new', () => {
-        hook('PreToolUse')
         old(transcript)
         old(agent)
-        fs.rmSync(sleeps, { force: true })
-        return run('', { args: ['hold'], env }).code === 0 && fs.readFileSync(sleeps, 'utf8').trim() === '2'
+        return held() === '2'
       }],
       ['holds the display while an agent of a marked session writes its transcript', () => {
-        sh(`touch ${q(agent)}`)
-        fs.rmSync(sleeps, { force: true })
-        return run('', { args: ['hold'], env }).code === 0 && fs.readFileSync(sleeps, 'utf8').trim() === '4'
+        jsonl(agent, [line('assistant', 0)])
+        return held() === '4'
+      }],
+      ['holds the display while an answer under 15 minutes old stands above 3000 title lines', () => {
+        old(agent)
+        jsonl(transcript, [line('assistant', 14), ...titles])
+        return held() === '4'
+      }],
+      ['holds the display while a tool result is under 15 minutes old', () => {
+        jsonl(transcript, [line('assistant', 20), line('user', 1, { message: { content: [{ type: 'tool_result', content: 'ok' }] } })])
+        return held() === '4'
+      }],
+      ['lets go of the display when a marked transcript gained nothing but title lines for 15 minutes', () => {
+        jsonl(transcript, [line('assistant', 16), ...titles])
+        return held() === '2'
+      }],
+      ['lets go of the display when a marked transcript gained nothing but a pull request line for 15 minutes', () => {
+        jsonl(transcript, [line('assistant', 16), line('pr-link', 0)])
+        return held() === '2'
+      }],
+      ['lets go of the display when a marked transcript holds no answer, prompt or tool result', () => {
+        jsonl(transcript, titles)
+        return held() === '2'
       }],
     ]
   }],
