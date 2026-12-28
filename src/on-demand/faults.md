@@ -1,5 +1,6 @@
 ---
 trigger: prompt :: (something|what).{0,4} wrong|slow|laggy|lagging|stutter|skipping|crackl|(^|[^[:alpha:]])(again|stuck|broken|broke|wtf|fix|fixed|taas|rikki|jumissa|korjaa)([^[:alpha:]]|$)|(does ?n.?t|do ?n.?t|did ?n.?t|not|is ?n.?t) work|won.?t (start|open|stop|turn)|ei (toimi|aukea|käynnisty)|(comes?|came|coming|is|are) back|get rid of|uninstall|(^|[^[:alpha:]])(remove|disable|eroon)([^[:alpha:]]|$)
+trigger: prompt :: (^|[^[:alpha:]])(crash(ed|es|ing)?|froze|frozen|freez(e|es|ing)|hung|kaatu[[:alpha:]]*|jääty[[:alpha:]]*)([^[:alpha:]]|$)
 trigger: prompt :: caused by|the (cause|reason) (is|was)|(i think|probably|maybe) (it.?s |that.?s |its )?because|johtuu|syy on
 trigger: prompt :: (^|[^[:alpha:]])(stall(s|ed|ing)?|(switch|swap|change|move)[^.?!]{0,40} (server|mirror|driver|proxy|dns|setting)s?)([^[:alpha:]]|$)
 trigger: tool :: ^Bash$ :: defaults write|kwriteconfig6|gsettings set|sysadminctl|spctl|csrutil|launchctl (bootout|disable|remove|unload)|systemctl[^|;&]* (disable|mask|set-property)|cpu[.]weight|pw-top|/proc/pressure :: context
@@ -8,6 +9,12 @@ trigger: tool :: ^Bash$ :: systemctl[^|;&]* (restart|reload)|brew services resta
 
 # Faults and removals
 
+- When the user says that a game or another program crashed or froze, the session first checks
+  whether it still runs and still plays sound, with `ps` and, on Linux, `pactl list sink-inputs`,
+  both outside the sandbox, where alone the user's programs show. It takes at once what finding the
+  cause needs, such as a picture or a memory copy, and then ends a frozen game in the same turn, so
+  it makes no noise while the session works. A program that may hold unsaved work is asked about
+  first. No reply calls a program closed on a check made inside the sandbox.
 - Something the user wants gone, such as a background program, is removed together with everything
   that brings it back, such as a login item or a parent app. The reply calls it gone only once it
   has stayed away through a restart of whatever starts it.
