@@ -53,8 +53,9 @@ apply to one repository belong in that repository's project memory.
   wakes a session only on a failure, a merge conflict or a review comment, so a pass would reach no
   one. The wait is one `gh run watch <id> --exit-status` per run, started with the Bash tool's
   `run_in_background` and its output sent to a file, which costs nothing until it exits and wakes
-  the session then. It is the one wait on CI a session runs, in place of the app's instruction never
-  to poll CI, so no loop, `Monitor`, `CronCreate` or `ScheduleWakeup` of its own.
+  the session then. No command follows it in that call, whose exit code the notification reports. It
+  is the one wait on CI a session runs, in place of the app's instruction never to poll CI, so no
+  loop, `Monitor`, `CronCreate` or `ScheduleWakeup` of its own.
 - Never post a comment, a review thread reply, a review or an issue comment on GitHub, and never
   draft one for the user to post, apart from the review to paste and the approval comment the
   `pull-requests` skill gives a review: every word posted goes out under the user's name, and the
@@ -448,9 +449,6 @@ apply to one repository belong in that repository's project memory.
   tool with the app next, never the product's name alone. Until the described product exists, every
   reply on the build, the one reporting its commit or push included, names the parts still missing.
 - Probe before spending quota on rate-limited APIs. Read retry-after, no blind retry loops.
-- Before a session swaps what a program uses, such as a server or a setting, it reads the program's
-  own log for errors from the new choice: a test with another tool, such as curl, proves nothing for
-  the program.
 - Advice on cutting a cost, such as battery drain, never asks the user to run fewer Claude Code
   sessions or to do less in them: the sessions are the user's work. It names a change that keeps
   that work, such as a setting or a fix to something a session left running.

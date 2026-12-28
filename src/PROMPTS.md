@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## security-news: tell programs of one repository apart
+## Refuse a background CI wait that hides a failed run
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
+
+## security-news: tell programs of one repository apart
+
+2026-12-28, commit [3686e1b](https://github.com/zululima/setup/commit/3686e1b0e908bff7f32fc649825ab41bc943513a), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: [a question about the user's own list, left out])
 > Yes, add them

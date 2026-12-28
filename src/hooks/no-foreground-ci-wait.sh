@@ -8,15 +8,16 @@
 # status check rollup or the API on runs, check runs or commit statuses, or
 # that reads a file a background gh run watch of this session writes to: the
 # file it sends its output to or its tasks/<id>.output, named in the loop or
-# through a variable set to it. Heredoc bodies are not looked at, nor quoted
-# strings for the watch and loop words.
+# through a variable set to it. A watch in the background is refused when
+# another command follows it, whose status the task notification would report
+# in place of the run's, unless the call ends in exit $<variable>. Heredoc
+# bodies are not looked at, nor quoted strings for the watch and loop words.
 
 set -u
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat)"
 background="$(printf '%s' "$input" | jq -r '.tool_input.run_in_background // false' 2>/dev/null)"
-[ "$background" = true ] && exit 0
 cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)" || exit 0
 cmd="${cmd%%<<*}"
 cmd="${cmd//\\$'\n'/ }"
@@ -40,6 +41,26 @@ word='(^|[;&|(){}!]|[[:space:]])'
 end='([^[:alnum:]_]|$)'
 watch="gh[[:space:]]+(run[[:space:]]+watch|pr[[:space:]]+checks[[:space:]][^;&|]*--watch)$end"
 bare="$(printf '%s\n' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
+
+if [ "$background" = true ]; then
+  # A && keeps a failed watch's status, and 2>&1 or &> starts no command.
+  printf '%s\n' "$bare" | sed -E 's/[0-9]*>&[0-9-]+//g; s/&>//g; s/&&/ /g; s/[;|&]/ &/g' \
+    | grep -Eq "${word}$watch.*[;|&][[:space:];|&]*[^[:space:];|&#)}]" || exit 0
+  printf '%s\n' "$cmd" | grep -Eq 'exit[[:space:]]+"?\$\{?[[:alpha:]_][[:alnum:]_]*\}?"?[[:space:];)}]*$' && exit 0
+  cat >&2 <<'MSG'
+Refused by ~/.claude/hooks/no-foreground-ci-wait.sh: a command after the watch
+replaces its exit status, so the task notification would say exit code 0 for a
+failed run. Under Pull requests in ~/.claude/CLAUDE.md, no command follows the
+watch in its call, and each run has a call of its own:
+
+  gh run watch <id> --exit-status > <log> 2>&1
+
+A step that has to follow in the same call passes the status on at its end:
+rc=$?; <step>; exit $rc
+MSG
+  exit 2
+fi
+
 printf '%s\n' "$bare" | grep -Eq "${word}$watch" && refuse
 
 timeout="$(printf '%s' "$input" | jq -r '.tool_input.timeout // .tool_input.timeout_ms // 120000 | floor' 2>/dev/null)"

@@ -49,7 +49,8 @@
   folder after every command.
 - [`no-foreground-ci-wait.sh`](../hooks/no-foreground-ci-wait.sh): stops Claude from holding its
   turn on a CI run, in the foreground, in a polling loop or in a Monitor, and sends it to the one
-  background `gh run watch` per run, which wakes it when the run ends.
+  background `gh run watch` per run, which wakes it when the run ends. It also stops a background
+  watch with another command after it, which would report a failed run as passed.
 - [`no-slow-binary-grep.sh`](../hooks/no-slow-binary-grep.sh): stops a search inside a large program
   file, such as Claude Code itself, that would run for minutes, and shows Claude a way that takes
   under a second. It also stops a `grep` for a word with a counted stretch of text on each side of

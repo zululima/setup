@@ -1,7 +1,9 @@
 ---
 trigger: prompt :: (something|what).{0,4} wrong|slow|laggy|lagging|stutter|skipping|crackl|(^|[^[:alpha:]])(again|stuck|broken|broke|wtf|fix|fixed|taas|rikki|jumissa|korjaa)([^[:alpha:]]|$)|(does ?n.?t|do ?n.?t|did ?n.?t|not|is ?n.?t) work|won.?t (start|open|stop|turn)|ei (toimi|aukea|käynnisty)|(comes?|came|coming|is|are) back|get rid of|uninstall|(^|[^[:alpha:]])(remove|disable|eroon)([^[:alpha:]]|$)
 trigger: prompt :: caused by|the (cause|reason) (is|was)|(i think|probably|maybe) (it.?s |that.?s |its )?because|johtuu|syy on
+trigger: prompt :: (^|[^[:alpha:]])(stall(s|ed|ing)?|(switch|swap|change|move)[^.?!]{0,40} (server|mirror|driver|proxy|dns|setting)s?)([^[:alpha:]]|$)
 trigger: tool :: ^Bash$ :: defaults write|kwriteconfig6|gsettings set|sysadminctl|spctl|csrutil|launchctl (bootout|disable|remove|unload)|systemctl[^|;&]* (disable|mask|set-property)|cpu[.]weight|pw-top|/proc/pressure :: context
+trigger: tool :: ^Bash$ :: systemctl[^|;&]* (restart|reload)|brew services restart|launchctl kickstart :: context
 ---
 
 # Faults and removals
@@ -14,6 +16,9 @@ trigger: tool :: ^Bash$ :: defaults write|kwriteconfig6|gsettings set|sysadminct
   names any it leaves uncovered.
 - The first fix offered for a problem works around the settings the user has chosen, and around
   security settings, and leaves them as they are. Changing one is at most a later option.
+- Before a session swaps what a program uses, such as a server or a setting, it reads the program's
+  own log for errors from the new choice: a test with another tool, such as curl, proves nothing for
+  the program.
 - The user's own explanation of a fault is checked against the evidence before it goes into a
   document, a note or a rule. When it does not account for the symptom, the reply says so and the
   session keeps looking.
