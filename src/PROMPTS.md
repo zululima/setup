@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let sandboxed commands write to the Downloads folder
+## docs(rules): name the need behind a value Claude picks
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> [an answer about the home network left out] also really? iphone needs
+> 30mbps?
+
+Reply: No, the iPhone doesn't need 30. That was my guess, and I hadn't looked it up. Netflix and YouTube both recommend 5 Mbit/s for 1080p video, and 15 to 20 for 4K [1][2]. I lowered its guaranteed minimum to 10, and it can still use the whole line when nobody else needs it.
+
+**5.**
+> iphone needs 10? my 16e?
+
+## Let sandboxed commands write to the Downloads folder
+
+2026-12-28, commit [8ff6810](https://github.com/zululima/setup/commit/8ff6810f6e973d72fb9f67eca969797322f2221d), model claude-opus-5-6, effort xhigh.
 
 **6.** (answer to: Shall I let sandboxed commands write to your Downloads folder?)
 > Yes, add it

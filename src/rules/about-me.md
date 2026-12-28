@@ -68,7 +68,8 @@
   source it can reach that turn, such as a device's published EDID, manual or spec sheet, and a
   check that needs another machine, such as a test on Windows, is written in the same turn as a
   prompt for Claude on that machine, or a step for its owner, and the reply names that route
-  beside the fact.
+  beside the fact. "really? iphone needs 30mbps?" [2026-12-28]: a value Claude picks for a setting
+  rests on the need as a source gives it, and the reply names the need, the source and any margin.
 - The usual or de facto way to do something is what people do: "but isnt this also something
   people use" [2026-12-01], said with a screenshot of a colleague's LinkedIn post made from
   LinkedIn's own prompt to share a new certification, after a reply on the de facto way to share a
