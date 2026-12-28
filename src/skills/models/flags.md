@@ -4,15 +4,16 @@ Part of the `models` skill, whose `SKILL.md` says before which step to read this
 
 ## Safeguard flags
 
-- The real-time cyber safeguards of Opus 5.5 and Fable 5.2 stop a session at the flagged message
-  when its context reads like getting into a system, also in work that is not security work, such
-  as reading a device's disk image to see how it installs and updates. Such work moves to Sonnet
-  5.5, the one move to a cheaper model this skill makes, since a flag stops the work on any budget.
+- The real-time cyber safeguards of Opus 5.6, Opus 5.5 and Fable 5.2 stop a session at the flagged
+  message when its context reads like getting into a system, also in work that is not security
+  work, such as reading a device's disk image to see how it installs and updates. Opus 5.6 carries
+  the same cyber classifiers as Opus 5.5, as its launch page says. Such work moves to Sonnet 5.5,
+  the one move to a cheaper model this skill makes, since a flag stops the work on any budget.
 - Before a step that reads how a device or program guards itself, such as its certificates, keys,
   remote access settings, licence or bypass checks, or how it makes serial numbers or keys, a
-  session on Opus 5.5 or Fable 5.2 stops and suggests moving to Sonnet 5.5: the next-step box asks
-  whether it switches, with the yes first and a second button that goes on here on the current
-  model. On the yes the session calls the usage mod's `switch_model` tool,
+  session on Opus 5.6, Opus 5.5 or Fable 5.2 stops and suggests moving to Sonnet 5.5: the next-step
+  box asks whether it switches, with the yes first and a second button that goes on here on the
+  current model. On the yes the session calls the usage mod's `switch_model` tool,
   `mcp__usage__switch_model`, with the model `claude-sonnet-5-5`, the effort `xhigh` and no session,
   which switches it once that turn ends, and ends the turn there with a next-step box that asks
   whether to go on with the step on Sonnet 5.5, Go on first. The `PreToolUse` hook
@@ -40,7 +41,7 @@ Part of the `models` skill, whose `SKILL.md` says before which step to read this
   fallback model with the new effort alone: a move to Sonnet 5.5 there is the user's pick in the
   model menu, and the reply asks for that pick rather than reporting a switch.
 - The `UserPromptSubmit` hook `~/.claude/hooks/safeguard-flag-suggest.sh` holds the first typed
-  prompt of a session on Opus 5.5 or Fable 5.2 that names a vulnerability, an exploit, an
+  prompt of a session on Opus 5.6, Opus 5.5 or Fable 5.2 that names a vulnerability, an exploit, an
   injection, brute force or the like, before the model reads it, with a notice that suggests Sonnet
   5.5 or a rewording. Sent again it goes through, and the session is not asked again. It misses a
   flag that comes from what a session reads later, which the rule above on such steps is for. It

@@ -1,6 +1,9 @@
 # Limits, costs and scores
 
-Part of the `models` skill, whose `SKILL.md` says before which step to read this file.
+Part of the `models` skill, whose `SKILL.md` says before which step to read this file. The private
+`~/.claude/about-me/models.md` may hold picks of the user's own: when it exists, read it with this
+file, and a task it names takes its pick in place of the table's. What it says stays out of every
+text someone else reads.
 
 ## What a session costs
 

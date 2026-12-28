@@ -401,20 +401,21 @@
   line under the prompt box has put it in that file, since no terminal session can read it. With it
   `/dream` stops before your limits in a terminal session too, where the usage card of the desktop
   app is out of reach. On other plans it shows and writes nothing.
-- [`safeguard-flag-suggest.sh`](../hooks/safeguard-flag-suggest.sh): on Opus 5.5 or Fable 5.2, holds
-  the first message of a session that says something like exploit, injection or brute force before
-  Claude reads it, since Claude's cyber safeguards can stop a session over it, and suggests Sonnet
-  5.5 or other words. It goes by a list of words, so it also holds harmless messages, and it misses
-  a stop that comes from what Claude reads later. It is no privacy tool: with Remote Control on,
-  Anthropic's servers store the session's transcript. When the safeguards stopped a session, it
-  holds the next message you send there, since the same model would likely stop it too, and suggests
-  picking Sonnet 5.5 first for a cyber or cryptanalysis flag, or a new session that says what the
-  work is for after a flag of another category. Send a held message again and it goes through.
-- [`safeguard-step-ask.sh`](../hooks/safeguard-step-ask.sh): on Opus 5.5 or Fable 5.2, asks you
-  before Claude reads a private key or certificate, the keychain's secrets, a licence, serial-number
-  or DRM check, or a firmware or disk image, which Claude's cyber safeguards can stop a session for,
-  and says how to take the step on Sonnet 5.5 instead. Once you let one such read run, the session
-  asks no more about that kind.
+- [`safeguard-flag-suggest.sh`](../hooks/safeguard-flag-suggest.sh): on Opus 5.6, Opus 5.5 or Fable
+  5.2, holds the first message of a session that says something like exploit, injection or brute
+  force before Claude reads it, since Claude's cyber safeguards can stop a session over it, and
+  suggests Sonnet 5.5 or other words. It goes by a list of words, so it also holds harmless
+  messages, and it misses a stop that comes from what Claude reads later. It is no privacy tool:
+  with Remote Control on, Anthropic's servers store the session's transcript. When the safeguards
+  stopped a session, it holds the next message you send there, since the same model would likely
+  stop it too, and suggests picking Sonnet 5.5 first for a cyber or cryptanalysis flag, or a new
+  session that says what the work is for after a flag of another category. Send a held message again
+  and it goes through.
+- [`safeguard-step-ask.sh`](../hooks/safeguard-step-ask.sh): on Opus 5.6, Opus 5.5 or Fable 5.2,
+  asks you before Claude reads a private key or certificate, the keychain's secrets, a licence,
+  serial-number or DRM check, or a firmware or disk image, which Claude's cyber safeguards can stop
+  a session for, and says how to take the step on Sonnet 5.5 instead. Once you let one such read
+  run, the session asks no more about that kind.
 
 ## Extras
 
@@ -876,7 +877,8 @@
   anything on the Linux desktop to that desktop, as a prompt file that names the model and effort.
   `/dream` keeps both tables current from each new model's launch page and from the unofficial
   trackers that watch for a model quietly getting worse. `SKILL.md` holds the picks, and the files
-  beside it the pace, the scores and what to do around a safeguards flag.
+  beside it the pace, the scores and what to do around a safeguards flag. Picks of your own go in
+  `~/.claude/about-me/models.md`, which stays private and wins over the table.
 - [`skills/local-dream`](../skills/local-dream/SKILL.md): while you are away, a model running on
   your own computer in Ollama reads your Claude Code transcripts for the corrections you made and
   for wasted work, and Whisper transcribes the meetings still waiting. It runs inside a macOS

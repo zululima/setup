@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
-# Claude Code hook for UserPromptSubmit, around the cyber safeguards of Opus 5.5
-# and Fable 5.2, which stop a session at a message that reads like getting into
-# a system. It holds a prompt in two cases and lets it through when it is sent
-# again. Anything missing lets the prompt through without a word.
+# Claude Code hook for UserPromptSubmit, around the cyber safeguards of Opus
+# 5.6, Opus 5.5 and Fable 5.2, which stop a session at a message that reads
+# like getting into a system. It holds a prompt in two cases and lets it
+# through when it is sent again. Anything missing lets the prompt through
+# without a word.
 #
 # Before a flag: the first typed prompt of a session on one of those models that
 # names a vulnerability, an exploit, an injection, brute force or the like is
@@ -73,12 +74,12 @@ if [ -z "$last" ] || [ "$(jq -r '.stop' <<<"$last")" != refusal ]; then
       done ;;
   esac
   [ -n "$model" ] || [ -z "$last" ] || model="$(jq -r '.model' <<<"$last")"
-  case "$model" in "" | claude-opus-5-5* | claude-fable-5-2*) ;; *) exit 0 ;; esac
+  case "$model" in "" | claude-opus-5-6* | claude-opus-5-5* | claude-fable-5-2*) ;; *) exit 0 ;; esac
 
   mkdir -p "$dir" 2>/dev/null || exit 0
   find "$dir" -type f -mtime +7 -delete 2>/dev/null
   : 2>/dev/null >"$dir/$session.asked" || exit 0
-  hold "Held before Claude read it. This message says $words, and Claude's cyber safeguards can stop a session over words like that on $(named "${model%%\[*}" "Opus 5.5 or Fable 5.2"). $pick, or reword the message, then send it again. Sent again as it is, it goes through, and this session is not asked again."
+  hold "Held before Claude read it. This message says $words, and Claude's cyber safeguards can stop a session over words like that on $(named "${model%%\[*}" "Opus 5.6, Opus 5.5 or Fable 5.2"). $pick, or reword the message, then send it again. Sent again as it is, it goes through, and this session is not asked again."
 fi
 
 uuid="$(jq -r '.uuid // ""' <<<"$last")"

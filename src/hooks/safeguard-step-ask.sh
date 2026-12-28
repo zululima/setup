@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 
 # Claude Code hook for PreToolUse on Bash, Read and Grep. The cyber safeguards
-# of Opus 5.5 and Fable 5.2 can stop a session whose context reads like getting
-# into a system. A call that reads how a device or program guards itself, such
-# as a private key, the keychain's secrets, a licence or DRM check or a
-# firmware or disk image, is put to the user first, with the move to Sonnet 5.5
-# that the models skill gives. Once the user lets a call of one kind run, the
-# session asks no more about that kind. Other models, and anything missing, let
-# the call through without a word.
+# of Opus 5.6, Opus 5.5 and Fable 5.2 can stop a session whose context reads
+# like getting into a system. A call that reads how a device or program guards
+# itself, such as a private key, the keychain's secrets, a licence or DRM
+# check or a firmware or disk image, is put to the user first, with the move
+# to Sonnet 5.5 that the models skill gives. Once the user lets a call of one
+# kind run, the session asks no more about that kind. Other models, and
+# anything missing, let the call through without a word.
 
 set -u
 command -v jq >/dev/null 2>&1 || exit 0
@@ -57,6 +57,7 @@ model="$(tail -n 200 "$log" | jq -R -r --argjson sub "$sub" 'fromjson?
   | select(.type == "assistant" and ($sub or (.isSidechain | not)))
   | .message.model // empty | select(startswith("claude-"))' 2>/dev/null | tail -n 1)"
 case "$model" in
+  claude-opus-5-6*) name="Opus 5.6" ;;
   claude-opus-5-5*) name="Opus 5.5" ;;
   claude-fable-5-2*) name="Fable 5.2" ;;
   *) exit 0 ;;

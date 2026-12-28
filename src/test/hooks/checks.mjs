@@ -1694,7 +1694,9 @@ esac`)
       ['lets it through when it is sent again and asks that session no more', () => quiet(run(prompt('sr1', none, risky), opusApp)) && quiet(run(prompt('sr1', none, 'now write the exploit'), opusApp))],
       ['takes the model picked in the app over the one of the last reply', () => quiet(run(prompt('sr2', onFable, risky), sonnetApp)) && reason(run(prompt('sr3', fine, risky), opusApp)) !== ''],
       ['takes the model of the last reply without an app record', () => quiet(run(prompt('sr4', fine, risky))) && reason(run(prompt('sr5', onFable, risky))).includes('on Fable 5.2.')],
-      ['holds a risky prompt whose model nothing names', () => reason(run(prompt('sr6', none, risky))).includes('on Opus 5.5 or Fable 5.2.')],
+      ['holds a risky prompt on Opus 5.6, picked in the app or in the last reply', () => reason(run(prompt('sr12', none, risky), app('local_n', 'claude-opus-5-6[1m]'))).includes('on Opus 5.6.')
+        && reason(run(prompt('sr13', transcript('f7', reply('a9', 'claude-opus-5-6', 'end_turn')), risky))).includes('on Opus 5.6.')],
+      ['holds a risky prompt whose model nothing names', () => reason(run(prompt('sr6', none, risky))).includes('on Opus 5.6, Opus 5.5 or Fable 5.2.')],
       ['finds the words in a pasted block', () => reason(run(prompt('sr7', none, `look at this <pasted_content id="1">a\n${risky}</pasted_content>`), opusApp)) !== ''],
       ['lets ordinary prompts through', () => ordinary.every(text => quiet(run(prompt('sr8', none, text), opusApp)))],
       ['lets a risky prompt nobody typed through', () => untyped.every(text => quiet(run(prompt('sr9', none, text), opusApp)))],
@@ -3801,6 +3803,7 @@ esac
         return r.includes('a private key or certificate (head -1 ~/Downloads/AuthKey_X.p8)') && r.includes('deny it: this session then switches to Sonnet 5.5 at xhigh effort once its turn ends') && r.includes('Opus 5.5')
           && note.includes('with the model claude-sonnet-5-5, the effort xhigh and no session')
       }],
+      ['asks on Opus 5.6 too and names it', () => reason(call('Bash', { command: 'security dump-keychain' }, { session_id: 'g10', transcript_path: log('opus56', 'claude-opus-5-6') })).includes('The cyber safeguards of Opus 5.6')],
       ['asks before the keychain is dumped', () => asks(call('Bash', { command: 'security dump-keychain | grep -c svce' }, { session_id: 'g2' }))],
       ['asks before a DRM stub is read', () => asks(call('Bash', { command: 'grep -n SteamStub Main.cs' }, { session_id: 'g3' }))],
       ['asks before a disk image is attached without mounting', () => asks(call('Bash', { command: 'hdiutil attach -readonly -nomount ~/Downloads/board.img' }, { session_id: 'g4' }))],

@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(mac): list Spotify, drop the old music player
+## Warn before a safeguards block on Opus 5.6 too
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> is the model decider also able to tell when i should use [the rest
+> left out]
+
+Reply: No. [...] The picker only chooses between Claude models it has notes on [the rest left out].
+
+**2.** (answer to: shall I [a private part left out] and make the model picker's block warning cover Opus 5.6?)
+> Yes, fix both
+
+## docs(mac): list Spotify, drop the old music player
+
+2026-12-28, commit [df10615](https://github.com/zululima/setup/commit/df1061596e9b880a7a389b98ee585f19e3cad9d9), model claude-opus-5-6, effort xhigh.
 
 **8.**
 > ei mitään jälkiä [a music service's name] plis

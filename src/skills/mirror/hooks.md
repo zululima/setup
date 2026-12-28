@@ -167,11 +167,11 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   memory file changed in the last two minutes. It backs the rule in
   `~/.claude/on-demand/memory-notes.md` on index lines.
 - The `UserPromptSubmit` hook `~/.claude/hooks/safeguard-flag-suggest.sh` holds, once a session,
-  the first typed prompt on Opus 5.5 or Fable 5.2 that holds a word from its list, such as exploit
-  or injection, with a notice that suggests Sonnet 5.5 or a rewording. It also holds the first
-  prompt sent to a session whose last reply a safeguards flag stopped, with a notice that suggests
-  Sonnet 5.5 for a cyber or cryptanalysis flag and a new session for another category. Either way
-  the next prompt goes through. It backs the rules on safeguard flags in the `models` skill.
+  the first typed prompt on Opus 5.6, Opus 5.5 or Fable 5.2 that holds a word from its list, such as
+  exploit or injection, with a notice that suggests Sonnet 5.5 or a rewording. It also holds the
+  first prompt sent to a session whose last reply a safeguards flag stopped, with a notice that
+  suggests Sonnet 5.5 for a cyber or cryptanalysis flag and a new session for another category.
+  Either way the next prompt goes through. It backs the rules on safeguard flags in the `models` skill.
 - The `PermissionDenied` and `PostToolBatch` hook `~/.claude/hooks/run-allowed-bare.sh` notes a
   refused Bash command that starts with an allowed prefix and goes on only with trimming, such as
   a pipe into `tail` or a `git -C <dir> status`, and once the batch ends names the bare command,
@@ -182,8 +182,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   room, it tells the session to offer a new one. It backs the rule in `limits.md` of the `models`
   skill on a session with little room left after its compactions.
 - The `PreToolUse` hook `~/.claude/hooks/safeguard-step-ask.sh` asks the user before a Bash, Read
-  or Grep call on Opus 5.5 or Fable 5.2 reads a private key or certificate, the keychain's secrets,
-  a licence, serial or DRM check, or a firmware or disk image, and names the move to Sonnet 5.5.
+  or Grep call on Opus 5.6, Opus 5.5 or Fable 5.2 reads a private key or certificate, the keychain's
+  secrets, a licence, serial or DRM check, or a firmware or disk image, and names the move to Sonnet
+  5.5.
   It backs the rule on safeguard flags in the `models` skill.
 - An edit made to `~/.claude/CLAUDE.md`, to `~/.claude/skills/pull-requests/SKILL.md`, to the
   `commit-messages` skill or to the `models` skill from another session reaches a running one

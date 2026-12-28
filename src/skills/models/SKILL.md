@@ -8,8 +8,9 @@ description: The user's model effort picker, also called the model effort spawne
 Three sections named here stand in files beside this one. Read the file before its step, unless this
 session read it since its last compaction:
 
-- `limits.md`, What a session costs and Stepping down: before starting or offering any work and
-  before moving a task up, and again in each turn whose question names a model and an effort.
+- `limits.md`, What a session costs and Stepping down: before saying which model fits a task,
+  starting or offering any work and moving a task up, and again in each turn whose question names a
+  model and an effort.
 - `flags.md`, Safeguard flags: before a step that reads how a device or program guards itself, and
   when a safeguards flag stopped a session or moved it to another model.
 
