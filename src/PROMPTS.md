@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Mark a bare session title at the next tick, not ten minutes on
+## docs(on-demand): name what a start test cannot cover
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**23.**
+> bo1 seems to crash
+
+## Mark a bare session title at the next tick, not ten minutes on
+
+2026-12-28, commit [186d1a9](https://github.com/zululima/setup/commit/186d1a9a13ff318f37985ce3410fb949ab9e18ff), model claude-opus-5-6, effort xhigh.
 
 **1.** (from a prompt file another session wrote)
 > fix missing emoji in session title at desktop
@@ -16922,6 +16929,7 @@ Stop, add it to dotclaude?)
 - asap: as soon as possible
 - AUR: Arch User Repository
 - bg: background
+- bo1: Call of Duty: Black Ops
 - btw: by the way
 - ccbysa4.0: Creative Commons Attribution-ShareAlike 4.0
 - ccbysa4.0: Creative Commons Attribution-ShareAlike 4.0 International
