@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Publish the evals of 28 December
+## docs(on-demand): name no cause from a stand-in alone
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.** (answer to: are you ready for the sudo prompt, so I can test the earlier memory clean-up?)
+> Yes, I'm ready
+
+Reply: The sudo prompt is waiting in the Terminal panel: sudo memory setting. This session wasn't open in a window, so I couldn't bring the tab to the front. The prompt has no time limit, and nothing has changed yet.
+
+**7.** (answer to: have you typed the password in the tab?)
+> I've typed it
+
+## Publish the evals of 28 December
+
+2026-12-28, commit [f5a232f](https://github.com/zululima/setup/commit/f5a232f474672d09f61e85dc552289da8cff0bb8), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
 

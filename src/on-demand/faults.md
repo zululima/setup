@@ -26,4 +26,8 @@ trigger: tool :: ^Bash$ :: systemctl[^|;&]* (restart|reload)|brew services resta
   disk as separate suspects. Before a reply names one of them or offers a setting for it, the
   session reads all three in `/proc/pressure` or Activity Monitor while the fault shows, and loads
   the suspect alone, with a cap and with the setting on and off. A quiet spell after the load has
-  ended proves nothing for the setting.
+  ended proves nothing for the setting. A stand-in, such as a silent stream in place of a music
+  player, shows what a load can do, never what the program does: the test logs the program's own
+  count too whenever the program runs, and no reply names a cause from the stand-in alone. Each
+  load's times are read against the journal for what other sessions started during it, such as a
+  copy of the same program, before its figures count.
