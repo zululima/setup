@@ -20,3 +20,7 @@ trigger: prompt :: launch (option|command|script)|käynnistysvalin|(game|app|pro
   user met and a test in a copy does not show is repeated in the user's own setup before any cause is
   named, and each thing the copy leaves out or replaces, such as the sound device, its sample rate,
   the network or the launcher, is changed one at a time until the crash goes.
+- A game's start through Steam also opens Steam's overlay, takes a Steam screenshot, closes the
+  overlay and then shows that the game still draws new frames, before a reply calls the game ready
+  to play. An off-screen start outside Steam loads no overlay, so it cannot show a freeze the
+  overlay causes, and a reply after such a start alone names the overlay as not tested.
