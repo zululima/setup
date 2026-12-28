@@ -19,10 +19,27 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   Cmd+Enter presses the first button alone, so with that one not drawn it presses nothing, as the
   window code of claude-desktop 19.39161.7 shows. Run on Opus 5.6 with the app's own side question,
   a sentence that gave the reason gave reply buttons in 19 of 19 runs, one that only named the two
-  replies in 1 of 6, and a question alone, in eight wordings, in 0 of 25. The app's other actions,
-  such as `create_pr` and `fix_ci`, are first buttons of the same kind. The `Stop` hook
+  replies in 1 of 6, and a question alone, in eight wordings, in 0 of 25. The `Stop` hook
   `~/.claude/hooks/stop-prose-lint.sh` sends back once a turn with no `wrap_up` call whose last line
   asks to merge a pull request with no such sentence.
+
+- The app's other actions, `commit`, `create_pr`, `fix_ci`, `address_comments`, `resolve_conflicts`
+  and `verify`, are first buttons of the same kind, tested with the app's own side question on Opus
+  5.6, five runs a wording:
+  - No question asks to commit, and no text above a question on putting something in offers a
+    commit, such as an option `I commit it from here`: either gave the `commit` action in 20 of 20
+    runs, with a sentence like the merge one too. A commit needs no ask, and where a real choice is
+    left, such as a branch another session works on, the question names that choice, as in "Shall I
+    put the row into pull request 12 from here, without waking the other session?", which gave reply
+    buttons in 25 of 25.
+  - A question whose yes opens a pull request, fixes a failing check, answers review comments,
+    resolves a conflict or tries the result in the running app has a sentence of the merge one's
+    kind above it that names the thing: `The app has no button for this pull request, so answer
+    "Yes, open it" or "Not yet".`, or `for this check`, `for these comments` or `for this conflict`.
+    That gave reply buttons in 29 of 30 runs, one that says only `for this` in 0 of 20, and the
+    question alone in 0 of 25.
+  - The same hook sends back a question that asks to commit, or to put something in under a text
+    that offers a commit, and one that asks to open a pull request with no such sentence.
 
 - The box is drawn from the last line of the turn's last message alone, so a reply whose last line
   is no question gets none, and that is no app fault. Every reply of every session ends on its box

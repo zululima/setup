@@ -325,8 +325,8 @@
   box uses a dash, typographic quote, arrow or ellipsis character, gives a company with its form
   such as Oy, opens a Finnish answer with a yes word such as joo, or points to an earlier reply or
   to text above that you do not read, or ends on a question too long for the next-step box or on one
-  that would leave Cmd+Enter without a button: one about merging a pull request, or an open one such
-  as "What would you like to work on?".
+  that would leave Cmd+Enter without a button: one about committing, or about merging or opening a
+  pull request, or an open one such as "What would you like to work on?".
 - [`archive-when-done.sh`](../hooks/archive-when-done.sh): when Claude finishes with nothing left to
   ask or do, makes it ask in the next-step box whether to archive the session, in the one wording
   known to give a reply button, with Archive as the first button, or, when it only started another

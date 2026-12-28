@@ -2434,6 +2434,25 @@ esac
         && quiet(run(stop('Shall I merge the two notes into one?')))
         && quiet(run(stop('Shall I merge pull request 12?', { transcript_path: box('Pushed to main.') })))
         && quiet(run(stop('Pull request 12 is merged.\n\nShall I start on issue 13?')))],
+      ['sends back a question that asks to commit, or to put something in under an offer to commit', () => [
+        'Shall I commit the row to pull request 12 from here?', 'Teenkö rivistä commitin pull requestiin 12?',
+      ].every(ask => { const r = run(stop(`The row is written.\n\n${ask}`)); return refused(r) && r.err.includes('commit question:') })
+        && refused(run(stop('I commit it from here, or send it on.\n\nShall I put the row into pull request 12 from here?')))],
+      ['lets a question through that names the choice without a commit, or a commit that exists', () => [
+        'The row is written.\n\nShall I put the row into pull request 12 from here?',
+        'I have committed and pushed it.\n\nShall I add the row to the docs too?',
+        'The build broke.\n\nShall I revert commit 1a2b3c4d?',
+        'The title is wrong.\n\nShall I fix the title and commit message?',
+        'I commit each edit.\n\nShall I archive this session now that its handoff is written?',
+      ].every(last => quiet(run(stop(last)))) && quiet(run(stop('Shall I commit it?', { transcript_path: box('Pushed to main.') })))],
+      ['sends back a question that opens a pull request, unless the button sentence stands above it', () => {
+        const r = run(stop('The row is written.\n\nShall I open a draft pull request for the row?'))
+        return refused(r) && r.err.includes('pull request question:') && r.err.includes('"Yes, open it"')
+          && refused(run(stop('Rivi on valmis.\n\nAvaanko rivistä draft pull requestin?')))
+          && quiet(run(stop('The app has no button for this pull request, so answer "Yes, open it" or "Not yet".\n\nShall I open a draft pull request for the row?')))
+          && quiet(run(stop('Sovelluksella ei ole painiketta tälle pull requestille, joten vastaa "Kyllä, avaa" tai "Ei vielä".\n\nAvaanko rivistä draft pull requestin?')))
+          && quiet(run(stop('The page moved.\n\nShall I open pull request 12 in Firefox?')))
+      }],
       ['sends back a question that leaves the answer open', () => ['What would you like to work on?', 'With nothing waiting, what\'s next?', 'Mitä tehdään seuraavaksi?'].every(ask => {
         const r = run(stop(`Nothing waits.\n\n${ask}`))
         return refused(r) && r.err.includes('open question:')

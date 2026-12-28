@@ -10,9 +10,11 @@
 # wrap_up call, a question on the last line over 100 characters, the most the
 # next-step box's question holds, one that leaves the answer open, such as
 # "What would you like to work on?", for which the app draws no button, or one
-# that asks to merge a pull request with
-# no sentence on the app's own merge button, which it draws only on an approved
-# pull request, so that Cmd+Enter would press nothing. Fenced blocks other than
+# whose yes the app takes for an action of its own, which it draws only when its
+# state holds, so that Cmd+Enter would press nothing: a question that merges or
+# opens a pull request with no sentence saying the app has no button for it, and
+# one that asks to commit, or asks to put something in under a text that offers
+# a commit, which no such sentence helps. Fenced blocks other than
 # text blocks, code spans, URLs, quotes and block quotes are skipped, and the
 # company form is let through in a text block and a table row too.
 
@@ -65,6 +67,16 @@ hits="$(jq -rn --arg last "$last" --arg box "$box" '
       | [split("\n")[] | select(test("\\S"))] | last // ""
       | select(test("\\?[\\s*_]*$") and test("pull request|\\bPRs?\\b"; "i") and test("\\b(merge|squash)\\b|(?<!\\p{L})yhdistä(n|nkö|mmekö|ä)(?!\\p{L})"; "i"))
       | "merge question: " + .),
+     ($last | select($box == "") | [split("\n")[] | select(test("\\S"))] | (.[:-1] | join("\n")) as $above | last // ""
+      | select(test("\\?[\\s*_]*$"))
+      | (gsub("`[^`\\n]*`"; " ") | gsub("\"[^\"\\n]*\""; " ")) as $ask
+      | if ($ask | test("(?<!\\p{L})(I|we|to|and|or|then|now|also|just) commit(?!\\p{L}| message| [0-9a-f]{7})|(?<!\\p{L})commit (it|them|this|that|these|those|the)(?!\\p{L})|(?<!\\p{L})(teenkö|tehdäänkö|luonko)(?!\\p{L}).*(?<!\\p{L})commit|(?<!\\p{L})commit(oinko|oidaanko|taanko)"; "i"))
+          or (($ask | test("(?<!\\p{L})(put|add|get|land|lisäänkö|vienkö|laitanko)(?!\\p{L})"; "i")) and ($above | test("(?<!\\p{L})(I|we)( can| could| will| would)? commit(?!\\p{L})|(?<!\\p{L})commit (it|them)(?!\\p{L})"; "i")))
+        then "commit question: " + .
+        elif ($ask | test("(?<!\\p{L})(open|create) (a|an|it|its|one|the)(?!\\p{L}).*(pull request|\\bPR)(?!\\p{L}|\\s*#?\\d)|(?<!\\p{L})(avaanko|luonko|teenkö)(?!\\p{L}).*(pull request|\\bPR)(?!\\s*#?\\d)"; "i"))
+          and ($above | test("(?<!\\p{L})no (\\w+ )?button for|ei ole \\p{L}*painiketta"; "i") | not)
+        then "pull request question: " + .
+        else empty end),
      ($last | select($box == "") | [split("\n")[] | select(test("\\S"))] | last // ""
       | select(test("\\?[\\s*_]*$") and (test("(?<!\\p{L})(or|vai|tai)(?!\\p{L})"; "i") | not))
       | select(test("(^|[.,:;!] )[\\s*_]*((so|and|now),? )?(what (would you like|do you (want|need)|(shall|should|can|could|will|do|are) (we|I) )|what(\u0027s| is| comes)? next(?!\\p{L})|anything (else|you|I)(?!\\p{L})|how (can|may|could) I help|where (shall|should|do) (we|I) (start|begin)|mitä (haluat|haluaisit|tehdään|teemme|teen|voin|muuta|seuraavaksi)|miten voin auttaa|millä jatketaan)"; "i"))
@@ -76,6 +88,6 @@ hits="$(jq -rn --arg last "$last" --arg box "$box" '
 {
   echo "This reply breaks a Prose rule of ~/.claude/CLAUDE.md, or the box question rule of ~/.claude/on-demand/next-step-box.md, in:"
   printf '%s\n' "$hits"
-  echo "Write the closing message again in full: a company named without Oy, unless the form is what tells two entities apart or is a value to type in, which goes in a code span; a full stop, comma, colon or semicolon in place of a dash; - or * for a bullet; straight quotes and apostrophes; > or the word then in place of an arrow; three dots for an ellipsis; a question on the last line of at most 100 characters, its task and picks in their shortest full words, with what each costs in the options above it; right above a question that asks to merge a pull request, unless that one is approved with green checks, the sentence The app has no merge button for this pull request, so answer \"Yes, merge it\" or \"Not yet\"., without which Cmd+Enter presses nothing; in place of a question that leaves the answer open, for which the app draws no button, one that a yes or a pick answers, the pick of the session first, or, with nothing left to do or ask, its handoff.md written and then Shall I archive this session now that its handoff is written?; a Finnish answer that opens with the answer itself, never a yes word such as joo; and whatever a pointer to an earlier reply or to text above stands for written out in this message, since the user reads only the closing message. Call wrap_up again first only when the line is in the next-step box's recap or question, with it fixed there."
+  echo "Write the closing message again in full: a company named without Oy, unless the form is what tells two entities apart or is a value to type in, which goes in a code span; a full stop, comma, colon or semicolon in place of a dash; - or * for a bullet; straight quotes and apostrophes; > or the word then in place of an arrow; three dots for an ellipsis; a question on the last line of at most 100 characters, its task and picks in their shortest full words, with what each costs in the options above it; right above a question that asks to merge a pull request, unless that one is approved with green checks, the sentence The app has no merge button for this pull request, so answer \"Yes, merge it\" or \"Not yet\"., without which Cmd+Enter presses nothing; right above one that asks to open a pull request, the sentence The app has no button for this pull request, so answer \"Yes, open it\" or \"Not yet\".; in place of a question that asks to commit, the commit made and pushed without asking, or, where a real choice is left, that choice in other words, such as Shall I put the row into pull request 12 from here?, with no text above it that offers a commit; in place of a question that leaves the answer open, for which the app draws no button, one that a yes or a pick answers, the pick of the session first, or, with nothing left to do or ask, its handoff.md written and then Shall I archive this session now that its handoff is written?; a Finnish answer that opens with the answer itself, never a yes word such as joo; and whatever a pointer to an earlier reply or to text above stands for written out in this message, since the user reads only the closing message. Call wrap_up again first only when the line is in the next-step box's recap or question, with it fixed there."
 } >&2
 exit 2
