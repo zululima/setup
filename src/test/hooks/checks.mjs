@@ -2690,6 +2690,13 @@ esac
     const longQuiet = session('long-quiet', {})
     const before = Date.now() / 1000 - 70 * 60
     fs.utimesSync(file(longQuiet), before, before)
+    // Records taken out of the app's list, one in use and one quiet.
+    for (const id of ['hidden', 'hidden-quiet']) {
+      session(id, {})
+      write(path.join(records, '../../old-hidden/org', `local_${id}.json`), fs.readFileSync(record(id)))
+      fs.rmSync(record(id))
+    }
+    fs.utimesSync(file('hidden-quiet'), before, before)
     // A started session's record names the session that started it, which gets no row of another kind for it.
     session('helper', { spawnedFrom: { sessionId: 'local_lead', sideSession: true } }, [prompt('helper'), answer('helper', {}, 'tool_use')])
     const lead = session('lead', {})
@@ -2707,6 +2714,10 @@ esac
       ['leaves out a terminal session, which has no record', () => !row(terminal)],
       ['leaves out a session whose folder this machine lacks', () => !row(elsewhere)],
       ['leaves out a session quiet for over an hour', () => !row(longQuiet)],
+      ['leaves out a record in a folder named *-hidden, from the quiet sessions too', () => {
+        const quiet = spawnSync('bash', [USAGE_SH, '--titles', 'self'], { env: ENV, encoding: 'utf8' }).stdout
+        return !row('hidden') && quiet.includes('Session long-quiet') && !quiet.includes('hidden')
+      }],
       ['gives a session only its title row while a session it started works', () => rows().every(r => r[2] === 'title') && Boolean(row(lead))],
       ['reads a transcript again only once it has changed', () => {
         const memo = path.join(config, 'usage-next', plain)

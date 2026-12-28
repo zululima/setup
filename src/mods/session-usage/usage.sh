@@ -395,9 +395,10 @@ follow_file() {
 }
 
 # A cache goes cold at most an hour after its last request, and the transcript
-# was written then, so a session quiet for 65 minutes is cold.
+# was written then, so a session quiet for 65 minutes is cold. A folder named
+# *-hidden holds records taken out of the app's list, which it cannot rename.
 if [ "${1:-}" = --titles ]; then
-  find "$sessions" -name 'local_*.json' -type f -exec jq -r 'select(.isArchived != true and .cliSessionId != null
+  find "$sessions" -name '*-hidden' -prune -o -name 'local_*.json' -type f -exec jq -r 'select(.isArchived != true and .cliSessionId != null
     and (.title // "") != "") | "\(.cliSessionId)\t\(.titleSource // "none")\t\(input_filename)\t\(.title)"' {} + 2>/dev/null |
     while IFS=$'\t' read -r id source record title; do
       # A session moved to another folder has a transcript in each.
@@ -433,7 +434,7 @@ if stat -c %s "$0" >/dev/null 2>&1; then stamp=(-c '%s %Y %n'); else stamp=(-f '
 # whenever its session does, so only those of the last hour are read.
 if [ "${1:-}" = --next ]; then
   find "$memos" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/usage-waiting" -type f -mtime +1 -delete 2>/dev/null
-  known=$(find "$sessions" -name 'local_*.json' -mmin -65 -type f -exec jq -r '
+  known=$(find "$sessions" -name '*-hidden' -prune -o -name 'local_*.json' -mmin -65 -type f -exec jq -r '
     "\(.cliSessionId)\t\(.isArchived == true)\t\(.titleSource // "none")\t\(input_filename)\t\(.title // "")"' {} + 2>/dev/null)
   listed=$?
   record_of() {

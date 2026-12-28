@@ -1254,6 +1254,65 @@ test('tries a rename the app declines again ten minutes later', async ($, on) =>
   expect(calls).toBe(2)
 })
 
+test('tries a declined rename of its own session again at the next tick', async ($, on) => {
+  let calls = 0
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, 'This work', 'own', 'own')}\n`)
+    if (e.argv[1] === '--titles') return ran('')
+    return warmFor(30)
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', () => ({ value: JSON.stringify({ title: 'This work', titleSource: 'tool' }) }))
+  on('mcp.call', () => {
+    calls++
+    return { value: { content: [], isError: true } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+
+  await $.session.start(START)
+  await clock.advance(1_000)
+  expect(calls).toBe(1)
+
+  await clock.advance(15_000)
+  expect(calls).toBe(2)
+})
+
+test('marks a title Claude gives another session at once, after a rename of it that the app declined', async ($, on) => {
+  const asked: string[] = []
+  let isDeclined = true
+  let title = 'Old work'
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--index') return ran(`${record('old')}\t\tOld work\n`)
+    if (e.argv[1] === '--titles') return ran(`${titleRow(0, 'Old work', 'title', 'old')}\n`)
+    if (e.argv[1] === '--next') return ran('')
+    return warmFor(30)
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => (e.path === record('old') ? { value: JSON.stringify({ title, titleSource: 'tool' }) } : { deny: 'missing' }))
+  on('mcp.call', ($, e) => {
+    asked.push(String((e.args as { title: string }).title))
+    return { value: { content: [], isError: isDeclined } }
+  })
+  on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, ($, e) => {
+    title = e.title
+    return { result: {} }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+
+  await $.session.start(START)
+  await clock.advance(1_000)
+  expect(asked).toEqual([`${ICE} Old work`])
+
+  isDeclined = false
+  await $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_old', title: 'New work' })
+  await clock.advance(1_000)
+  expect(asked).toEqual([`${ICE} Old work`, `${ICE} New work`])
+})
+
 test('lets a rename Claude makes through as written, then adds the mark with its own', async ($, on) => {
   const asked: string[] = []
   const records = new Map([

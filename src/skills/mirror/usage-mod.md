@@ -41,7 +41,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   job's file, and never for a session it started, after a rename too, unless the user set the title
   by hand. Each session's own mod marks its title and keeps `usage-waiting/<session id>.live` fresh
   while it runs, and the other sessions leave a title alone while that file is under a minute old,
-  since two that read a transcript at different times would write over each other's marks. A turn
+  since two that read a transcript at different times would write over each other's marks. A mark
+  the app declines is tried again after 10 minutes, the session's own at the next 15-second tick,
+  and either at once when Claude renames the session. A record in a folder whose name ends in
+  `-hidden`, one taken out of the app's list, gets no mark, since the app cannot rename it. A turn
   counts as warm for its first minute, before its prompt is read from the transcript, and one that
   waits past the cache's end, as for the user's answer, gets the ice cube. It refuses a rename to a
   title longer than the sidebar shows less 4 for the minutes and 3 for the machine's emoji,

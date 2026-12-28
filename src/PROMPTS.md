@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(shopping): name the result a mix is to become
+## Mark a bare session title at the next tick, not ten minutes on
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** (from a prompt file another session wrote)
+> fix missing emoji in session title at desktop
+
+## docs(shopping): name the result a mix is to become
+
+2026-12-28, commit [44264f6](https://github.com/zululima/setup/commit/44264f6353a45fd92691d1e2f049cc4430ee749d), model claude-opus-5-6, effort xhigh.
 
 **11.**
 > [a ratio]? mä luulin että [another ratio] oli se mitä halusit

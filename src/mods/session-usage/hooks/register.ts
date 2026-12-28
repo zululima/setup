@@ -39,6 +39,7 @@ const MACHINES: Partial<Record<string, string>> = { linux: PENGUIN, macos: APPLE
 const STATES = `${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?`
 const MARK = new RegExp(`^((${STATES}|${PENGUIN}|${APPLE}|${PHONE}(?=( ${PENGUIN}| ${APPLE})? (${STATES}) ))( (\\d+|<1)m)* )+`, 'u')
 const RETRY = 600_000
+const OWN_RETRY = 10_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
 // usage.sh leaves with this while another run of it goes on the machine.
@@ -302,7 +303,8 @@ const sweep = async ($: EngineInterface) => {
 }
 
 // A title set by hand stays as it is, since the app would ask before each
-// change. One the app declines waits ten minutes.
+// change. One the app declines waits ten minutes, and this session's own for
+// the next tick, since Claude Code at times turns a call away as a turn starts.
 const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) => {
   const record = await $.fs
     .read(t.record)
@@ -325,7 +327,7 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
       () => false,
     )
   if (isDone) t.title = title
-  else t.retryAt = now + RETRY
+  else t.retryAt = now + (t.isOwn ? OWN_RETRY : RETRY)
 }
 
 const isUsageLate = () => isUsageDue || isUsageRead
@@ -1257,6 +1259,7 @@ export const register: Register = on => {
 
     if (t) {
       t.title = e.title
+      t.retryAt = 0
       if (was && was !== bare(e.title)) claimed.set(t.record, { base: bare(e.title), was })
     }
     if (!t) newsAt = await $.clock.now()
