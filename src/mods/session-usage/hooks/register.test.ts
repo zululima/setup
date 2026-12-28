@@ -1313,6 +1313,119 @@ test('marks a title Claude gives another session at once, after a rename of it t
   expect(asked).toEqual([`${ICE} Old work`, `${ICE} New work`])
 })
 
+test('marks its own title at once when Claude renames it after a call that failed as the turn started, and notes why', async ($, on) => {
+  const file = '/me/.claude/usage-log/failed-titles.log'
+  const files = new Map([[file, 'earlier\n'.repeat(200)]])
+  let title = `${FIRE} 30m This work`
+  let isFailing = false
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, title, 'own', 'own')}\n`)
+    if (e.argv[1] === '--titles') return ran('')
+    return warmFor(30)
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => {
+    const found = e.path === record('own') ? JSON.stringify({ title, titleSource: 'tool' }) : files.get(e.path)
+    return found === undefined ? { deny: 'missing' } : { value: found }
+  })
+  on('fs.write', ($, e) => {
+    files.set(e.path, e.text)
+    return { value: undefined }
+  })
+  on('mcp.call', ($, e) => {
+    if (isFailing) return { deny: 'no connected\nMCP tool' }
+    title = String((e.args as { title: string }).title)
+    return { value: { content: [], isError: false } }
+  })
+  on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, ($, e) => {
+    title = e.title
+    return { result: {} }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+
+  await $.session.start(START)
+  await clock.advance(61_000)
+  isFailing = true
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(1_000)
+  isFailing = false
+  await $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'self', title: 'New work' })
+  await clock.advance(1_000)
+  expect(title).toMatch(new RegExp(`^${FIRE} \\d+m New work$`, 'u'))
+
+  const noted = files.get(file)?.trimEnd().split('\n') ?? []
+  expect(noted).toHaveLength(200)
+  expect(noted.at(-1)).toMatch(/^2026-10-20T09:21:\d\dZ local_own not sent: .*no connected MCP tool/)
+})
+
+test('doubles the wait while the calls for its own title fail, until a turn starts', async ($, on) => {
+  const calls: number[] = []
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, 'This work', 'own', 'own')}\n`)
+    if (e.argv[1] === '--titles') return ran('')
+    return warmFor(60)
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', () => ({ value: JSON.stringify({ title: 'This work', titleSource: 'tool' }) }))
+  on('mcp.call', () => {
+    calls.push((clock.now() - NOW) / 1000)
+    return { deny: 'not connected' }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+
+  await $.session.start(START)
+  await clock.advance(5 * 60_000)
+  expect(calls).toEqual([0, 15, 45, 90, 180])
+
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  await clock.advance(15_000)
+  expect(calls.slice(5)).toEqual([300, 315])
+})
+
+test('ends the wait of a title Claude renames while the titles are read again', async ($, on) => {
+  let title = 'Old work'
+  let isDeclined = true
+  let finish = () => {}
+  const held = new Promise<void>(resolve => (finish = resolve))
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] === '--index') return ran(`${record('old')}\t\tOld work\n`)
+    if (e.argv[1] === '--titles') return ran('')
+    if (e.argv[1] === '--next') return ran(`${titleRow(0, 'Old work', 'title', 'old')}\n`)
+    return warmFor(30)
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => (e.path === record('old') ? { value: JSON.stringify({ title, titleSource: 'tool' }) } : { deny: 'missing' }))
+  on('mcp.call', ($, e) => {
+    if (!isDeclined) title = String((e.args as { title: string }).title)
+    return { value: { content: [], isError: isDeclined } }
+  })
+  on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, async ($, e) => {
+    await held
+    title = e.title
+    return { result: {} }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+
+  await $.session.start(START)
+  await clock.advance(1_000)
+  isDeclined = false
+  const renaming = $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_old', title: 'New work' })
+  await clock.advance(75_000)
+  finish()
+  await renaming
+  await clock.advance(1_000)
+  expect(title).toBe(`${ICE} New work`)
+})
+
 test('lets a rename Claude makes through as written, then adds the mark with its own', async ($, on) => {
   const asked: string[] = []
   const records = new Map([

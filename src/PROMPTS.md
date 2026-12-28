@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): name what a start test cannot cover
+## Retry a failed session title soon, and note why it failed
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** (typed in another session, about that session's own title, and passed on in the task it started this session with)
+> this thing has no emojis in title
+
+## docs(on-demand): name what a start test cannot cover
+
+2026-12-28, commit [b8b148c](https://github.com/zululima/setup/commit/b8b148c1437d2e9b12b52feb2609a4fb482ba008), model claude-opus-5-6, effort xhigh.
 
 **23.**
 > bo1 seems to crash

@@ -11,6 +11,7 @@ type Titled = {
   source: string
   isOwn: boolean
   retryAt: number
+  wait: number
   sessionId: string
 }
 type Known = { pr: string; titles: string[]; written: string[] }
@@ -39,7 +40,7 @@ const MACHINES: Partial<Record<string, string>> = { linux: PENGUIN, macos: APPLE
 const STATES = `${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?`
 const MARK = new RegExp(`^((${STATES}|${PENGUIN}|${APPLE}|${PHONE}(?=( ${PENGUIN}| ${APPLE})? (${STATES}) ))( (\\d+|<1)m)* )+`, 'u')
 const RETRY = 600_000
-const OWN_RETRY = 10_000
+const FIRST_RETRY = 10_000
 // A waiting session rewrites its file on each 15-second tick.
 const STALE = 60_000
 // usage.sh leaves with this while another run of it goes on the machine.
@@ -289,8 +290,27 @@ const keep = ([coldAt = '0', title = '', kind = '', record = '', source = '', se
   const isOwn = kind === 'own' || sessionId === id
   if (!record || (kind === 'elsewhere' && !isOwn)) return
   if (isOwn) ownRecord = record
-  const retryAt = titled.get(record)?.retryAt ?? 0
-  titled.set(record, { coldAt: Number(coldAt) * 1000, title, record, source, isOwn, retryAt, sessionId })
+  // The same object stays, since a rename in flight ends its wait there.
+  const kept = titled.get(record) ?? { retryAt: 0, wait: FIRST_RETRY }
+  titled.set(record, Object.assign(kept, { coldAt: Number(coldAt) * 1000, title, record, source, isOwn, sessionId }))
+}
+
+const endWait = (t: Titled) => {
+  t.retryAt = 0
+  t.wait = FIRST_RETRY
+}
+
+// A call that Claude Code turns away before it reaches the app is in no log of
+// either, so each that failed for a session's own title goes on file with its
+// reason, the newest 200.
+const noteFailed = async ($: EngineInterface, sessionId: string, reason: string) => {
+  const dir = await configDir($)
+  if (dir === undefined) return
+
+  const path = `${dir}/usage-log/failed-titles.log`
+  const kept = await $.fs.read(path).catch(() => '')
+  const line = `${iso(Math.floor((await $.clock.now()) / 1000))} ${sessionId} ${reason.replace(/\s+/g, ' ').slice(0, 300)}`
+  await $.fs.write(path, `${[...kept.split('\n').filter(Boolean), line].slice(-200).join('\n')}\n`).catch(() => undefined)
 }
 
 // The sessions quiet for over an hour are cold for certain and change only
@@ -303,8 +323,10 @@ const sweep = async ($: EngineInterface) => {
 }
 
 // A title set by hand stays as it is, since the app would ask before each
-// change. One the app declines waits ten minutes, and this session's own for
-// the next tick, since Claude Code at times turns a call away as a turn starts.
+// change. Another session's that the app declines waits ten minutes. After any
+// other failed call the wait doubles from ten seconds to ten minutes, since
+// Claude Code at times turns a call away as a turn starts. Claude's rename ends
+// a title's wait, and a turn's start that of this session's own.
 const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) => {
   const record = await $.fs
     .read(t.record)
@@ -320,14 +342,25 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
   if (t.source === 'user' || (record.title.startsWith(`${mark} `) && base === bare(record.title))) return
 
   const sessionId = t.record.slice(t.record.lastIndexOf('/') + 1).replace(/\.json$/, '')
-  const isDone = await $.mcp
+  const { isDone, isDeclined, reason } = await $.mcp
     .call('ccd_session_mgmt', 'set_session_title', { session_id: sessionId, title })
     .then(
-      result => !result.isError,
-      () => false,
+      ({ content, isError }) => ({
+        isDone: !isError,
+        isDeclined: isError === true,
+        reason: `declined: ${content.find(block => block.type === 'text')?.text ?? ''}`,
+      }),
+      (error: unknown) => ({ isDone: false, isDeclined: false, reason: `not sent: ${String(error)}` }),
     )
-  if (isDone) t.title = title
-  else t.retryAt = now + (t.isOwn ? OWN_RETRY : RETRY)
+  if (isDone) {
+    t.title = title
+    endWait(t)
+    return
+  }
+
+  t.retryAt = now + (isDeclined && !t.isOwn ? RETRY : t.wait)
+  t.wait = Math.min(2 * t.wait, RETRY)
+  if (t.isOwn) await noteFailed($, sessionId, reason)
 }
 
 const isUsageLate = () => isUsageDue || isUsageRead
@@ -1204,6 +1237,8 @@ export const register: Register = on => {
       isBusy = true
       turnAt = await $.clock.now()
       resetRetry()
+      const own = titled.get(ownRecord)
+      if (own) endWait(own)
       await clearWaiting($)
       await signal($)
       void retitle($)
@@ -1259,7 +1294,7 @@ export const register: Register = on => {
 
     if (t) {
       t.title = e.title
-      t.retryAt = 0
+      endWait(t)
       if (was && was !== bare(e.title)) claimed.set(t.record, { base: bare(e.title), was })
     }
     if (!t) newsAt = await $.clock.now()

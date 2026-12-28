@@ -42,11 +42,16 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   by hand. Each session's own mod marks its title and keeps `usage-waiting/<session id>.live` fresh
   while it runs, and the other sessions leave a title alone while that file is under a minute old,
   since two that read a transcript at different times would write over each other's marks. A mark
-  the app declines is tried again after 10 minutes, the session's own at the next 15-second tick,
-  and either at once when Claude renames the session. A record in a folder whose name ends in
-  `-hidden`, one taken out of the app's list, gets no mark, since the app cannot rename it. A turn
-  counts as warm for its first minute, before its prompt is read from the transcript, and one that
-  waits past the cache's end, as for the user's answer, gets the ice cube. It refuses a rename to a
+  the app declines for another session is tried again after 10 minutes. After any other call that
+  failed, each for the session's own title among them, the wait doubles from 10 seconds to 10
+  minutes. Claude's rename of a session ends its wait, and a turn's start that of the session's own
+  title. Each failed call for a session's own title stands with its time and reason in
+  `~/.claude/usage-log/failed-titles.log`, the newest 200 of each machine, since one that Claude
+  Code turns away before it reaches the app is in no other log. A record in a folder whose name ends
+  in `-hidden`, one taken out of the app's list, gets no mark, since the app cannot rename it. A
+  turn counts as warm for its first minute, before its prompt is read from the transcript, and one
+  that waits past the cache's end, as for the user's answer, gets the ice cube. It refuses a rename
+  to a
   title longer than the sidebar shows less 4 for the minutes and 3 for the machine's emoji,
   `floor((width - 112) / 7) - 7` characters, `- 4` on a system that `MACHINES` gives no emoji, and
   never under 16, from `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user
