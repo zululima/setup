@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read the saved delivery notes before an address
+## Check a company's figures before resting on it
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> [a remark about a named person left out] always check their revenue
+> and stats first
+
+## Read the saved delivery notes before an address
+
+2026-12-28, commit [a46999f](https://github.com/zululima/setup/commit/a46999fede46965336bf891601465a014998a8d3), model claude-opus-5-6, effort xhigh.
 
 **8.**
 > [a question on whether a shop order's delivery address names the

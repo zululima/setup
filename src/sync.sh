@@ -325,6 +325,7 @@ mirrored=(
   on-demand/cachyos-desktop.md
   on-demand/ci-workflows.md
   on-demand/code-signing.md
+  on-demand/companies.md
   on-demand/connector-files.md
   on-demand/connectors.md
   on-demand/cv-review.md

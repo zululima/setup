@@ -214,7 +214,7 @@
   reply back or hold a call a second time. The files here:
   [`app-automation.md`](../on-demand/app-automation.md), [`app-code.md`](../on-demand/app-code.md),
   [`apps.md`](../on-demand/apps.md), [`background-runs.md`](../on-demand/background-runs.md),
-  [`ci-workflows.md`](../on-demand/ci-workflows.md),
+  [`ci-workflows.md`](../on-demand/ci-workflows.md), [`companies.md`](../on-demand/companies.md),
   [`connector-files.md`](../on-demand/connector-files.md),
   [`connectors.md`](../on-demand/connectors.md), [`cvss.md`](../on-demand/cvss.md),
   [`data-checks.md`](../on-demand/data-checks.md),
