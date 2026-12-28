@@ -96,6 +96,11 @@ are in `~/.claude/about-me/programs.md`, a private file.
   Claude's reading: before an effect goes onto several devices, the session also reads in the
   tool's source or docs whether it keeps them in step, since that OpenRGB leaves the sync out on
   purpose.
+- A tray icon a session makes leaves the system tray altogether while it has nothing to show: "i
+  never put things there" [2026-12-28], said after a session that was asked not to show an icon
+  while all was fine left it behind the tray's up arrow. Claude's reading: on Plasma a passive item
+  still stands behind that arrow, so the program closes its item and adds it again when needed, and
+  the session checks that the watcher's `RegisteredStatusNotifierItems` lists none in between.
 - No Python: "also are we using python? i prefer we use rust etc." [2026-12-14], said after a
   session wrote a game mod's helpers for a Linux console in Python, then "oof literally anything
   but python its heavy, dynamicly typed and interpreted" [2026-12-14], which picked moving all of

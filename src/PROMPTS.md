@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): hold a network cut while sessions work
+## Keep idle tray icons out of the tray, not behind its arrow
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> by only show it the resource shower i meant visible at all not: in
+> the up arrow thingy. i never put things there
+
+## docs(on-demand): hold a network cut while sessions work
+
+2026-12-28, commit [2804076](https://github.com/zululima/setup/commit/2804076436a05096608ffc80140b64c99cc3e56f), model claude-opus-5-6, effort xhigh.
 
 **8.** (answer to: shall I archive this session now that its handoff is written?)
 > yes. also fix missing ctrl enter prompt
