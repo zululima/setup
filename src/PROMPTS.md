@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say before cable work that the iPhone will ask for its passcode
+## Publish the evals of 28 December
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
+
+## Say before cable work that the iPhone will ask for its passcode
+
+2026-12-28, commit [82ad3aa](https://github.com/zululima/setup/commit/82ad3aa448e0fdff9fbcf80099eceb4eb40c94b7), model claude-opus-5-6, effort xhigh.
 
 **1.** (sent while the session ran the test on the phone)
 > you should also tell that youre going to ask the passcode on iphoen
