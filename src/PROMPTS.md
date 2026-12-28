@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check a company's figures before resting on it
+## Look for a ready-made program before building one
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+Reply: The session that started this one asked me not to archive it. I didn't, but it was already archived when I first looked. The answer on the most starred AI list stands, and nothing in your setup has changed.
+
+**2.** (answer to: Shall I add a rule to look for a ready-made app on GitHub before I build you a new one?)
+> Yes, add the rule
+
+## Check a company's figures before resting on it
+
+2026-12-28, commit [59dcc75](https://github.com/zululima/setup/commit/59dcc752d16ca63cfbe4f2042959d449d23ae1de), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > [a remark about a named person left out] always check their revenue
