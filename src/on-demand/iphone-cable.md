@@ -14,7 +14,13 @@ trigger: tool :: ^Bash$ :: devicectl|iphone-automation :: context
   cable, in the next-step box, and on the user's yes the session does it with the driver that
   `~/.claude/drafts/iphone-automation/handoff.md` describes, or its copy under `~/.claude/archive`.
   It asks the user only to plug the phone into the M5 Air, unlock it, enter the passcode the phone
-  asks for as the driver starts, and leave it alone for a stated time. `xcrun devicectl device info
+  asks for as the driver starts, and leave it alone for a stated time.
+- The user, 2026-12-28: "you should also tell that youre going to ask the passcode on iphoen for
+  remote control", said after a reply wrote only that the phone may ask for a passcode. Claude's
+  reading: the reply that asks for the phone says as a step of its own that the iPhone will ask for
+  its passcode within the first minute, that the session's remote control causes it, and what the
+  prompt says: "Enter iPhone Passcode for XCTest, Enable UI Automation".
+- `xcrun devicectl device info
   details` shows whether the phone is on the cable or reached over Wi-Fi, which a test that turns
   Wi-Fi off would cut. Before a session asks for the phone for a test of Wi-Fi or Personal Hotspot,
   it runs `netstat -rn -f inet | grep '^default'` on the Mac: a default route through 172.20.10.1

@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say when two open sessions hold one topic, and merge them
+## Say before cable work that the iPhone will ask for its passcode
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** (sent while the session ran the test on the phone)
+> you should also tell that youre going to ask the passcode on iphoen
+> for remote control
+
+## Say when two open sessions hold one topic, and merge them
+
+2026-12-28, commit [77d8e24](https://github.com/zululima/setup/commit/77d8e24ead95282b5bd9ee6bfb51f40788446d9a), model claude-opus-5-6, effort xhigh.
 
 **30.**
 > arkistoi. ensi kerralla suggestoi tai varoita tai kerro että mergesit
