@@ -609,8 +609,8 @@ test('starts each title with a penguin on Linux and leaves the title a penguin l
 
   const rename = (title: string) =>
     $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
-  expect((await rename('a'.repeat(38))).deny).toBe('The title is 38 characters. Keep it within 37, the emoji and minutes not counted.')
-  expect((await rename(`${PENGUIN} ${FIRE} 12m ${'a'.repeat(37)}`)).deny).toBeUndefined()
+  expect((await rename('a'.repeat(27))).deny).toBe('The title is 27 characters. Keep it within 26, the emoji and minutes not counted.')
+  expect((await rename(`${PENGUIN} ${FIRE} 12m ${'a'.repeat(26)}`)).deny).toBeUndefined()
 })
 
 test('starts each title with a red apple on macOS', async ($, on) => {
@@ -1355,7 +1355,7 @@ test('puts back a title Claude gave when another session writes the one it repla
 
 test('refuses a title longer than the sidebar shows, the emoji and minutes not counted', async ($, on) => {
   const asked: string[] = []
-  let width: number | undefined = 336
+  let width: number | undefined = 287
   on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
   on('fs.read', ($, e) =>
     e.path === '/me/.config/Claude/config.json' && width !== undefined
@@ -1370,18 +1370,20 @@ test('refuses a title longer than the sidebar shows, the emoji and minutes not c
   const rename = (title: string) =>
     $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
 
-  expect((await rename('IS 291 PR 294 kellot, säännöt')).deny).toBe(
-    'The title is 29 characters. Keep it within 28, the emoji and minutes not counted.',
+  expect((await rename('IS 291 PR 294, säännöt')).deny).toBe(
+    'The title is 22 characters. Keep it within 21, the emoji and minutes not counted.',
   )
-  expect((await rename(`${FIRE} 12m IS 291 PR 294 kellot säännöt`)).deny).toBeUndefined()
-  expect((await rename(`${ALARM} <1m IS 291 PR 294 kellot säännöt`)).deny).toBeUndefined()
-  expect(asked).toEqual([`${FIRE} 12m IS 291 PR 294 kellot säännöt`, `${ALARM} <1m IS 291 PR 294 kellot säännöt`])
+  expect((await rename(`${FIRE} 12m IS 291 PR 294 säännöt`)).deny).toBeUndefined()
+  expect((await rename(`${ALARM} <1m IS 291 PR 294 säännöt`)).deny).toBeUndefined()
+  expect(asked).toEqual([`${FIRE} 12m IS 291 PR 294 säännöt`, `${ALARM} <1m IS 291 PR 294 säännöt`])
 
-  // The widest sidebar, 420 px, holds 44, the minutes 4 of them.
+  // The widest sidebar holds more than the other machine's, which lists the
+  // session too.
   width = 420
-  expect((await rename(`${'a'.repeat(41)}`)).deny).toBe(
-    'The title is 41 characters. Keep it within 40, the emoji and minutes not counted.',
+  expect((await rename('a'.repeat(27))).deny).toBe(
+    'The title is 27 characters. Keep it within 26, the emoji and minutes not counted.',
   )
+  expect((await rename('a'.repeat(26))).deny).toBeUndefined()
 
   // The narrowest sidebar, and a machine whose app keeps no width, hold 16.
   width = 216
@@ -1412,21 +1414,21 @@ test('refuses a session start whose title is longer than the sidebar shows', asy
   const start = (tool: string, title?: string) => $.tool.call({ tool, initiation: 'user_asked', title })
 
   expect((await start('mcp__ccd_session__start_session', 'IS 293 Asetukset: Laitteet-etusivu ja työpöytäversio')).deny).toBe(
-    'The title is 52 characters. Keep it within 40, the emoji and minutes not counted.',
+    'The title is 52 characters. Keep it within 26, the emoji and minutes not counted.',
   )
-  expect((await start('mcp__ccd_session__hand_off_to_session', `${'a'.repeat(41)}`)).deny).toBe(
-    'The title is 41 characters. Keep it within 40, the emoji and minutes not counted.',
+  expect((await start('mcp__ccd_session__hand_off_to_session', 'a'.repeat(27))).deny).toBe(
+    'The title is 27 characters. Keep it within 26, the emoji and minutes not counted.',
   )
-  expect((await start('mcp__ccd_session__start_session', 'IS 293 Laitteet-etusivu, työpöytäversio')).deny).toBeUndefined()
+  expect((await start('mcp__ccd_session__start_session', 'IS 293 Laitteet-etusivu')).deny).toBeUndefined()
   expect((await start('mcp__ccd_session__start_session')).deny).toBeUndefined()
-  expect(started).toEqual(['IS 293 Laitteet-etusivu, työpöytäversio', 'undefined'])
+  expect(started).toEqual(['IS 293 Laitteet-etusivu', 'undefined'])
 })
 
 test('names the longest title the sidebar shows in each tool that takes one', async ($, on) => {
   on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
   on('fs.read', ($, e) =>
     e.path === '/me/Library/Application Support/Claude/config.json'
-      ? { value: JSON.stringify({ bootFrameLayout: { sidebarWidth: 329 } }) }
+      ? { value: JSON.stringify({ bootFrameLayout: { sidebarWidth: 315 } }) }
       : { deny: 'missing' },
   )
   on('tool.describe', ($, e) => ({ description: e.description }))
@@ -1435,7 +1437,7 @@ test('names the longest title the sidebar shows in each tool that takes one', as
 
   for (const tool of ['mcp__ccd_session_mgmt__set_session_title', 'mcp__ccd_session__start_session', 'mcp__ccd_session__hand_off_to_session'])
     expect((await describe(tool)).description).toBe(
-      'Does a thing.\n\nA session title on this machine holds at most 27 characters, the emoji and minutes not counted.',
+      'Does a thing.\n\nA session title on this machine holds at most 25 characters, the emoji and minutes not counted.',
     )
   expect((await describe('Bash')).description).toBe('Does a thing.')
 })

@@ -47,7 +47,8 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   title longer than the sidebar shows less 4 for the minutes and 3 for the machine's emoji,
   `floor((width - 112) / 7) - 7` characters, `- 4` on a system that `MACHINES` gives no emoji, and
   never under 16, from `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user
-  drags per machine, and
+  drags per machine. It holds none over 26 on any machine, `MOST_TITLE`, which the Mac's sidebar of
+  346 px shows, since each app lists the other machine's sessions too. It
   ends the descriptions of `set_session_title`, `start_session` and `hand_off_to_session` with that
   number, read again after each compaction.
 - A session that Remote Control started, such as from the phone, has no record in the app, so only

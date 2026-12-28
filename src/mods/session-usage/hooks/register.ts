@@ -75,6 +75,9 @@ const CHARACTER = 7
 const MINUTES = 4
 const ICON = 3
 const FEWEST_TITLE = 16
+// Each machine's app lists the other's sessions too, so no title is longer than
+// the narrower sidebar shows: the Mac's, 346 px on 2026-12-28.
+const MOST_TITLE = 26
 // The labels of the usage card and of plan-limits.sh. Only the card gives the
 // weekly limit of one model, so that window has no kind a response reports.
 const WINDOWS = [
@@ -722,8 +725,10 @@ const mostTitle = async ($: EngineInterface) => {
         .read(`${dir}/Claude/config.json`)
         .then(text => (JSON.parse(text) as AppConfig).bootFrameLayout?.sidebarWidth)
         .catch(() => undefined)
-      if (typeof width === 'number')
-        return Math.max(FEWEST_TITLE, Math.floor((width - ROW_RESERVE) / CHARACTER) - MINUTES - ((await iconOf($)) ? ICON : 0))
+      if (typeof width === 'number') {
+        const shown = Math.floor((width - ROW_RESERVE) / CHARACTER) - MINUTES - ((await iconOf($)) ? ICON : 0)
+        return Math.min(MOST_TITLE, Math.max(FEWEST_TITLE, shown))
+      }
     }
   } catch {}
 
@@ -1288,7 +1293,7 @@ export const register: Register = on => {
       return long ? { deny: long } : next(e)
     })
 
-  // Each tool that takes a title names the most this machine's sidebar shows,
+  // Each tool that takes a title names the most characters one may have here,
   // so no session learns it from a refusal. The engine asks again after each
   // compaction, which reads the width anew.
   for (const tool of ['mcp__ccd_session_mgmt__set_session_title', 'mcp__ccd_session__start_session', 'mcp__ccd_session__hand_off_to_session'])

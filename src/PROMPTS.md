@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep one marked row for a reopened phone session
+## Hold session titles to 26 characters on both machines
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [7b5ec75](https://github.com/zululima/setup/commit/7b5ec75c42bae7a82b411ffacdb02b41e8411205).
+
+Reply: The rows in your screenshot are fixed, except the cut-off penguin titles, which are the question at the end. A picture of the sidebar at 11:35 showed "hi" and "RPi project demo instructions" once each, with their emoji.
+
+**2.** (answer to: Shall I limit the desktop's titles to 26 characters, so the Mac stops cutting them?)
+> Yes, limit to 26
+
+## Keep one marked row for a reopened phone session
+
+2026-12-28, commit [7b5ec75](https://github.com/zululima/setup/commit/7b5ec75c42bae7a82b411ffacdb02b41e8411205), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > fix these
