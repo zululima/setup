@@ -79,6 +79,11 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   flight, the `Stop` hook `usage-waiting.sh` writes `close` into `~/.claude/usage-tasks/<transcript
   id>`, which the mod reads every 5 seconds and empties, closing the pane then or once a window
   shows the session.
+- The mod opens the Terminal pane once in each session of the desktop app, the first time a window
+  shows the session, old ones included, since the app opens a pane only then. It reads the layout
+  every 5 seconds until it has, waits while Claude shows the tasks pane, and leaves a side chat and
+  a pane that is open already alone. A mark in the mod's store, `terminal:<transcript id>`, keeps a
+  pane the user closed from coming back after a reload or a restart.
 - The mod switches a session's model and effort once the turn it is in ends, so that turn finishes
   on the model it started on. `/switch opus xhigh`, typed in any session even while it works, or
   Claude's `switch_model` tool, `mcp__usage__switch_model`, writes the request to

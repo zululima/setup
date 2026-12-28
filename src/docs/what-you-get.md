@@ -438,12 +438,14 @@
   queue that marks it in `usage-queued`, never on a session it started. A session you start from
   your phone over Remote Control gets a phone before the penguin or apple. A session waiting on a
   run opens its tasks pane when you open it, then closes the pane the next time you open it after
-  the run is done. Type `/switch opus xhigh` in any session, even while it works, and it moves to
-  that model and effort once the turn ends, or ask Claude to switch another session, on either of
-  your machines, which takes effect at that session's next message without waking it. Turn
-  `ultracode` on or off in `settings.json` and every open session follows within seconds of being
-  idle, where Claude Code alone reads it only as a session starts. The tokens and what they would
-  cost show once a week instead, in the report of the last `/dream` run before the weekly reset.
+  the run is done. The Terminal pane opens beside every session, new or old, the first time you look
+  at it, and stays closed once you close it. Type `/switch opus xhigh` in any session, even while it
+  works, and it moves to that model and effort once the turn ends, or ask Claude to switch another
+  session, on either of your machines, which takes effect at that session's next message without
+  waking it. Turn `ultracode` on or off in `settings.json` and every open session follows within
+  seconds of being idle, where Claude Code alone reads it only as a session starts. The tokens and
+  what they would cost show once a week instead, in the report of the last `/dream` run before the
+  weekly reset.
 - [`mods/archive-files`](../mods/archive-files): when you archive a session in the desktop app, the
   files it made for you move within seconds, on macOS and on Linux: its drafts folder to
   `~/.claude/archive/`, and its folder in `~/Downloads`, the finished work, to `~/Archive/`, where

@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(games): offer the user's own private network for co-op
+## Open the Terminal pane once in each session of the app
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> in every claude code new session (or old for that matter if dont
+> already exist) you can open the terminal in the side window
+
+## docs(games): offer the user's own private network for co-op
+
+2026-12-28, commit [4f69f6a](https://github.com/zululima/setup/commit/4f69f6a3fac0cdf8d3f6b741dde06b78c03f5627), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [an ask to set up a game for co-op with another person left out]

@@ -890,12 +890,14 @@ const VIEW = 'ccd_view'
 let tasksWatch: Timer | undefined
 let wasOnScreen = false
 
+type Layout = { views: unknown[]; open_panes: string[]; side_chat_of?: string }
+
 const layout = async ($: EngineInterface) => {
   try {
     const { content, isError } = await $.mcp.call(VIEW, 'get_layout')
     const text = content.find(block => block.type === 'text')?.text
     if (isError || !text) return undefined
-    return JSON.parse(text.slice(text.indexOf('{'))) as { views: unknown[]; open_panes: string[] }
+    return JSON.parse(text.slice(text.indexOf('{'))) as Layout
   } catch {
     return undefined
   }
@@ -952,6 +954,31 @@ const closeLeftTasks = async ($: EngineInterface) => {
   tasksWatch = undefined
   closeWatch ??= $.clock.every(5_000, () => void closeWhenOnScreen($))
   await closeWhenOnScreen($)
+}
+
+// Each session of the app gets the Terminal pane once, the first time a window
+// shows it. One the user closes stays closed, after a restart too.
+let terminalWatch: Timer | undefined
+
+const openTerminalOnce = async ($: EngineInterface, key: string) => {
+  const seen = await layout($)
+  // The tasks pane goes first while Claude shows it.
+  if (!seen || seen.views.length === 0 || tasksWatch || !terminalWatch) return
+  if (!seen.open_panes.includes('terminal') && !seen.side_chat_of) {
+    const shown = await $.mcp.call(VIEW, 'show_pane', { pane: 'terminal' }).catch(() => undefined)
+    if (!shown || shown.isError) return
+  }
+  terminalWatch.cancel()
+  terminalWatch = undefined
+  await $.store.set(key, true).catch(() => undefined)
+}
+
+const watchTerminal = async ($: EngineInterface) => {
+  if ((await $.env.get('CLAUDE_CODE_ENTRYPOINT').catch(() => undefined)) !== 'claude-desktop') return
+  const key = `terminal:${await $.session.id()}`
+  if (await $.store.get(key).catch(() => undefined)) return
+  terminalWatch = $.clock.every(5_000, () => void openTerminalOnce($, key))
+  await openTerminalOnce($, key)
 }
 
 // The model switch: /switch, and Claude's switch_model, change a session's model
@@ -1219,6 +1246,7 @@ export const register: Register = on => {
     isBusy = state?.status === 'busy' || ['permission prompt', 'sandbox request', 'worker request'].includes(state?.waitingFor ?? '')
     if (!(await hasStarted($))) checkUltracode($, true)
     await startSwitch($)
+    void watchTerminal($).catch(() => undefined)
     startedAt = await processStart($)
     await hear($)
     $.clock.every(15_000, () => void tick($))

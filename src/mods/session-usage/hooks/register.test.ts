@@ -1822,6 +1822,63 @@ test('closes the tasks pane the Stop hook found left open, once a window shows t
   expect(asked).toEqual(['close_pane tasks', 'close_pane tasks'])
 })
 
+const terminalWorld = (on: Parameters<TestBody>[1], view: { isOnScreen: boolean; panes: string[] }, entry = 'claude-desktop') => {
+  const shown: unknown[] = []
+  const kept = new Map<string, unknown>()
+  mock.env(on, { CLAUDE_CODE_ENTRYPOINT: entry })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', () => warmFor(15))
+  on('session.start', () => ({ cwd: '/' }))
+  on('store.get', ($, e) => ({ value: kept.get(e.key) }))
+  on('store.set', ($, e) => (kept.set(e.key, e.value), { value: undefined }))
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'show_pane') shown.push(e.args.pane)
+    return layoutOf(view.isOnScreen, view.panes)
+  })
+
+  return { shown, kept }
+}
+
+test('opens the Terminal pane once, when a window first shows the session', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const view = { isOnScreen: false, panes: [] }
+  const { shown, kept } = terminalWorld(on, view)
+
+  await $.session.start(START)
+  await clock.advance(10_000)
+  expect(shown).toEqual([])
+
+  view.isOnScreen = true
+  await clock.advance(5_000)
+  await clock.advance(10_000)
+  expect(shown).toEqual(['terminal'])
+  expect([...kept]).toEqual([['terminal:abc', true]])
+
+  await $.session.start(START)
+  await clock.advance(10_000)
+  expect(shown).toEqual(['terminal'])
+})
+
+test('leaves a Terminal pane that is open already', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const { shown, kept } = terminalWorld(on, { isOnScreen: true, panes: ['terminal'] })
+
+  await $.session.start(START)
+  await clock.advance(10_000)
+  expect(shown).toEqual([])
+  expect(kept.size).toBe(1)
+})
+
+test('opens no Terminal pane in a terminal session', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const { shown, kept } = terminalWorld(on, { isOnScreen: true, panes: [] }, 'cli')
+
+  await $.session.start(START)
+  await clock.advance(10_000)
+  expect(shown).toEqual([])
+  expect(kept.size).toBe(0)
+})
+
 const settle = () => new Promise(resolve => setTimeout(resolve, 20))
 const SWITCH_FILE = '/config/model-switch/abc.json'
 const OTHER = '3b0cf5ce-cc1e-4783-ab0f-2358a58133d5'
