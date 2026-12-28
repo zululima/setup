@@ -1,6 +1,7 @@
 ---
 trigger: tool :: ^Bash$ :: git[[:space:]]+(-C[[:space:]]+[^[:space:]"]+[[:space:]]+)?push[^"&;|]*(--delete|[[:space:]]-d[[:space:]]|[[:space:]]:[^[:space:]"]) :: block
 trigger: prompt :: (delete|remove|poist[ao])[^.]{0,40}(branch|haara)|leftover branch
+trigger: prompt :: (missing|gone|lost|disappeared|restore|bring back|kadon|hävi|palauta)[^.]{0,40}(branch|haara)|(branch|haara)[^.]{0,40}(missing|gone|lost|disappeared|kadon|hävi)
 ---
 
 # Deleting branches on GitHub
@@ -27,3 +28,9 @@ then "a, guarded command", picked over a plain allow rule for `git push origin -
   it, and makes no second try another way.
 - Each deletion goes to `claude-code-deleted-remote-branches.log` in the git directory, and the
   command prints the push that restores the branch.
+
+# Local branches the start hook deleted
+
+- `~/.claude/hooks/git-prune-gone-branches.sh`, which `~/.claude/CLAUDE.md` describes, writes each
+  deletion down. Deleted names and hashes go to `claude-code-deleted-branches.log` in the git
+  directory, and `git branch <name> <hash>` brings one back.
