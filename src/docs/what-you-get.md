@@ -130,11 +130,12 @@
   newer than those, such as a model that came out the day before, it tells Claude to read the launch
   page before it says which model is best or offers work on one, and to bring the skill up to date.
 - [`skills-lost.sh`](../hooks/skills-lost.sh): when Claude Code compacts a long session, it gives
-  back each skill the session loaded cut to its first 20,000 characters, and leaves out one loaded
-  since the compaction before if the session restarted in between. Some builds then tell Claude
-  which skills to load again. For every other skill, this tells Claude which sections it lost and
-  the line to read them from, or that it has to load the skill again, so it reads them before a step
-  they cover.
+  back each skill the session loaded cut to its first 20,000 characters and as it stood when it
+  loaded, and leaves out one loaded since the compaction before if the session restarted in between.
+  Some builds then tell Claude which skills to load again, and give those back in the old text too.
+  This tells Claude which skills have changed since, so it loads them again or reads the file, and
+  for the others which sections it lost and the line to read them from, or that it has to load the
+  skill again, before a step they cover.
 - [`context-floor.sh`](../hooks/context-floor.sh): a chat used for a long time can be nearly full
   again right after Claude Code compacts it, so it compacts every few steps and uses up the plan's
   limits. At the third compaction within an hour, this has Claude finish the part in hand, write

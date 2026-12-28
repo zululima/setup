@@ -3770,6 +3770,9 @@ suites.push(['skills-lost.sh', run => {
   const back = (...names) => ({ type: 'attachment', attachment: { type: 'invoked_skills', skills: names.map(name => ({ name })) } })
   const told = (...names) => ({ type: 'attachment', attachment: { type: 'invoked_skills', skills: [], skillsToReload: names, reloadTexts: names.map(() => 'text') } })
   const at = (record, minutesAgo) => ({ ...record, timestamp: new Date(Date.now() - minutesAgo * 60_000).toISOString() })
+  const copy = (name, text) => ({ name, content: `Base directory for this skill: ${config}/skills/${name}\n\n${text}` })
+  const gave = (...skills) => ({ type: 'attachment', attachment: { type: 'invoked_skills', skills } })
+  const bigText = fs.readFileSync(path.join(config, 'skills/big/SKILL.md'), 'utf8').split('---\n\n')[1]
   const loaded = (skill, minutesAgo) => ({ ...uses('Skill', { skill }), timestamp: new Date(Date.now() - minutesAgo * 60_000).toISOString() })
   // The session's process started an hour ago, so a skill loaded two hours ago predates the restart.
   const compact = (id, records, source = 'compact') => run(
@@ -3790,6 +3793,19 @@ suites.push(['skills-lost.sh', run => {
     ['says nothing when the compaction names its cut skills to load again', () => quiet(compact('k6', [at(back('small', 'big'), 1), at(told('big'), 1), loaded('big', 120)]))],
     ['reads every attachment of the last compaction, not only the last one', () => quiet(compact('k7', [at(back('small'), 1), at(told(), 1), loaded('small', 120)]))],
     ['leaves a skill Claude Code names to load again to it', () => quiet(compact('k8', [at(told('big'), 1), loaded('big', 120)]))],
+    ['names a skill whose file changed since the copy given back, and no other', () => {
+      const said = context(compact('k10', [gave(copy('small', '# Older'), copy('big', bigText.slice(0, 19900)))]))
+      return said.includes('was loaded: ~/.claude/skills/small/SKILL.md.') && said.includes('big came back cut')
+    }],
+    ['takes arguments after the text as no change', () => quiet(compact('k11', [gave(copy('small', '# Small\n\nARGUMENTS: day'))]))],
+    ['names a changed skill once, without its cut', () => {
+      const said = context(compact('k12', [gave(copy('big', bigText.replace('First', 'Former').slice(0, 19900)))]))
+      return said.includes('was loaded: ~/.claude/skills/big/SKILL.md.') && !said.includes('came back cut')
+    }],
+    ['names a changed skill that Claude Code says to load again', () => {
+      const again = text => ({ type: 'attachment', attachment: { type: 'invoked_skills', skills: [], skillsToReload: ['small'], reloadTexts: [copy('small', text)] } })
+      return context(compact('k13', [again('# Older')])).includes('(Reload of') && quiet(compact('k14', [again('# Small')]))
+    }],
     ['takes no attachment of an earlier compaction as back', () => {
       const said = context(compact('k9', [at(back('small'), 2), at(told('big'), 2), at(back('big'), 1), loaded('small', 120)]))
       return said.includes('small was left out whole') && said.includes('big came back cut')
