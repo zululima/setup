@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Write steps for an iPhone in the phone's language
+
+2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**12.**
+> [an ask for the steps in Finnish, since a relative's phone runs in
+> Finnish]
+
 ## Let the display sleep while a session waits
 
-2026-12-27, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-27, commit [a20fdb0](https://github.com/zululima/setup/commit/a20fdb00aa99a3400d4b130dfa8dac17d6579a89), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [3097a0b](https://github.com/zululima/setup/commit/3097a0b65d68b5f5cccb6e5776c6b46c96c16317).
 

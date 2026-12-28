@@ -75,10 +75,14 @@ Claude's reading:
   one asking whether it may delete photos, counts too: until a screenshot shows its buttons, the
   step says in plain words what to allow, as on 2026-12-02, after a reply named "Delete Always"
   from a web guide.
-- A step for an iPhone that no screenshot shows, such as a family member's, takes its labels from
-  Apple's own pages in the language the step is written in, from the part for the iOS version the
-  phone runs, which the phone's entry in `~/.claude/about-me/profile.md` gives. Apple's pages follow
-  the newest iOS and give an older version's path only in a sentence of their own, as the iCloud
-  Photos page does for iOS 26. A label that no Apple page in that language gives is named as not
-  checked, with the English label beside it.
+- Steps for an iPhone are written in the language the phone runs, whatever language the prompt is
+  in: the user asked for steps again in Finnish, as the phone was [2026-12-28]. The phone's entry in
+  `~/.claude/about-me/profile.md` gives that language and its iOS version, or, over the cable,
+  `ideviceinfo -q com.apple.international`. A step that no screenshot shows, such as one on a family
+  member's phone, takes its iOS labels from Apple's own pages in that language, from the part for
+  the iOS version the phone runs, and an app's labels from the app's own translation, such as the
+  strings file of an open-source app at its latest release tag. Apple's pages follow the newest iOS
+  and give an older version's path only in a sentence of their own, as the iCloud Photos page does
+  for iOS 26. A label that no such source gives is named as not checked, with the English label
+  beside it.
 - The setup and what is still to do are in the Pictures entry of `~/.claude/about-me/profile.md`.
