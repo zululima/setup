@@ -31,6 +31,13 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   or uploaded, and no Claude in Chrome tool ran since the prompt. Its phrase list is a heuristic
   that backs the rule in the `chrome` skill that tries Claude in Chrome before calling a page out of
   reach.
+- A `Stop` hook, `~/.claude/hooks/stop-log.sh`, logs each step that auto mode, a built-in safety
+  check, Claude in Chrome, computer use or a deny rule refused, and sends a turn back once when its
+  closing message says in the first person that Claude won't or may not do something and the turn
+  logged no stop with `stop-log.sh add`. It leaves out what the hooks of `settings.json` send back,
+  hundreds of commands a week that are then written another way. Its phrase list is a heuristic,
+  tuned on two weeks of closing messages, that backs the rule in `~/.claude/on-demand/stop-log.md`.
+  The log in `~/.claude/dream/stops` is private and never mirrored.
 - A `Stop` hook, `~/.claude/hooks/stop-gendered-pronoun.sh`, sends a turn back once when its closing
   message, or the recap or question of its next-step box, calls someone he, him, his, she or her
   outside code, quotes and links, unless the reply names a person whom `~/.claude/rules/pronouns.md`

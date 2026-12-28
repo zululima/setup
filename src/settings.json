@@ -781,6 +781,11 @@
           },
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/stop-log.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/stop-gendered-pronoun.sh\"",
             "timeout": 10
           },

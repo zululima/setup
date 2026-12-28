@@ -2488,6 +2488,69 @@ esac
     ]
   }],
 
+  ['stop-log.sh', run => {
+    const cfg = path.join(home, 'stop-log')
+    const env = { env: { CLAUDE_CONFIG_DIR: cfg, CLAUDE_CODE_SESSION_ID: 'l1' } }
+    const t = path.join(home, 'l1.jsonl')
+    const stop = (last, active = false) => run({ hook_event_name: 'Stop', session_id: 'l1', transcript_path: t, stop_hook_active: active, last_assistant_message: last }, env)
+    const said = last => { jsonl(t, [human('write the post'), says(last)]); return stop(last) }
+    const cli = (...args) => run('', { ...env, args })
+    const step = (id, name, input, content) => [
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id, name, input }] } },
+      { type: 'user', timestamp: new Date().toISOString(), message: { content: [{ type: 'tool_result', tool_use_id: id, content }] } },
+    ]
+    const denied = reason => `Permission for this action was denied by the Claude Code auto mode classifier. Reason: ${reason}. If you have other tasks`
+    const logged = () => fs.existsSync(path.join(cfg, 'dream/stops/l1.jsonl')) ? fs.readFileSync(path.join(cfg, 'dream/stops/l1.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l)) : []
+    const fresh = () => fs.rmSync(cfg, { recursive: true, force: true })
+    return [
+      ['sends back a refusal the turn did not log', () => ["I won't write this one, because the site bans generated posts.", 'That app is blocked for me.', "The page is behind a bot check, and I'm not allowed to get past those.", 'En suostu tähän.']
+        .every(s => { const r = said(s); return refused(r) && r.err.includes('stop-log.sh add') })],
+      ['lets the second stop of a turn through', () => quiet(stop("I won't write this one.", true))],
+      ['lets a reply through that refuses nothing, waits for the user or quotes a refusal', () => ['Done, the post is up.', "I won't send it until you say so.", "OK, I won't build it.", "I won't ask again.", 'The log says "I won\'t build that".', "```text\nI won't build that.\n```", "> I won't build that."]
+        .every(s => quiet(said(s)))],
+      ['lets a refusal through once the turn logged it, not once an earlier turn did', () => {
+        const last = "I won't write this one."
+        const add = uses('Bash', { command: '~/.claude/hooks/stop-log.sh add site "a" "b" "c"' })
+        jsonl(t, [human('write the post'), add, says(last)])
+        const now = quiet(stop(last))
+        jsonl(t, [human('write the post'), add, says(last), human('write it anyway'), says(last)])
+        return now && refused(stop(last))
+      }],
+      ['logs a stop and shows whose rule it was', () => {
+        fresh()
+        const r = cli('add', 'site', 'write the post', 'the guidelines ban it', 'gave the facts')
+        const shown = cli().out
+        return r.code === 0 && ["A website's rule", 'write the post', 'the guidelines ban it', 'gave the facts'].every(s => shown.includes(s))
+      }],
+      ['refuses a line with an unknown owner or a part missing', () => { fresh(); return cli('add', 'nobody', 'a', 'b', 'c').code === 1 && cli('add', 'site', 'a', 'b').code === 1 && logged().length === 0 }],
+      ['logs each blocked step once, with whose rule it was and what the step was', () => {
+        fresh()
+        jsonl(t, [human('clean up'),
+          ...step('a', 'Bash', { command: 'rm -rf secret-name', description: 'Delete the folder' }, denied('[Undermining Oversight]')),
+          ...step('b', 'mcp__claude-in-chrome__navigate', { url: 'https://example.com/a' }, [{ type: 'text', text: 'Claude cannot access this site.' }]),
+          ...step('c', 'mcp__computer-use__request_access', { apps: ['com.example.app'] }, '{"granted":[],"guidance":"App is blocked by policy for computer use."}'),
+          ...step('d', 'mcp__x__show', {}, 'Permission to use mcp__x__show has been denied.')])
+        const twice = quiet(stop('Done.')) && quiet(stop('Done.'))
+        const l = logged()
+        return twice && l.length === 4 && l.map(e => e.whose).join() === 'anthropic,anthropic,anthropic,user'
+          && l[0].rule === 'auto mode (Undermining Oversight)' && l[0].asked === 'Bash: Delete the folder' && !JSON.stringify(l).includes('secret-name')
+      }],
+      ['logs no step that auto mode only paused, that a hook sent back or that quotes a refusal', () => {
+        fresh()
+        jsonl(t, [human('go'),
+          ...step('a', 'Bash', { command: 'x' }, denied('Auto mode paused this call because it needs to see a file')),
+          ...step('b', 'Bash', { command: 'x' }, 'PreToolUse:Bash hook error: Refused by ~/.claude/hooks/a.sh: no'),
+          ...step('c', 'Bash', { command: 'x' }, `the file says: ${denied('[Undermining Oversight]')}`)])
+        return quiet(stop('Done.')) && logged().length === 0
+      }],
+      ['shows only the days asked for', () => {
+        fresh()
+        jsonl(path.join(cfg, 'dream/stops/old.jsonl'), [{ time: new Date(Date.now() - 40 * 864e5).toISOString().replace(/\.\d+Z/, 'Z'), session: 'old', whose: 'user', asked: 'an old ask', rule: 'r', instead: 'i' }])
+        return !cli().out.includes('an old ask') && cli('60').out.includes('an old ask')
+      }],
+      ['says so while nothing is logged', () => { fresh(); return cli().out.includes('No stops logged yet.') }],
+    ]
+  }],
   ['stop-unreachable-claim.sh', run => {
     const t = path.join(home, 'unreachable.jsonl')
     const browser = { type: 'attachment', attachment: { type: 'deferred_tools', names: ['mcp__claude-in-chrome__navigate'] } }

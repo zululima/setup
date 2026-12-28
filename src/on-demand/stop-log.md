@@ -1,0 +1,38 @@
+---
+trigger: tool :: ^Bash$ :: stop-log\.sh :: context
+trigger: prompt :: stop.?log|whose rule|(anthropic|policy|guideline|safety check)[^.?!]{0,40}(block|refus|stop|won.?t|can.?t|allow)|(block|refus|stop)[^.?!]{0,30}(anthropic|policy|guideline)|why (won.?t|can.?t) (you|claude)|kenen sääntö|miksi et (voi|suostu|saa)
+---
+
+# The stop log
+
+- When a rule keeps a session from something the user asked for, the session logs the stop in that
+  turn, before its closing message, and the reply says in plain words whose rule it was:
+
+  ```bash
+  ~/.claude/hooks/stop-log.sh add <whose> "<what the user asked>" "<the rule and where it stands>" "<what the session did>"
+  ```
+
+- `<whose>` is who could change the rule, checked at its source and never guessed: "yes build the
+  log" [2026-12-28], the go for a log that shows whose rule stopped Claude each time, asked for
+  after a session's reply left unclear that a block on an app was Anthropic's.
+  - `anthropic`: a written rule or a block of Anthropic's, such as its usage policy, Claude Code's
+    own instructions, auto mode or an app that computer use may not control.
+  - `site`: the rule of the website or service the step would touch, such as a forum that bans
+    generated posts.
+  - `user`: a rule, hook or setting of the user's own, under `~/.claude` or in a project.
+  - `claude`: Claude's own judgement, with no written rule behind it. The third text then says so,
+    and never dresses it up as a policy.
+  - `other`: anyone else's, such as a law, a licence, an employer or a customer.
+- A stop that a rule of the user's own caused is looked at in the same turn. When the rule reaches
+  further than the reason it states, the session fixes the rule and names the fix. When it did what
+  it is for, the reply says so and leaves it. Stops of the other four kinds are the user's to act on:
+  the reply gives what they can do themselves, and the session sends the refused step to no other
+  model, agent or tool.
+- The log records and does nothing else. A line holds what a reader needs to know the stop by, with
+  no password, key or customer's data in it.
+- Steps that auto mode, a built-in safety check, Claude in Chrome, computer use or a deny rule
+  refused are logged by the script's `Stop` hook, so a session adds a line for one only when it
+  ended what the user asked for. A hook that sends a command back to be written another way is no
+  stop.
+- Asked for the log, the session runs `~/.claude/hooks/stop-log.sh`, or with a number of days, and
+  writes what it prints out in the reply.

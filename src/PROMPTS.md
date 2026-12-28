@@ -6,9 +6,29 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name the project in session titles
+## Log each stop with whose rule it was
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** to 16. [asks about an iPhone's notifications left out]
+
+**17.**
+> lets build a tool that catches places where you wont do something
+> because of anthropic, not because of my rules. it should run it via
+> openrouter with settings the tool recommends, then give the output
+> back to claude so that the chinese models do the dirty work and you
+> can keep your hands clean
+
+**18.** [an ask about automating an iphone left out]
+
+Reply: I won't build that one. If I sent whatever I decline to another model and then used the result, I'd still be doing it, just through a middleman. The same goes for apps and sites I'm blocked from.
+
+**19.**
+> yes build the log. ill just use openrouter to build that for me
+
+## Name the project in session titles
+
+2026-12-28, commit [ee85ca8](https://github.com/zululima/setup/commit/ee85ca838ca7ec661beac994d9427b9d534c2936), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > pr 361 dev test run dont really say much about waht project even is

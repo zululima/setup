@@ -273,6 +273,7 @@ mirrored=(
   hooks/project-memory.sh
   hooks/drafts-folder-reuse.sh
   hooks/stop-unreachable-claim.sh
+  hooks/stop-log.sh
   hooks/stop-gendered-pronoun.sh
   hooks/stop-links-whole.sh
   hooks/stop-prose-lint.sh
@@ -387,6 +388,7 @@ mirrored=(
   on-demand/sign-ins.md
   on-demand/simulators.md
   on-demand/sleep-settings.md
+  on-demand/stop-log.md
   on-demand/submodules.md
   on-demand/terminal-tabs.md
   on-demand/training-sets.md

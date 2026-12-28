@@ -100,6 +100,11 @@
   it started before it finishes, so nothing keeps running and eating battery.
 - [`stop-unreachable-claim.sh`](../hooks/stop-unreachable-claim.sh): sends Claude back to try Claude
   in Chrome, where you are signed in, before it says a page or file is out of reach.
+- [`stop-log.sh`](../hooks/stop-log.sh): keeps a private log of each time a rule stopped Claude from
+  doing what you asked, and says whose rule it was: Anthropic's, a website's, your own, someone
+  else's or Claude's own judgement. It notes by itself the steps that auto mode and other built-in
+  checks blocked, and sends Claude back once when a reply says it won't do something and nothing was
+  logged. Run it without arguments to read the last 30 days. It only records.
 - [`verify-gate.sh`](../hooks/verify-gate.sh): sends Claude back to fix its change when the
   repository's verify command fails at the end of a turn, so "done" means the checks passed. It
   reads the command from `git config claude.verify`, a `verify` script in `package.json` or a
@@ -243,7 +248,7 @@
   [`shared-entries.md`](../on-demand/shared-entries.md),
   [`shared-topics.md`](../on-demand/shared-topics.md), [`sign-ins.md`](../on-demand/sign-ins.md),
   [`simulators.md`](../on-demand/simulators.md),
-  [`sleep-settings.md`](../on-demand/sleep-settings.md),
+  [`sleep-settings.md`](../on-demand/sleep-settings.md), [`stop-log.md`](../on-demand/stop-log.md),
   [`submodules.md`](../on-demand/submodules.md),
   [`terminal-tabs.md`](../on-demand/terminal-tabs.md),
   [`training-sets.md`](../on-demand/training-sets.md),
