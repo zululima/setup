@@ -397,6 +397,7 @@ mirrored=(
   on-demand/user-away.md
   on-demand/video.md
   on-demand/visual-checks.md
+  on-demand/whereabouts.md
   rules/about-me.md
   rules/causes.md
   rules/known-abbreviations.md

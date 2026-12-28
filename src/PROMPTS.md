@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## next-step-box: keep Cmd+Enter off the app's commit
+## docs(on-demand): read where the user sets out from
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**16.**
+> kotoa. pliis kato ens kerralla mun lokaatio
+
+## next-step-box: keep Cmd+Enter off the app's commit
+
+2026-12-28, commit [51482f4](https://github.com/zululima/setup/commit/51482f4e7388ecc3141abcdd843b8667187c1c3b), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: Shall I commit [a row] to pull request 22 from here, without waking the other session?)
 > yes also fix missing cmd enter
