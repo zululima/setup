@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask for the go ahead of time when a wait of days ends
+## Wait for a review bot after each push, then fix what holds
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
+
+## Ask for the go ahead of time when a wait of days ends
+
+2026-12-28, commit [17e69c6](https://github.com/zululima/setup/commit/17e69c619d64668705f5f65ee6bf0214adaa219a), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
 
