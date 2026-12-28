@@ -39,6 +39,11 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
 - Before a reply calls a game set up, the session goes through every recommended setting and known
   issue for that game, and checks subtitles, vibration, controller button prompts and online play.
   The reply names what it did not test.
+- A test that a game's maps, levels or modes start goes the way the user goes: from the menus, in
+  and out again, several times in one run. A start option that opens a map at once skips the change
+  from menu to map, where the game restarts its graphics, so it proves only that the map loads. A
+  fault that hits some starts and not others is counted over enough tries on both sides, with and
+  without the fix, before a reply calls it fixed.
 - In a setup of a game meant to be like the original, the session researches how the original
   release ran, such as its frame rate, filtering and effects, and bases every default on that. An
   enhancement a mod forces is turned off or put behind a switch, and no default of Claude's is
