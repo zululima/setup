@@ -4,6 +4,7 @@ trigger: tool :: ^mcp__claude-in-chrome__javascript_tool$ :: [Tt]rash|[Dd]elete|
 trigger: tool :: ^(Edit|Write)$ :: "file_path":"[^"]*\.json" :: context
 trigger: tool :: ^WebSearch$ :: . :: context
 trigger: tool :: ^Bash$ :: [.]claude/projects :: context
+trigger: tool :: ^Bash$ :: [Ss][Qq][Ll]ite :: context
 ---
 
 # Checks that find nothing
@@ -37,3 +38,9 @@ trigger: tool :: ^Bash$ :: [.]claude/projects :: context
   real path, since a linked folder lists the same files again. `~/.claude/projects` holds such
   links, and `find -L ~/.claude/projects -maxdepth 2 -name '*.jsonl' -exec realpath {} + | sort -u`
   lists each session's transcript there once.
+- A search for a text in a program's stored data, such as an extension's settings in a browser's
+  SQLite file, decodes each value first, since the program may store the text as UTF-16, where a
+  search for its plain bytes finds nothing. A reply calls the text missing only once the same search
+  has found a text known to be in that value. A setting a reply has the user add, such as a filter
+  for a site, is checked the same way against what would switch it off, such as the program's list
+  of sites it skips.

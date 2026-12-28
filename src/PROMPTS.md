@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Decode stored values before calling a text missing
+
+2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md).
+
+**1.** (answer to: is the filter in?)
+> I've added it
+
 ## Let a session title say who the work waits for
 
-2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-28, commit [ce68238](https://github.com/zululima/setup/commit/ce682386d86bc4a0de9f1ec1b25a3f2192f94c49), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > session title can include waits for [a colleague's name left out]
