@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Drop a checkout copy whose local change was put back
+## docs(on-demand): ask before a test starts the user's player
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.** (answer to: shall I fill the memory for about a minute to see whether that makes Spotify skip?)
+> Yes, run the test
+
+## Drop a checkout copy whose local change was put back
+
+2026-12-28, commit [ddef6b2](https://github.com/zululima/setup/commit/ddef6b2e553d2c782db451c4b4ec5a75dfad00f6), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I limit the desktop's titles to 26 characters, so the Mac stops cutting them?) Quoted under [af6f3d3](https://github.com/zululima/setup/commit/af6f3d39e38163d86bce2bbe2d781e5b7f1c41c1).
 

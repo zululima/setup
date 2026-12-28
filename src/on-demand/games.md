@@ -2,6 +2,7 @@
 trigger: tool :: ^Bash$ :: steam://|-applaunch|steam -shutdown|app-steam@|retroarch|dolphin|lutris|heroic|gamescope|waitforexitandrun|SteamAppId=|headless-start|pcsx2|ryujinx|cemu|duckstation|power_supply :: context
 trigger: prompt :: steam|dualsense|controller|ohjain|rumble|vibrat|haptic|(^|[^[:alpha:]])(game|games|peli|pelit)([^[:alpha:]]|$)
 trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])(afplay|paplay|aplay|pw-play)[[:space:]] :: block
+trigger: tool :: ^Bash$ :: playerctl[^|;&]*[[:space:]](play|play-pause|next|previous|open)([^[:alpha:]]|$)|mpris.*[[:space:]](Play|PlayPause|Next|Previous|OpenUri)([^[:alpha:]]|$) :: block
 ---
 
 # Games and apps started for a test
@@ -33,6 +34,11 @@ trigger: tool :: ^Bash$ :: rumble|haptic|fftest|speaker-test|(^|[^[:alnum:]_.-])
   choice, and it can mute the user's own copy of the app too. A run found to hold a stream is
   stopped then and there and repeated silent, never left to finish behind the mute, which can go at
   any moment.
+- The user's own music or video player, such as Spotify, starts playing for a test only after the
+  user says yes to that in the next-step box, since they see and steer it. It is silenced at the
+  sound card, whose own mixer, such as `amixer`, shows the mute before Play, never by the player's
+  volume, which Spotify sets back to full as it starts. A stand-in stream of silence, such as
+  `pw-cat` on a file of zeros, needs no yes and comes first.
 
 # A game set up for the user
 
