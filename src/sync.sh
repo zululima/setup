@@ -532,6 +532,7 @@ mirrored=(
   skills/gn/SKILL.md
   skills/gn/gn.sh
   skills/gn/sessions-at-work.sh
+  skills/gn/downloads-at-work.sh
   skills/emoji-and-stickers/SKILL.md
   skills/pages/SKILL.md
   skills/portfolio-work/SKILL.md

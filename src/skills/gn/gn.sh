@@ -1,16 +1,17 @@
 #!/bin/bash
 # Good night on a KDE Plasma 6 Wayland desktop: every Philips Hue light the bridge reports on goes
 # off, the RAM lights go off, and every screen is covered in black but stays powered, so Chrome
-# and the rest go on working. Once every Claude Code session here is done, the machine powers off.
+# and the rest go on working. Once every Claude Code session here is done and Firefox has finished
+# its downloads, the machine powers off.
 #   gn.sh start    starts the night as the user unit gn, so it outlives the session that starts it
 #   gn.sh away     the same black and dark RAM for an empty home, as the user unit gn-away, with no
 #                  power-off
 #   gn.sh back     ends either of them now and turns the RGB lights back on
 #   gn.sh status   says which one runs, and what they logged
-# The power-off comes once sessions-at-work.sh beside this file has listed nothing, and nobody has
-# touched the desktop, for 10 minutes on end, so a pause between two turns does not count as the
-# end. It has no time limit: a dream run keeps the machine on until it ends. poweroff-after.sh of
-# the cachyos skill closes Steam first.
+# The power-off comes once sessions-at-work.sh and downloads-at-work.sh beside this file have listed
+# nothing, and nobody has touched the desktop, for 10 minutes on end, so a pause between two turns
+# does not count as the end. It has no time limit: a dream run keeps the machine on until it ends.
+# poweroff-after.sh of the cachyos skill closes Steam first.
 # The first key press or mouse move from 05:00 on ends the night with no power-off: the cover goes
 # and the RGB lights come back, which are the RAM lights and the Hue lights that show colours. So
 # does a gm, wake up, good morning or huomenta typed to Claude Code on any computer that syncs
@@ -40,6 +41,7 @@ away_first=${AWAY_FIRST:-60}
 away_recover=${AWAY_RECOVER:-900}
 quiet=${GN_QUIET:-600}
 at_work=${AT_WORK:-$HOME/.claude/skills/gn/sessions-at-work.sh}
+downloads=${DOWNLOADS:-$HOME/.claude/skills/gn/downloads-at-work.sh}
 poweroff=${POWEROFF:-$HOME/.claude/skills/cachyos/poweroff-after.sh}
 kwin_run=${KWIN_RUN:-$HOME/.claude/hooks/kwin-run.sh}
 never=9999999999
@@ -205,14 +207,15 @@ stay_away() {
 
 # A check that fails counts as work, so it never leads to a power-off.
 working() {
-  local names
+  local names files
   names=$("$at_work" 2>/dev/null) || names="a check of the sessions that failed"
-  paste -sd ';' <<<"$names" | sed 's/;/; /g'
+  files=$("$downloads" 2>/dev/null) || files="a check of the downloads that failed"
+  printf '%s\n' "$names" "$files" | sed '/^$/d' | paste -sd ';' | sed 's/;/; /g'
 }
 
 # Comes back only when the machine is still on 2 minutes later.
 power_off() {
-  say "every session is done, powering off"
+  say "every session and download is done, powering off"
   "$poweroff" 0
   sleep "${GN_OFF_WAIT:-120}"
   say "the machine is still on"

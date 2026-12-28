@@ -17,16 +17,19 @@ dont end" [2026-12-26].
   the sandbox, which blocks the user bus. It asks nothing first. Then `gn.sh status` shows that the
   unit is active, what it switched and which sessions it waits for, and the reply names each light
   that did not go off.
-- gn darkens everything at once and powers off last. The machine goes off once
-  `sessions-at-work.sh` beside this file has listed nothing, and nobody has touched the desktop, for
-  10 minutes on end. A session counts as at work while its turn runs, while a background job of its
-  own runs or waits after the turn, and a dream run also while it waits for its 5-hour limit to
-  reset. There is no time limit, so a dream keeps the machine on until it ends. A turn that an
-  approval prompt or a usage limit has held for 15 minutes counts as done, since nobody is up to
-  answer. The 10 and 15 minutes are Claude's own choice.
+- gn darkens everything at once and powers off last. The machine goes off once `sessions-at-work.sh`
+  and `downloads-at-work.sh` beside this file have listed nothing, and nobody has touched the
+  desktop, for 10 minutes on end. It waits for the downloads in Firefox too: "that also includes
+  waiting for the firefox donwloads to finish" [2026-12-28]. One that has written nothing for 15
+  minutes counts as stalled, which is Claude's own choice. A session counts as at work while its
+  turn runs, while a background job of its own runs or waits after the turn, and a dream run also
+  while it waits for its 5-hour limit to reset. There is no time limit, so a dream keeps the machine
+  on until it ends. A turn that an approval prompt or a usage limit has held for 15 minutes counts
+  as done, since nobody is up to answer. The 10 and 15 minutes are Claude's own choice.
 - Until then sessions, downloads and Chrome go on under the black screens. Work the same prompt asks
-  for goes on after that first call. The power-off waits for sessions alone, so a reply names a
-  download or another job outside them that it would cut, when the session knows of one.
+  for goes on after that first call. The power-off waits for sessions and Firefox downloads alone,
+  so a reply names a download in another program or another job outside them that it would cut, when
+  the session knows of one.
 - The word poweroff has no meaning of its own any more. A prompt that asks for this machine to go
   off once the work is done, in whatever words, gets gn. A reboot or a suspend is in `reboot.md` of
   the `cachyos` skill.
