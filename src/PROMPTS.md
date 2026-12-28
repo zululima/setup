@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Look for a ready-made program before building one
+## docs(mac): list Spotify, drop the old music player
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.**
+> ei mitään jälkiä [a music service's name] plis
+
+Reply: The old name is gone from the desktop's sound route and from pierumikki, and the rest waits for the end of a game.
+
+**9.**
+> [an ask about the desktop's sound left out]
+
+## Look for a ready-made program before building one
+
+2026-12-28, commit [6058d59](https://github.com/zululima/setup/commit/6058d590f1aaf096eebeabb519b502330e022468), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 

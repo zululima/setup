@@ -38,7 +38,6 @@ Pinned in the Dock, in this order:
 | Google Chrome | where Claude browses for me, through Claude in Chrome | Homebrew |
 | Slack | chat | App Store |
 | Signal | messages | the maker's site |
-| Qobuz | music | the maker's site |
 | System Settings | macOS settings | macOS |
 | Visual Studio Code | code editor | Homebrew |
 | Reminders | to-do lists | macOS |
@@ -59,6 +58,7 @@ Installed but not pinned:
 | Figma | design | the maker's site |
 | GIMP | image editing | the maker's site |
 | OBS | screen recording | Homebrew |
+| Spotify | music, since 28 December 2026 | Homebrew |
 | VLC | video player | Homebrew |
 
 ## Command-line tools
@@ -232,16 +232,6 @@ LaunchAgents in `~/Library/LaunchAgents` start these at login:
 - The [energy sampler](../energy/install.sh), the [lock listener and presence
   share](../presence/install.sh) and the [security news fetcher](../security-news/install.sh) from
   this repository, which [what you get](what-you-get.md) explains.
-- A helper Claude wrote for Qobuz, which ignores the pause macOS sends when I take my AirPods out
-  and lets a press on an AirPod open Apple Music. The helper pauses Qobuz then, and makes the press
-  play and pause Qobuz. It has its own repository,
-  [https://github.com/zululima/qobuz-ear-pause](https://github.com/zululima/qobuz-ear-pause), with
-  its install steps.
-- A second helper Claude wrote for Qobuz, which shows the cover of the track Qobuz plays across my
-  external display, on a gradient like the one in Qobuz's own full-screen player, behind every
-  window, so I see it whenever that display is otherwise empty. It has its own repository,
-  [https://github.com/zululima/qobuz-cover-wall](https://github.com/zululima/qobuz-cover-wall), with
-  its install steps.
 
 Added on 7 December 2026 from the list of programs Claude made for me, which `myhelp` prints, not
 read from the Mac itself:
