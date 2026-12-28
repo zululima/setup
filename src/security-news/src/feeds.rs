@@ -22,7 +22,8 @@ pub const FEEDS: [&str; 9] = [
 ];
 pub const RANKS: [&str; 4] = ["critical", "high", "medium", "low"];
 
-/// A name such as owner/repo has a feed too: the advisories that GitHub repository publishes.
+/// A name such as owner/repo has a feed too: the advisories that GitHub repository publishes, or with
+/// #package after it, those that name that package.
 pub fn has_feed(name: &str) -> bool {
     FEEDS.contains(&name) || name.contains('/')
 }
@@ -214,7 +215,11 @@ fn node() -> Res<Vec<Advisory>> {
     Ok(items.into_iter().map(advisory).collect())
 }
 
-fn github(repo: &str, n: usize) -> Res<Vec<Advisory>> {
+fn github(name: &str, n: usize) -> Res<Vec<Advisory>> {
+    let (repo, package) = match name.split_once('#') {
+        Some((repo, package)) => (repo, Some(package)),
+        None => (name, None),
+    };
     let address =
         format!("repos/{repo}/security-advisories?per_page=100&sort=published&direction=desc");
     let signed_in = Command::new("gh")
@@ -243,8 +248,21 @@ fn github(repo: &str, n: usize) -> Res<Vec<Advisory>> {
         if !a["withdrawn_at"].is_null() {
             continue;
         }
+        let named = |v: &&Value| {
+            let its = v["package"]["name"].as_str().unwrap_or_default();
+            package.is_none_or(|p| its.eq_ignore_ascii_case(p))
+        };
+        let holes: Vec<_> = a["vulnerabilities"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(named)
+            .collect();
+        if package.is_some() && holes.is_empty() {
+            continue;
+        }
         let (mut ranges, mut patched) = (vec![], vec![]);
-        for v in a["vulnerabilities"].as_array().into_iter().flatten() {
+        for v in holes {
             let (mut low, mut fixed, mut last) = (vec![0], None, None);
             let range = v["vulnerable_version_range"].as_str().unwrap_or_default();
             for c in re!(r"(>=|<=|<|=)\s*([0-9]+(?:\.[0-9]+)*)").captures_iter(range) {

@@ -52,7 +52,9 @@ them, and sends nothing else of the list anywhere.
 - `node`, `php`, `rust`, `nginx`, `tailscale`, `mysql` and `aurora-mysql`, Amazon's own build of
   MySQL, have a feed. So does every project that publishes its advisories on GitHub, under the name
   of its repository, such as `mariadb/server`. One that has published none yet can still have holes,
-  which then show only in its release notes.
+  which then show only in its release notes. A repository that publishes for several programs with
+  version numbers of their own takes one entry per program, with the package its advisories name
+  after a `#`, such as `example/tools#Example Desktop`.
 - `rustdesk` and `syncthing` are read from the public CVE records, since their repositories publish
   few advisories or none. Some records name the last version known to have a hole and no fixed one.
   The list names them beside a newer version, which may be open to them or not: before a reply calls

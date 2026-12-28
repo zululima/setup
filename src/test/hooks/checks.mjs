@@ -1203,6 +1203,14 @@ give "\${url%%&numericFilters*}" "$out"`)
         return none && c.includes('- tailscale advisory: TS-2026-002 A hole in serve, fixed in 1.90.2 https://tailscale.com/security-bulletins/#ts-2026-002') && !c.includes('TS-2026-001')
           && shows().includes('- someone/relay advisory, high: relay hole relay, patched in 2.4.1')
       }],
+      ['tells two programs of one repository apart by the package its advisories name', () => {
+        const of = (id, name, fixed) => { const a = php(id, 3600, [['', fixed]]); a.vulnerabilities[0].package = { name }; return a }
+        feed('https://api.github.com/repos/someone/tools/security-advisories?per_page=100&sort=published&direction=desc', JSON.stringify([of('cli', 'tools-cli', '2.1.4'), of('app', 'Tools App', '20.5.0')]))
+        keep(entry({ runs: { 'someone/tools#tools-cli': '2.1.5', 'someone/tools#Tools App': '20.3.1', 'someone/tools#other': '1.0.0' } }))
+        const c = shows()
+        return c.includes('- someone/tools#tools app advisory, high: app hole app, patched in 20.5.0') && !c.includes('hole cli') && !c.includes('tools#tools-cli')
+          && call().out.includes('someone/tools#other 1.0.0 as you stated: its repository has published no advisory that names this package')
+      }],
       ['reads the CVE records of RustDesk, and names one that leaves the fix and the version open', () => {
         const cve = (id, age, product, ...versions) => ({ cve: { id, vulnStatus: 'Deferred', published: iso(age).replace('Z', '.123'), descriptions: [{ lang: 'en', value: `${product} has a hole. More.` }],
           affected: [{ affectedData: [{ product, versions: versions.map(v => ({ status: 'affected', ...v })) }] }], metrics: { cvssMetricV31: [{ cvssData: { baseScore: 8.2 } }] } } })

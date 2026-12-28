@@ -797,6 +797,9 @@ fn checks(u: &Use, advisories: &BTreeMap<String, Vec<Advisory>>) -> String {
         return ": no feed, only Hacker News stories that name it".into();
     }
     let all = advisories.get(&u.name).map_or(&[][..], Vec::as_slice);
+    if u.name.contains('#') && all.is_empty() {
+        return ": its repository has published no advisory that names this package".into();
+    }
     if u.name.contains('/') && all.is_empty() {
         return ": its repository has published no advisory so far".into();
     }
