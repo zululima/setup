@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Wait for a review bot after each push, then fix what holds
+## Refuse Slack workspace links in Claude in Chrome
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
+
+## Wait for a review bot after each push, then fix what holds
+
+2026-12-28, commit [ad928d3](https://github.com/zululima/setup/commit/ad928d312e61a0542886699e2b0d300cfec99816), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
 

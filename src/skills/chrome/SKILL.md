@@ -103,8 +103,10 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   `https://<workspace>.slack.com/archives/<channel id>` or `/messages/<channel id>`, opens a
   redirect page that switches the user's Slack app to that channel while they work there, so no
   session or subagent loads one, a message's permalink included: it reads the team id from an
-  earlier `app.slack.com/client` address or the page's own code, and opens the thread from the
-  channel in the web client.
+  earlier `app.slack.com/client` address or the one that loading `https://app.slack.com/client` ends
+  on, and opens a thread by adding `/thread/<channel id>-<seconds>.<micros>` to the channel's. The
+  `PreToolUse` hook `~/.claude/hooks/no-slack-app-jump.sh` refuses such a link and gives the address
+  to load in its place.
 - A file that a member of another organisation posted in a shared channel, such as a Slack Connect
   channel, lives in that organisation's workspace, which the connector's token cannot reach, so the
   retry fails too and file search does not list it. Open such a file where the user is signed in:

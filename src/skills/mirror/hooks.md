@@ -65,6 +65,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
 - A `PreToolUse` hook, `~/.claude/hooks/no-tab-during-call.sh`, refuses on macOS a Claude in Chrome
   call that opens, loads or closes a tab while the system log shows Chrome holding the camera or the
   microphone. It backs the rule in the `chrome` skill on a call in a Chrome tab.
+- A `PreToolUse` hook, `~/.claude/hooks/no-slack-app-jump.sh`, refuses a Claude in Chrome call that
+  loads a Slack workspace link, `/archives/` or `/messages/`, and gives the web client's address for
+  the same channel or message. It backs the rule in the `chrome` skill on reading Slack.
 - A `PreToolUse` hook, `~/.claude/hooks/no-identity-override.sh`, refuses `-c user.name=` and `-c
   user.email=`, the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` name and email variables and `git commit
   --author`, and asks the user before `git config` sets or unsets a name or address. It backs the

@@ -35,6 +35,9 @@
 - [`feed-reader-guard.sh`](../hooks/feed-reader-guard.sh): lets the agent that reads your LinkedIn
   feed for `/dream` load the feed, scroll and look, and stops every click, key press, other address
   and other command, whatever a post there says. It runs for that agent alone.
+- [`no-slack-app-jump.sh`](../hooks/no-slack-app-jump.sh): stops Claude from loading a Slack message
+  link in Chrome, which would switch your Slack app to that channel, and gives it the address that
+  opens the message in the browser tab alone.
 - [`no-built-in-browser-skill.sh`](../hooks/no-built-in-browser-skill.sh): stops Claude from loading
   the skill for the desktop app's built-in browser pane, which this setup keeps out of every
   session, and sends it to the chrome skill, so browsing runs in Claude in Chrome in your own

@@ -749,6 +749,16 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "^mcp__claude-in-chrome__(navigate|browser_batch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/no-slack-app-jump.sh\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [

@@ -3248,6 +3248,22 @@ esac
     ]
   }],
 
+  ['no-slack-app-jump.sh', run => {
+    const load = (url, name = 'navigate') => run({ hook_event_name: 'PreToolUse', tool_name: `mcp__claude-in-chrome__${name}`, tool_input: name === 'navigate' ? { url } : { actions: [{ name: 'find', input: { query: 'x' } }, { name: 'navigate', input: { url } }] } })
+    const link = 'https://example.slack.com/archives/C0123456789/p1767348000123456'
+    const sent = (r, address) => decision(r) === 'deny' && output(r).hookSpecificOutput.permissionDecisionReason.includes(` ${address} in its place`)
+    const client = 'https://app.slack.com/client/<team id>/C0123456789'
+    return [
+      ['refuses a message link and gives its thread in the web client', () => sent(load(link), `${client}/thread/C0123456789-1767348000.123456`)],
+      ['gives the thread that a link to a reply names', () => sent(load(`${link}?thread_ts=1767340000.654321&cid=C0123456789`), `${client}/thread/C0123456789-1767340000.654321`)],
+      ['refuses a channel link of either form, with no protocol too', () => ['https://example.slack.com/archives/C0123456789', 'example.slack.com/messages/C0123456789/'].every(url => sent(load(url), client))],
+      ['refuses a link inside a batch', () => sent(load(link, 'browser_batch'), `${client}/thread/C0123456789-1767348000.123456`)],
+      ['takes no channel name for an id', () => sent(load('https://example.slack.com/messages/general'), 'https://app.slack.com/client/<team id>/<channel id>')],
+      ['lets the web client and other pages through', () => ['https://app.slack.com/client/T01234567/C0123456789/thread/C0123456789-1767348000.123456', 'https://app.slack.com/client', 'https://example.com/?u=https://example.slack.com/archives/C0123456789', 'https://example.com'].every(url => quiet(load(url)) && quiet(load(url, 'browser_batch')))],
+      ['lets a batch with no address and input it cannot read through', () => quiet(run({ tool_name: 'mcp__claude-in-chrome__browser_batch', tool_input: { actions: [{ name: 'find', input: {} }] } })) && quiet(run('not json'))],
+    ]
+  }],
+
   ['commit-message-width.sh', run => {
     const repo = path.join(home, 'width-repo'), message = path.join(repo, 'message.txt')
     const long = 'This line of a commit message runs well past the seventy-two columns that git log shows.'

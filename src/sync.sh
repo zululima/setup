@@ -242,6 +242,7 @@ mirrored=(
   hooks/no-home-search.sh
   hooks/no-own-chrome.sh
   hooks/no-tab-during-call.sh
+  hooks/no-slack-app-jump.sh
   hooks/feed-reader-guard.sh
   hooks/no-built-in-browser-skill.sh
   hooks/prompt-log.sh
