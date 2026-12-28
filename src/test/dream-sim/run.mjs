@@ -79,7 +79,7 @@ export async function simulate(wf, sc) {
       return {
         now: sc.now, today: sc.now.slice(0, 10), utcOffset: sc.utcOffset || '+0300', machine: sc.machine || 'mac', runId: sc.now.slice(0, 10), since: sc.since, lookbackFrom: new Date(Date.parse(sc.since) - 7 * 24 * H).toISOString(),
         oldestTranscript: '2026-09-21T08:00:00Z', installedVersion: '2.1.299', previousReports: [], localWaiting: sc.localWaiting || 0,
-        skillRepos: [], model: 'claude-opus-5-5', effort: 'xhigh', usage: usageCard(), backlogValid: backlog.valid,
+        skillRepos: sc.skillRepos || [], model: 'claude-opus-5-5', effort: 'xhigh', usage: usageCard(), backlogValid: backlog.valid,
         lists: writeLists({
           sessions: linked(Array.from({ length: sc.sessions }, (_, i) => ({ path: `/t/s${i}.jsonl`, project: `p${i % 5}`, bytes: 1e6 + i, mtime: new Date(Date.parse(sc.now) - i * H).toISOString(), lastActivity: new Date(Date.parse(sc.now) - i * H).toISOString() }))),
           pending: /'\.\[\]' > \S+\/pending\.jsonl/.test(prompt) ? lastPending().slice(0, sc.shortPending ? -1 : undefined) : [],

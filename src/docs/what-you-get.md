@@ -413,8 +413,10 @@
 
 - [`settings.json`](../settings.json): turns the hooks on, picks my model, blocks a few tools,
   leaves "Co-Authored-By: Claude" off commits and keeps old sessions for 90 days instead of 30. It
-  also turns on Anthropic's Theme Examples plugin, 38 animated backdrops behind the chat in the
-  desktop app, which show nothing until you pick one with `/custom-theme`.
+  stops the shell commands that a skill or custom command can run as it loads, before Claude has
+  read it, so one of your own that needs them shows a placeholder in their place. It also turns on
+  Anthropic's Theme Examples plugin, 38 animated backdrops behind the chat in the desktop app, which
+  show nothing until you pick one with `/custom-theme`.
 - [`mods/session-usage`](../mods/session-usage): a line under the prompt box that shows how much of
   your plan's 5-hour and weekly limits is used and, after an open book, how much of its weekly limit
   of Fable, which only the desktop app's usage card reports, each with a blue circle, which Fable's
@@ -925,12 +927,14 @@
   repositories of the owners on the `owners=` line of `~/.claude/shared-memories.conf`, their memory
   and the sessions run on another computer or in their checkouts, and hands those sessions to the
   next run on a computer that may read them. Once a week it also reads the repositories in
-  [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth borrowing from, and one agent
-  scrolls your LinkedIn feed in Claude in Chrome, up to 40 posts, for anything your setup lacks. It
-  keeps what your own connections posted in `~/.claude/dream/linkedin.jsonl`, and `/dream review`
-  shows you those once. LinkedIn's user agreement bans automated reading and an account can be
-  restricted for it, so take `linkedin` out of `SOURCES` in `dream.js` if you do not want that risk.
-  When LinkedIn shows a warning the agent stops, and no run reads the feed again until you say so.
+  [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth borrowing from. Each proposal
+  from there says what the skill runs, reads and sends, and a repository with text that tries to
+  steer the AI past the skill's job is proposed off that list. One agent also scrolls your LinkedIn
+  feed in Claude in Chrome, up to 40 posts, for anything your setup lacks. It keeps what your own
+  connections posted in `~/.claude/dream/linkedin.jsonl`, and `/dream review` shows you those once.
+  LinkedIn's user agreement bans automated reading and an account can be restricted for it, so take
+  `linkedin` out of `SOURCES` in `dream.js` if you do not want that risk. When LinkedIn shows a
+  warning the agent stops, and no run reads the feed again until you say so.
 
   The video shows one night of it, from the evening to the morning report, and how it works.
 

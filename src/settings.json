@@ -1064,6 +1064,7 @@
   "skipWorkflowUsageWarning": true,
   "workflowKeywordTriggerEnabled": false,
   "cleanupPeriodDays": 90,
+  "disableSkillShellExecution": true,
   "autoMode": {
     "environment": [
       "### Org-wide",

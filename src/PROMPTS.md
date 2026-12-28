@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Retry a failed session title soon, and note why it failed
+## Stop skills running shell on load, check borrowed ones
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> regarding the latest news on malicious skills. should i make a
+> scanner for that although i dont really clone other peoples skills
+> atlhough i do mimic them a lot
+
+Reply: No, don't build one. Two small changes cover your case better.
+
+**2.** (answer to: shall I turn off commands that run as a skill loads, and add the borrowing check to dream?)
+> Yes, make both
+
+## Retry a failed session title soon, and note why it failed
+
+2026-12-28, commit [b9010e9](https://github.com/zululima/setup/commit/b9010e999e47d880fe7f08aa4f9e86a4a8e83b6c), model claude-opus-5-6, effort xhigh.
 
 **1.** (typed in another session, about that session's own title, and passed on in the task it started this session with)
 > this thing has no emojis in title

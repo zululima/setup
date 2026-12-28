@@ -391,6 +391,13 @@ const scenarios = [
     ['reads the default branch, never the work tree', st => /never from its work tree/.test(st.prompts['upstream o/tool'] || '')],
     ['the run records the source', st => /"upstreams"/.test(st.historyLine || '')],
   ]],
+  ['skill repositories', { ...wed, week: 30, sessions: 4, args: { only: ['skills'] }, skillRepos: [{ repo: 'o/skills', note: 'ideas only' }] }, [
+    ['the prompt asks what a skill runs, reads and sends, its bundled packages included', st => { const p = st.prompts['o/skills'] || ''; return p.includes('"Runs, reads, sends"') && p.includes('any node_modules folder it ships') }],
+    ['names a command that runs as the skill loads apart', st => (st.prompts['o/skills'] || '').includes('a command that runs as the skill loads')],
+    ['a repository with text aimed at the AI is proposed off the list', st => (st.prompts['o/skills'] || '').includes('~/.claude/dream/skill-repos.txt as its target, whose proposal takes o/skills off that list')],
+    ['the fit check keeps that part word for word', st => { const fits = Object.entries(st.prompts).filter(([k]) => k.startsWith('fit ')); return fits.length > 0 && fits.every(([, p]) => p.includes('A part of the proposal under "Runs, reads, sends" stays word for word')) }],
+    ['the run records the source', st => recorded(st).sources.includes('skills')],
+  ]],
   ['a hook refuses the first part of new proposals and its first proposal', { ...wed, week: 30, sessions: 20, refuse: l => /^backlog items add-open-1(-1)?\.jsonl$/.test(l) }, [
     ['writes that part again a proposal at a time', st => st.started.some(s => s.label === 'backlog items add-open-1-1.jsonl') && st.started.some(s => s.label === 'backlog items add-open-1-2.jsonl')],
     ['still writes the backlog, without the part it wrote again', st => (st.prompts['write backlog'] || '').includes('rm -f ~/.claude/dream/2026-10-14-patch/add-open-1.jsonl')],
