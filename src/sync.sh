@@ -541,7 +541,6 @@ mirrored=(
   skills/test-value/SKILL.md
   skills/test-value/test-value.py
   workflows/dream.js
-  dream/idea-feeds.txt
   dream/skill-repos.txt
   dream/evals-checkout.txt
   dream/work.sh

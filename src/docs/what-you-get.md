@@ -912,11 +912,8 @@
   `~/.claude/dream/work-hosts.txt`: there [`dream/work.sh`](../dream/work.sh) keeps out the
   repositories of the owners on the `owners=` line of `~/.claude/shared-memories.conf`, their memory
   and the sessions run on another computer or in their checkouts, and hands those sessions to the
-  next run on a computer that may read them. Once a week it also reads the feeds listed in
-  [`dream/idea-feeds.txt`](../dream/idea-feeds.txt) for practical ideas from people who build with
-  AI, and the repositories in [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth
-  borrowing from. From those feeds it also picks up to three posts for you to read yourself, and the
-  next review shows them with a line on why and a link.
+  next run on a computer that may read them. Once a week it also reads the repositories in
+  [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth borrowing from.
 
   The video shows one night of it, from the evening to the morning report, and how it works.
 

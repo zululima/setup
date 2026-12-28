@@ -93,7 +93,7 @@ const marker = JSON.stringify({ machine: 'desk', runId: '2026-10-14', started: '
 // Work the pool starts, as against readings, listings and the scout.
 const work = s => /^(transcripts|prompt feedback|config|github|battery|project|shared library|upstream)( |$)/.test(s.label)
 // The weekly sources as a run that read them days before a scenario's time records them. Read 8 days before, they are due again but not a week past their cadence, so they keep their place behind tier 1.
-const WEEKLY = ['rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'feeds', 'finnish', 'skills']
+const WEEKLY = ['rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'finnish', 'skills']
 const ranWeekly = (time, more = {}) => JSON.stringify({ date: time.slice(0, 10), time, model: 'claude-opus-5-5', effort: 'xhigh', ledger: {}, sources: WEEKLY, ...more })
 const daysBefore = (sc, days) => new Date(Date.parse(sc.now) - days * 24 * 3600000).toISOString()
 const notOverdue = (sc, machine) => ({ ...sc, earlierHistory: [machine ? on(machine, ranWeekly(daysBefore(sc, 8))) : ranWeekly(daysBefore(sc, 8))] })
@@ -360,18 +360,9 @@ const scenarios = [
     ['shows the report no second time', (st, r) => !/give a short review of it/.test(r.forTheSession) && !/shown\.txt, replacing/.test(r.forTheSession)],
     ['says no dream ran since it, and shows none of its proposals', (st, r) => r.forTheSession.startsWith('Say in one line that no dream has run since 2026-10-17') && /neither its text nor its proposals/.test(r.forTheSession)],
     ['still refreshes the evals', (st, r) => /evals\.mjs --write/.test(r.forTheSession)],
-    ['and names no posts when none are new', (st, r) => !/Worth reading/.test(r.forTheSession)],
   ]],
-  ['review from gm that shows no report, with three new posts from the idea feeds', { ...wed, week: 30, sessions: 4, args: { review: true, gm: true }, shown: '2026-10-10T13:59:59.000Z ~/.claude/dream/2026-10-10.md', newPosts: 3 }, [
-    ['counts the posts no review showed', st => (st.prompts['review setup'] || '').includes(`jq -c 'select(.shown | not)' ~/.claude/dream/posts.jsonl 2>/dev/null | wc -l`)],
-    ['shows them all the same, each with its address as a link', (st, r) => r.forTheSession.startsWith('Show the user the 3 posts a dream run picked') && /its whole address as a clickable link/.test(r.forTheSession)],
-    ['then marks them as shown today', (st, r) => r.forTheSession.includes('in the line of each in ~/.claude/dream/posts.jsonl, put "shown": "2026-10-14" after its added')],
-  ]],
-  ['review with a report to show, a due step and one new post', { ...wed, week: 30, sessions: 4, args: 'review', newPosts: 1, backlog: { valid: true, open: [{ key: 'one', title: 'one', kind: 'hook', impact: 'low', target: '~/a', scriptFile: '' }], closed: [], unchecked: [] } }, [
-    ['shows the report, then the post, then asks about the step', (st, r) => { const [report, post, step] = ['give a short review of it', 'Show the user the post a dream run picked', 'one step per message'].map(t => r.forTheSession.indexOf(t)); return report >= 0 && report < post && post < step }],
-  ]],
-  ['idea feeds', { ...wed, week: 30, sessions: 4, args: { only: ['feeds'] } }, [
-    ['keep up to three posts for the user, none a run picked before', st => { const p = st.prompts['idea feeds'] || ''; return /pick up to three that are the best reading for the user/.test(p) && p.includes('every post whose address ~/.claude/dream/posts.jsonl already holds') && p.includes('"added": "2026-10-14"') }],
+  ['review with a report to show and a due step', { ...wed, week: 30, sessions: 4, args: 'review', backlog: { valid: true, open: [{ key: 'one', title: 'one', kind: 'hook', impact: 'low', target: '~/a', scriptFile: '' }], closed: [], unchecked: [] } }, [
+    ['shows the report, then asks about the step', (st, r) => { const [report, step] = ['give a short review of it', 'one step per message'].map(t => r.forTheSession.indexOf(t)); return report >= 0 && report < step }],
   ]],
   ['upstreams', { ...wed, week: 30, sessions: 4, args: { only: ['upstreams'] }, upstreams: [
     { upstream: '~/Projects/template', derived: ['~/Projects/app', '~/Projects/app2'], note: '' },
@@ -663,7 +654,7 @@ const scenarios = [
   ]],
   ['a final run with room for two pieces, no weekly source read yet', { ...sat, week: 94, sessions: 200, earlierHistory: [readProjects(sat)] }, [
     ['reads weekly pieces and no transcripts', st => firstRead(st) === 'token waste' && !st.started.some(s => s.label.startsWith('transcripts '))],
-    ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, harness overlap, doctor, anthropic changes, hacker news, idea feeds, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
+    ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, harness overlap, doctor, anthropic changes, hacker news, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
     ['records the pieces it read', st => JSON.stringify(recorded(st).pieces) === '["token waste","harness overlap"]'],
     noHits,
   ]],

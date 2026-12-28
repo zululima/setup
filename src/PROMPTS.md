@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): start a game's maps from its menus in tests
+## dream: drop the weekly read of blog feeds
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> on dreaming scratch the blog posts list we tried to substitute to
+> linkedin. just scroll my linkedin feed on one subagent in dreaming
+> and try to look at each post if theres some good takeaways or
+> something i cant yet do on my setup here. if theres some my actual
+> friends posts, you tell me in dream review. [questions about usage
+> left out]
+
+## docs(on-demand): start a game's maps from its menus in tests
+
+2026-12-28, commit [6131036](https://github.com/zululima/setup/commit/6131036dda3dad776f8e69f3b5025473e9879219), model claude-opus-5-6, effort xhigh.
 
 **22.**
 > at least moon crashed
