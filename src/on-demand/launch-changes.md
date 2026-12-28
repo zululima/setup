@@ -30,3 +30,8 @@ trigger: prompt :: launch (option|command|script)|käynnistysvalin|(game|app|pro
   overlay and then shows that the game still draws new frames, before a reply calls the game ready
   to play. An off-screen start outside Steam loads no overlay, so it cannot show a freeze the
   overlay causes, and a reply after such a start alone names the overlay as not tested.
+- Steam on Linux counts a library entry as running until every process under its `reaper` has
+  ended, Linux ones too, such as the `catatonit -P` that podman leaves behind when Konsole checks
+  for distrobox containers. A wrapper that cleans up after a game waits for the game's own process
+  to exit, then logs every other process under the reaper and ends them all, never only the
+  Windows ones.

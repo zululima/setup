@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Call a written setting set only once it is seen to work
+## games: check films for key names and drawn button symbols
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**30.**
+> it says left mouse to skip when exiting otherwise good. the buttons
+> though not so sure. can i give you a rip of my ps3 black ops so you
+> can get the correct logos for em?
+
+## Call a written setting set only once it is seen to work
+
+2026-12-28, commit [e8c07fa](https://github.com/zululima/setup/commit/e8c07fa4223d3c672cc29e764d8d4107dd341c94), model claude-opus-5-6, effort xhigh.
 
 **11.** (answer to: shall I turn off Steam's overlay for one game only?)
 > Yes, turn it off
@@ -17258,6 +17267,7 @@ Stop, add it to dotclaude?)
 - pls: please
 - PR: pull request
 - PRs: pull requests
+- ps3: PlayStation 3
 - pw: password, the command that copies an easy-to-type password
 - px: pixels
 - QR: Quick Response (a two-dimensional barcode)

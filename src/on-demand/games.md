@@ -55,6 +55,10 @@ trigger: tool :: ^Bash$ :: playerctl[^|;&]*[[:space:]](play|play-pause|next|prev
   included, and its pictures hold the mouse pointer, as `spectacle -p` takes them. A launcher that
   closes as its game starts can leave the pointer over the game, which neither a start without the
   launcher nor a picture without the pointer shows.
+- A check of controller prompts covers every screen the user passes, the films and loading screens
+  on the way into a map and out of it included, and looks there for texts that name a key or the
+  mouse. Button symbols a session drew itself are called drawn, never the console's own, and are
+  held beside a recording of the console's version of that same game before they are offered.
 - In a setup of a game meant to be like the original, the session researches how the original
   release ran, such as its frame rate, filtering and effects, and bases every default on that. An
   enhancement a mod forces is turned off or put behind a switch, and no default of Claude's is
@@ -93,6 +97,9 @@ trigger: tool :: ^Bash$ :: playerctl[^|;&]*[[:space:]](play|play-pause|next|prev
   user asked for. This is Claude's reading of "also switching weapons gives this weird vibration too
   like the phone did" [2026-11-30], said 36 minutes after a fix for the phone alone whose own code
   comment named the cause, any change of effect, then "start menu creates the haptic" [2026-12-01].
+- Before a job for a symptom on one of the user's machines, such as a game that needs B to close,
+  grep `~/.claude/machine-setups.md`, `~/.claude/machine-setups/` and
+  `~/.claude/about-me/profile.md` for that symptom and build on a cause recorded there.
 
 # Resolutions under Proton
 
@@ -103,17 +110,6 @@ trigger: tool :: ^Bash$ :: playerctl[^|;&]*[[:space:]](play|play-pause|next|prev
   1152x640, comes only from a gamescope screen of that size, whose display then reports it as its
   largest mode. Before a session offers a route to a size, it checks the route against this list,
   and a route it could not check is offered as untried.
-
-# A game Steam keeps running after it quits
-
-- Steam on Linux counts a library entry as running until every process under its `reaper` has
-  ended, Linux ones too, such as the `catatonit -P` that podman leaves behind when Konsole checks
-  for distrobox containers. A wrapper that cleans up after a game waits for the game's own process
-  to exit, then logs every other process under the reaper and ends them all, never only the
-  Windows ones.
-- Before a job for a symptom on one of the user's machines, such as a game that needs B to close,
-  grep `~/.claude/machine-setups.md`, `~/.claude/machine-setups/` and
-  `~/.claude/about-me/profile.md` for that symptom and build on a cause recorded there.
 
 # A log or overlay set up for a game
 
