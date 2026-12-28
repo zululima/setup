@@ -49,6 +49,12 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   as the bullet on the check says. Work in the background, a turn that a task's end or a subagent's
   report opened, and a chat under the compaction limit do not close the gate.
 
+- A side question that got no answer in 10 seconds, where most take 2 to 4, is checked against the
+  network before the reply calls it slow: other requests of the app that timed out in the same
+  seconds, such as `profile fetch failed` in `main.log`, and what the other sessions did then, such
+  as a restart of the router. Both at once name the outage as the cause, and the next reply has its
+  box again once the internet is back.
+
 - One cause of a box missing under a correct last line, with no such log line, is known. In a chat
   just under the auto-compact limit, about 267,000 tokens with the window of 300,000 that
   `settings.json` sets, the side question itself passes the limit, and Claude Code compacts before

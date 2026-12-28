@@ -1,6 +1,8 @@
 ---
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: restart|reboot|shut ?down|log ?out|uudelleenk|sammut :: block
 trigger: prompt :: restart|reboot|shut ?down|log ?out|uudelleenk|sammuta|sammutus
+trigger: tool :: ^Bash$ :: nmcli[^|;&]*[[:space:]](up|down|reapply|connect|disconnect|off)([^[:alnum:]_-]|$)|systemctl[^|;&]*[[:space:]](restart|stop)[[:space:]]+(NetworkManager|systemd-networkd|systemd-resolved) :: block
+trigger: tool :: ^mcp__claude-in-chrome__ :: action_summary":"[^"]*(reboot|restart) :: block
 ---
 
 # Restarts while sessions are in progress
@@ -23,3 +25,10 @@ trigger: prompt :: restart|reboot|shut ?down|log ?out|uudelleenk|sammuta|sammutu
 - Claude's reading: a shutdown, a logout and a quit of the Claude app end running sessions as a
   restart does, so a suggestion of one takes the same check. A session that waits for the user,
   `needs_input`, or is idle, is not in progress.
+- A step of the session's own that cuts the internet of this machine, such as a restart of the
+  router or a new network address, waits for the other sessions the same way, also when the user has
+  said go to it. The cut breaks off a reply another session is writing, and a reply that has just
+  ended gets no next-step box, since the app asks for its buttons over the internet and gives up
+  after 10 seconds. Right before the step the session reads `list_sessions`, waits with
+  `~/.claude/hooks/sessions-idle-wait.sh` for each other session in progress, and takes the step
+  once none has been for 10 seconds. A user who wants it at once gets it at once.

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let the macOS update listing out of the sandbox
+## docs(on-demand): hold a network cut while sessions work
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** (answer to: shall I archive this session now that its handoff is written?)
+> yes. also fix missing ctrl enter prompt
+
+## Let the macOS update listing out of the sandbox
+
+2026-12-28, commit [9c1df55](https://github.com/zululima/setup/commit/9c1df55976f81feb8d4b001fba073bed39e12815), model claude-opus-5-6, effort xhigh.
 
 **5.** (answer to: Shall I let gm's macOS update check run outside the sandbox?)
 > Yes, add it
