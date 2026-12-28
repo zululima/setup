@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Refuse Slack workspace links in Claude in Chrome
+## Say when two open sessions hold one topic, and merge them
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**30.**
+> arkistoi. ensi kerralla suggestoi tai varoita tai kerro että mergesit
+> kaksi sessiota. se olisi parempi ku nyt on kahdessa paikassa sama aihe
+
+## Refuse Slack workspace links in Claude in Chrome
+
+2026-12-28, commit [e07c6fe](https://github.com/zululima/setup/commit/e07c6fe8f30d9130e1b3d98d7cd4b230094f70ca), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
 

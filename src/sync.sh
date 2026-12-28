@@ -383,6 +383,7 @@ mirrored=(
   on-demand/service-output.md
   on-demand/session-messages.md
   on-demand/shared-entries.md
+  on-demand/shared-topics.md
   on-demand/sign-ins.md
   on-demand/simulators.md
   on-demand/sleep-settings.md
