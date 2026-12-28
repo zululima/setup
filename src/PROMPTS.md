@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): name no cause from a stand-in alone
+## Let the macOS update listing out of the sandbox
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.** (answer to: Shall I let gm's macOS update check run outside the sandbox?)
+> Yes, add it
+
+## docs(on-demand): name no cause from a stand-in alone
+
+2026-12-28, commit [9200d27](https://github.com/zululima/setup/commit/9200d27aac7054a87ea15d895d3ecf49c97dc09b), model claude-opus-5-6, effort xhigh.
 
 **6.** (answer to: are you ready for the sudo prompt, so I can test the earlier memory clean-up?)
 > Yes, I'm ready

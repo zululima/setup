@@ -1150,6 +1150,7 @@
       "~/.claude/skills/local-dream/local-dream.sh *",
       "~/Projects/setup/src/sync.sh *",
       "~/Projects/setup/src/reflow.sh *",
+      "softwareupdate -l --no-scan",
       "~/.claude/cookie-bridge/close-tabs *",
       "~/.claude/cookie-bridge/front-tab *",
       "~/.claude/hooks/windows.sh *"
