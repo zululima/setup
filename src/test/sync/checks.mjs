@@ -291,6 +291,36 @@ const suites = [
     }],
   ]],
 
+  ['a local change taken back before its commit', () => {
+    const mine = change(base, { 6: ['- Rule 6 as a session rewrote it.'] })
+    const commits = s => { git(s, "commit -q -am 'a commit made here'"); git(s, 'push -q') }
+    return [
+      ['takes it back in the checkout too, and names the blob that keeps it', () => {
+        const s = scene()
+        arrives(s, mine)
+        const copied = sync(s) && read(s.copy) === text(mine)
+        arrives(s, base)
+        const r = sync(s), blob = /CLAUDE\.md was put back locally.* git blob ([0-9a-f]{40})/.exec(r.out)?.[1]
+        return copied && r.code === 0 && read(s.local) === text(base) && git(s, 'status --porcelain') === '' &&
+          git(s, `cat-file -p ${blob}`) === text(mine).trim()
+      }],
+      ['still installs an edit made in the checkout alone', () => {
+        const s = scene()
+        write(s.copy, text(mine))
+        const r = sync(s)
+        return r.code === 0 && /changed only in the checkout, installed locally/.test(r.out) && read(s.local) === text(mine)
+      }],
+      ['still installs an older version put back in the checkout after its commit', () => {
+        const s = scene()
+        arrives(s, mine); sync(s); commits(s)
+        arrives(s, first); sync(s); commits(s)
+        write(s.copy, text(mine))
+        const r = sync(s)
+        return r.code === 0 && read(s.local) === text(mine) && read(s.copy) === text(mine)
+      }],
+    ]
+  }],
+
   ['sync.sh --commit after such a pull', () => [
     ['commits the session\'s own hunk on top of the pulled commits and leaves another session\'s in the work tree', () => {
       const s = scene(), own = change(base, { 6: ['- Rule 6 as a session rewrote it.'] })

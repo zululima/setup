@@ -26,7 +26,9 @@
 #
 # Reconciling: a file the pull changed is installed locally, a file changed
 # only in the checkout, its local copy still as committed, is installed
-# locally too, and any other local change is copied into the checkout. A file
+# locally too, and any other local change is copied into the checkout. Where
+# that uncommitted checkout copy is one a run took from the local file, the
+# local change was taken back since, and the checkout copy goes too. A file
 # changed both locally and by the pull is copied into the checkout as well
 # when its local copy holds the pulled change already, as it does once a file
 # sync between two computers brought it over from the one that committed it:
@@ -151,6 +153,7 @@ checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(dirname "$checkout")"
 installed_log="$repo/.git/sync-installed.log"
 { : >> "$installed_log"; } 2>/dev/null || installed_log=/dev/null
+copied_log="$repo/.git/sync-copied"
 
 # Sets rp to the path in the repository of path $1 of src/, or of one of the
 # files GitHub reads only at the root.
@@ -554,7 +557,10 @@ mirrored=(
 install_file() {
   [ -d "${2%/*}" ] || mkdir -p "${2%/*}"
   cp "$1" "$2"
-  case "$2" in "$source_dir"/*) echo "$(date +%s) $2" >> "$installed_log" ;; esac
+  case "$2" in
+    "$source_dir"/*) echo "$(date +%s) $2" >> "$installed_log" ;;
+    "$checkout"/*) echo "$(git hash-object "$2") ${2#"$checkout"/}" >> "$copied_log" ;;
+  esac
 }
 
 # The mirrors hold src/ at their top, so the links of the README lose it.
@@ -847,7 +853,12 @@ for path in "${mirrored[@]}"; do
   if ! pulled "$path"; then
     case "$path" in *.json) keep_key_order "$repo_file" "$local_file" ;; esac
     if ! same_file "$local_file" "$repo_file"; then
-      if same_as_commit HEAD "$path" "$local_file"; then
+      if same_as_commit HEAD "$path" "$local_file" &&
+        grep -Fxqs -- "$(git hash-object "$repo_file") $path" "$copied_log"; then
+        dropped="$(git hash-object -w "$repo_file")"
+        cp "$local_file" "$repo_file"
+        echo "sync: $path was put back locally, so the checkout copy of the change goes too, kept as git blob $dropped"
+      elif same_as_commit HEAD "$path" "$local_file"; then
         install_file "$repo_file" "$local_file"
         echo "sync: $path changed only in the checkout, installed locally"
       else
@@ -865,6 +876,13 @@ for path in "${mirrored[@]}"; do
     fi
   fi
 done
+# A copy committed or changed since is the checkout's own from here on.
+if [ -f "$copied_log" ]; then
+  while read -r blob path; do
+    [ "$(git hash-object "$checkout/$path" 2>/dev/null)" != "$blob" ] ||
+      same_as_commit HEAD "$path" "$checkout/$path" || printf '%s %s\n' "$blob" "$path"
+  done < "$copied_log" | sort -u > "$copied_log.tmp" && mv "$copied_log.tmp" "$copied_log"
+fi
 {
   for path in "${mirrored[@]}"; do
     if [ -f "$source_dir/$path" ]; then printf '%s\n' "$path"; fi

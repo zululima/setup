@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Drop a checkout copy whose local change was put back
+
+2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Shall I limit the desktop's titles to 26 characters, so the Mac stops cutting them?) Quoted under [af6f3d3](https://github.com/zululima/setup/commit/af6f3d39e38163d86bce2bbe2d781e5b7f1c41c1).
+
 ## Decode stored values before calling a text missing
 
-2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md).
+2026-12-28, commit [2d0512c](https://github.com/zululima/setup/commit/2d0512cd2668f4aac5be5db00b1df05a06e1c6b6).
 
 **1.** (answer to: is the filter in?)
 > I've added it

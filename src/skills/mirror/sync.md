@@ -4,7 +4,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
 
 - `sync.sh` pulls the checkout fast-forward, then reconciles each mirrored file: one the pull
   changed is installed into `~/.claude`, one changed locally is copied into the checkout, and one
-  changed on both sides stops the run for a manual merge. One missing from `~/.claude` is installed
+  changed on both sides stops the run for a manual merge. A local change put back before its commit
+  is put back in the checkout too: `.git/sync-copied` lists the uncommitted checkout copies a run
+  took from `~/.claude`, and the run names the git blob that keeps the dropped one. Any other change
+  made only in the checkout is installed into `~/.claude`. One missing from `~/.claude` is installed
   too, unless `.git/sync-local-files` shows it was there at the last run and neither the pull nor an
   uncommitted checkout copy changed it: the file sync deletes a file on both machines before the
   commit that deletes it reaches the other checkout, and the run names the first five it leaves
