@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## End replies on a question that a button can answer
+## Shorten the greeting rule of the cachyos skill
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** Quoted under [e0f8c10](https://github.com/zululima/setup/commit/e0f8c101c13f92c0c23573cdc50f6cf93a8e5028).
+
+## End replies on a question that a button can answer
+
+2026-12-28, commit [e0f8c10](https://github.com/zululima/setup/commit/e0f8c101c13f92c0c23573cdc50f6cf93a8e5028), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [3ff8018](https://github.com/zululima/setup/commit/3ff8018a6eaa7facb9bc19df9803c00036326182).
 

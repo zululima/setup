@@ -56,8 +56,7 @@ answers the greeting:
   the heaviest pace of the last four weeks follows it as the later bound.
 
 With nothing waiting, the reply says so in one line, gives the dream line, answers the greeting and
-ends on the question whether to archive the session, as `~/.claude/on-demand/next-step-box.md` words
-it, never on an open one such as what to work on, which gets no button.
+asks whether to archive the session, as `~/.claude/on-demand/next-step-box.md` words it.
 
 The user, 2026-12-16: "could a new prompt of the day just spawn another session always that does
 the hi things? or maybe like always at every prompt check theres no tasks in hi? is that heavy?",
