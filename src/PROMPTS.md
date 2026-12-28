@@ -6,9 +6,31 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: drop the weekly read of blog feeds
+## docs(on-demand): test CPU, memory and disk apart for a busy fault
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> something wrong with linux audio. crackling sound
+
+Reply: The crackling should be gone now: listen to Spotify to confirm. The left channel was the broken one.
+
+**2.** (answer to: shall I take Easy Effects out of playback and restart it and WirePlumber now?)
+> Yes, go ahead
+
+Reply: Easy Effects is out of your playback for good, and the restart cost about half a second of sound. Spotify and a silent test app I started both go straight to the sound card now, so the part that crackled is no longer in the path.
+
+**3.** (answer to: does Spotify sound clean now?)
+> pretty clean yea
+
+Reply: The crackling you reported is fixed. While checking, I found a separate, smaller problem: Spotify skips now and then when the computer is flat out.
+
+**4.** (answer to: shall I make Spotify's larger CPU share permanent?)
+> Yes, make it permanent
+
+## dream: drop the weekly read of blog feeds
+
+2026-12-28, commit [1f2a609](https://github.com/zululima/setup/commit/1f2a609eae3aea2ba6e2ffbd9dbf259273811a5f), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > on dreaming scratch the blog posts list we tried to substitute to
