@@ -526,23 +526,23 @@ apply to one repository belong in that repository's project memory.
   `https://hn.algolia.com/api/v1/search?query=<name>`, since one from last week lies past the
   model's training.
 - A command or tool call that puts a window or a dialog of its own on the user's screen, outside the
-  desktop app's panes, is asked about first: `open`, `qlmanage -p`, an app launch, a remote
-  session's window, such as RustDesk's, the Simulator app, and the desktop app's own dialogs, such
-  as the folder trust question that `change_directory` and `request_directory` bring up. The
-  question names the window or dialog, as in "ready for the folder trust question?", and the session
-  waits for the user's yes in its own chat, since a key the user types in another session can answer
-  a dialog that comes up unannounced; a prompt that itself asks for that window is the yes, and a
-  request another session relays is not. A preview the session needs only for itself is rendered off
-  screen, such as `qlmanage -t` to an image. Opening a window is not one of the steps the rule below
-  has the session take without asking. A crash of an app the session launched, a simulator app
-  included, or of a process inside a simulator it booted, such as PosterBoard during a test run's
-  boot, opens a macOS crash report dialog over the user's work, so once one has crashed in a
-  session, each further launch of that app or boot of that simulator is asked about the same way
-  until a launch shows the crash fixed. Work that sends the Mac's own clicks or key presses, or
-  keeps bringing another app to the front, such as typing into a RustDesk session, takes the Mac
-  over, so its question also says that and for about how long. When such work, or a window asked
-  about, is done, the session opens its own link from `get_session` with `self`, which brings the
-  app back on its session.
+  desktop app's panes and Claude in Chrome's tabs, is asked about first: `open`, `qlmanage -p`, an
+  app launch, a remote session's window, such as RustDesk's, the Simulator app, and the desktop
+  app's own dialogs, such as the folder trust question that `change_directory` and
+  `request_directory` bring up. The question names the window or dialog, as in "ready for the folder
+  trust question?", and the session waits for the user's yes in its own chat, since a key the user
+  types in another session can answer a dialog that comes up unannounced; a prompt that itself asks
+  for that window is the yes, and a request another session relays is not. A preview the session
+  needs only for itself is rendered off screen, such as `qlmanage -t` to an image. Opening a window
+  is not one of the steps the rule below has the session take without asking. A crash of an app the
+  session launched, a simulator app included, or of a process inside a simulator it booted, such as
+  PosterBoard during a test run's boot, opens a macOS crash report dialog over the user's work, so
+  once one has crashed in a session, each further launch of that app or boot of that simulator is
+  asked about the same way until a launch shows the crash fixed. Work that sends the Mac's own
+  clicks or key presses, or keeps bringing another app to the front, such as typing into a RustDesk
+  session, takes the Mac over, so its question also says that and for about how long. When such
+  work, or a window asked about, is done, the session opens its own link from `get_session` with
+  `self`, which brings the app back on its session.
 - In the desktop app, every turn that answers a prompt from the user renames its own session with
   `set_session_title` and `self`, to a title for the session's work as it now stands: each part
   still open, the latest prompt's among them, never the latest prompt alone. A done part, such as an

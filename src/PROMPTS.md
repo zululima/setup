@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): ask before a test starts the user's player
+## Say that a tab in Claude in Chrome needs no ask
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
+
+## docs(on-demand): ask before a test starts the user's player
+
+2026-12-28, commit [e098232](https://github.com/zululima/setup/commit/e0982320cb2d4e365c0c81309809d85d5d604545), model claude-opus-5-6, effort xhigh.
 
 **5.** (answer to: shall I fill the memory for about a minute to see whether that makes Spotify skip?)
 > Yes, run the test
