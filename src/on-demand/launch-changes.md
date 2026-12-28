@@ -12,4 +12,11 @@ trigger: prompt :: launch (option|command|script)|käynnistysvalin|(game|app|pro
   change.
 - What no test can give the start, such as an online sign-in or an anticheat, the reply names beside
   the change, with the words that the program may fail to start for that reason and how the change
-  is taken back. No reply says that the program works now until the user's own start has worked.
+  is taken back. No reply says that the program works now until a start in the user's own setup has
+  worked.
+- The session makes that start itself, through the real launcher with the user's saved sign-in,
+  whenever the machine lets it, asks first only for the windows it opens, and closes what it started.
+  A start is the user's step only for a part the session cannot take, such as a password. A crash the
+  user met and a test in a copy does not show is repeated in the user's own setup before any cause is
+  named, and each thing the copy leaves out or replaces, such as the sound device, its sample rate,
+  the network or the launcher, is changed one at a time until the crash goes.

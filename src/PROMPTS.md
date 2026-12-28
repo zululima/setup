@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Stop skills running shell on load, check borrowed ones
+## docs(on-demand): make the session try the real start itself
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**25.**
+> crashes. also fix ctrl enter missing. you try it because it clearly
+> crashes still
+
+## Stop skills running shell on load, check borrowed ones
+
+2026-12-28, commit [1b40ee8](https://github.com/zululima/setup/commit/1b40ee867d1fd9390514aee60d1533b8a108e9e8), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > regarding the latest news on malicious skills. should i make a
