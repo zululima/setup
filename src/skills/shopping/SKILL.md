@@ -72,6 +72,10 @@ description: Finding, comparing and buying products and parts in Finland: review
   part code, the box contents and each spec the pick rested on, such as the receiver, the polling
   rate or a setup tool's support for its device id. Where the part codes differ, the maker's own
   page for the variant is read too, and no reply calls the two the same before that.
+- A book is picked by its edition: where a shop lists a title more than once, the session reads each
+  one's own page for its subtitle, page count and weight, and what the publisher says sets them
+  apart, before a reply prices it. The reply names the edition it prices and what a cheaper one
+  gives up, such as readable type in a pulp edition.
 - A list of things to buy, such as the parts of a build, first checks which of them the user
   already owns: the devices in the user's background file, their orders at the shops they use and
   the order confirmations in every mailbox they use. An item found there is listed as owned with

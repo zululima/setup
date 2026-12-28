@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Open the Terminal pane once in each session of the app
+## Pick a book by its edition when shopping
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+**2.**
+> [an ask to order two of the recommended books, left out]
+
+## Open the Terminal pane once in each session of the app
+
+2026-12-28, commit [06b974e](https://github.com/zululima/setup/commit/06b974eb06f87463fc825485aadd76e892c0c953), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > in every claude code new session (or old for that matter if dont
