@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(on-demand): put building an app on the first button
+## Name the project in session titles
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> pr 361 dev test run dont really say much about waht project even is
+
+## feat(on-demand): put building an app on the first button
+
+2026-12-28, commit [17655d3](https://github.com/zululima/setup/commit/17655d3bfe4daa1bab339c08fb6168da6926d6a2), model claude-opus-5-6, effort xhigh.
 
 **1.** [a task another Claude session wrote, left out] Quoted under [812f476](https://github.com/zululima/setup/commit/812f476244a367b44587dfe76d47635f613df9b5).
 
