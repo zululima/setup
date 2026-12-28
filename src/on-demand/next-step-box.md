@@ -38,6 +38,13 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   `~/.claude/hooks/stop-prose-lint.sh` sends back once a turn with no `wrap_up` call whose last line
   is a question over 100 characters.
 
+- The question on the last line is one a button can answer, with a yes or a pick. One that leaves
+  the answer open, such as "What would you like to work on?", puts no decision to the user, so the
+  app keeps a box with a recap alone and draws no button. With nothing left to do or ask, as after
+  a greeting with nothing waiting, the reply asks whether to archive the session instead. The same
+  hook sends such a question back once, and lets one through that only a fact of the user's
+  answers, such as a number printed on a label.
+
 - The question whether to archive the session reads "Shall I archive this session now that its
   handoff is written?", with Archive as a reply button first and Not yet second, and no button is
   the app's `archive` action. The app turns that action, or a bare question to archive the session,

@@ -72,6 +72,11 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   did not hold when the turn ended, such as `merge` on a draft pull request, is the cause. How to
   close a reply that asks to merge one stands in `~/.claude/on-demand/next-step-box.md`.
 
+- A box stored with a recap alone, with no `ask` and no `actions` in `answerBox`, means the side
+  question found no decision in the last line, as under "What would you like to work on?". The fault
+  is the reply's question, not the app's: the session asks one that
+  `~/.claude/on-demand/next-step-box.md` allows.
+
 - A reply to a prompt that came from another device over Remote Control gets no box on any device.
   The app on the host, claude-desktop 19.39161.7 as read from its `app.asar`, skips the side
   question while Remote Control is on for the session and its latest prompt came from another

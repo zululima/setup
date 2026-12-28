@@ -66,6 +66,7 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
   | (if $box == null then "unread" elif $box.afterUuid == null then "none"
      elif any($reply[]; .uuid == $box.afterUuid) then "stored" else "another" end) as $stored
   | ($box.actions // [] | .[0] // {}) as $first
+  | ($stored == "stored" and ($box.ask // "") == "" and ($box.actions // [] | length) == 0) as $bare
   | ($reply[-1].at | clock) as $ended
   | any($failures | split("\n")[]; .[0:19] >= $ended and .[0:19] <= ($report.at | clock)) as $failed
   | ([$rows[$from:$end][] | select(.command)] | last) as $command
@@ -76,7 +77,7 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
       | if length == 0 then "never" elif any(.[]; .answered) then "answered" else "dropped" end end) as $asked
   | {at: $report.at, reply: $reply[-1].uuid, line: ($line | length), tokens: $tokens, limit: ($window - 33000),
      answered_far: $rows[$from].far, report_far: $report.far, box: $stored,
-     first: (if $stored != "stored" then null elif $first.action then "the action \($first.action)" else "a reply" end),
+     first: (if $stored != "stored" then null elif $bare then "none" elif $first.action then "the action \($first.action)" else "a reply" end),
      failed: $failed, asked: $asked,
      cause: (
        if $reply[-1].error then "the turn ended on an error, not normally"
@@ -84,6 +85,7 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
        elif $rows[$from].far then "Remote Control: the prompt it answered came from another device"
        elif $command and $stored != "stored" and ($asked == "never" or $asked == "unread")
          then "Remote Control: the mod \($command.origin.name // "?") ran \($command.command) after the last prompt typed here, which the app takes for a prompt from another device"
+       elif $bare then "the app read no decision in the last line, so its box holds a recap with no question and no button"
        elif $stored == "stored" and $first.action then "the first button is an action of the app, \($first.action)"
        elif $stored == "stored" and $report.far then "unexplained: this computer stored the box, the other device showed no button"
        elif $stored == "stored" then "unexplained: the app stored the box"
@@ -107,7 +109,7 @@ jq -r '
   "prompt the reply answered: \(.answered_far | from)",
   "last line of the reply: \(.line) characters",
   "tokens: \(.tokens), with compaction from about \(.limit)",
-  "box in the record of the app: \({unread: "no record on this computer", none: "none", another: "only one of another reply"}[.box] // "stored, first button \(.first)")",
+  "box in the record of the app: \({unread: "no record on this computer", none: "none", another: "only one of another reply"}[.box] // (if .first == "none" then "stored, with no question and no button" else "stored, first button \(.first)" end))",
   "side question of the app: \({never: "never asked", dropped: "asked, with no answer", answered: "asked and answered"}[.asked] // "no record of the model calls")",
   "[AnswerBox] line in main.log: \(if .failed then "yes" else "none" end)",
   "cause: \(.cause)"' <<<"$found"

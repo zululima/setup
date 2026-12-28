@@ -41,9 +41,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   outside a table, a text block and a line with a business ID, writes a dash or bullet character,
   a typographic quote, an arrow or an ellipsis character, opens with a Finnish yes word, or points
   to an earlier reply or to text above, outside code, quotes and links, and when a turn with no
-  `wrap_up` call ends on a question over 100 characters, or on one that asks to merge a pull request
-  with no sentence on the app's merge button. It backs the Prose rules of `~/.claude/CLAUDE.md` that
-  a pattern can check, and the merge question's bullet of `~/.claude/on-demand/next-step-box.md`.
+  `wrap_up` call ends on a question over 100 characters, on one that leaves the answer open, or on
+  one that asks to merge a pull request with no sentence on the app's merge button. It backs the
+  Prose rules of `~/.claude/CLAUDE.md` that a pattern can check, and the bullets of
+  `~/.claude/on-demand/next-step-box.md` on the merge question and on a question a button can answer.
 - Two hooks back the two stack rules in `~/.claude/on-demand/local-stacks.md` and replace
   neither. A `Stop` hook, `~/.claude/hooks/stop-running-stack.sh`, sends a turn back once when it
   started a stack that is still up. A `PreToolUse` hook, `~/.claude/hooks/stack-held-by-peer.sh`,

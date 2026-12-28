@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Describe a button that shows only a symbol by its look
+## End replies on a question that a button can answer
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [3ff8018](https://github.com/zululima/setup/commit/3ff8018a6eaa7facb9bc19df9803c00036326182).
+
+Reply: Hi! Nothing from the Mac is waiting on this desktop.
+
+**2.**
+> archive. fix ctrl enter missing
+
+## Describe a button that shows only a symbol by its look
+
+2026-12-28, commit [5b69a60](https://github.com/zululima/setup/commit/5b69a6090da9bf757c238d5aa80e84f1e0fe658c), model claude-opus-5-6, effort xhigh.
 
 **28.**
 > the i wasnt clear enough from the text this time either. fix. [an ask

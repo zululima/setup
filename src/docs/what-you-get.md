@@ -320,7 +320,8 @@
   box uses a dash, typographic quote, arrow or ellipsis character, gives a company with its form
   such as Oy, opens a Finnish answer with a yes word such as joo, or points to an earlier reply or
   to text above that you do not read, or ends on a question too long for the next-step box or on one
-  about merging a pull request that would leave Cmd+Enter without a button.
+  that would leave Cmd+Enter without a button: one about merging a pull request, or an open one such
+  as "What would you like to work on?".
 - [`archive-when-done.sh`](../hooks/archive-when-done.sh): when Claude finishes with nothing left to
   ask or do, makes it ask in the next-step box whether to archive the session, in the one wording
   known to give a reply button, with Archive as the first button, or, when it only started another
@@ -340,8 +341,8 @@
   first and the chat compacted at your next prompt.
 - [`missing-box-check.sh`](../hooks/missing-box-check.sh): when you say that the question or its
   Cmd+Enter button was missing under a reply, checks every known cause in one go, such as a prompt
-  you sent from another device or a command a mod ran, and logs the misses that none of them
-  explains. Claude runs it itself.
+  you sent from another device, a command a mod ran or a question too open for a button, and logs
+  the misses that none of them explains. Claude runs it itself.
 - [`transcript-lines.sh`](../hooks/transcript-lines.sh): gives the other hooks the lines of a chat's
   log that they look at. A long chat's log passes 100 MB, and a check that read all of it was cut
   off at its time limit, so the reply went out unchecked.

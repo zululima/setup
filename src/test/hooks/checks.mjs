@@ -2329,6 +2329,11 @@ esac
         record({ afterUuid: 'u1', recap: 'Built.', actions: [{ action: 'merge' }] })
         return check(human('yes'), asks, human('no cmd enter')).includes('cause: the first button is an action of the app, merge')
       }],
+      ['names a box the app stored with a recap alone', () => {
+        record({ afterUuid: 'u1', recap: 'Nothing waits.' })
+        const out = check(human('hi'), says('What would you like to work on?'), human('no cmd enter'))
+        return out.includes('stored, with no question and no button') && out.includes('cause: the app read no decision in the last line')
+      }],
       ['takes the box of another reply for none of this one', () => {
         record({ afterUuid: 'u9', recap: 'Built.', actions: [{ action: 'merge' }] })
         return /^cause: unexplained$/m.test(check(human('yes'), asks, human('no cmd enter')))
@@ -2429,6 +2434,13 @@ esac
         && quiet(run(stop('Shall I merge the two notes into one?')))
         && quiet(run(stop('Shall I merge pull request 12?', { transcript_path: box('Pushed to main.') })))
         && quiet(run(stop('Pull request 12 is merged.\n\nShall I start on issue 13?')))],
+      ['sends back a question that leaves the answer open', () => ['What would you like to work on?', 'With nothing waiting, what\'s next?', 'Mitä tehdään seuraavaksi?'].every(ask => {
+        const r = run(stop(`Nothing waits.\n\n${ask}`))
+        return refused(r) && r.err.includes('open question:')
+      })],
+      ['lets a question through that a pick or a fact answers, or that stands in a turn with a box', () =>
+        ['What should I start on: the docs or the tests?', 'What number is printed on the label?', 'Shall I start the build?'].every(ask => quiet(run(stop(`Nothing waits.\n\n${ask}`))))
+        && quiet(run(stop('What would you like to work on?', { transcript_path: box('Nothing waits.') })))],
       ['checks the characters inside a text block', () => refused(run(stop('Paste:\n\n```text\nGo \u2192 Settings\n```')))],
       ['lets the second stop of a turn through', () => quiet(run(stop('Kyllä \u2014 Acme Works Oy.', { stop_hook_active: true })))],
     ]
