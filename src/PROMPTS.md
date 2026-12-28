@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## games: check films for key names and drawn button symbols
+## Read the saved delivery notes before an address
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.**
+> [a question on whether a shop order's delivery address names the
+> right recipient, left out]
+
+## games: check films for key names and drawn button symbols
+
+2026-12-28, commit [6ffa56e](https://github.com/zululima/setup/commit/6ffa56e068135ee2382496684a02b17d5ce0e4d5), model claude-opus-5-6, effort xhigh.
 
 **30.**
 > it says left mouse to skip when exiting otherwise good. the buttons

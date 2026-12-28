@@ -97,7 +97,14 @@ description: Finding, comparing and buying products and parts in Finland: review
 - An order the user is to place at a shop that Claude in Chrome reaches is filled by the session:
   it puts each item in the cart there and picks the pickup point as the bullet above says, and the
   user's step is only what the session may not do, such as the sign-in and the payment, never a
-  list of product links to order from. The reply names the tab and the cart's total.
+  list of product links to order from. The reply names the tab and the cart's total, and gives the
+  delivery address whole as the checkout shows it, the recipient first.
+- Before a session fills a delivery address, it reads what `~/.claude/family-and-car.md` and
+  `~/.claude/about-me/forms.md` say about that address, such as whose name goes first and the
+  building and floor. When the recipient differs from the payer, it goes in the shop's separate
+  delivery address, and the payer's details stay as they are. After each change to the cart or an
+  address, the session reads the checkout again from top to bottom, since the shop can reset the
+  delivery, the address, the payment method and the marketing boxes.
 
 ## Verkkokauppa.com
 
