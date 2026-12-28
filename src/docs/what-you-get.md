@@ -735,19 +735,22 @@
   [systemd units](../machine-sync/linux/claude-project-keys.path) run it whenever a project folder
   appears and every 10 minutes. It does nothing on the computer whose home a `canonical-home` file
   beside it names.
-- [`hide-remote-rows.sh`](../hooks/hide-remote-rows.sh): for the same two computers. The desktop app
-  on the Mac lists the transcripts that the sync brings from the Linux one, so a session you start
-  there through Remote Control shows twice: under its name, and as an "Untitled" row that opens
-  empty. The app on the Linux one adds the same second row, under the session's first prompt. At the
-  start of such a session and at each prompt, since Claude Code takes the mark off at the second,
-  the hook marks its transcript as archived, which leaves the second row out. Linux only.
+- [`hide-remote-rows.sh`](../hooks/hide-remote-rows.sh): the desktop app lists the transcripts on
+  its computer, so a session you start there through Remote Control shows twice: under its name, and
+  under its first prompt. Where a sync brings the transcripts of a second computer too, the app
+  there adds an "Untitled" row that opens empty. At the start of such a session and at each prompt,
+  since Claude Code takes the mark off at the second, the hook marks its transcript as archived,
+  which leaves the second row out. It does the same for a session that `phone-sessions` below
+  reopened.
 - [`phone-sessions`](../phone-sessions/phone-sessions.sh): on a Linux computer that runs `claude
   remote-control` as a systemd service, the sessions you start from your phone end when the computer
   restarts, and their rows stay disconnected. This
   [service](../phone-sessions/phone-sessions.service) lists the open ones every minute and reopens
-  them after a restart, with their conversation, name, model and effort. Each gets a new claude.ai
-  address the first time and keeps it from then on. One you archive closes for good, and one unused
-  for 7 days is left closed. It needs tmux and jq. On a Mac,
+  them after a restart, with their conversation, name, model and effort. Each comes back at the
+  claude.ai address it had, so the app shows no dead row beside it and a message sent meanwhile
+  still arrives. Its title gets a phone and the computer's emoji, without the cache minutes the
+  `session-usage` mod gives the others. One you archive closes for good, and one unused for 7 days
+  is left closed. It needs tmux and jq. On a Mac,
   [`phone-sessions-mac.sh`](../phone-sessions/phone-sessions-mac.sh) does the same whenever the
   server stops, also when it gives up after 10 minutes without a network, as on a laptop that lost
   its Wi-Fi. [`install-mac.sh`](../phone-sessions/install-mac.sh) sets it up, for a server that runs

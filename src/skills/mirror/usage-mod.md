@@ -54,7 +54,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   its own mod marks its title, through `get_session` and `set_session_title` of its
   `claude-code-remote` server: a phone emoji, then the machine's and the same fire, alarm clock,
   ice cube or gear as the others, as in `📱 🐧 🔥 59m Food portions`. The mod knows such a session
-  by `CLAUDE_CODE_ENVIRONMENT_KIND=bridge` in its environment. The first mark waits 30 seconds after
+  by `CLAUDE_CODE_ENVIRONMENT_KIND=bridge` in its environment. One that `phone-sessions` reopened in
+  tmux has no such server, and a `/rename`, by hand or through `$.command.run`, leaves two lines in
+  the chat and a note to the model each time, so the mod leaves it alone and `phone-sessions` gives
+  its title the phone and the machine once, as in `📱 🐧 Food portions`. The first mark waits 30 seconds after
   the start, so a title made from the first prompt can come first, and a session with no title gets
   none. The title is read again before each change and once a minute while the cache is warm, since
   the phone can rename it too. After a call that failed or gave no title the mod waits a minute,

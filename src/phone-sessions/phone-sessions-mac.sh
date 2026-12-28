@@ -4,8 +4,8 @@
 # it gives up after 10 to 12 minutes without a network, and a restart ends it too.
 # phone-sessions.sh does the same on Linux, after a restart alone.
 #
-# A session that comes back runs in tmux with a claude.ai address of its own. One archived on
-# claude.ai stays closed.
+# A session that comes back runs in tmux at the claude.ai address it had. One archived on claude.ai
+# stays closed.
 #
 #   phone-sessions-mac.sh run      what the LaunchAgent runs
 #   phone-sessions-mac.sh list     the phone sessions open now
@@ -132,9 +132,35 @@ linked() {
   open_sessions | jq -e --arg id "$1" 'select(.id == $id and .address != null)' > /dev/null
 }
 
-# reopen <id> <cwd> <title>
+running() {
+  open_sessions | jq -e --arg id "$1" 'select(.id == $id)' > /dev/null
+}
+
+# A session of the server has no line with its claude.ai address in its transcript. Without one,
+# --resume gives it a new address, and its row at the old one stays in the app's sidebar, dead.
+# keep_address <id> <address> <transcript>, which fails when it adds no line
+keep_address() {
+  [[ $2 == session_* ]] && ! grep -q '^{"type":"bridge-session"' "$3" || return 1
+  jq -ce --arg id "$1" --arg address "cse_${2#session_}" '.oauthAccount // {}
+    | select(.accountUuid and .organizationUuid)
+    | {type: "bridge-session", sessionId: $id, bridgeSessionId: $address, lastSequenceNum: 0,
+       ownerAccountUuid: .accountUuid, ownerOrganizationUuid: .organizationUuid}' \
+    "$HOME/.claude.json" >> "$3"
+}
+
+# claude.ai keeps the title an address had, so the first reopening there sets it with /rename.
+rename() {
+  sleep 3
+  tmux -L "$1" send-keys -l "/rename ${2%;}" && sleep 1 && tmux -L "$1" send-keys Enter
+}
+
+# reopen <id> <cwd> <title> <address>
+# By the name of the tmux socket, hide-remote-rows.sh knows the chat and leaves out the second row its
+# transcript adds to the app's sidebar. The usage mod marks no title here, as only a session of the
+# server has the tools for it, so the phone and the machine go before it now, with no word on the
+# cache.
 reopen() {
-  local id=$1 cwd=$2 title=$3 file model effort flags=() _ name=$prefix-${1%%-*}
+  local id=$1 cwd=$2 title=$3 address=$4 file model effort flags=() is_kept= _ name=$prefix-${1%%-*}
   file=$(transcript_of "$id") || { say "$id  no transcript, left out"; return 0; }
   [[ -d $cwd ]] || { say "$id  its folder $cwd is gone, left out"; return 0; }
   if [[ -z $(find -L "$file" -mtime "-$max_age_days") ]]; then
@@ -146,6 +172,8 @@ reopen() {
   effort=$(jq -r 'select(.type == "assistant") | .effort // empty' "$file" | tail -1)
   [[ -z $model ]] || flags+=(--model "$model")
   [[ -z $effort ]] || flags+=(--effort "$effort")
+  title="📱 🍎 $title"
+  keep_address "$id" "$address" "$file" && is_kept=1
 
   # Without --no-chrome the first start waits at a question about browser tools, which the server's
   # own sessions do not have either.
@@ -155,7 +183,10 @@ reopen() {
       --permission-mode auto --no-chrome 3<&-
     for _ in {1..30}; do
       sleep 2
-      linked "$id" && { say "$id  open again: $title"; return 0; }
+      linked "$id" || continue
+      [[ -z $is_kept ]] || rename "$name" "$title"
+      say "$id  open again: $title"
+      return 0
     done
     tmux -L "$name" capture-pane -p 2>/dev/null | grep -v '^[[:space:]]*$' | tail -5
     tmux -L "$name" kill-server 2>/dev/null
@@ -166,13 +197,13 @@ reopen() {
 
 # Tells a session that was archived from one whose server stopped, and reopens the second kind.
 reopen_missing() {
-  local main line id cwd owner title
+  local main line id cwd owner title address
   [[ -s $list ]] || return 0
   main=$(server_pid)
   while IFS= read -r line <&3; do
     id=$(jq -r .id <<< "$line")
     [[ $id =~ ^[0-9a-f-]{36}$ ]] || continue
-    if open_sessions | grep -qF "\"$id\""; then rm -f "$state/$id.missing"; continue; fi
+    if running "$id"; then rm -f "$state/$id.missing"; continue; fi
     if in_use "$id"; then
       # Also true for a few seconds of a session that is just ending.
       [[ -e $state/$id.missing ]] || touch "$state/$id.missing"
@@ -191,8 +222,9 @@ reopen_missing() {
     fi
     online || return 0
     cwd=$(jq -r .cwd <<< "$line") title=$(jq -r '.title // empty' <<< "$line")
+    address=$(jq -r '.address // "none"' <<< "$line")
     say "$id  not running, reopening"
-    if ! reopen "$id" "$cwd" "$title"; then
+    if ! reopen "$id" "$cwd" "$title" "$address"; then
       online || return 0
       printf '%s\n' "$line" >> "$failed"
     fi

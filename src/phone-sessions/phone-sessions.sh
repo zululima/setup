@@ -2,8 +2,8 @@
 # Run by phone-sessions.service. Reopens the Claude Code sessions started from the phone that were
 # open when the computer went down, then keeps the list of open ones up to date.
 #
-# The Remote Control server archives its sessions when it stops, so each one comes back as a tmux
-# session with a claude.ai address of its own, which it keeps at every later restart.
+# The Remote Control server ends its sessions when it stops, so each one comes back as a tmux session
+# at the claude.ai address it had.
 #
 #   phone-sessions.sh run      what the service runs
 #   phone-sessions.sh list     the phone sessions open now
@@ -103,37 +103,58 @@ running() {
   open_sessions | jq -e --arg id "$1" 'select(.id == $id)' > /dev/null
 }
 
-# reopen <id> <cwd> <display variable>...
+# A session of the server has no line with its claude.ai address in its transcript. Without one,
+# --resume gives it a new address, and its row at the old one stays in the app's sidebar, dead.
+# keep_address <id> <address> <transcript>, which fails when it adds no line
+keep_address() {
+  [[ $2 == session_* ]] && ! grep -q '^{"type":"bridge-session"' "$3" || return 1
+  jq -ce --arg id "$1" --arg address "cse_${2#session_}" '.oauthAccount // {}
+    | select(.accountUuid and .organizationUuid)
+    | {type: "bridge-session", sessionId: $id, bridgeSessionId: $address, lastSequenceNum: 0,
+       ownerAccountUuid: .accountUuid, ownerOrganizationUuid: .organizationUuid}' \
+    "$HOME/.claude.json" >> "$3"
+}
+
+# claude.ai keeps the title an address had, so the first reopening there sets it with /rename.
+rename() {
+  sleep 3
+  tmux -L "$1" send-keys -l "/rename ${2%;}" && sleep 1 && tmux -L "$1" send-keys Enter
+}
+
+# reopen <id> <cwd> <address> <display variable>...
+# By the name of the tmux socket, hide-remote-rows.sh knows the session and leaves out the second row
+# its transcript adds to the app's sidebar. The usage mod marks no title here, as only a session of
+# the server has the tools for it, so the phone and the machine go before it now, with no word on the
+# cache.
 reopen() {
-  local id=$1 cwd=$2; shift 2
-  local file title model effort settings env=() flags=() try _ name=$prefix-${id%%-*}
+  local id=$1 cwd=$2 address=$3; shift 3
+  local file title model effort env=() flags=() is_kept= try _ name=$prefix-${id%%-*}
   file=$(transcript_of "$id") || { echo "$id  no transcript, left out"; return 0; }
   [[ -d $cwd ]] || { echo "$id  its folder $cwd is gone, left out"; return 0; }
   if [[ -z $(find -L "$file" -mtime "-$max_age_days") ]]; then
     echo "$id  not used for $max_age_days days, left out"
     return 0
   fi
-  title=$(title_of "$file")
+  title="📱 🐧 $(title_of "$file")"
   model=$(jq -r 'select(.type == "assistant") | .message.model // "" | select(startswith("claude-"))' "$file" | tail -1)
   effort=$(jq -r 'select(.type == "assistant") | .effort // empty' "$file" | tail -1)
   [[ -z $model ]] || flags+=(--model "$model")
   [[ -z $effort ]] || flags+=(--effort "$effort")
   for _ in "$@"; do env+=(-e "$_"); done
-
-  # The transcript would add a second row to the app's sidebar. This hook hides it, but only for a
-  # session the server started, which this one no longer is.
-  settings=$(jq -cn --arg run 'CLAUDE_CODE_ENVIRONMENT_KIND=bridge "$HOME/.claude/hooks/hide-remote-rows.sh"' \
-    '[{hooks: [{type: "command", command: $run}]}] | {hooks: {SessionStart: ., UserPromptSubmit: .}}')
+  keep_address "$id" "$address" "$file" && is_kept=1
 
   for try in 1 2 3; do
     # A scope of its own keeps the session alive when this service restarts.
     systemd-run --user --scope --quiet --collect --unit="$name-$try-$$" -- \
       tmux -L "$name" new-session -d -s "$name" -x 200 -y 50 -c "$cwd" "${env[@]}" \
       "$claude" --resume "$id" --name "$title" --remote-control "$title" "${flags[@]}" \
-      --settings "$settings" --permission-mode auto --chrome
+      --permission-mode auto --chrome
     for _ in {1..30}; do
       sleep 2
-      linked "$id" && { echo "$id  open again: $title"; return 0; }
+      linked "$id" || continue
+      [[ -z $is_kept ]] || rename "$name" "$title"
+      echo "$id  open again: $title"
+      return 0
     done
     tmux -L "$name" capture-pane -p 2>/dev/null | grep -v '^\s*$' | tail -5
     tmux -L "$name" kill-server 2>/dev/null
@@ -147,7 +168,7 @@ tell() {
 }
 
 reopen_all() {
-  local line id cwd shown=() pending=()
+  local line id cwd address shown=() pending=()
   [[ -s $list ]] || return 0
   mapfile -t pending < "$list"
   : > "$failed"
@@ -160,9 +181,10 @@ reopen_all() {
   mapfile -t shown < <(display)
   for line in "${pending[@]}"; do
     id=$(jq -r .id <<< "$line") cwd=$(jq -r .cwd <<< "$line")
+    address=$(jq -r '.address // "none"' <<< "$line")
     [[ $id =~ ^[0-9a-f-]{36}$ ]] || continue
     running "$id" && continue
-    reopen "$id" "$cwd" "${shown[@]}" || printf '%s\n' "$line" >> "$failed"
+    reopen "$id" "$cwd" "$address" "${shown[@]}" || printf '%s\n' "$line" >> "$failed"
   done
   [[ ! -s $failed ]] || tell "A phone session did not reopen" "journalctl --user -u phone-sessions says which."
 }
