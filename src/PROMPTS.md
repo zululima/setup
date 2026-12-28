@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## End a frozen game before looking for its cause
+## Call a written setting set only once it is seen to work
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.** (answer to: shall I turn off Steam's overlay for one game only?)
+> Yes, turn it off
+
+Reply: Steam's overlay is now off for FFXIII only. I haven't tested it in the game yet, so I can't say the freeze is fixed.
+
+**12.** (answer to: shall I start the game from Steam on your main screen?)
+> Yes, start it
+
+## End a frozen game before looking for its cause
+
+2026-12-28, commit [18fee88](https://github.com/zululima/setup/commit/18fee8886a4bfc3b6e27440220a990969bc4b9e0), model claude-opus-5-6, effort xhigh.
 
 **10.**
 > also the crash has been making quite a noise for a while now. next
@@ -17187,6 +17199,7 @@ Stop, add it to dotclaude?)
 - FAQ: frequently asked questions
 - feat: feature
 - ff-only: fast-forward only
+- FFXIII: Final Fantasy XIII
 - fps: frames per second
 - fr: for real
 - fri: Friday

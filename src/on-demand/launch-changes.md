@@ -10,6 +10,12 @@ trigger: prompt :: launch (option|command|script)|käynnistysvalin|(game|app|pro
   back by itself to the last start that worked, so a failed try never leaves the program unable to
   start. A setting the program reads at start, such as one in a Wine registry file, is such a
   change.
+- A setting a session writes into a program's own file, such as Steam's `localconfig.vdf`, has its
+  name and its place in the file read from a source or the program's own files before the first
+  write. It counts as set only once the program is seen to act on it, such as by a helper it no
+  longer starts: a program also keeps lines it never reads, so a line that is still there after the
+  program's own start shows nothing. Until then a reply calls the setting written and untested,
+  never the feature on or off.
 - What no test can give the start, such as an online sign-in or an anticheat, the reply names beside
   the change, with the words that the program may fail to start for that reason and how the change
   is taken back. No reply says that the program works now until a start in the user's own setup has
