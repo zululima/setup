@@ -1,4 +1,6 @@
 ---
+trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: actions[^[]*\[\{[^{}]*label[^[:alnum:]]+[^"]*(build|rakenna|sovellu|[^[:alpha:]]app([^[:alpha:]]|$)) :: context
+trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: label[^[:alnum:]]+[^"]*(build|rakenna|sovellu|[^[:alpha:]]app([^[:alpha:]]|$)) :: block
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: . :: context
 trigger: prompt :: (ctrl|cmd)[ +-]?enter
 ---
@@ -85,6 +87,10 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   box question, the reply naming the run and when the question will come. The turn that the wait's
   end starts reads the result and asks whether the step is done, Done first. A step whose wait the
   session cannot watch is asked about at once.
+- When one of the answers to a question is that the session builds an app, that answer is the first
+  button, which Cmd+Enter presses, and option `a` in a lettered list, also when the session would
+  pick another, such as an app from the store. The reply then says in a line which one it would pick
+  and why. The question is worded so that the build is its yes, as in "Shall I build the app?".
 - A button that picks a lettered option is read on its own, so its label never names less than the
   option holds. An option of several items, such as a router, a switch and cables, is named by a
   word that covers all of them, with its total where it fits, as in "a, bundle 127.95 €", never by

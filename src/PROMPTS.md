@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Shorten the greeting rule of the cachyos skill
+## feat(on-demand): put building an app on the first button
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** [a task another Claude session wrote, left out] Quoted under [812f476](https://github.com/zululima/setup/commit/812f476244a367b44587dfe76d47635f613df9b5).
+
+**2.** (answer to a question on which of two apps suits a personal need)
+> [an ask to build an app left out]. building an app should always be
+> the cmd enter one
+
+## Shorten the greeting rule of the cachyos skill
+
+2026-12-28, commit [f0665ab](https://github.com/zululima/setup/commit/f0665ab3623f310bc1d8eef82dce8b763b302529), model claude-opus-5-6, effort xhigh.
 
 **2.** Quoted under [e0f8c10](https://github.com/zululima/setup/commit/e0f8c101c13f92c0c23573cdc50f6cf93a8e5028).
 
