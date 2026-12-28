@@ -207,8 +207,8 @@ apply to one repository belong in that repository's project memory.
   turned on for the session's work, such as Developer Mode on the Mac, is no step: the setting stays
   as the user left it. A setting a session changed for a need that ends, such as Low Power Mode on
   battery for a stand with no charger, the session puts back itself once the need ends. Sending a
-  draft is a step, asked about until it is sent, though the draft stands only in the reply that
-  gives it. Steps that come after a long run whose own output will bury them, such as applying and
+  draft is a step, asked about until it is sent, and each reply that asks gives the whole draft
+  again. Steps that come after a long run whose own output will bury them, such as applying and
   committing what a dream run proposes, wait for the reply that follows that run, and the list
   before it stops at the run.
 - When nothing is left for the user or the session to do, nothing named as open, its PRs merged,

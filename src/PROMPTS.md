@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Look for used copies before calling a book sold out
+## Give a drafted message again in each reply that asks about it
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> give me the message. you forgot
+
+## Look for used copies before calling a book sold out
+
+2026-12-28, commit [0eae7cd](https://github.com/zululima/setup/commit/0eae7cd66ce566f0a493ccd86474be2011006dad), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > [a question on why one recommended book was not in an order, left
