@@ -50,6 +50,10 @@ trigger: tool :: ^Bash$ :: playerctl[^|;&]*[[:space:]](play|play-pause|next|prev
   from menu to map, where the game restarts its graphics, so it proves only that the map loads. A
   fault that hits some starts and not others is counted over enough tries on both sides, with and
   without the fix, before a reply calls it fixed.
+- A test of what a game shows starts it the way the user does, the Play button of its own launcher
+  included, and its pictures hold the mouse pointer, as `spectacle -p` takes them. A launcher that
+  closes as its game starts can leave the pointer over the game, which neither a start without the
+  launcher nor a picture without the pointer shows.
 - In a setup of a game meant to be like the original, the session researches how the original
   release ran, such as its frame rate, filtering and effects, and bases every default on that. An
   enhancement a mod forces is turned off or put behind a switch, and no default of Claude's is

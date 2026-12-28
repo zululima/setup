@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): read where the user sets out from
+## games: test the launcher's Play, with the pointer shown
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**26.**
+> shangrila works. some stuttering at the beginnign of first round but
+> then it smoothed out. cursor shows though
+
+## docs(on-demand): read where the user sets out from
+
+2026-12-28, commit [8322ede](https://github.com/zululima/setup/commit/8322ede00e29f9996bb6a9ca6e1d8819c5a4a0d1), model claude-opus-5-6, effort xhigh.
 
 **16.**
 > kotoa. pliis kato ens kerralla mun lokaatio
