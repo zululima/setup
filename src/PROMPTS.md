@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Hold session titles to 26 characters on both machines
+## Keep a repository's description to one line of its card
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** [a task another Claude session wrote, left out] Quoted under [812f476](https://github.com/zululima/setup/commit/812f476244a367b44587dfe76d47635f613df9b5).
+
+**2.**
+> also kannu description is not oneliner atm in [pasted: an address]
+
+## Hold session titles to 26 characters on both machines
+
+2026-12-28, commit [af6f3d3](https://github.com/zululima/setup/commit/af6f3d39e38163d86bce2bbe2d781e5b7f1c41c1), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [7b5ec75](https://github.com/zululima/setup/commit/7b5ec75c42bae7a82b411ffacdb02b41e8411205).
 

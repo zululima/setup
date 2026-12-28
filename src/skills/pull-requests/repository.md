@@ -24,8 +24,10 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   old name or path.
 - The user's own repositories on GitHub turn off Releases, Packages and Deployments in the About
   dialog in Claude in Chrome, each one the repository has none of, and carry a few short topics, a
-  word each where one does, that fit one line of the sidebar. The description is as short as it
-  takes, one line if need be, for About and Languages to show without scrolling at 1440x730.
+  word each where one does, that fit one line of the sidebar. The description is one short
+  phrase that stays on one line of the repository's card on its owner's page, at most 65 characters,
+  and leaves out what the README tells, such as features and platforms. About and Languages show
+  without scrolling at 1440x730.
 - A GitHub release, a pre-release included, goes out from a repository of the user's own only for a
   build the user calls stable, or when they ask for a release in their own words. No reply offers
   one for a build still being tested: its source is a commit on the default branch. Another computer
