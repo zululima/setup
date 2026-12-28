@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(shopping): keep files on a hard drive, not a stick
+## Ask whether a drafted message was sent, naming the step
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> your cmd enter should be "sent to [a colleague]" etc
+
+## docs(shopping): keep files on a hard drive, not a stick
+
+2026-12-28, commit [9f8ea6a](https://github.com/zululima/setup/commit/9f8ea6a3dd410a9d38886ec427719eb31011b23c), model claude-opus-5-6, effort xhigh.
 
 **4.**
 > those things break. hdds dont really break. [the rest, on another

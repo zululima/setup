@@ -152,8 +152,9 @@ it in a last message instead. Work of the session's own that needs no answer, su
 edit not yet committed, is no such thing: do it now. Nor is work handed to a prompt file for the \
 other machine: the question still comes, such as a choice that work waits on or whether to archive \
 the session. When the user's answer is left, the question \
-asks it, the session's pick first. When a step the user takes is left, the question asks whether \
-it is done, Done first." >&2
+asks it, the session's pick first. When a step the user takes is left, a draft to send included, \
+the question asks whether it is done, its first answer naming the step in the user's words, such \
+as Sent to Sam, or Done for several." >&2
   exit 2
 fi
 
@@ -197,7 +198,8 @@ first button the user's word that it is, such as Memo is up, which Cmd+Enter pre
 the message by asking it too. Work of the session's own that needs no answer, such as a mirrored \
 edit not yet committed, is no such thing: do it now. When the user's answer is left, the box \
 should have asked it: call wrap_up again now with that question, its first button the session's \
-pick, which Cmd+Enter presses. When a step the user takes is left, such as a test or a drive of \
-theirs, the box should have asked whether it is done: call wrap_up again now with that question \
-and Done as its first button, which Cmd+Enter presses, then end the message by asking it too." >&2
+pick, which Cmd+Enter presses. When a step the user takes is left, such as a test, a drive of \
+theirs or a draft to send, the box should have asked whether it is done: call wrap_up again now \
+with that question and a first button that names the step in the user's words, such as Sent to \
+Sam, or Done for several, which Cmd+Enter presses, then end the message by asking it too." >&2
 exit 2

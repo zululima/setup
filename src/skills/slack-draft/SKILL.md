@@ -116,6 +116,12 @@ draft holds no `:word:` outside code unless it means that emoji: reword it, such
    ```bash
    ~/.claude/skills/slack-draft/copy-rich.sh ~/.claude/drafts/<topic>.html
    ```
+5. The next-step box asks whether the user sent it, for a `text` block draft too, before any
+   question on archiving the session. Its first button, which Cmd+Enter presses, says so in the
+   user's words with the name they use for the person or channel, such as "Sent to Sam", or "Sent
+   both" for two drafts, and its second is "Not yet". Later replies ask it again until the
+   conversation in Slack shows the message, read as the `chrome` skill says. A draft pasted into
+   the message box there is not sent yet, so the session types and presses nothing in that tab.
 
 ## What does not work
 

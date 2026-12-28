@@ -102,8 +102,8 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   run. The session starts a background wait on the run's trace, such as its report file, named as
   `~/.claude/on-demand/background-runs.md` says, and ends the turn with that wait in flight and no
   box question, the reply naming the run and when the question will come. The turn that the wait's
-  end starts reads the result and asks whether the step is done, Done first. A step whose wait the
-  session cannot watch is asked about at once.
+  end starts reads the result and asks whether the step is done, its first button naming the
+  step, such as "Sent to Sam". A step whose wait the session cannot watch is asked about at once.
 - When one of the answers to a question is that the session builds an app, that answer is the first
   button, which Cmd+Enter presses, and option `a` in a lettered list, also when the session would
   pick another, such as an app from the store. The reply then says in a line which one it would pick
