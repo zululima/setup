@@ -22,3 +22,10 @@ trigger: tool :: ^Bash$ :: curl[^|]*(support|help|docs|faq)[./-] :: context
   after a reply on moving a wallet app to a new phone gave only its custodial restore, from an
   article of July 2024, while articles of August 2025 describe a self-custody wallet in the same
   app.
+
+# What counts towards a limit
+
+- A figure worked out from a service's limit, such as the most photos a storage plan can hold, waits
+  until the session has read the service's own page on what counts towards that limit. Items the page
+  exempts, such as photos backed up before a date when they were free, can put far more in the
+  account than the limit, so the reply names them beside the figure.
