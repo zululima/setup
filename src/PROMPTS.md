@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Wait for tmux to-do sessions before a restart
+## Look for used copies before calling a book sold out
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> [a question on why one recommended book was not in an order, left
+> out]
+
+## Wait for tmux to-do sessions before a restart
+
+2026-12-28, commit [aa534b0](https://github.com/zululima/setup/commit/aa534b0a3b8dac0ed6e6640a0eb26c1331b3a076), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [an ask to install an operating system on a spare drive, left out]

@@ -75,7 +75,9 @@ description: Finding, comparing and buying products and parts in Finland: review
 - A book is picked by its edition: where a shop lists a title more than once, the session reads each
   one's own page for its subtitle, page count and weight, and what the publisher says sets them
   apart, before a reply prices it. The reply names the edition it prices and what a cheaper one
-  gives up, such as readable type in a pulp edition.
+  gives up, such as readable type in a pulp edition. A book its publisher has sold out is looked for
+  used, on AbeBooks and eBay with delivery to Finland and import fees, before a reply calls it sold
+  out.
 - A list of things to buy, such as the parts of a build, first checks which of them the user
   already owns: the devices in the user's background file, their orders at the shops they use and
   the order confirmations in every mailbox they use. An item found there is listed as owned with
