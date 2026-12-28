@@ -3185,6 +3185,22 @@ esac
     ]
   }],
 
+  ['feed-reader-guard.sh', run => {
+    const posts = path.join(config, 'dream/linkedin.jsonl')
+    const call = (tool_name, tool_input = {}) => run({ hook_event_name: 'PreToolUse', tool_name, tool_input })
+    const chrome = (name, input) => call(`mcp__claude-in-chrome__${name}`, input)
+    const feed = 'https://www.linkedin.com/feed/'
+    return [
+      ['lets it load the feed, look at it and scroll', () => quiet(chrome('navigate', { url: feed, tabId: 1 })) && ['scroll', 'wait', 'screenshot', 'zoom'].every(action => quiet(chrome('computer', { action }))) && ['get_page_text', 'read_page', 'tabs_context_mcp', 'tabs_create_mcp', 'list_connected_browsers'].every(name => quiet(chrome(name)))],
+      ['refuses any other address', () => [`${feed}?x=1`, 'https://www.linkedin.com/in/someone/', 'https://example.com', undefined].every(url => refused(chrome('navigate', { url })))],
+      ['refuses to click, type, press a key or hover', () => ['left_click', 'right_click', 'double_click', 'triple_click', 'left_click_drag', 'type', 'key', 'hover', 'scroll_to', '', undefined].every(action => refused(chrome('computer', { action })))],
+      ['refuses the other browser tools, a batch and a script among them', () => ['browser_batch', 'javascript_tool', 'form_input', 'find', 'file_upload'].every(name => refused(chrome(name, { action: 'scroll' })))],
+      ['lets it write its list of posts and no other file', () => quiet(call('Write', { file_path: posts })) && quiet(call('Edit', { file_path: posts })) && ['CLAUDE.md', 'dream/../CLAUDE.md', 'dream/linkedin.jsonl.bak'].every(f => refused(call('Write', { file_path: `${config}/${f}` })))],
+      ['lets it run its few commands, with the home folder written either way', () => ['~/.claude/hooks/chrome-background.sh', `${config}/hooks/chrome-background.sh`, '~/.claude/cookie-bridge/close-tabs 12 34', 'sleep 100', 'jq -s length ~/.claude/dream/linkedin.jsonl', `tail -n 60 ${posts}`, 'ls ~/.claude/hooks', 'grep -rln "feed reader" ~/.claude/skills --include=*.md'].every(c => quiet(call('Bash', { command: c })))],
+      ['refuses any other command, also one added to an allowed one', () => ['pwd', 'sleep 1; id', 'sleep 1\nid', '~/.claude/cookie-bridge/close-tabs 1 && id', '~/.claude/cookie-bridge/close-tabs $(id)', `tail -n 60 ${posts} | sh`, 'ls $(id)', 'ls; id', 'ls\nid', 'grep x ~/.zshrc > /tmp/x', 'ls `id`', ''].every(c => refused(call('Bash', { command: c })))],
+      ['lets it read files, and refuses the web, another agent and input it cannot read', () => ['Read', 'Grep', 'Glob', 'ToolSearch', 'StructuredOutput', 'SubagentHandback'].every(t => quiet(call(t))) && ['WebFetch', 'Agent', 'Skill'].every(t => refused(call(t))) && ['not json', '', '{"tool_name":["Read"]}'].every(i => refused(run(i)))],
+    ]
+  }],
   ['no-tab-during-call.sh', run => {
     const bin = path.join(home, 'log-bin'), copies = path.join(config, 'mic-log')
     const env = { PATH: `${bin}:${ENV.PATH}` }

@@ -239,6 +239,7 @@ mirrored=(
   hooks/no-home-search.sh
   hooks/no-own-chrome.sh
   hooks/no-tab-during-call.sh
+  hooks/feed-reader-guard.sh
   hooks/no-built-in-browser-skill.sh
   hooks/prompt-log.sh
   hooks/memory-plain-characters.sh
@@ -547,6 +548,7 @@ mirrored=(
   dream/projects.sh
   dream/mac-copies.sh
   agents/dream-worker.md
+  agents/feed-reader.md
 )
 
 install_file() {

@@ -93,7 +93,7 @@ const marker = JSON.stringify({ machine: 'desk', runId: '2026-10-14', started: '
 // Work the pool starts, as against readings, listings and the scout.
 const work = s => /^(transcripts|prompt feedback|config|github|battery|project|shared library|upstream)( |$)/.test(s.label)
 // The weekly sources as a run that read them days before a scenario's time records them. Read 8 days before, they are due again but not a week past their cadence, so they keep their place behind tier 1.
-const WEEKLY = ['rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'finnish', 'skills']
+const WEEKLY = ['rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'linkedin', 'finnish', 'skills']
 const ranWeekly = (time, more = {}) => JSON.stringify({ date: time.slice(0, 10), time, model: 'claude-opus-5-5', effort: 'xhigh', ledger: {}, sources: WEEKLY, ...more })
 const daysBefore = (sc, days) => new Date(Date.parse(sc.now) - days * 24 * 3600000).toISOString()
 const notOverdue = (sc, machine) => ({ ...sc, earlierHistory: [machine ? on(machine, ranWeekly(daysBefore(sc, 8))) : ranWeekly(daysBefore(sc, 8))] })
@@ -363,6 +363,23 @@ const scenarios = [
   ]],
   ['review with a report to show and a due step', { ...wed, week: 30, sessions: 4, args: 'review', backlog: { valid: true, open: [{ key: 'one', title: 'one', kind: 'hook', impact: 'low', target: '~/a', scriptFile: '' }], closed: [], unchecked: [] } }, [
     ['shows the report, then asks about the step', (st, r) => { const [report, step] = ['give a short review of it', 'one step per message'].map(t => r.forTheSession.indexOf(t)); return report >= 0 && report < step }],
+  ]],
+  ['review with new lines from the LinkedIn feed', { ...wed, week: 30, sessions: 4, args: { review: true, gm: true }, newFeed: 3, backlog: { valid: true, open: [{ key: 'one', title: 'one', kind: 'hook', impact: 'low', target: '~/a', scriptFile: '' }], closed: [], unchecked: [] } }, [
+    ['shows the posts before it asks about the step', (st, r) => { const [posts, step] = ['posts by their own connections', 'one step per message'].map(t => r.forTheSession.indexOf(t)); return posts >= 0 && posts < step }],
+    ['marks them as shown on the day of the review', (st, r) => r.forTheSession.includes(`"shown": "${wed.now.slice(0, 10)}"`)],
+  ]],
+  ['review with no new line from the feed', { ...wed, week: 30, sessions: 4, args: { review: true, gm: true } }, [
+    ['says nothing of LinkedIn', (st, r) => !/linkedin/i.test(r.forTheSession)],
+  ]],
+  ['the LinkedIn feed', { ...wed, week: 30, sessions: 4, args: { only: ['linkedin'] } }, [
+    ['one agent reads it, the only one with the browser', st => st.started.filter(s => s.type === 'feed-reader').map(s => s.label).join() === 'linkedin feed'],
+    ['the run records the source', st => recorded(st).sources.includes('linkedin')],
+  ]],
+  ['the LinkedIn feed with no browser to read it in', { ...wed, week: 30, sessions: 4, args: { only: ['linkedin'] }, noFeed: true }, [
+    ['the run does not record the source, so the next one reads it', st => !recorded(st).sources.includes('linkedin')],
+  ]],
+  ['the LinkedIn feed in a session that does not know its reader', { ...wed, week: 30, sessions: 4, args: { only: ['linkedin', 'doctor'] }, noReader: true }, [
+    ['the run records the other source and not this one', st => recorded(st).sources.join() === 'doctor'],
   ]],
   ['upstreams', { ...wed, week: 30, sessions: 4, args: { only: ['upstreams'] }, upstreams: [
     { upstream: '~/Projects/template', derived: ['~/Projects/app', '~/Projects/app2'], note: '' },
@@ -654,7 +671,7 @@ const scenarios = [
   ]],
   ['a final run with room for two pieces, no weekly source read yet', { ...sat, week: 94, sessions: 200, earlierHistory: [readProjects(sat)] }, [
     ['reads weekly pieces and no transcripts', st => firstRead(st) === 'token waste' && !st.started.some(s => s.label.startsWith('transcripts '))],
-    ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, harness overlap, doctor, anthropic changes, hacker news, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
+    ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, harness overlap, doctor, anthropic changes, hacker news, linkedin feed, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
     ['records the pieces it read', st => JSON.stringify(recorded(st).pieces) === '["token waste","harness overlap"]'],
     noHits,
   ]],

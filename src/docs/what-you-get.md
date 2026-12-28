@@ -32,6 +32,9 @@
 - [`no-tab-during-call.sh`](../hooks/no-tab-during-call.sh): on a Mac, stops Claude from opening,
   loading or closing a tab in Chrome while you are in a call there, such as Google Meet, so no tab
   takes the call's place on your screen.
+- [`feed-reader-guard.sh`](../hooks/feed-reader-guard.sh): lets the agent that reads your LinkedIn
+  feed for `/dream` load the feed, scroll and look, and stops every click, key press, other address
+  and other command, whatever a post there says. It runs for that agent alone.
 - [`no-built-in-browser-skill.sh`](../hooks/no-built-in-browser-skill.sh): stops Claude from loading
   the skill for the desktop app's built-in browser pane, which this setup keeps out of every
   session, and sends it to the chrome skill, so browsing runs in Claude in Chrome in your own
@@ -913,7 +916,12 @@
   repositories of the owners on the `owners=` line of `~/.claude/shared-memories.conf`, their memory
   and the sessions run on another computer or in their checkouts, and hands those sessions to the
   next run on a computer that may read them. Once a week it also reads the repositories in
-  [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth borrowing from.
+  [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth borrowing from, and one agent
+  scrolls your LinkedIn feed in Claude in Chrome, up to 40 posts, for anything your setup lacks. It
+  keeps what your own connections posted in `~/.claude/dream/linkedin.jsonl`, and `/dream review`
+  shows you those once. LinkedIn's user agreement bans automated reading and an account can be
+  restricted for it, so take `linkedin` out of `SOURCES` in `dream.js` if you do not want that risk.
+  When LinkedIn shows a warning the agent stops, and no run reads the feed again until you say so.
 
   The video shows one night of it, from the evening to the morning report, and how it works.
 
@@ -921,6 +929,8 @@
 
 - [`agents/dream-worker.md`](../agents/dream-worker.md): a lighter agent for `/dream`, so it uses
   fewer tokens.
+- [`agents/feed-reader.md`](../agents/feed-reader.md): the one agent of `/dream` that gets your
+  browser, to scroll your LinkedIn feed. `feed-reader-guard.sh` keeps it to looking.
 
 ## Only for this repo
 

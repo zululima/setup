@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): test CPU, memory and disk apart for a busy fault
+## dream: read the user's LinkedIn feed once a week
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [1f2a609](https://github.com/zululima/setup/commit/1f2a609eae3aea2ba6e2ffbd9dbf259273811a5f).
+
+Reply: The blog list is out of dreaming. I haven't built the LinkedIn scroll yet, because it could get your account restricted, so there's a choice for you at the end.
+
+**2.** (answer to: how should dreaming read LinkedIn, b being the scroll?)
+> b. also how did we solve that before? why does the sign outs happen?
+> the website checks that the user agent is different than the initial
+> firefox?
+
+## docs(on-demand): test CPU, memory and disk apart for a busy fault
+
+2026-12-28, commit [136cb10](https://github.com/zululima/setup/commit/136cb102baf3aca693b58d1c2bf44c415f373835), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > something wrong with linux audio. crackling sound

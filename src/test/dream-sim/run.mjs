@@ -73,7 +73,7 @@ export async function simulate(wf, sc) {
   })
   function respond(label, prompt) {
     st.prompts[label] = prompt
-    if (label === 'review setup') return { today: sc.now.slice(0, 10), report: '~/.claude/dream/2026-10-17.md', backlog: sc.backlog || { valid: true, open: [], closed: [], unchecked: [] }, shown: sc.shown || '', weeklyResetsAt: new Date(st.weekReset).toISOString(), machine: sc.machine || 'mac', resetsRecord: sc.resetsRecord || '' }
+    if (label === 'review setup') return { today: sc.now.slice(0, 10), report: '~/.claude/dream/2026-10-17.md', backlog: sc.backlog || { valid: true, open: [], closed: [], unchecked: [] }, shown: sc.shown || '', weeklyResetsAt: new Date(st.weekReset).toISOString(), machine: sc.machine || 'mac', resetsRecord: sc.resetsRecord || '', newFeed: sc.newFeed || 0 }
     if (label === 'scout') {
       const backlog = sc.backlog || { valid: true, open: [], closed: [], unchecked: [] }
       return {
@@ -126,6 +126,8 @@ export async function simulate(wf, sc) {
     if (label.startsWith('fit')) return fit
     if (label.startsWith('review')) return { findings: [{ file: 'a.js', line: 1, severity: 'high', summary: 's', scenario: 'x', fix: 'y' }], coverage: 'c' }
     if (label.startsWith('check')) return { verdicts: [{ index: 0, real: true, note: '' }] }
+    // A scenario can have the browser out of the feed reader's reach, or a session that does not know the reader and starts no agent.
+    if (label === 'linkedin feed') return sc.noReader ? null : { findings: [], coverage: 'c', read: !sc.noFeed }
     if (label === 'monday brief') return { brief: '- pr 1: draft' }
     if (/^scripts \d/.test(label)) {
       const items = JSON.parse(prompt.split('Proposals, as JSON:\n')[1].split('\n')[0])
@@ -171,7 +173,7 @@ export async function simulate(wf, sc) {
       // A usage reading told to wait until a time returns once that time has come, and a timer after nine minutes at most.
       const until = /^Wait until (\S+),/m.exec(prompt)
       const most = /nine minutes at most/.test(prompt) ? st.now + 9 * M : Infinity
-      st.started.push({ label, at: st.now })
+      st.started.push({ label, at: st.now, type: o.agentType })
       timers.push({ at: Math.max(st.now + minutes * M, until ? Math.min(Date.parse(until[1]), most) : 0), fire: () => {
         const ok = use(cost)
         running--
