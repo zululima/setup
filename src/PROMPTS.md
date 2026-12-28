@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: read the user's LinkedIn feed once a week
+## docs(shopping): check each spec against the session's own warnings
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> [a question about a personal purchase left out] etkö sanonut että
+> tuo saattaa juuri [a personal detail left out]
+
+## dream: read the user's LinkedIn feed once a week
+
+2026-12-28, commit [9055957](https://github.com/zululima/setup/commit/905595760d270a1d82a910cd954d6867f7b298da), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [1f2a609](https://github.com/zululima/setup/commit/1f2a609eae3aea2ba6e2ffbd9dbf259273811a5f).
 

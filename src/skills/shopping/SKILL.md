@@ -73,6 +73,10 @@ description: Finding, comparing and buying products and parts in Finland: review
   already owns: the devices in the user's background file, their orders at the shops they use and
   the order confirmations in every mailbox they use. An item found there is listed as owned with
   its source in place of a purchase, and each source the session could not read is named.
+- Before a shopping list or a pick goes out, each spec on it is read against what the user's prompts
+  and the session's earlier replies said about the need, such as an ingredient named as a likely
+  cause of a reaction. A spec that raises what an earlier reply warned of is changed, or the reply
+  names the conflict beside the item with the reason it still stands.
 - A pickup point, parcel locker or store that an order goes to is the one nearest the delivery
   address among all that the shop and its carriers offer, never the one a checkout picks by itself.
   A point that `~/.claude/family-and-car.md` names for that address comes first. Otherwise the
