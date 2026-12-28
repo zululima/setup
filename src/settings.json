@@ -1185,7 +1185,8 @@
         "~/.cache/claude-dream",
         "~/.claude/drafts",
         "~/.claude/archive",
-        "~/.cache/claude-builds"
+        "~/.cache/claude-builds",
+        "~/Downloads"
       ]
     }
   }

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep idle tray icons out of the tray, not behind its arrow
+## Let sandboxed commands write to the Downloads folder
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.** (answer to: Shall I let sandboxed commands write to your Downloads folder?)
+> Yes, add it
+
+## Keep idle tray icons out of the tray, not behind its arrow
+
+2026-12-28, commit [9d6f7b2](https://github.com/zululima/setup/commit/9d6f7b2f5049dae84f6688ca3458499f360bdc6b), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > by only show it the resource shower i meant visible at all not: in
