@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(rules): name the need behind a value Claude picks
+## docs(shopping): name the result a mix is to become
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.**
+> [a ratio]? mä luulin että [another ratio] oli se mitä halusit
+
+## docs(rules): name the need behind a value Claude picks
+
+2026-12-28, commit [9c449ba](https://github.com/zululima/setup/commit/9c449ba230b6e5d387e4f47fbd4f4ed38e95a543), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > [an answer about the home network left out] also really? iphone needs

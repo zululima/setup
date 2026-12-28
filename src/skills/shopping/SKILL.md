@@ -77,6 +77,9 @@ description: Finding, comparing and buying products and parts in Finland: review
   and the session's earlier replies said about the need, such as an ingredient named as a likely
   cause of a reaction. A spec that raises what an earlier reply warned of is changed, or the reply
   names the conflict beside the item with the reason it still stands.
+- A list that holds raw materials to mix or put together opens with what the result is to be, such
+  as its ratio, and marks each material whose own figure differs from it as a raw material, with
+  what it becomes, so none reads as the product to buy.
 - A pickup point, parcel locker or store that an order goes to is the one nearest the delivery
   address among all that the shop and its carriers offer, never the one a checkout picks by itself.
   A point that `~/.claude/family-and-car.md` names for that address comes first. Otherwise the
