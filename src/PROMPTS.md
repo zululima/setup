@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say that a tab in Claude in Chrome needs no ask
+## Ask for the go ahead of time when a wait of days ends
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
+
+## Say that a tab in Claude in Chrome needs no ask
+
+2026-12-28, commit [4c32a6a](https://github.com/zululima/setup/commit/4c32a6a1aa81f0cbdbde5f63b70f1c52d26db1d4), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [587c26a](https://github.com/zululima/setup/commit/587c26ac344477cb332ba28122b417d3d4437275).
 

@@ -195,7 +195,8 @@ apply to one repository belong in that repository's project memory.
   Cmd+Enter presses, unless they wait on someone else in a way no source the session can read shows,
   such as a team's approval given in person, when the box asks whether that wait is over, its first
   button the user's word that it is, such as "Memo is up". A wait of days, such as a delivery, gets
-  no such question: the reply names when it ends, and the box asks whether to archive. A question
+  no such question: the reply names when it ends, and the box asks whether to archive or, when a
+  step of the session's own follows it, such as a merge, for that step's go in advance. A question
   about a step the session takes itself, such as a release or a deploy, names the session as the one
   who takes it, as in "Shall I release it?", and its answers, next-step box buttons included, are
   the user's words to the session, such as "yes, go ahead" and "not yet", never a bare action such
@@ -449,9 +450,6 @@ apply to one repository belong in that repository's project memory.
   tool with the app next, never the product's name alone. Until the described product exists, every
   reply on the build, the one reporting its commit or push included, names the parts still missing.
 - Probe before spending quota on rate-limited APIs. Read retry-after, no blind retry loops.
-- Advice on cutting a cost, such as battery drain, never asks the user to run fewer Claude Code
-  sessions or to do less in them: the sessions are the user's work. It names a change that keeps
-  that work, such as a setting or a fix to something a session left running.
 - Never send, schedule or edit a Slack message, whether a channel post, a thread reply or a DM:
   every word sent goes out under the user's name, and the user writes and sends those. Every Slack
   message the user could send, plain or formatted, is drafted with the `slack-draft` skill. A step
