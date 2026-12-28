@@ -2191,6 +2191,16 @@ esac
         const r = run('', { args: ['local_arch0001'] })
         return r.code === 0 && /arch0001=archived/.test(r.out) && r.out.trim().endsWith('all idle')
       }],
+      ...(process.platform === 'linux' ? [['waits with no id until two reads in a row list no to-do session', () => {
+        const bin = path.join(home, 'idle-wait-bin'), left = path.join(bin, 'left')
+        const stub = (name, body) => { fs.chmodSync(write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`), 0o755); return path.join(bin, name) }
+        stub('sleep', `rm -f ${q(left)}`)
+        write(left, '')
+        const atWork = stub('at-work', `echo "another session"; [ ! -e ${q(left)} ] || echo "cachyos to-dos 2026-01-01 10:00 word"`)
+        const r = run('', { args: [], env: { AT_WORK: atWork, PATH: `${bin}:${ENV.PATH}` } })
+        const lines = r.out.trim().split('\n')
+        return r.code === 0 && lines.length === 4 && lines[0].includes('to-dos 2026-01-01') && !r.out.includes('another session') && lines[3] === 'all idle'
+      }]] : []),
     ]
   }],
 
