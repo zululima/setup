@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): read what counts towards a limit
+## docs(shopping): keep files on a hard drive, not a stick
 
 2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> those things break. hdds dont really break. [the rest, on another
+> topic, left out]
+
+## docs(on-demand): read what counts towards a limit
+
+2026-12-28, commit [4b6e595](https://github.com/zululima/setup/commit/4b6e59547d46257e1510e55891b9a17a438a6d2f), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
@@ -17111,6 +17119,7 @@ Stop, add it to dotclaude?)
 - gn: good night, the skill this commit changes
 - GPU: graphics processing unit
 - h1: HTML heading level 1
+- hdds: hard disk drives
 - HN: Hacker News
 - HTML: HyperText Markup Language
 - i.e.: id est, that is

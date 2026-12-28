@@ -45,6 +45,9 @@ description: Finding, comparing and buying products and parts in Finland: review
   of each candidate by price per unit of the need, such as euros per GB of memory, price more
   units of a smaller model, the previous generation and refurbished, outlet and used offers, such
   as verkkokauppa.com's outlet and Tori.fi, and name each of these the reply did not price.
+- Storage picked to keep files, such as the drive for a photo backup, is a hard drive or an SSD,
+  never a USB stick, also as the cheaper option: "those things break. hdds dont really break"
+  [2026-12-28]. Hard drives fail too, so the pick comes with a second copy somewhere else.
 - A comparison of memory tiers for local models puts each model in the smallest tier that one of
   its copies fits, the quantized copies others publish on Hugging Face included, found by searching
   the model's name there, not only its maker's own files. A step up that a reply says buys nothing
