@@ -85,6 +85,11 @@ description: Finding, comparing and buying products and parts in Finland: review
   already owns: the devices in the user's background file, their orders at the shops they use and
   the order confirmations in every mailbox they use. An item found there is listed as owned with
   its source in place of a purchase, and each source the session could not read is named.
+- A purchase waits until it is known that what the person already has falls short, such as the free
+  space on their laptop: "wait what why a new hard drive. we can just check how much space [they
+  have] on their laptop" [2026-12-29]. Until then the step is that check, and no reply lists the
+  purchase as a step or asks about it in its next-step box. A reason to buy that the check leaves
+  standing, such as a second copy, is one line that says what goes wrong without it.
 - Before a shopping list or a pick goes out, each spec on it is read against what the user's prompts
   and the session's earlier replies said about the need, such as an ingredient named as a likely
   cause of a reaction. A spec that raises what an earlier reply warned of is changed, or the reply

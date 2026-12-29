@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## programs: a replacement goes only where the old one stands
+## docs(shopping): check what is owned before a purchase
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> [a question on syncing a relative's photos left out]
+
+**8.**
+> wait what why a new hard drive. we can just check how much space
+> [they have] on their laptop
+
+## programs: a replacement goes only where the old one stands
+
+2026-12-29, commit [de1a885](https://github.com/zululima/setup/commit/de1a8856a1f5edb3a5518b026b9f30abc48c272d), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > nope. swap it to only places where i already use the widget. apple
