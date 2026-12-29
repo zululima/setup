@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask again when the app drops the reply button
+## Hold a git call that the Bash sandbox would break
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+Reply: [a report on work and hours left out]
+
+**3.** (answer to: shall I add the git rule to your Claude setup, without the part that turns the sandbox off?)
+> yes, add it without the sandbox part also fix missing cmd enter
+
+## Ask again when the app drops the reply button
+
+2026-12-29, commit [b87eaea](https://github.com/zululima/setup/commit/b87eaea71359c3f653085933faf27937d4d0f740), model claude-opus-5-6, effort xhigh.
 
 **6.**
 > [an answer about another task left out] fix missing ctrl enter

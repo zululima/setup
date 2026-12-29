@@ -346,6 +346,7 @@ mirrored=(
   on-demand/for-a-friend.md
   on-demand/forms.md
   on-demand/games.md
+  on-demand/git-ssh.md
   on-demand/heavy-local-work.md
   on-demand/help-articles.md
   on-demand/in-place-edits.md
