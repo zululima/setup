@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Point QR codes at the page their reader wants
+## Keep an optional account out of the user's steps
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**17.** (answer to: Signed in to Readest on your Mac?)
+> sign in? tf?
+
+## Point QR codes at the page their reader wants
+
+2026-12-29, commit [b38931b](https://github.com/zululima/setup/commit/b38931b5511ff5da0214b6bd0a4c356b6338d669), model claude-opus-5-6, effort xhigh.
 
 **16.**
 > surely [a GitHub repository] is not a good place for the link qr
@@ -17551,6 +17558,7 @@ Stop, add it to dotclaude?)
 - spdx: Software Package Data Exchange
 - ss: screenshot
 - TB: terabytes
+- tf: the fuck
 - tg: Telegram
 - tmp: the temporary directory, /tmp
 - tms: tai muuta sellaista, or the like
