@@ -1,6 +1,8 @@
 ---
 trigger: tool :: figma :: . :: context
 trigger: prompt :: figma|clone of|recreate|replica|remake|pixel.?perfect|side by side|like (in |on )?the original|(match|matches|identical to|exactly like|same as) (the|in|on) (original|design|reference|real|ps[1-5]|app)|reference (app|design|image|picture|photo)|take reference|(work|behave|feel)s? (exactly|just) like|alkuperäis|samanlai(nen|seksi|sta) kuin
+trigger: prompt :: widget|vimpai|(replace|swap|korvaa|vaihda)[^.?!]{1,40}(with|for|to|tilalle)|alternative to|instead of (the )?(app|client|program)
+trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: import WidgetKit|StaticConfiguration|AppWidgetProvider|GlanceAppWidget :: context
 ---
 
 # Something built to match a reference
@@ -8,3 +10,19 @@ trigger: prompt :: figma|clone of|recreate|replica|remake|pixel.?perfect|side by
 - Something built to match a reference, such as an app, a design or an original game, starts from a
   list of everything in the reference. The result is compared with it side by side, in size,
   position, text, count, order and timing, and the reply names whatever still differs.
+
+# Something that replaces what the user looks at
+
+- A program made to replace something the user already looks at, such as an app's widget, goes where
+  the old one stands, each of those places and no other: "swap it to only places where i already use
+  the widget" [2026-12-29], said after a session put its widget on a new Home Screen page and offered
+  the Lock Screen and a watch face, none of which held the old one. Claude's reading: the session
+  first reads where the old one stands, on an iPhone the Home Screen pages, Today View and Lock
+  Screen, on a watch the Smart Stack and faces, swaps it there and removes what it put elsewhere.
+- A program made to replace something the user already looks at shows everything the old one showed
+  besides what it adds: "it does not give the same graph as officila [the old app] does"
+  [2026-12-29], said after a session swapped an app's widget for its own, which had the figure the
+  user asked for and no graph. Claude's reading: before the old one goes, the session lists from a
+  picture of it each thing it shows, such as a figure, a graph, its colours and its labels, builds
+  each into the new one, and compares the two pictures side by side. What it cannot build it asks
+  about before the swap.

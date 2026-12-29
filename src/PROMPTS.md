@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep an optional account out of the user's steps
+## Have a replacement show all that the old one showed
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.**
+> its there but it does not give the same graph as officila [the name of
+> an app left out] does
+
+Reply: You're right, and that one is on me: I replaced Apple's widget with a plain number and dropped its graph. I'm looking at what Apple's draws, so [an app of the user's] can show the same.
+
+## Keep an optional account out of the user's steps
+
+2026-12-29, commit [cb0bbf2](https://github.com/zululima/setup/commit/cb0bbf2ba341404539b8b34e0c7fcc71c3099646), model claude-opus-5-6, effort xhigh.
 
 **17.** (answer to: Signed in to Readest on your Mac?)
 > sign in? tf?
