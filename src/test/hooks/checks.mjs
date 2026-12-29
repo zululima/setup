@@ -2376,11 +2376,62 @@ esac
         const never = check(human('yes'), asks, human('no cmd enter'))
         return dropped.includes('cause: the side question got no answer in time') && never.includes('cause: unexplained: the app never asked')
       }],
+      ['names a slow answer, not the size of the chat, when the question went out at once', () => {
+        calls({ isAborted: true, isAnswered: false })
+        return check(human('yes'), { type: 'assistant', message: { ...asks.message, usage: { cache_read_input_tokens: 265000, output_tokens: 100 } } }, human('no cmd enter')).includes('cause: the side question got no answer in time')
+      }],
       ['rules the mod\'s command out when the app asked and got an answer', () => {
         calls({ isAborted: false, isAnswered: true }, 2)
         return check(human('yes'), modCommand, asks, human('no cmd enter')).includes('cause: unexplained: the app asked its side question and got an answer')
       }],
       ['stops on a session with no transcript', () => run('', { args: ['b2'] }).code === 1],
+    ]
+  }],
+
+  ['missing-box-retry.sh', run => {
+    const transcript = path.join(config, 'projects/p/r1.jsonl')
+    const log = path.join(config, `archive/next-step-box/missing-box/retries-${os.type()}.jsonl`)
+    const at = seconds => new Date(Date.now() + seconds * 1000).toISOString()
+    const typed = (uuid, seconds = -60) => ({ ...human('yes'), uuid, timestamp: at(seconds) })
+    // The side question went out now and ended after that many seconds.
+    const calls = (seconds, isAnswered = false) => jsonl(path.join(config, 'projects/p/r1/subagents/model-calls/calls.jsonl.record'), [
+      { uuid: 'c1', timestamp: at(0), attachment: { source: 'app_side_question', sent: {} } },
+      { uuid: 'c2', parentUuid: 'c1', timestamp: at(seconds), attachment: { source: 'app_side_question', came: { isAnswered, isAborted: !isAnswered } } },
+    ])
+    const stop = (last = 'Built.\n\nShall I start the build?', env = {}) => run({ session_id: 'r1', hook_event_name: 'Stop', transcript_path: transcript, stop_hook_active: false, last_assistant_message: last }, { env })
+    return [
+      ['has a reply written again when the app dropped its side question', () => {
+        jsonl(transcript, [typed('p1')])
+        calls(9.8)
+        return refused(stop())
+      }],
+      ['tries once per prompt', () => { calls(9.8); return quiet(stop()) }],
+      ['tries again at the next prompt', () => {
+        jsonl(transcript, [typed('p1'), typed('p2', -30)])
+        calls(9.8)
+        return refused(stop())
+      }],
+      ['logs each retry with no text of the chat', () => {
+        const text = fs.readFileSync(log, 'utf8')
+        return text.trim().split('\n').length === 2 && !text.includes('build')
+      }],
+      ['leaves an answered side question alone', () => {
+        jsonl(transcript, [typed('p3')])
+        calls(9.9, true)
+        return quiet(stop())
+      }],
+      ['leaves one that a new message cancelled alone', () => { calls(1.2); return quiet(stop()) }],
+      ['leaves a reply alone once a newer prompt is in', () => {
+        jsonl(transcript, [typed('p3'), typed('p4', 5)])
+        calls(9.8)
+        return quiet(stop())
+      }],
+      ['leaves a reply that ends on no question alone', () => {
+        jsonl(transcript, [typed('p5')])
+        calls(9.8)
+        return quiet(stop('It is built.'))
+      }],
+      ['leaves a session of the prompt spawner alone', () => quiet(stop(undefined, { CLAUDE_PROMPT_BATCH: '1' }))],
     ]
   }],
 

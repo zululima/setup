@@ -817,6 +817,12 @@
           },
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/missing-box-retry.sh\"",
+            "timeout": 40,
+            "asyncRewake": true
+          },
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/usage-waiting.sh\"",
             "timeout": 10
           },

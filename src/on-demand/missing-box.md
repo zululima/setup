@@ -16,8 +16,7 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   tells a question the app never asked, so a closed gate, from one asked with no answer in time and
   one answered. It logs each miss in `~/.claude/archive/next-step-box/missing-box/`. An unexplained
   one is reported as that and left to the log. A cold `claude -p` run of the side question tests
-  only its wording, never the wait: in live test chats of about 65,000 tokens the answer took 0.8 to
-  3.2 seconds, and 4.8 to 12.7 with a compaction inside it.
+  only its wording, never the wait.
 
 - A session with no `wrap_up` tool, as every session on the CachyOS desktop, gets its box from a
   side question the desktop app asks Claude Code once the turn ends and drops after 10 seconds, as
@@ -32,9 +31,7 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   `~/.config/Claude/logs/main.log`, on macOS `~/Library/Logs/Claude/main.log`, for an `[AnswerBox]`
   line at that turn's end, gives what both showed and links the issue with its state from `gh issue
   view`. It changes no rule for a failure the closing line did not cause. Its reply ends on the
-  question again, and so gives the app a new try at the box, as any new prompt does, "no cmd enter"
-  included: that is what the user can say after such a failure, and whether a second try succeeds
-  after a failed one is not tested.
+  question again, which gives the app a new try at the box.
 
 - The M5 Air's app, claude-desktop 19.39161.7 as read from its `app.asar`, builds the box the same
   way. After each turn that ends normally it runs the side question, only when a feature flag, a CLI
@@ -49,6 +46,12 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   as the bullet on the check says. Work in the background, a turn that a task's end or a subagent's
   report opened, and a chat under the compaction limit do not close the gate.
 
+- When the app drops a side question after 10 seconds, the `Stop` hook
+  `~/.claude/hooks/missing-box-retry.sh` wakes the session once per prompt to write its closing
+  message again, whole and with no tool call, and the app asks anew. It logs each retry in
+  `retries-<system>.jsonl` beside the log of misses: for a miss the check calls dropped, a line at
+  that time means the second try failed too.
+
 - A side question that got no answer in 10 seconds, where most take 2 to 4, is checked against the
   network before the reply calls it slow: other requests of the app that timed out in the same
   seconds, such as `profile fetch failed` in `main.log`, and what the other sessions did then, such
@@ -62,7 +65,8 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   `~/.claude/hooks/side-question-no-compact.sh` holds that compaction for the side question alone,
   so the chat compacts at the next prompt instead. For a missing box the session adds up the last
   message's `usage` in the transcript, its input, cache reads, cache writes and output: from about
-  264,000 up, it checks that hook first, with a chat of its own at the limit. Under that, it checks
+  264,000 up, it checks that hook first, with a chat of its own at the limit, unless the check
+  calls the answer slow. Under that, it checks
   the box's first button and the Remote Control gate, as the next bullets say, and a miss that none
   of them explains is named as one no test has explained, never with a guessed cause.
 
@@ -94,12 +98,11 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   [https://github.com/anthropics/claude-code/issues/106279](https://github.com/anthropics/claude-code/issues/106279)
   reports the box on a second Windows computer. On 2026-12-22 a question to archive the session, in
   the wording `~/.claude/on-demand/next-step-box.md` gives, showed no button on the other device all
-  the same, with two reply buttons in the host's record, and the cause is open. Two more misses
-  there, on 2026-12-18 and 2026-12-22, had asked in other words, which may be their cause and is not
-  tested. No hook or wording rule changes for a miss on another device before the host's
-  `answerBox.actions` is read. The phone apps never show the box, as the issue's other comments
-  report. When the user says the box is missing on a remote session, the reply covers each device
-  without asking which it was, and files no new issue for any.
+  the same, with two reply buttons in the host's record, and the cause is open. No hook or wording
+  rule changes for a miss on another device before the host's `answerBox.actions` is read. The phone
+  apps never show the box, as the issue's other comments report. When the user says the box is
+  missing on a remote session, the reply covers each device without asking which it was, and files
+  no new issue for any.
 
 - The same gate closes with nobody on another device. The app, in the same version, takes a slash
   command that a mod runs through `$.command.run` for a prompt from another device, and a message

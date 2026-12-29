@@ -349,6 +349,10 @@
   Cmd+Enter button was missing under a reply, checks every known cause in one go, such as a prompt
   you sent from another device, a command a mod ran or a question too open for a button, and logs
   the misses that none of them explains. Claude runs it itself.
+- [`missing-box-retry.sh`](../hooks/missing-box-retry.sh): brings back the question and its
+  Cmd+Enter button when they are missing because the answer behind them came too late. The desktop
+  app gives up after 10 seconds, so Claude then writes the same reply once more by itself, and the
+  app asks again.
 - [`transcript-lines.sh`](../hooks/transcript-lines.sh): gives the other hooks the lines of a chat's
   log that they look at. A long chat's log passes 100 MB, and a check that read all of it was cut
   off at its time limit, so the reply went out unchecked.

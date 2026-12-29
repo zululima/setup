@@ -34,9 +34,12 @@ case "$window" in "" | *[!0-9]*) window=300000 ;; esac
 calls="${transcript%.jsonl}/subagents/model-calls/calls.jsonl.record"
 asks=""
 [ -r "$calls" ] && asks="$(jq -nRc '
+  def clock: capture("^(?<s>[^.]+)(?<ms>\\.[0-9]+)?Z$") | (.s + "Z" | fromdateiso8601) + ("0" + (.ms // ".0") | tonumber);
   [inputs | fromjson? | select(.attachment.source? == "app_side_question")] as $rows
-  | (reduce ($rows[] | select(.attachment.came)) as $r ({}; .[$r.parentUuid // ""] = $r.attachment.came)) as $came
-  | [$rows[] | select(.attachment.sent) | {at: .timestamp, answered: ($came[.uuid // ""].isAnswered == true)}]' "$calls" 2>/dev/null)"
+  | (reduce ($rows[] | select(.attachment.came)) as $r ({}; .[$r.parentUuid // ""] = $r)) as $came
+  | [$rows[] | select(.attachment.sent) | $came[.uuid // ""] as $end
+      | {at: .timestamp, answered: ($end.attachment.came.isAnswered == true),
+         waited: (if $end then ($end.timestamp | clock) - (.timestamp | clock) | . * 10 | round / 10 else null end)}]' "$calls" 2>/dev/null)"
 
 found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box "${box:-null}" --argjson asks "${asks:-null}" --argjson window "$window" '
   def words: if type == "string" then . else map(select(.type == "text") | .text) | join("\n") end;
@@ -75,10 +78,11 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
   | ($next != "" and ($next | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) - ($reply[-1].at | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) <= 15) as $waiting
   | (if $asks == null then "unread" else [$asks[] | select(.at >= $reply[-1].at and .at <= $report.at)]
       | if length == 0 then "never" elif any(.[]; .answered) then "answered" else "dropped" end end) as $asked
+  | (if $asked == "dropped" then [$asks[] | select(.at >= $reply[-1].at and .at <= $report.at)] | last.waited else null end) as $waited
   | {at: $report.at, reply: $reply[-1].uuid, line: ($line | length), tokens: $tokens, limit: ($window - 33000),
      answered_far: $rows[$from].far, report_far: $report.far, box: $stored,
      first: (if $stored != "stored" then null elif $bare then "none" elif $first.action then "the action \($first.action)" else "a reply" end),
-     failed: $failed, asked: $asked,
+     failed: $failed, asked: $asked, waited: $waited,
      cause: (
        if $reply[-1].error then "the turn ended on an error, not normally"
        elif ($line | endswith("?") | not) then "the last line of the reply is no question"
@@ -92,9 +96,11 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
        elif $asked != "never" and ($line | test("archiv\\w* (this|the) session(?![\\w\u0027])"; "i") or test("\\b(this|the) session(?![\\w\u0027]).*archiv"; "i"))
            and $line != "Shall I archive this session now that its handoff is written?"
          then "perhaps the wording: an archive question in other words than next-step-box.md gives"
+       elif ($waited // 0) >= 9
+         then "the side question got no answer in time: it went out at once and the app dropped it after 10 seconds, so see whether missing-box-retry.sh had the reply written again"
        elif $tokens >= $window - 36000 then "near the compaction limit: check side-question-no-compact.sh"
        elif $failed then "the side question failed, as main.log says"
-       elif $asked == "dropped" then "the side question got no answer in time: the app drops it after 10 seconds or at a new message"
+       elif $asked == "dropped" then "the side question was cancelled after \($waited // "?") seconds, as a new message does"
        elif $asked == "never" and $waiting then "another message was waiting as the turn ended, so the app went on with it"
        elif $asked == "never" and $peer
          then "perhaps Remote Control: a message from the session \($peer) came after the last prompt typed here, and closes the gate if that session counts as steered from another device"
@@ -110,7 +116,7 @@ jq -r '
   "last line of the reply: \(.line) characters",
   "tokens: \(.tokens), with compaction from about \(.limit)",
   "box in the record of the app: \({unread: "no record on this computer", none: "none", another: "only one of another reply"}[.box] // (if .first == "none" then "stored, with no question and no button" else "stored, first button \(.first)" end))",
-  "side question of the app: \({never: "never asked", dropped: "asked, with no answer", answered: "asked and answered"}[.asked] // "no record of the model calls")",
+  "side question of the app: \({never: "never asked", dropped: "asked, with no answer after \(.waited // "?") seconds", answered: "asked and answered"}[.asked] // "no record of the model calls")",
   "[AnswerBox] line in main.log: \(if .failed then "yes" else "none" end)",
   "cause: \(.cause)"' <<<"$found"
 
