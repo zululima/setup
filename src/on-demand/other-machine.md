@@ -20,8 +20,10 @@ trigger: tool :: . :: claude-prompts :: context
   after a reply offered a new prompt for four files stuck in `started/`, then "lol what ill say it
   when i get there" [2026-12-09], said after a next-step box asked whether they had said hi on the
   desktop yet. Claude's reading: a reply on the M5 Air that finds files stuck there says in one
-  line that the next hi on the desktop takes them up, writes no new prompt for them, and neither
-  lists the greeting among the user's steps nor asks in any reply or next-step box whether it ran.
+  line that the next hi or prompt on the desktop takes them up, never the hi alone, writes no new
+  prompt for them, and neither lists the greeting among the user's steps nor asks in any reply or
+  next-step box whether it ran: "surely you meant next hi or prompt" [2026-12-29], said after a
+  reply named only the next hi there.
   On the desktop a later prompt offers them: "holdup why didnt you propose the opencode prompt"
   [2026-12-21], said after a desktop session's replies, the last asking to archive it, had named
   neither `opencode.md`, stuck in `started/` on a sudo password, nor its stopped to-do session.

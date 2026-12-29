@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Lead QR codes to the thing itself, not to a shop
+## Name any prompt, not only hi, as what resumes a file
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**21.**
+> >which the next hi there asks for.
+> surely you meant next hi or prompt
+> [an ask about where a file is shared left out]
+
+## Lead QR codes to the thing itself, not to a shop
+
+2026-12-29, commit [e26caa0](https://github.com/zululima/setup/commit/e26caa092a0c234a520966a25e41465782c82526), model claude-opus-5-6, effort xhigh.
 
 **18.**
 > [a question about an app's licence left out]
