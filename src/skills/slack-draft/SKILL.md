@@ -50,24 +50,35 @@ longer copies as written. The reply gives each draft its own steps, the first me
 
 Slack's message box turns neither `[text](url)` nor `<url|text>` into a link. That syntax works only
 through the API. By hand, link text gets in only by pasting a URL over selected text or by pasting
-rich text, and bold, lists and code also survive only a rich paste. A draft that uses any of them
-therefore goes on the clipboard as rich text, whatever the channel or DM, and the user sends it
-with one paste. A draft of words, line breaks, bare addresses and emoji codes alone survives a
-plain paste and skips the clipboard: the reply gives it in a `text` block, with a blank line
-between paragraphs, and steps 1, 3 and 4 below do not apply to it.
+rich text, and bold, lists, code and a mention also survive only a rich paste. A draft that uses
+any of them therefore goes on the clipboard as rich text, whatever the channel or DM, and the user
+sends it with one paste. A draft of words, line breaks, bare addresses and emoji codes alone
+survives a plain paste and skips the clipboard: the reply gives it in a `text` block, with a blank
+line between paragraphs, and steps 1, 3 and 4 below do not apply to it.
 
 Slack shows any `:word:` in the text as an emoji, also one that two colons make by accident, such
 as a label `API:t:` that puts a Finnish case ending after an abbreviation, or a time `10:07:`. So a
 draft holds no `:word:` outside code unless it means that emoji: reword it, such as
 `API-tunnisteet:`. This holds for a `text` block draft too, which no script checks.
 
-A draft that is to notify someone writes `@` and their display name exactly as Slack shows it,
-capital letters included, also in a draft that is otherwise all lowercase: `@Sam` for Sam, `@alex`
-for alex. A name in another letter case can stay plain text after the paste and notify no one. The
-session reads each display name in Slack in the turn that gives the draft, from the person's
-profile, DM or a message of theirs, and checks there that it is the person meant when two share a
-first name. The step that has the user paste the draft names each mention that must show highlighted
-before sending, and says to type `@` and pick the person from the list for one that does not.
+A draft that is to notify someone always goes on the clipboard, and names them by their Slack
+member ID, since an `@name` in plain text stays text unless Slack finds one sure match for it,
+however it is spelled:
+
+```html
+<span data-stringify-type="mention" data-stringify-id="U01ABC2DEF3" data-stringify-label="@Sam">@Sam</span>
+```
+
+The label is the display name exactly as Slack shows it. The session reads the name and the ID in
+the turn that gives the draft, from the person's profile in the web client or the `data-member-id`
+of a mention of them, and checks there that it is the person meant when two share a first name.
+Before the reply it runs the draft through Slack's own paste code, in a tab of the web client:
+`document.querySelector('.ql-container').__quill.clipboard` has `getPastedDelta(<event>)`, which
+takes a stand-in event whose `clipboardData.getData` returns the draft's HTML and text, and
+`preparePastedDelta({pastedDelta, type, formats: {}, lineAtCursor: ''})` for its result. Both only
+return what the box would hold and put nothing in it. Each mention must come out with `slackmention`
+and that person's ID. The reply says that the mentions were checked this way, and no step asks the
+user to check one.
 
 ## Steps
 
@@ -77,10 +88,10 @@ before sending, and says to type `@` and pick the person from the list for one t
    built-in browser pane, which a draft never does. The HTML only feeds the clipboard, so it
    stays out of `~/Downloads`, which is for files the user opens or sends. Use only what Slack
    keeps from a paste: `<p>`, `<b>`, `<i>`, `<code>`, `<a href>`, `<ul>` or `<ol>` with `<li>`,
-   `<blockquote>` and `<pre>`. A bold label opens each list item, unless the message being
-   answered set a format: then the draft copies it, as `~/.claude/CLAUDE.md` says under Prose. A
-   blank line, an empty `<p><br></p>`, goes between paragraphs and between a list and the text
-   around it.
+   `<blockquote>`, `<pre>` and the mention `<span>` above. A bold label opens each list item,
+   unless the message being answered set a format: then the draft copies it, as
+   `~/.claude/CLAUDE.md` says under Prose. A blank line, an empty `<p><br></p>`, goes between
+   paragraphs and between a list and the text around it.
 2. Link text belongs only in a channel shared with another organisation, such as a Slack Connect
    channel. Everywhere else a draft has no link text: a link it needs is its bare address, and the
    rest of this step does not apply. In a shared channel, link the evidence a claim rests on
@@ -138,6 +149,6 @@ before sending, and says to type `@` and pick the person from the list for one t
 - AppleScript's `set the clipboard to` with HTML data writes HTML alone, and most paste targets
   then find nothing.
 - A paste into Slack from a browser the session drives tests nothing: a synthetic Cmd+V does not
-  reach the system clipboard and Slack ignores synthetic paste events. The script's read-back is
-  the check, and the user's paste is the real test.
+  reach the system clipboard and Slack ignores synthetic paste events. The script's read-back and,
+  for a mention, Slack's own paste code are the checks, and the user's paste is the real test.
 - The script needs macOS: `textutil` and `NSPasteboard`.

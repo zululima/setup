@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs: compare the whole of a reference, not one part of it
+## docs(slack-draft): paste a mention by member ID
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**29.**
+> maybe you should check first that @[a colleague] is highglitehd or
+> whatever it actually is
+
+## docs: compare the whole of a reference, not one part of it
+
+2026-12-29, commit [d119d4b](https://github.com/zululima/setup/commit/d119d4bc7686e096b8a05c12d52f398ddd8af16f), model claude-opus-5-6, effort xhigh.
 
 **10.**
 > [an aside about another widget left out]. also the widget is still not
