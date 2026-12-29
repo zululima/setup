@@ -45,7 +45,11 @@ trigger: tool :: . :: claude-prompts :: context
   stuff like that but syncing and givinf commands like restore" [2026-11-14], said after a reply
   gave a `python3` command with a script's path to type on the desktop, because the session that
   ran `sidebar.md` there had stopped at the usage limit. Claude's reading: the file waits in
-  `pending/` until the desktop can run it, and the reply names its word, never a command.
+  `pending/` until the desktop can run it, and the reply names its word, never a command. So is a
+  step only the user can take there, such as a click in the desktop's Firefox: "dont ask me ... this
+  is a mac session. send things like these to desktop" [2026-12-29]. Claude's reading: the file has
+  a session there ask the user, and no reply on the M5 Air lists that step or asks whether it is
+  done.
 - Prompts for Claude Code on the M5 Air go the other way through the same folder, as
   `~/Misc/claude-prompts/mac/<word>.md` written on the CachyOS desktop, never as a prompt to paste:
   "what. why not something more simple via syncthing like fix" [2026-11-13], said after a reply gave

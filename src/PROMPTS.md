@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Call a simulator finding untested until the phone shows it
+## Send steps the user takes on the desktop there too
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> bruh dont ask me 😃 this is a mac session. send things like these to
+> desktop
+
+## Call a simulator finding untested until the phone shows it
+
+2026-12-29, commit [459cb01](https://github.com/zululima/setup/commit/459cb01e67dca31ed4e422341af09c3df833a73e), model claude-opus-5-6, effort xhigh.
 
 **2.**
 > why does my iphone use finnish still in emoji search like car doesnt
