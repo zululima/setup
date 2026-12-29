@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: replay a short state the way it was seen
+## on-demand: leave KDE's shutdown helper asleep
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> why cant i restart my computer from kde
+
+## on-demand: replay a short state the way it was seen
+
+2026-12-29, commit [3b5fc91](https://github.com/zululima/setup/commit/3b5fc91b5d13c7e42af97f943baa81d3efe8a06a), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > it wont shop the purple dark problem with shift ctrl r
@@ -17655,6 +17662,7 @@ Stop, add it to dotclaude?)
 - IS: issue
 - ISOFIX: the ISO standard for fixing a child seat to anchor points in the car's frame
 - js: JavaScript
+- KDE: K Desktop Environment, the makers of the Plasma desktop
 - kwh: kilowatt-hours
 - LLM: large language model
 - llms: large language models

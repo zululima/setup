@@ -39,3 +39,11 @@ trigger: start :: os=Linux
   app is not already open, leaves what the user is playing or doing in it on another device alone,
   checks that the setting holds after the app has really quit and started again, and then closes the
   app and the virtual screen.
+- A session never lists the methods of `org.kde.Shutdown` or `org.kde.LogoutPrompt` on the session
+  bus, with `qdbus6` or with `busctl introspect`, `--auto-start=no` included: the lookup starts the
+  program behind the name, and `plasma-shutdown`, behind the first, then stays until a logout. While
+  it runs, Plasma's prompt for Restart, Shut Down and Log Out quits before it shows, so the user's
+  click does nothing. Their methods are read from the source of `plasma-workspace` at the installed
+  version, in `startkde/plasma-shutdown` and `logout-greeter`. Before a session looks up the methods
+  of any other name on the bus that no program holds yet, it reads in the same way what starting
+  that program does and whether it quits on its own, and it stops what its lookup started.
