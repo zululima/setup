@@ -70,7 +70,7 @@ slug() {
 }
 started="$(jq -n -r 'first(inputs | select((.timestamp | type) == "string") | .timestamp) // empty' "$transcript")"
 day="$(jq -rn --arg t "$started" '$t | sub("\\.[0-9]+Z\\z"; "Z") | fromdateiso8601 | localtime | strftime("%Y-%m-%d")')"
-title="$(jq -r 'select(.type == "custom-title") | .customTitle // empty' "$transcript" | tail -n 1 | slug)"
+title="$(jq -r 'select(.type == "custom-title") | .customTitle // empty | sub("^[^\\p{L}\\p{N}]+([0-9]+[mh] +)?"; "")' "$transcript" | tail -n 1 | slug)"
 [ -n "$title" ] || title="session-${session:0:8}"
 
 if g ls-remote --exit-code --heads "$remote" "$branch" >/dev/null 2>&1; then

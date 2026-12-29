@@ -22,7 +22,7 @@ now=$(date +%s)
 [ -d "$dir" ] || { echo "no $dir"; exit 1; }
 
 # The title without the marks in front of it.
-bare() { LC_ALL=C sed -E 's/^(([^ -~]+|[0-9]+m|<1m) )+//' <<<"$1"; }
+bare() { LC_ALL=C sed -E 's/^(([^ -~]+|[0-9]+[mh]|<1[mh]) )+//' <<<"$1"; }
 
 agents_grow() {
   [ -n "$(find "$projects"/*/"$1" -name 'agent-*.jsonl' -newermt "@$(( now - stall ))" \

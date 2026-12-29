@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## next-step-box: ask the choice beside a background run
+## Count the hours since a cold session was last used in its title
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> sorting the sessions is pretty hard because when the timer runs out
+> they are sorted alphabetically and not by anything else
+
+Reply: Expired sessions go alphabetical because the sidebar sorts by name. That was set on 21 Dec so the sessions closest to expiring come first. Once the timer runs out, the title has only 🧊 and no number, so the name is all that's left to sort by.
+
+**2.** (answer to: Shall I add hours since last use to expired sessions' titles, so the most recent come first?)
+> Yes, add the hours
+
+## next-step-box: ask the choice beside a background run
+
+2026-12-29, commit [0d70f9d](https://github.com/zululima/setup/commit/0d70f9dfab0e27e91516c7c84fe9af354f56817d), model claude-opus-5-6, effort xhigh.
 
 **9.**
 > fix missing cmd enter. [an ask about a home device left out]

@@ -572,6 +572,83 @@ test('turns its own title to the alarm and the ice between ticks', async ($, on)
   expect(renamed.at(-1)).toBe(`${ICE} This work`)
 })
 
+// Quiet sessions whose records tell when each was last used, in hours ago.
+const quiet = (on: Parameters<TestBody>[1], ago: Record<string, number>, coldAt: () => number = () => 0) => {
+  const records = new Map(
+    Object.entries(ago).map(([id, hours]) => [
+      record(id),
+      { title: `${id} work`, titleSource: 'tool', lastActivityAt: NOW - hours * 3_600_000 },
+    ]),
+  )
+  const counts = { reads: 0, renames: 0 }
+  const clock = mock.clock(on, { now: NOW })
+  on('session.id', () => ({ value: 'abc' }))
+  on('process.run', ($, e) => {
+    if (e.argv[1] !== '--next') return ran('')
+    return ran([...records].map(([path, { title }]) => [coldAt() / 1000, title, 'title', path, 'tool', path].join('\t')).join('\n'))
+  })
+  on('ui.status', () => ({ value: undefined }))
+  on('fs.read', ($, e) => {
+    const found = records.get(e.path)
+    if (!found) return { deny: 'missing' }
+    counts.reads++
+    return { value: JSON.stringify(found) }
+  })
+  on('mcp.call', ($, e) => {
+    if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+    const { session_id: id, title } = e.args as { session_id: string; title: string }
+    counts.renames++
+    const path = `/me/sessions/org/account/${id}.json`
+    records.set(path, { ...records.get(path)!, title })
+    return { value: { content: [], isError: false } }
+  })
+  on('session.start', () => ({ cwd: '/' }))
+
+  return {
+    clock,
+    counts,
+    use: (id: string) => records.set(record(id), { ...records.get(record(id))!, lastActivityAt: clock.now() }),
+    titles: () => [...records.values()].map(r => r.title),
+  }
+}
+
+test('counts the hours since a cold session was last used, so a sort by name lists the last used first', async ($, on) => {
+  const { clock, counts, titles } = quiet(on, { a: 1035.5, b: 95.5, c: 12.5, d: 3.5, e: 0.5 })
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()).toEqual([`${ICE} 1035h a work`, `${ICE} 95h b work`, `${ICE} 12h c work`, `${ICE} 3h d work`, `${ICE} <1h e work`])
+  const { compare } = new Intl.Collator(undefined, { numeric: true })
+  expect(titles().sort(compare)).toEqual(titles().reverse())
+
+  // Once an hour, and no record is read in between.
+  const { reads, renames } = { ...counts }
+  await clock.advance(29 * 60_000)
+  expect(counts).toEqual({ reads, renames })
+  await clock.advance(2 * 60_000)
+  expect(titles()).toEqual([`${ICE} 1036h a work`, `${ICE} 96h b work`, `${ICE} 13h c work`, `${ICE} 4h d work`, `${ICE} 1h e work`])
+  expect(counts.renames).toBe(renames + 5)
+})
+
+test('drops the hours of a session that warms up, and counts them from its last use once it is cold again', async ($, on) => {
+  let coldAt = 0
+  const { clock, titles, use } = quiet(on, { a: 14.5 }, () => coldAt)
+
+  await $.session.start(START)
+  await clock.advance(1)
+  expect(titles()).toEqual([`${ICE} 14h a work`])
+
+  use('a')
+  coldAt = clock.now() + 5 * 60_000
+  await clock.advance(90_000)
+  expect(titles()[0]).toMatch(new RegExp(`^${FIRE} [34]m a work$`, 'u'))
+
+  await clock.advance(5 * 60_000)
+  expect(titles()).toEqual([`${ICE} <1h a work`])
+  await clock.advance(2 * 3_600_000)
+  expect(titles()).toEqual([`${ICE} 2h a work`])
+})
+
 test('starts each title with a penguin on Linux and leaves the title a penguin less room', async ($, on) => {
   const PENGUIN = '\u{1F427}'
   let title = `${PENGUIN} ${ICE} This work`
@@ -609,7 +686,7 @@ test('starts each title with a penguin on Linux and leaves the title a penguin l
 
   const rename = (title: string) =>
     $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
-  expect((await rename('a'.repeat(27))).deny).toBe('The title is 27 characters. Keep it within 26, the emoji and minutes not counted.')
+  expect((await rename('a'.repeat(27))).deny).toBe('The title is 27 characters. Keep it within 26, the emoji, minutes and hours not counted.')
   expect((await rename(`${PENGUIN} ${FIRE} 12m ${'a'.repeat(26)}`)).deny).toBeUndefined()
 })
 
@@ -1525,7 +1602,7 @@ test('puts back a title Claude gave when another session writes the one it repla
   expect(own()).toBe(`${FIRE} 28m Other work`)
 })
 
-test('refuses a title longer than the sidebar shows, the emoji and minutes not counted', async ($, on) => {
+test('refuses a title longer than the sidebar shows, the emoji, minutes and hours not counted', async ($, on) => {
   const asked: string[] = []
   let width: number | undefined = 287
   on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
@@ -1543,28 +1620,33 @@ test('refuses a title longer than the sidebar shows, the emoji and minutes not c
     $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'local_other', title })
 
   expect((await rename('IS 291 PR 294, säännöt')).deny).toBe(
-    'The title is 22 characters. Keep it within 21, the emoji and minutes not counted.',
+    'The title is 22 characters. Keep it within 21, the emoji, minutes and hours not counted.',
   )
   expect((await rename(`${FIRE} 12m IS 291 PR 294 säännöt`)).deny).toBeUndefined()
   expect((await rename(`${ALARM} <1m IS 291 PR 294 säännöt`)).deny).toBeUndefined()
-  expect(asked).toEqual([`${FIRE} 12m IS 291 PR 294 säännöt`, `${ALARM} <1m IS 291 PR 294 säännöt`])
+  expect((await rename(`${ICE} 1035h IS 291 PR 294 säännöt`)).deny).toBeUndefined()
+  expect(asked).toEqual([
+    `${FIRE} 12m IS 291 PR 294 säännöt`,
+    `${ALARM} <1m IS 291 PR 294 säännöt`,
+    `${ICE} 1035h IS 291 PR 294 säännöt`,
+  ])
 
   // The widest sidebar holds more than the other machine's, which lists the
   // session too.
   width = 420
   expect((await rename('a'.repeat(27))).deny).toBe(
-    'The title is 27 characters. Keep it within 26, the emoji and minutes not counted.',
+    'The title is 27 characters. Keep it within 26, the emoji, minutes and hours not counted.',
   )
   expect((await rename('a'.repeat(26))).deny).toBeUndefined()
 
   // The narrowest sidebar, and a machine whose app keeps no width, hold 16.
   width = 216
   expect((await rename('Pizza ja säännöt!')).deny).toBe(
-    'The title is 17 characters. Keep it within 16, the emoji and minutes not counted.',
+    'The title is 17 characters. Keep it within 16, the emoji, minutes and hours not counted.',
   )
   width = undefined
   expect((await rename('Pizza ja säännöt!')).deny).toBe(
-    'The title is 17 characters. Keep it within 16, the emoji and minutes not counted.',
+    'The title is 17 characters. Keep it within 16, the emoji, minutes and hours not counted.',
   )
   expect((await rename('Pizza ja sääntöä')).deny).toBeUndefined()
 })
@@ -1586,10 +1668,10 @@ test('refuses a session start whose title is longer than the sidebar shows', asy
   const start = (tool: string, title?: string) => $.tool.call({ tool, initiation: 'user_asked', title })
 
   expect((await start('mcp__ccd_session__start_session', 'IS 293 Asetukset: Laitteet-etusivu ja työpöytäversio')).deny).toBe(
-    'The title is 52 characters. Keep it within 26, the emoji and minutes not counted.',
+    'The title is 52 characters. Keep it within 26, the emoji, minutes and hours not counted.',
   )
   expect((await start('mcp__ccd_session__hand_off_to_session', 'a'.repeat(27))).deny).toBe(
-    'The title is 27 characters. Keep it within 26, the emoji and minutes not counted.',
+    'The title is 27 characters. Keep it within 26, the emoji, minutes and hours not counted.',
   )
   expect((await start('mcp__ccd_session__start_session', 'IS 293 Laitteet-etusivu')).deny).toBeUndefined()
   expect((await start('mcp__ccd_session__start_session')).deny).toBeUndefined()
@@ -1609,7 +1691,7 @@ test('names the longest title the sidebar shows in each tool that takes one', as
 
   for (const tool of ['mcp__ccd_session_mgmt__set_session_title', 'mcp__ccd_session__start_session', 'mcp__ccd_session__hand_off_to_session'])
     expect((await describe(tool)).description).toBe(
-      'Does a thing.\n\nA session title on this machine holds at most 25 characters, the emoji and minutes not counted.',
+      'Does a thing.\n\nA session title on this machine holds at most 25 characters, the emoji, minutes and hours not counted.',
     )
   expect((await describe('Bash')).description).toBe('Does a thing.')
 })
@@ -1624,7 +1706,7 @@ test('refuses a title that another session title holds, or that holds one', asyn
         [
           indexRow('own', [`${FIRE} This work`]),
           indexRow('pizza', [`${FIRE} Mentoripizza`, 'Mentoripizza ja retry-sääntö']),
-          indexRow('store', [`${ICE} Store status`]),
+          indexRow('store', [`${ICE} 14h Store status`]),
         ].join('\n'),
       )
     if (e.argv[1] === '--next') return ran(`${titleRow(0, `${FIRE} This work`, 'own', 'own')}\n`)

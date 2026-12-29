@@ -35,7 +35,7 @@ Then ${isBox ? `call ${WRAP_UP} again as you did, and ` : ''}write your last clo
 const LOG = '/tmp/claude-away-push.log'
 const APPEND = 'printf "%s %s\\n" "$(date "+%F %T")" "$2" >>"$1"'
 // The marks the usage mod puts before a title.
-const MARKS = /^[^\p{L}\p{N}]*(\d+m\s+)?/u
+const MARKS = /^[^\p{L}\p{N}]*(\d+[mh]\s+)?/u
 
 // Two folders that Syncthing carries between the machines. presence/ writes a
 // file per machine to the first as the user comes and goes. This mod keeps in the

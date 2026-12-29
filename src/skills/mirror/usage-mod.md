@@ -34,47 +34,53 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   of each open session in the app with the machine's emoji from `MACHINES` in `hooks/register.ts`,
   a penguin on Linux and a red apple on macOS, since Remote Control lists the sessions of both
   machines together, then a fire emoji and the minutes its prompt cache stays warm, renamed as they
-  count down, an alarm clock in the last minute or an ice cube once it is cold, or
-  with a gear emoji while the session's last turn ended with background work in flight, which the
-  `Stop` hook's input lists, or between its turns while a job it added to a queue outside the session
-  waits or runs, which the queue marks in `usage-queued` with the session's id and the path of the
-  job's file, and never for a session it started, after a rename too, unless the user set the title
-  by hand. Each session's own mod marks its title and keeps `usage-waiting/<session id>.live` fresh
-  while it runs, and the other sessions leave a title alone while that file is under a minute old,
-  since two that read a transcript at different times would write over each other's marks. A mark
-  the app declines for another session is tried again after 10 minutes. After any other call that
-  failed, each for the session's own title among them, the wait doubles from 10 seconds to 10
-  minutes. Claude's rename of a session ends its wait, and a turn's start that of the session's own
-  title. Each failed call for a session's own title stands with its time and reason in
-  `~/.claude/usage-log/failed-titles.log`, the newest 200 of each machine, since one that Claude
-  Code turns away before it reaches the app is in no other log. A record in a folder whose name ends
-  in `-hidden`, one taken out of the app's list, gets no mark, since the app cannot rename it. A
-  turn counts as warm for its first minute, before its prompt is read from the transcript, and one
-  that waits past the cache's end, as for the user's answer, gets the ice cube. It refuses a rename
-  to a
-  title longer than the sidebar shows less 4 for the minutes and 3 for the machine's emoji,
-  `floor((width - 112) / 7) - 7` characters, `- 4` on a system that `MACHINES` gives no emoji, and
-  never under 16, from `bootFrameLayout.sidebarWidth` in the app's `config.json`, which the user
-  drags per machine. It holds none over 26 on any machine, `MOST_TITLE`, which the Mac's sidebar of
-  346 px shows, since each app lists the other machine's sessions too. It
-  ends the descriptions of `set_session_title`, `start_session` and `hand_off_to_session` with that
-  number, read again after each compaction.
+  count down, an alarm clock in the last minute, or an ice cube once it is cold with the hours since
+  the session was last used, as in `🧊 14h`, renamed once an hour. The app compares titles by name
+  and the numbers in them by value, so a sidebar sorted by name lists warm sessions from the soonest
+  to go cold, then cold ones from the last used, and days would break that order. The hours come
+  from `lastActivityAt` in the app's record of the session, which no rename moves, and a record
+  without it gets the ice cube alone. The app writes each rename into the session's transcript too,
+  so a script that asks when a session was last used reads the times in the transcript, never when
+  the file changed. The title starts with a gear emoji instead while the session's last turn ended
+  with background work in flight, which the `Stop` hook's input lists, or between its turns while a
+  job it added to a queue outside the session waits or runs, which the queue marks in `usage-queued`
+  with the session's id and the path of the job's file, and never for a session it started. A rename
+  keeps the mark, and a title the user set by hand gets none. Each session's own mod marks its title
+  and keeps `usage-waiting/<session id>.live` fresh while it runs, and the other sessions leave a
+  title alone while that file is under a minute old, since two that read a transcript at different
+  times would write over each other's marks. A mark the app declines for another session is tried
+  again after 10 minutes. After any other call that failed, each for the session's own title among
+  them, the wait doubles from 10 seconds to 10 minutes. Claude's rename of a session ends its wait,
+  and a turn's start that of the session's own title. Each failed call for a session's own title
+  stands with its time and reason in `~/.claude/usage-log/failed-titles.log`, the newest 200 of each
+  machine, since one that Claude Code turns away before it reaches the app is in no other log. A
+  record in a folder whose name ends in `-hidden`, one taken out of the app's list, gets no mark,
+  since the app cannot rename it. A turn counts as warm for its first minute, before its prompt is
+  read from the transcript, and one that waits past the cache's end, as for the user's answer, gets
+  the ice cube. It refuses a rename to a title longer than the sidebar shows less 4 for the minutes
+  or hours and 3 for the machine's emoji, `floor((width - 112) / 7) - 7` characters, `- 4` on a
+  system that `MACHINES` gives no emoji, and never under 16, from `bootFrameLayout.sidebarWidth` in
+  the app's `config.json`, which the user drags per machine. It holds none over 26 on any machine,
+  `MOST_TITLE`, which the Mac's sidebar of 346 px shows, since each app lists the other machine's
+  sessions too. It ends the descriptions of `set_session_title`, `start_session` and
+  `hand_off_to_session` with that number, read again after each compaction.
 - A session that Remote Control started, such as from the phone, has no record in the app, so only
   its own mod marks its title, through `get_session` and `set_session_title` of its
   `claude-code-remote` server: a phone emoji, then the machine's and the same fire, alarm clock,
-  ice cube or gear as the others, as in `📱 🐧 🔥 59m Food portions`. The mod knows such a session
-  by `CLAUDE_CODE_ENVIRONMENT_KIND=bridge` in its environment. One that `phone-sessions` reopened in
+  ice cube or gear as the others, as in `📱 🐧 🔥 59m Food portions`, the ice cube with no hours, which
+  would stop counting once the session's process ends. The mod knows such a session by
+  `CLAUDE_CODE_ENVIRONMENT_KIND=bridge` in its environment. One that `phone-sessions` reopened in
   tmux has no such server, and a `/rename`, by hand or through `$.command.run`, leaves two lines in
   the chat and a note to the model each time, so the mod leaves it alone and `phone-sessions` gives
-  its title the phone and the machine once, as in `📱 🐧 Food portions`. The first mark waits 30 seconds after
-  the start, so a title made from the first prompt can come first, and a session with no title gets
-  none. The title is read again before each change and once a minute while the cache is warm, since
-  the phone can rename it too. After a call that failed or gave no title the mod waits a minute,
-  then twice as long each time up to 10, until a turn starts. A rename Claude makes holds the title
-  passes from `tool.run`, which comes after the permission prompt, never from `tool.call`. A
-  session whose process ends while warm keeps its last minutes, since Claude Code has closed its MCP
-  servers by `session.end`. A server named `claude-code-remote` in an MCP config is not loaded, so a
-  dry run gives a copy of the mod another name for it.
+  its title the phone and the machine once, as in `📱 🐧 Food portions`. The first mark waits 30
+  seconds after the start, so a title made from the first prompt can come first, and a session with
+  no title gets none. The title is read again before each change and once a minute while the cache
+  is warm, since the phone can rename it too. After a call that failed or gave no title the mod
+  waits a minute, then twice as long each time up to 10, until a turn starts. A rename Claude makes
+  holds the title passes from `tool.run`, which comes after the permission prompt, never from
+  `tool.call`. A session whose process ends while warm keeps its last minutes, since Claude Code has
+  closed its MCP servers by `session.end`. A server named `claude-code-remote` in an MCP config is
+  not loaded, so a dry run gives a copy of the mod another name for it.
 - The mod also closes a tasks pane Claude left shown. When a turn ends with no background work in
   flight, the `Stop` hook `usage-waiting.sh` writes `close` into `~/.claude/usage-tasks/<transcript
   id>`, which the mod reads every 5 seconds and empties, closing the pane then or once a window

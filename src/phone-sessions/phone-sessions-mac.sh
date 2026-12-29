@@ -53,7 +53,7 @@ open_sessions() {
     fi
     jq -c --argjson pid "$pid" --arg owner "$owner" 'select(.pid == $pid)
       | {id: .sessionId, cwd, address: .bridgeSessionId, started: .startedAt, status, owner: $owner,
-         title: (if $owner == "tmux" then .name // "" | sub("^([^\\p{L}\\p{N}]+ )?(([0-9]+|<1)m )?"; "") else null end)}' \
+         title: (if $owner == "tmux" then .name // "" | sub("^([^\\p{L}\\p{N}]+ )?(([0-9]+|<1)[mh] )?"; "") else null end)}' \
       "$file" 2>/dev/null
   done
 }

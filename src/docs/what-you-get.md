@@ -439,11 +439,12 @@
   section, which the app shares between your computers, so the mod switches on showing empty groups,
   and deleting the section turns it off. Every session's name starts with a penguin on Linux or a
   red apple on macOS, so a list of both machines' sessions in Remote Control tells them apart, then
-  a fire and the minutes its cache stays warm (a warm cache makes the next message cheaper) and an
-  ice cube once it is cold, or a gear while it waits on a background run or on a job it added to a
-  queue that marks it in `usage-queued`, never on a session it started. A session you start from
-  your phone over Remote Control gets a phone before the penguin or apple. A session waiting on a
-  run opens its tasks pane when you open it, then closes the pane the next time you open it after
+  a fire and the minutes its cache stays warm (a warm cache makes the next message cheaper), or an
+  ice cube and the hours since you last used it once it is cold, so a sidebar sorted by name lists
+  the last used first among those, or a gear while it waits on a background run or on a job it added
+  to a queue that marks it in `usage-queued`, never on a session it started. A session you start
+  from your phone over Remote Control gets a phone before the penguin or apple. A session waiting on
+  a run opens its tasks pane when you open it, then closes the pane the next time you open it after
   the run is done. The Terminal pane opens beside every session, new or old, the first time you look
   at it, and stays closed once you close it. Type `/switch opus xhigh` in any session, even while it
   works, and it moves to that model and effort once the turn ends, or ask Claude to switch another

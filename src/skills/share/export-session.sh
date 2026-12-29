@@ -87,7 +87,7 @@ jq -r -s --slurpfile turns <(printf '%s\n' "$turns") --arg heading "$heading" '
     | map(.s) | join("\n\n");
   . as $records
   | ([$records[] | select(.type == "custom-title") | .customTitle // empty] | last // ""
-      | sub("\\A[^A-Za-z0-9]+"; "")) as $title
+      | sub("\\A[^A-Za-z0-9]+([0-9]+[mh] +)?"; "")) as $title
   | ([$records[] | select((.timestamp | type) == "string") | .timestamp][0] // "" | if . == "" then "" else epoch | localtime | strftime("%Y-%m-%d") end) as $day
   | ([$records[] | select(.cwd | type == "string") | .cwd][0] // "" | split("/") | last) as $folder
   | [$records[] | select(.isSidechain != true and (.timestamp | type) == "string") | (.timestamp | epoch) as $t | {t: $t, r: .}] as $timed

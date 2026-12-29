@@ -13,10 +13,12 @@ type Titled = {
   retryAt: number
   wait: number
   sessionId: string
+  // Unknown until its record is read, and 0 when that names no time.
+  usedAt?: number
 }
 type Known = { pr: string; titles: string[]; written: string[] }
 type Read = { at: number; rows: string[][] }
-type SessionRecord = { isArchived?: boolean; title?: string; titleSource?: string }
+type SessionRecord = { isArchived?: boolean; title?: string; titleSource?: string; lastActivityAt?: number }
 type RemoteSession = { ccr?: { id?: string; title?: string } }
 type AppConfig = { bootFrameLayout?: { sidebarWidth?: unknown } }
 type Heading = { name: string; misses?: number }
@@ -35,10 +37,10 @@ const PHONE = '\u{1F4F1}'
 // Remote Control lists the sessions of both machines together.
 const MACHINES: Partial<Record<string, string>> = { linux: PENGUIN, macos: APPLE }
 // A session on an older version of the mod can put its mark before another's,
-// so every mark and minutes at the start go. A phone is a mark only before a
-// state, the machine between them or not, so a title can start with one of its own.
+// so every mark, minutes and hours at the start go. A phone is a mark only before
+// a state, the machine between them or not, so a title can start with one of its own.
 const STATES = `${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?`
-const MARK = new RegExp(`^((${STATES}|${PENGUIN}|${APPLE}|${PHONE}(?=( ${PENGUIN}| ${APPLE})? (${STATES}) ))( (\\d+|<1)m)* )+`, 'u')
+const MARK = new RegExp(`^((${STATES}|${PENGUIN}|${APPLE}|${PHONE}(?=( ${PENGUIN}| ${APPLE})? (${STATES}) ))( (\\d+|<1)[mh])* )+`, 'u')
 const RETRY = 600_000
 const FIRST_RETRY = 10_000
 // A waiting session rewrites its file on each 15-second tick.
@@ -70,7 +72,8 @@ const REMOTE_FIRST = 30_000
 // A sidebar row starts its text about 36 px in and keeps about 76 px at its
 // end for a pull request badge, the count beside it and an unread dot, and a
 // title's character takes 6 to 7 px: 44 characters on the widest sidebar,
-// 420 px, of which the minutes after a fire take 4. 16 fit the narrowest
+// 420 px, of which the minutes after a fire or the hours after an ice cube take
+// 4, and from 100 hours on 1 or 2 more. 16 fit the narrowest
 // sidebar in use, and fewer say too little.
 const ROW_RESERVE = 112
 const CHARACTER = 7
@@ -95,6 +98,7 @@ const RED = '\u{1F534}'
 const level = (percent: number) => (percent >= 90 ? RED : percent >= 75 ? YELLOW : BLUE)
 
 const minutes = (left: number) => (left >= 60_000 ? String(Math.floor(left / 60_000)) : '<1')
+const hours = (ago: number) => (ago >= 3_600_000 ? String(Math.floor(ago / 3_600_000)) : '<1')
 
 let usage: Usage | undefined
 let limits: Window[] = []
@@ -140,6 +144,11 @@ const warmth = (left: number) => {
   return ICE
 }
 
+// The app sorts titles by name and the numbers in them by value, so the hours
+// since a cold session was last used list the last used first.
+const aged = (mark: string, usedAt: number, now: number) =>
+  mark.endsWith(ICE) && usedAt > 0 ? `${mark} ${hours(now - usedAt)}h` : mark
+
 // Cmd+K splits what is typed at anything but a letter or a digit and lists a
 // session when each word is part of its title, is its pull request number or
 // is "pr" beside that number, or when each is part of one earlier title.
@@ -162,7 +171,7 @@ const clash = (title: string, record: string) => {
       const was = i === 0 ? 'is titled' : 'was titled'
       return `Another session ${was} "${bare(k.written[i] ?? '')}", which holds every word of this title, so Cmd+K would list both for it. Pick a word it lacks.`
     }
-    const theirs = words(k.titles[0] ?? '')
+    const theirs = words(bare(k.written[0] ?? ''))
     if (theirs.length > 0 && lists(theirs, renamed))
       return `This title holds every word of another session's title, "${bare(k.written[0] ?? '')}", so Cmd+K would list both for that one. Pick other words.`
   }
@@ -327,7 +336,7 @@ const sweep = async ($: EngineInterface) => {
 // other failed call the wait doubles from ten seconds to ten minutes, since
 // Claude Code at times turns a call away as a turn starts. Claude's rename ends
 // a title's wait, and a turn's start that of this session's own.
-const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) => {
+const rename = async ($: EngineInterface, t: Titled, state: string, now: number) => {
   const record = await $.fs
     .read(t.record)
     .then(text => JSON.parse(text) as SessionRecord)
@@ -336,8 +345,10 @@ const rename = async ($: EngineInterface, t: Titled, mark: string, now: number) 
 
   t.title = record.title
   t.source = record.titleSource ?? 'none'
+  t.usedAt = record.lastActivityAt ?? 0
   const claim = claimed.get(t.record)
   const base = claim?.was === bare(record.title) ? claim.base : bare(record.title)
+  const mark = aged(state, t.usedAt, now)
   const title = `${mark} ${base}`
   if (t.source === 'user' || (record.title.startsWith(`${mark} `) && base === bare(record.title))) return
 
@@ -430,7 +441,8 @@ const retitleRemote = async ($: EngineInterface, state: string, now: number) => 
 
 // Each desktop session's title starts with a fire and the minutes its cache
 // stays warm, an alarm clock in its last minute and an ice cube once it is
-// cold. This session's own is warm in the first minute of a turn, before the
+// cold, with the hours since the session was last used, unless its record names
+// no time. This session's own is warm in the first minute of a turn, before the
 // transcript shows when it goes cold, and never called cold on what an earlier
 // read said. A turn that waits longer, as for the user, goes cold as any does.
 // A gear stands for both while a session's turn has ended with background work
@@ -455,8 +467,9 @@ const retitle = ($: EngineInterface) =>
       const state = markOf(t, now, waiting, queued)
       if (t.isOwn && isUsageLate() && state === ICE) continue
       const mark = [icon, state].filter(Boolean).join(' ')
+      const isMarked = t.title.startsWith(`${aged(mark, t.usedAt ?? 0, now)} `) && (state !== ICE || t.usedAt !== undefined)
       const isUndone = claimed.get(t.record)?.was === bare(t.title)
-      if (t.source !== 'user' && (!t.title.startsWith(`${mark} `) || isUndone) && t.retryAt <= now)
+      if (t.source !== 'user' && (!isMarked || isUndone) && t.retryAt <= now)
         await rename($, t, mark, now)
     }
   }).catch(() => undefined))
@@ -773,7 +786,7 @@ const mostTitle = async ($: EngineInterface) => {
 const tooLong = async ($: EngineInterface, title: string) => {
   const length = [...bare(title)].length
   const most = await mostTitle($)
-  return length > most ? `The title is ${length} characters. Keep it within ${most}, the emoji and minutes not counted.` : undefined
+  return length > most ? `The title is ${length} characters. Keep it within ${most}, the emoji, minutes and hours not counted.` : undefined
 }
 
 const watched = async ($: EngineInterface) => [await beaconPath($), ...(await archivePaths($))].filter(Boolean)
@@ -1365,7 +1378,7 @@ export const register: Register = on => {
   for (const tool of ['mcp__ccd_session_mgmt__set_session_title', 'mcp__ccd_session__start_session', 'mcp__ccd_session__hand_off_to_session'])
     on('tool.describe', { tool }, async ($, e, next) => {
       const described = await next(e)
-      const limit = `A session title on this machine holds at most ${await mostTitle($)} characters, the emoji and minutes not counted.`
+      const limit = `A session title on this machine holds at most ${await mostTitle($)} characters, the emoji, minutes and hours not counted.`
       return { ...described, description: `${described.description}\n\n${limit}` }
     })
 }

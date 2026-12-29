@@ -284,13 +284,14 @@ test('takes a question whose mark stands inside a closing quote or bracket', asy
   expect(requested).toEqual(['Was it "Is it on?"'])
 })
 
-test('names the session by its last title, without the marks before it', async ($, on) => {
-  const { requested, advance } = world(on, { titles: title('Old') + title('\u{1F427} \u{1F525} 12m Tekken online') })
-  await ask($)
-  await advance(6 * MINUTE)
+for (const mark of ['\u{1F525} 12m', '\u23F0 <1m', '\u{1F9CA} 14h', '\u{1F9CA} <1h'])
+  test(`names the session by its last title, without ${mark} before it`, async ($, on) => {
+    const { requested, advance } = world(on, { titles: title('Old') + title(`\u{1F427} ${mark} Tekken online`) })
+    await ask($)
+    await advance(6 * MINUTE)
 
-  expect(requested).toEqual([`Tekken online: ${QUESTION}`])
-})
+    expect(requested).toEqual([`Tekken online: ${QUESTION}`])
+  })
 
 test('stays quiet for a statement, an archive question, an agent and an interrupted turn', async ($, on) => {
   const { requested, names, advance } = world(on)
