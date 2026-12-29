@@ -33,3 +33,11 @@ trigger: prompt :: draft|luonnos|vastaa|vastaus|email|sähköposti|signal|slack|
   organisations that opened with "we released to production" for a test deploy to a production
   host no name pointed at yet. Claude's reading: it holds for every draft in the user's voice, in
   any language and to any reader.
+- A step that has the user send a draft names the recipient as the app it goes out in shows them,
+  and gives something to find them by there, such as the words of a message they sent the user,
+  never only a name or handle from another place, such as GitHub. The app rests on a source too:
+  when none shows where the user and the recipient talk, the reply asks before the draft is written
+  for one. Claude's own correction, 2026-12-29: "im not sure who of the members in [a] signal group
+  chat is [the recipient]" and "ive spoken to [another recipient] though on signal", said after a
+  reply gave one recipient's GitHub name, while an earlier prompt held their name in Signal, and
+  wrote the other's draft for an app no source showed the two of them use.
