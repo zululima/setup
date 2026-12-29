@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read a service's state right before saying it works
+## Take iPhone steps over the cable without asking
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> cant messages app show sms as well in mac app?
+
+Reply: Yes. Messages on the Mac shows SMS, MMS and RCS too, relayed through your iPhone once you allow it there [[1]]([an address]). The switch is on the phone, not the Mac.
+
+**2.**
+> you turn it on
+> dont ask me to automate things like that in future
+
+## Read a service's state right before saying it works
+
+2026-12-29, commit [f2e91ee](https://github.com/zululima/setup/commit/f2e91ee706b16855dbad31f683e347b708b583f7), model claude-opus-5-6, effort xhigh.
 
 **26.** (answer to: shall I find out why the Steam menu service stopped and fix it while you're at work?)
 > yes
@@ -17424,6 +17437,7 @@ Stop, add it to dotclaude?)
 - md: Markdown
 - md: Markdown file
 - mds: Markdown files
+- MMS: Multimedia Messaging Service
 - mon: Monday
 - ofc: of course
 - os: operating system
@@ -17449,6 +17463,7 @@ Stop, add it to dotclaude?)
 - QR: Quick Response (a two-dimensional barcode)
 - qr: quick response code
 - r: retry
+- RCS: Rich Communication Services
 - repo: repository
 - rest: REST, an HTTP API style
 - RGB: red, green, blue, here lights that show colours
@@ -17456,6 +17471,7 @@ Stop, add it to dotclaude?)
 - ry: rekisteröity yhdistys, a registered association
 - sat: Saturday
 - sh: shell script
+- SMS: Short Message Service
 - sod: start of day
 - spdx: Software Package Data Exchange
 - ss: screenshot

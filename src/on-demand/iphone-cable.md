@@ -1,20 +1,27 @@
 ---
 trigger: prompt :: iphone|ios app|shortcut|pikakomen|automation|automaatio
 trigger: tool :: ^Bash$ :: devicectl|iphone-automation :: context
+trigger: reply :: (^|[^[:alpha:]])on (the|your) iphone[^.]{0,20},? (open|go to|tap|turn|switch|choose|select|scroll)([^[:alpha:]]|$)|iphone:?[*]{0,2}:? settings >
 ---
 
 # Work on the user's iPhone over the cable
 
 - The user, 2026-12-23: "lol what you do that", said after a reply handed them the deletion of two
-  shortcuts and a look at the phone's Automation list, and 2026-12-25: "can you do that [...] for me
+  shortcuts and a look at the phone's Automation list, 2026-12-25: "can you do that [...] for me
   instead in cable? next time suggest that", said after a reply handed them a Shortcuts setting to
-  turn on and a Wi-Fi test to watch. Claude's reading: a step on the user's iPhone that a session
-  can take over the cable, such as reading or changing a setting, a deletion or a test and its
-  result, is never handed over as steps. The first reply that needs it offers to do it over the
-  cable, in the next-step box, and on the user's yes the session does it with the driver that
-  `~/.claude/drafts/iphone-automation/handoff.md` describes, or its copy under `~/.claude/archive`.
-  It asks the user only to plug the phone into the M5 Air, unlock it, enter the passcode the phone
-  asks for as the driver starts, and leave it alone for a stated time.
+  turn on and a Wi-Fi test to watch, and 2026-12-29: "you turn it on", then "dont ask me to automate
+  things like that in future", said after a reply handed them the steps to a Messages setting.
+  Claude's reading: a step on the user's iPhone that a session can take over the cable and that the
+  request calls for, such as reading or changing a setting or a test and its result, is neither
+  handed over as steps nor asked about first. The session takes it in the turn that needs it, with
+  the driver that `~/.claude/drafts/iphone-automation/handoff.md` describes, or its copy under
+  `~/.claude/archive`, and the reply says what it changed. Only a deletion, and a change the request
+  does not call for, is asked about.
+- Before it says a step waits on the user, the session runs `xcrun devicectl list devices`, outside
+  the Bash sandbox. A phone listed as connected is used at once, or as soon as another session's
+  `run.sh serve` is done with it. Otherwise the reply asks only for what the phone itself needs: to
+  plug it into the M5 Air, unlock it, enter the passcode it asks for as the driver starts, and leave
+  it alone for a stated time.
 - The user, 2026-12-28: "you should also tell that youre going to ask the passcode on iphoen for
   remote control", said after a reply wrote only that the phone may ask for a passcode. Claude's
   reading: the reply that asks for the phone says as a step of its own that the iPhone will ask for
