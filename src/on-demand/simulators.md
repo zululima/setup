@@ -15,3 +15,7 @@ trigger: tool :: ^Bash$ :: xcrun (simctl|devicectl)|emulator -avd|adb (shell|ins
   `xcrun devicectl device process launch --console --environment-variables` and read from the
   console. The step goes to the user only once that run passes, and drops out when the run did its
   work itself, such as making the key. The probe stays out of the commit.
+- A reply that explains how the user's iPhone behaves, or gives a fix for it, from a simulator run
+  says in its first lines that the phone itself is not tested yet, and names what differs, such as
+  the iOS version or the order of the keyboards. It calls the cause and the fix settled only after
+  the same step on the phone, run with the change in, out and in again.

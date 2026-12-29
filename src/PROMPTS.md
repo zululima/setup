@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Test a program the way the app that uses it starts it
+## Call a simulator finding untested until the phone shows it
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.**
+> why does my iphone use finnish still in emoji search like car doesnt
+> give hits but auto gives. does not happen on mac
+
+Reply: Emoji search on the iPhone uses the language of the keyboard you have on, not the iPhone's language. "auto" working and "car" failing means the Finnish keyboard was on.
+
+**3.** (answer to: is the iPhone unlocked, so I can check its keyboards and add English if it's missing?)
+> It's unlocked
+
+## Test a program the way the app that uses it starts it
+
+2026-12-29, commit [f9a49ff](https://github.com/zululima/setup/commit/f9a49ff730a6b5b15a42e93ebd21922806617cf1), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > cmd v dont work on mac
