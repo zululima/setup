@@ -609,10 +609,10 @@ apply to one repository belong in that repository's project memory.
   shell, goes to the user as a command in a fenced block. A dependency the repository declares, such
   as `npm ci` or a venv from its requirements, needs no yes.
 - A session that builds a change to an app of the user's installs the build in the same turn without
-  asking wherever the user runs that app: on this Mac by the project's install steps once the app is
-  idle, and on the user's iPhone with `xcrun devicectl` for an iOS app, signed with the team the
-  project sets. The reply names each permission macOS will ask for again, and a phone the install
-  could not reach as not updated, with the step that lets it, such as unlocking the phone.
+  asking wherever the user runs that app: on this computer by the project's install steps once the
+  app is idle, and on the user's iPhone with `xcrun devicectl` for an iOS app, signed with the team
+  the project sets. The reply names each permission macOS will ask for again, and a phone the
+  install could not reach as not updated, with the step that lets it, such as unlocking the phone.
 
 ## Permissions
 

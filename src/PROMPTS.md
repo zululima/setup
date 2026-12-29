@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Install a built app on either computer without asking
+
+2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: Shall I install the Linux app with the map here, over your current Kannu, and open it?)
+> yes always just update my kannu
+
 ## Let gn wait for Firefox downloads
 
-2026-12-28, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-28, commit [2a87eff](https://github.com/zululima/setup/commit/2a87effd1c16bc0d2f9c3e872e90b6c9858d8236), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > gn. that also includes waiting for the firefox donwloads to finish
