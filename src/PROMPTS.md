@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): price a paid model run at its time limit
+## docs(on-demand): dry-run a script before it waits unattended
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> yes test [two questions about other things left out]
+
+## docs(on-demand): price a paid model run at its time limit
+
+2026-12-29, commit [1b5bdd0](https://github.com/zululima/setup/commit/1b5bdd094a44f4b767e9cd888ce0f0d8c5b6e466), model claude-opus-5-6, effort xhigh.
 
 **10.**
 > [a yes to a paid test run in a downstream project left out]

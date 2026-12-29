@@ -46,3 +46,7 @@ trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
   code into its log. Nothing a run reads while it goes on, such as the binary it started from, is
   rebuilt or changed before it ends. A reply that calls the machine idle for a timed run gives the
   load `uptime` printed at its start and end.
+- A script a session wrote for a run that waits or works unattended first goes through a dry run of
+  every step on its smallest input, such as answers of five tokens, before the wait starts. A step
+  the dry run cannot reach, such as one on a model still downloading, is dry-run as soon as it can
+  be, and the parts whose results matter most run first.
