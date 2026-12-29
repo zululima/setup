@@ -10,6 +10,12 @@ trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: import WidgetKit|StaticConfigu
 - Something built to match a reference, such as an app, a design or an original game, starts from a
   list of everything in the reference. The result is compared with it side by side, in size,
   position, text, count, order and timing, and the reply names whatever still differs.
+- The comparison takes in the whole of it, never only the part the user last named: "the widget is
+  still not the same as the official one" [2026-12-29], said after a session had matched the graph
+  of an app's widget and left its title, label, figure, units and background as they were. Claude's
+  reading: both stand on one screen with the same data, such as in a simulator that runs the
+  original too, in each size and state the user sees, and every part is measured before the reply
+  calls it done.
 
 # Something that replaces what the user looks at
 

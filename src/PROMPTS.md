@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Send steps the user takes on the desktop there too
+## docs: compare the whole of a reference, not one part of it
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.**
+> [an aside about another widget left out]. also the widget is still not
+> the same as the official one
+
+## Send steps the user takes on the desktop there too
+
+2026-12-29, commit [d946993](https://github.com/zululima/setup/commit/d946993d44d47135b3007575c6416b78f2a05f1b), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > bruh dont ask me 😃 this is a mac session. send things like these to
