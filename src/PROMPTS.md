@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(slack-draft): paste a mention by member ID
+## docs(on-demand): keep test runs silent on the user's computer
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**16.**
+> is there any chance you could do that without blasting miniclip games
+> to my macbook while i work
+
+## docs(slack-draft): paste a mention by member ID
+
+2026-12-29, commit [609dfd9](https://github.com/zululima/setup/commit/609dfd9f5647f6e248970a9d7fb2ec09cc78d1c1), model claude-opus-5-6, effort xhigh.
 
 **29.**
 > maybe you should check first that @[a colleague] is highglitehd or
