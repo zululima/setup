@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): dry-run a script before it waits unattended
+## on-demand: measure a match in pixels, last on the user's device
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.**
+> almost. you should probably take screenshots until it matches exactly
+
+## docs(on-demand): dry-run a script before it waits unattended
+
+2026-12-29, commit [4f62acb](https://github.com/zululima/setup/commit/4f62acb1c0e585245c9d97d9a087fec160505f90), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > yes test [two questions about other things left out]

@@ -16,6 +16,12 @@ trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: import WidgetKit|StaticConfigu
   reading: both stand on one screen with the same data, such as in a simulator that runs the
   original too, in each size and state the user sees, and every part is measured before the reply
   calls it done.
+- A match is measured, never judged by eye: "almost. you should probably take screenshots until it
+  matches exactly" [2026-12-29], said after a session had called that widget the same from looking
+  at two pictures. Claude's reading: each round photographs both, enlarges them and measures in
+  pixels where every edge, letter and colour falls, changes what differs and photographs again,
+  until nothing differs. The last round is on the user's own device, and a reply before it says the
+  match is seen only in a simulator.
 
 # Something that replaces what the user looks at
 
