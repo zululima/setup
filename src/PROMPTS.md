@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check who was in a call before saying what they heard
+## docs(shopping): keep others' files on their own storage
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> [a question on another topic left out]
+
+**6.** (answer to: Shall I make the upload folder and link in your Proton Drive now?)
+> in my proton drive? its not my photos
+
+## Check who was in a call before saying what they heard
+
+2026-12-29, commit [37300bb](https://github.com/zululima/setup/commit/37300bb529389840e803431e7831ae0bf1ee3ecb), model claude-opus-5-6, effort xhigh.
 
 **24.**
 > i have not. [an aside on where the user is, left out]
