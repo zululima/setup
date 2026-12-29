@@ -9,6 +9,10 @@ trigger: tool :: ^Bash$ :: mkdir[^|;&"]*Projects/|git([[:space:]]+-C[[:space:]]+
 - When the user asks about a tool, or a session proposes a feature, the reply first checks the
   user's setup and opens with what the new thing does that the setup cannot already do. It says in
   plain words how it works and what the user gains.
+- A reply that recommends a program names each form it comes in, such as a terminal app, a desktop
+  app and a browser page, as its README or download page at the latest release lists them. It says
+  which form it picks, why, and what each other form would change. A word in the prompt that fits
+  one form, such as terminal, can decide the pick but leaves no other form unnamed.
 - Before a session builds the user a new app, tool or other program to keep, it searches GitHub for
   a ready-made one, sorted by stars, in several wordings of what the program does and by topic, such
   as with `gh search repos "<words>" --sort stars` and `--topic <topic>`, since a single wording

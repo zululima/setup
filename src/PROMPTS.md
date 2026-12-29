@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(shopping): check what is owned before a purchase
+## new-tools: name every form a recommended program has
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> why did you choose opencode tui for me and not gui
+
+## docs(shopping): check what is owned before a purchase
+
+2026-12-29, commit [5a02846](https://github.com/zululima/setup/commit/5a028460137f44f88f89a48b27638cc35005ccbd), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > [a question on syncing a relative's photos left out]
@@ -17434,6 +17441,7 @@ Stop, add it to dotclaude?)
 - gn: good night, the skill this commit adds
 - gn: good night, the skill this commit changes
 - GPU: graphics processing unit
+- gui: graphical user interface
 - h1: HTML heading level 1
 - hdds: hard disk drives
 - HN: Hacker News
@@ -17499,6 +17507,7 @@ Stop, add it to dotclaude?)
 - tmp: the temporary directory, /tmp
 - tms: tai muuta sellaista, or the like
 - ts: TypeScript
+- tui: text user interface, a program that runs in a terminal
 - ui: user interface
 - uri: uniform resource identifier
 - url: uniform resource locator
