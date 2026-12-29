@@ -650,6 +650,9 @@ apply to one repository belong in that repository's project memory.
   change the user wants, the reply gives the steps to make it by hand, such as in VS Code: a command
   that opens the file at its line, each key to press and the text to paste in a `text` block, and
   the session checks the result once the user says done.
+- A reply that calls a step blocked names who blocks it in that sentence, such as Anthropic, macOS,
+  a website, an employer or the user's own rule, as its source shows. A step nobody blocked but the
+  session left out is called its own reading.
 
 ## Public configuration repository
 

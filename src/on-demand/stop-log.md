@@ -1,12 +1,18 @@
 ---
 trigger: tool :: ^Bash$ :: stop-log\.sh :: context
+trigger: tool :: computer-use__request_access$ :: . :: context
+trigger: reply :: (blocked|off limits|refused) (for|to|by) (me|my|claude)([^[:alpha:]]|$)|(blocks|refuses|stops) (me|my|claude)([^[:alpha:]]|$)|i('m| am) (told|instructed) not to
 trigger: prompt :: stop.?log|whose rule|(anthropic|policy|guideline|safety check)[^.?!]{0,40}(block|refus|stop|won.?t|can.?t|allow)|(block|refus|stop)[^.?!]{0,30}(anthropic|policy|guideline)|why (won.?t|can.?t) (you|claude)|kenen sääntö|miksi et (voi|suostu|saa)
 ---
 
 # The stop log
 
 - When a rule keeps a session from something the user asked for, the session logs the stop in that
-  turn, before its closing message, and the reply says in plain words whose rule it was:
+  turn, before its closing message, and the sentence that says so names who set the rule, such as
+  Anthropic, macOS or the user's own hook: "always tell who is blocking you. mac? anthropic? my
+  rules?" [2026-12-29], said after a reply called Spotify "blocked for my app controls" and named
+  nobody. A block on one device or tool is not told as one on the others: where the session held
+  back there by itself, the reply says so.
 
   ```bash
   ~/.claude/hooks/stop-log.sh add <whose> "<what the user asked>" "<the rule and where it stands>" "<what the session did>"

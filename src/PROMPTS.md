@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## new-tools: name every form a recommended program has
+## Name who blocks a step in the reply that calls it blocked
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> [pasted: the opening paragraph of the reply before]
+> always tell who is blocking you. mac? anthropic? my rules?
+
+## new-tools: name every form a recommended program has
+
+2026-12-29, commit [81c5529](https://github.com/zululima/setup/commit/81c5529cc0e4907ef4c7e2129138d02dca9fb6d7), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > why did you choose opencode tui for me and not gui
