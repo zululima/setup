@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Count the hours since a cold session was last used in its title
+## Read a service's state right before saying it works
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**26.** (answer to: shall I find out why the Steam menu service stopped and fix it while you're at work?)
+> yes
+
+## Count the hours since a cold session was last used in its title
+
+2026-12-29, commit [717b734](https://github.com/zululima/setup/commit/717b734d23950720fac4c177911f6784f7dd4554), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > sorting the sessions is pretty hard because when the timer runs out

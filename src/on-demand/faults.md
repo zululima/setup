@@ -38,3 +38,8 @@ trigger: tool :: ^Bash$ :: systemctl[^|;&]* (restart|reload)|brew services resta
   count too whenever the program runs, and no reply names a cause from the stand-in alone. Each
   load's times are read against the journal for what other sessions started during it, such as a
   copy of the same program, before its figures count.
+- A reply that says a service, program or fix works, or still works, reads its state in that same
+  turn, right before the reply, never from an earlier turn's check: a service that failed before can
+  fail again in between. Claude's own correction, 2026-12-29: a reply at 10:30 said that a service
+  had worked since the morning's restart, from a check made before 08:00, while it had stopped again
+  at 08:07.
