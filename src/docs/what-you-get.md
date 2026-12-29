@@ -239,6 +239,7 @@
   [`phone-screens.md`](../on-demand/phone-screens.md), [`plans.md`](../on-demand/plans.md),
   [`program-options.md`](../on-demand/program-options.md),
   [`programs.md`](../on-demand/programs.md), [`read-aloud.md`](../on-demand/read-aloud.md),
+  [`read-before-asking.md`](../on-demand/read-before-asking.md),
   [`rebase-dates.md`](../on-demand/rebase-dates.md),
   [`release-docs.md`](../on-demand/release-docs.md),
   [`remote-branches.md`](../on-demand/remote-branches.md),

@@ -377,6 +377,7 @@ mirrored=(
   on-demand/program-options.md
   on-demand/programs.md
   on-demand/read-aloud.md
+  on-demand/read-before-asking.md
   on-demand/rebase-dates.md
   on-demand/release-docs.md
   on-demand/remote-branches.md

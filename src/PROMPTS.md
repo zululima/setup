@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## message-drafts: end each sentence in a Signal draft
+## Have sessions read a state before asking about it
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**14.** (answer to: Is the book in Readest on your Mac now, with you signed in?)
+> you check???
+
+## message-drafts: end each sentence in a Signal draft
+
+2026-12-29, commit [c09f6a7](https://github.com/zululima/setup/commit/c09f6a7a0e40bf2cedf926f497b08625573d3c4d), model claude-opus-5-6, effort xhigh.
 
 **23.**
 > viesteissä on vähän epäselvää milloin uusi lause alkaa vaikka rivi
