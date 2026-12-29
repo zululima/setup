@@ -90,6 +90,12 @@ are in `~/.claude/about-me/programs.md`, a private file.
   external screen by putting the displays to sleep, which locked the Mac, whenever no session was
   working. Claude's reading: when the only way the session finds brings such a change, the
   question before the build names it, and a reply that names it after the build asks nothing.
+- A program made to replace something the user already looks at, such as an app's widget, goes where
+  the old one stands, each of those places and no other: "swap it to only places where i already use
+  the widget" [2026-12-29], said after a session put its widget on a new Home Screen page and offered
+  the Lock Screen and a watch face, none of which held the old one. Claude's reading: the session
+  first reads where the old one stands, on an iPhone the Home Screen pages, Today View and Lock
+  Screen, on a watch the Smart Stack and faces, swaps it there and removes what it put elsewhere.
 - A setting only the user's eye or ear can judge, such as the speed of a light effect, is picked by
   the user by key while it runs, never left at a tool's default: "they are off sync and too fast"
   [2026-12-23], said after a session set two RAM sticks to OpenRGB's rainbow at its default speed.

@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Take iPhone steps over the cable without asking
+## programs: a replacement goes only where the old one stands
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> nope. swap it to only places where i already use the widget. apple
+> watch only has the widget in the lower scrolly thingy
+
+## Take iPhone steps over the cable without asking
+
+2026-12-29, commit [cbcc87d](https://github.com/zululima/setup/commit/cbcc87d8a0d2a85d127ecc80da3eb411b5ee1392), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > cant messages app show sms as well in mac app?
