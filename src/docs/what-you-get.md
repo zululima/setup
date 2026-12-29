@@ -282,12 +282,12 @@
   and apps sessions build for it, [`machine-settings.md`](../on-demand/machine-settings.md) for
   settings and the Claude app's own state on the Mac and the Linux desktop,
   [`microphone.md`](../on-demand/microphone.md) for my microphones, which come on only once I say
-  yes, [`one-liners.md`](../on-demand/one-liners.md) for what I mean by a one-liner,
-  [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the Linux desktop that share
-  `~/.claude`, [`schedule.md`](../on-demand/schedule.md) for my working hours,
-  [`user-away.md`](../on-demand/user-away.md) for the decisions left when I am away or busy, all
-  asked at once, and [`whereabouts.md`](../on-demand/whereabouts.md) for where I set out from, which
-  a session reads from the Mac's network before it compares routes.
+  yes, and for when I want to talk to Claude, [`one-liners.md`](../on-demand/one-liners.md) for what
+  I mean by a one-liner, [`other-machine.md`](../on-demand/other-machine.md) for the Mac and the
+  Linux desktop that share `~/.claude`, [`schedule.md`](../on-demand/schedule.md) for my working
+  hours, [`user-away.md`](../on-demand/user-away.md) for the decisions left when I am away or busy,
+  all asked at once, and [`whereabouts.md`](../on-demand/whereabouts.md) for where I set out from,
+  which a session reads from the Mac's network before it compares routes.
 - [`project-memory.sh`](../hooks/project-memory.sh): a session loads the memory of the folder it
   started in alone, so when one started elsewhere first reads, runs a command in or edits a project
   under `~/Projects`, this hook gives it that project's memory index, once per session and again

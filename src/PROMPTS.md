@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(slack-draft): write a mention as Slack shows the name
+## Let a reply suggest voice for a walk
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.**
+> [a link to a podcast] this was pretty good sounding and finally
+> someone resonates with me. research into the voice thingy like can i
+> just walk with only my iphone and tell it to maybe run some things
+> [the rest of a question on the setup left out]
+
+## docs(slack-draft): write a mention as Slack shows the name
+
+2026-12-29, commit [43e3c8a](https://github.com/zululima/setup/commit/43e3c8a3af4170ae138bf41ee6e4259c30a24297), model claude-opus-5-6, effort xhigh.
 
 **19.** (answer to: have you posted the message in the channel?)
 > sent to [a channel]. [a colleague] worked but next time check

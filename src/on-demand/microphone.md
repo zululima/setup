@@ -1,11 +1,19 @@
 ---
 trigger: tool :: ^Bash$ :: -f[[:space:]]+avfoundation|AVCaptureDevice|AVAudioRecorder|inputNode|arecord|parec|pw-record|pw-cat[^|;&]*--record|(^|[^[:alnum:]_.-])rec[[:space:]]|ffmpeg[^|;&]*-f[[:space:]]+(pulse|alsa|pipewire)|(press|presslike|pressin)[[:space:]][^|;&]*(join|unmute|record|microphone) :: block
 trigger: tool :: ^mcp__.*__(find|computer|type|click|left_click|form_input)$ :: "(query|text)":"[^"]*(join|unmute|microphone|mikrofoni|liity) :: block
-trigger: prompt :: (^|[^[:alpha:]])(mic|mics|[[:alpha:]]*mikki|[[:alpha:]]*mikrofoni|microphone|voice|huddle|puhelu|puhelun|puheluun|recording|nauhoita|nauhoitus|speech|whisper)([^[:alpha:]]|$)|(voice|video|audio|group|zoom|teams|discord|slack) ?calls?|google meet|meet\.google
+trigger: prompt :: (^|[^[:alpha:]])(mic|mics|[[:alpha:]]*mikki|[[:alpha:]]*mikrofoni|microphone|voice|huddle|puhelu|puhelun|puheluun|recording|nauhoita|nauhoitus|speech|whisper|dictate|dictation|sanelu|sanella)([^[:alpha:]]|$)|(voice|video|audio|group|zoom|teams|discord|slack) ?calls?|google meet|meet\.google
 trigger: tool :: ^Bash$ :: set-default-source|easyeffects|wireplumber|pipewire\.conf\.d :: context
+trigger: reply :: (^|[^[:alpha:]])(dictate|dictation|dictating|push-to-talk|voice input|sanelu|sanella)([^[:alpha:]]|$)
 ---
 
 # Microphones
+
+- Voice is for a walk, not for the desk: "i will not to do dictation its slow and i cant do that i
+  work with other people around me" [2026-11-23], said after a reply ranked push-to-talk dictation
+  among the ideas worth building, then "can i just walk with only my iphone and tell it to maybe run
+  some things" [2026-12-29], asked after a podcast whose guests talk to Claude on walks. Claude's
+  reading: no reply suggests dictation, voice input or a tool built on them for work at a computer,
+  and one may for when the user is out with only the iPhone.
 
 - A microphone of the user's comes on only after the user says yes to it: "Yes, add the rule"
   [2026-12-07], the answer to "Should sessions ask you before they turn on the Mac's microphone?",

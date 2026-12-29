@@ -90,9 +90,6 @@
   in python? why? shouldnt it be shell script if its build?". Since the user sees code only
   through a reply's words, a reply names each file by what its header or the project's docs say it
   does, never by a category it guessed.
-- No dictation: "i will not to do dictation its slow and i cant do that i work with other people
-  around me" [2026-11-23], said after a reply ranked push-to-talk dictation among the ideas worth
-  building. Claude's reading: no reply suggests dictation, voice input or a tool built on them.
 - Documents: factual, not dramatic, no self-labelling words; labels on their own heading line;
   end with working source links. A summary to read before a text gives its structure and the
   claims to question. GitHub issue text uses no "#", so nothing becomes an issue reference.
