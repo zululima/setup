@@ -395,13 +395,13 @@
   prompt files no session there finished, so Claude runs what is left, and calls a run stopped when
   its transcript has logged no turn for 30 minutes, so Claude can look at its pane and take it over.
   The day's first other prompt there gets the same check, and when a file waits, Claude starts a
-  session that says hi for you. A later prompt has Claude offer that session, once per session for
-  each file, and a file that a greeted session took up is left alone while that session runs. On the
-  Mac, any prompt you type claims each file waiting for it, so that no second session takes it too,
-  and Claude offers to start a session that runs it. Beside each file it lists, it says what you
-  typed since in the session that wrote it, and which question each prompt answered, so an idea you
-  turned down on one computer is not started on the other. It finds that session in the transcripts,
-  so the two computers have to share them. It does nothing otherwise.
+  session that says hi for you. A later prompt has Claude offer that session, in one session a day
+  for each file, and a file that a greeted session took up is left alone while that session runs. On
+  the Mac, any prompt you type claims each file waiting for it, so that no second session takes it
+  too, and Claude offers to start a session that runs it. Beside each file it lists, it says what
+  you typed since in the session that wrote it, and which question each prompt answered, so an idea
+  you turned down on one computer is not started on the other. It finds that session in the
+  transcripts, so the two computers have to share them. It does nothing otherwise.
 - [`plan-limits.sh`](../hooks/plan-limits.sh): a status line for Claude Code in a terminal, which
   shows how much of your plan's 5-hour and weekly limits is used, on the plans that report it, and
   keeps those figures in a file. It shows the weekly limit of Fable too, once a desktop session's

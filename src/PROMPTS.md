@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: measure a match in pixels, last on the user's device
+## prompt-inbox: offer a waiting file in one session a day
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**30.** (answer to: Shall I start a copy-video session on Opus 5.6 at     xhigh effort, or at high to use less?)
+> you already asked for this
+
+## on-demand: measure a match in pixels, last on the user's device
+
+2026-12-29, commit [d0fc81b](https://github.com/zululima/setup/commit/d0fc81bc3d50739cb452857e4ad2f8e610c3b4ee), model claude-opus-5-6, effort xhigh.
 
 **11.**
 > almost. you should probably take screenshots until it matches exactly

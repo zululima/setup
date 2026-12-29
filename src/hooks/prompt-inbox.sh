@@ -17,10 +17,12 @@
 # The day's first other prompt on Linux, outside a to-do session, gets the same
 # check, and when a file waits that no session runs, the session is told to
 # start a session whose prompt is hi. Each later prompt a person typed there
-# tells the session of the files it has not heard of yet, so it offers that start.
+# tells the session of the files it has not heard of yet, so it offers that
+# start, unless a session was told to offer the file that day already.
 # PROMPT_INBOX_STATE names the file that holds the day of the last check; its
-# -told file names the files each session heard of, and its -taken file those
-# each greeted session took up, which no other session starts while it runs.
+# -told file names the files each session heard of, its -offered file the day,
+# time and name of each offer, and its -taken file the files each greeted
+# session took up, which no other session starts while it runs.
 # On the Mac, a prompt a person typed moves each file waiting directly in mac/ to
 # mac/started/, so that one session alone claims it, and tells the session to
 # offer a session that runs it. gm, which starts them itself, and a prompt that
@@ -154,6 +156,7 @@ fi
 state="${PROMPT_INBOX_STATE:-$HOME/.local/state/claude-prompt-inbox}"
 told="$state-told"
 taken="$state-taken"
+offers="$state-offered"
 first=""
 if [ -z "$greeting" ]; then
   [ -z "${CLAUDE_PROMPT_BATCH:-}" ] || exit 0
@@ -168,7 +171,13 @@ fi
 mkdir -p "$(dirname "$state")" || exit 0
 [ -z "$greeting$first" ] || printf '%s\n' "$today" >"$state"
 
-heard() { grep -qxF "$sid $1" "$told" 2>/dev/null; }
+# offered <stage/word.md>: a session offered the file today, after it was last written.
+offered() {
+  awk -v f="$1" -v day="$today" -v written="$(mtime "$dir/$1")" \
+    '$1 == day && $2 >= written + 0 && $3 == f { hit = 1 } END { exit !hit }' "$offers" 2>/dev/null
+}
+
+heard() { grep -qxF "$sid $1" "$told" 2>/dev/null || offered "$1"; }
 
 if [ -z "$greeting$first" ]; then
   new=""
@@ -235,6 +244,7 @@ for f in "$dir"/started/*.md "$dir"/pending/*.md; do
   name="$(basename "$f" .md)"
   case "$name" in *-report) continue ;; esac
   stage="$(basename "$(dirname "$f")")"
+  [ -n "$greeting$first" ] || ! offered "$stage/$name.md" || continue
   leave=""
   line="- $stage/$name.md, there since $(when "$f")"
   match="(^|[^A-Za-z0-9_.-])$name[.]md($|[^A-Za-z0-9_.-])"
@@ -290,6 +300,7 @@ if [ -z "$greeting" ]; then
     for f in "${files[@]}"; do heard "$(basename "$(dirname "$f")")/$(basename "$f")" || new=1; done
     [ -n "$new" ] || exit 0
     record "$told"
+    for f in "${files[@]}"; do printf '%s %s %s/%s\n' "$today" "$now" "$(basename "$(dirname "$f")")" "$(basename "$f")"; done >>"$offers"
     text="These prompt files from the Mac are not done yet, and the hook has not told this session of all of them before:
 ${list}What the user typed on the Mac since each was written:
 $(since_written pending "${files[@]}")

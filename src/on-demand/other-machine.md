@@ -27,9 +27,10 @@ trigger: tool :: . :: claude-prompts :: context
   On the desktop a later prompt offers them: "holdup why didnt you propose the opencode prompt"
   [2026-12-21], said after a desktop session's replies, the last asking to archive it, had named
   neither `opencode.md`, stuck in `started/` on a sudo password, nor its stopped to-do session.
-  Claude's reading: every prompt typed there, in any session but a to-do session, gets each file
-  that no session runs offered in its reply's next-step box, once per session, and on the yes the
-  session starts one whose prompt is hi, as the `prompt-inbox.sh` hook says. The setup ran on the
+  Claude's reading: a prompt typed there, in any session but a to-do session, gets each file that
+  no session runs offered in its reply's next-step box, and on the yes the session starts one whose
+  prompt is hi, as the `prompt-inbox.sh` hook says. One session a day makes that offer: "you already
+  asked for this" [2026-12-29], said after two sessions offered one file. The setup ran on the
   desktop on 2026-11-09 (`done/setup-spawner-report.md`).
   Since 2026-11-25 these sessions run without Remote Control: "i dont really need these
   notifications like i had nothing to do with remote on my phone" [2026-11-25], said about the

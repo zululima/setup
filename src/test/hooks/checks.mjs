@@ -926,6 +926,7 @@ esac\n`)
     const say = (prompt, extra = {}) => as('pi1', prompt, extra)
     const ago = minutes => new Date(Date.now() - minutes * 60000).toISOString()
     const offered = 'Start no session for them before the user says yes'
+    const nextDay = () => fs.rmSync(path.join(home, '.local/state/claude-prompt-inbox-offered'), { force: true })
     return [
       ['says nothing on a Mac', () => quiet(say('hi', { PROMPT_INBOX_OS: 'Darwin' }))],
       ['says nothing without the prompt folder', () => quiet(say('hi'))],
@@ -994,10 +995,26 @@ esac\n`)
         const c = context(as('pi2', 'hi, fix the build'))
         return c.includes(offered) && c.includes('started/lock.md, there since') && !c.includes('greeted') && quiet(as('pi2', 'fix the tests'))
       }],
+      ['offers a file in one session a day, and again once it is written anew', () => {
+        const file = path.join(dir, 'started/lock.md')
+        const other = quiet(as('po1', 'fix the build'))
+        write(path.join(dir, 'started/rope.md'), 'Try it.\n')
+        const added = context(as('po1', 'fix the build'))
+        const later = new Date(Date.now() + 60000)
+        fs.utimesSync(file, later, later)
+        const anew = context(as('po2', 'fix the build')).includes('started/lock.md, there since')
+        fs.rmSync(path.join(dir, 'started/rope.md'))
+        const past = new Date(Date.now() - 60000)
+        fs.utimesSync(file, past, past)
+        const same = quiet(as('po3', 'fix the build'))
+        nextDay()
+        return other && added.includes('started/rope.md, there since') && !added.includes('started/lock.md') && anew && same &&
+          context(as('po3', 'fix the build')).includes('started/lock.md, there since')
+      }],
       ['says nothing at a later prompt of a to-do session or at a message no person typed', () =>
         quiet(as('pi3', 'fix the build', { CLAUDE_PROMPT_BATCH: 'lock.md' })) &&
         ['<task-notification>done</task-notification>', '<cross-session-message from="a">hi</cross-session-message>', 'Background (from the session that started this one): try it']
-          .every(prompt => quiet(as('pi3', prompt))) && context(as('pi3', 'fix the build')).includes(offered)],
+          .every(prompt => quiet(as('pi3', prompt))) && (nextDay(), context(as('pi3', 'fix the build')).includes(offered))],
       ['calls a to-do session stopped from its last turn, not from later lines with no time', () => {
         write(path.join(proc, '124/environ'), 'CLAUDE_PROMPT_BATCH=lock.md\0TMUX_PANE=%9\0')
         write(path.join(proc, '124/cmdline'), 'claude\0--session-id\0td1\0')
@@ -1011,6 +1028,7 @@ esac\n`)
       }],
       ['leaves a file that another session took up at a greeting while that session runs', () => {
         const t = path.join(config, 'projects/x/pg1.jsonl')
+        nextDay()
         jsonl(t, [{ ...says('Running lock.'), timestamp: ago(2) }])
         context(as('pg1', 'hi'))
         const held = quiet(as('pg2', 'fix the build')) && context(as('pg2', 'moi')).includes('session pg1 took it up at a greeting and still runs it')
