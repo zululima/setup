@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: give the action that replays a short state
+## on-demand: replay a short state the way it was seen
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> it wont shop the purple dark problem with shift ctrl r
+
+## on-demand: give the action that replays a short state
+
+2026-12-29, commit [1bba540](https://github.com/zululima/setup/commit/1bba540255e9d407ef2bf29bc321d7a19284a88f), model claude-opus-5-6, effort xhigh.
 
 **2.**
 > idk how to trigger the start conditions
