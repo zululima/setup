@@ -13,6 +13,10 @@ trigger: prompt :: flash(es|ing)([^[:alpha:]]|$)|a flash of|flicker|välky|väl�
   start, is read from the theme they have saved, such as in the app's own storage, never from the
   app's stock dark theme. The recording compares the colours of each step, text included, with the
   finished view, so a check that only counts white frames does not call it done.
+- A step that has the user look at something that passes in under a second, such as an app's start,
+  gives the action that replays it, tested here first with the fault still in place, and what they
+  see when it is right and when it is not. For a web page's start in Firefox that is Ctrl+Shift+R,
+  or Cmd+Shift+R on a Mac, since a plain reload takes the files from the cache and is too quick.
 - Before an image, sticker, map or app screen is called done, the session views it at the size
   people will see it, such as a sticker in a chat or a map on a phone. Text and details that cannot
   be read there are made larger or taken out.
