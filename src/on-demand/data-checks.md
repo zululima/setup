@@ -5,6 +5,7 @@ trigger: tool :: ^(Edit|Write)$ :: "file_path":"[^"]*\.json" :: context
 trigger: tool :: ^WebSearch$ :: . :: context
 trigger: tool :: ^Bash$ :: [.]claude/projects :: context
 trigger: tool :: ^Bash$ :: [Ss][Qq][Ll]ite :: context
+trigger: prompt :: why (does|do|is|are) [^.?!]{0,40}(say|show|less|more|different|off by)|(does|do) ?n.?t (match|add up)|miksi [^.?!]{0,40}(näyttää|sanoo|eri|vähemmän|enemmän)
 ---
 
 # Checks that find nothing
@@ -44,3 +45,11 @@ trigger: tool :: ^Bash$ :: [Ss][Qq][Ll]ite :: context
   has found a text known to be in that value. A setting a reply has the user add, such as a filter
   for a site, is checked the same way against what would switch it off, such as the program's list
   of sites it skips.
+
+# A figure another program shows
+
+- A reply that explains how another program gets a figure, such as the rounding behind an app's
+  total, first runs that rule on every day or item whose figure the session can read, at least five,
+  and on the program's own list of the parts where it shows one. A rule that fits only the figure
+  asked about, or misses one of the others, is not given as the reason: the reply says the reason is
+  not found yet.

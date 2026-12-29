@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## drafts: name the recipient as the sending app shows them
+## data-checks: test a rule for another program's figure
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.**
+> [an answer about other work left out] also why does it say 2min less
+> what apple says
+
+## drafts: name the recipient as the sending app shows them
+
+2026-12-29, commit [4cdffe7](https://github.com/zululima/setup/commit/4cdffe717f679d02c56892c5dbe26f8e8485f778), model claude-opus-5-6, effort xhigh.
 
 **21.**
 > im not sure who of the members in [a group chat] is [a person]
