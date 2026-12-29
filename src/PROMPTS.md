@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Install a built app on either computer without asking
+## Check a microphone change past the idle timers
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.**
+> etkö voi pistää tuota mikrofonia oletukseksi, niin kaikki
+> sovelluskeni käyttäväþ sitä
+
+Reply: Vaihto on valmiina, mutta oletusmikki ei ole vielä vaihtunut, koska Signal-puhelusi on kesken ja mikki katkeaa vaihdossa muutamaksi sekunniksi. Teen sen itse, kun mikään sovellus ei ole käyttänyt mikkiä eikä CS2 ole ollut päällä noin 45 sekuntiin. Odotus näkyy tehtäväpaneelissa, eikä sille ole...
+
+**19.**
+> I've done the call
+
+## Install a built app on either computer without asking
+
+2026-12-29, commit [b730b2f](https://github.com/zululima/setup/commit/b730b2ffca3b44705ddea4d934c0d5f6d6b562ac), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: Shall I install the Linux app with the map here, over your current Kannu, and open it?)
 > yes always just update my kannu

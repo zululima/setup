@@ -2,6 +2,7 @@
 trigger: tool :: ^Bash$ :: -f[[:space:]]+avfoundation|AVCaptureDevice|AVAudioRecorder|inputNode|arecord|parec|pw-record|pw-cat[^|;&]*--record|(^|[^[:alnum:]_.-])rec[[:space:]]|ffmpeg[^|;&]*-f[[:space:]]+(pulse|alsa|pipewire)|(press|presslike|pressin)[[:space:]][^|;&]*(join|unmute|record|microphone) :: block
 trigger: tool :: ^mcp__.*__(find|computer|type|click|left_click|form_input)$ :: "(query|text)":"[^"]*(join|unmute|microphone|mikrofoni|liity) :: block
 trigger: prompt :: (^|[^[:alpha:]])(mic|mics|[[:alpha:]]*mikki|[[:alpha:]]*mikrofoni|microphone|voice|huddle|puhelu|puhelun|puheluun|recording|nauhoita|nauhoitus|speech|whisper)([^[:alpha:]]|$)|(voice|video|audio|group|zoom|teams|discord|slack) ?calls?|google meet|meet\.google
+trigger: tool :: ^Bash$ :: set-default-source|easyeffects|wireplumber|pipewire\.conf\.d :: context
 ---
 
 # Microphones
@@ -21,3 +22,11 @@ trigger: prompt :: (^|[^[:alpha:]])(mic|mics|[[:alpha:]]*mikki|[[:alpha:]]*mikro
   again by the time the question named: the turn that ends starts a background wait of that
   length, which wakes the session to leave the room or stop the recording, whatever the user has
   done by then, and a test that needs longer asks again.
+- A change to how a microphone reaches the apps, such as a new default microphone or a restart of
+  the program that filters it, is called working only once the microphone still runs a minute later
+  with an app recording from it, and once more after the filter program restarts by itself. The
+  session first reads that program's idle timers and waits past the longest one. Claude's own
+  correction, 2026-12-29: a session made a virtual microphone the default on the CachyOS desktop and
+  checked it right after the switch. Easy Effects no longer saw an app behind it, so its idle timer
+  let go of the voice microphone about ten seconds later, and the user sat in a call the next
+  morning with no voice for about two minutes.
