@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): keep test runs silent on the user's computer
+## docs(on-demand): price a paid model run at its time limit
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.**
+> [a yes to a paid test run in a downstream project left out]
+
+**11.**
+> [an answer about the same run left out]
+
+## docs(on-demand): keep test runs silent on the user's computer
+
+2026-12-29, commit [b690c9d](https://github.com/zululima/setup/commit/b690c9d4eaee0de3ee374814875521356857e550), model claude-opus-5-6, effort xhigh.
 
 **16.**
 > is there any chance you could do that without blasting miniclip games

@@ -3,6 +3,7 @@ trigger: prompt :: (^|[^[:alpha:]])(how long|kauanko|kuinka kauan|estimate|estim
 trigger: prompt :: (^|[^[:alpha:]])(how much|paljonko|kuinka paljon)([^[:alpha:]]|$)
 trigger: prompt :: (^|[^[:alpha:]])(budgets?|budgeting|budjet[a-zäö]*|kustannusarvio[a-zäö]*|apuraha[a-zäö]*|grants?)([^[:alpha:]]|$)|running costs?|cost (estimate|breakdown)|what (would|will|does) [^.?!]{1,40} cost
 trigger: prompt :: (should|shall|could) (we|i) (build|make|write)|(build|make) (our|my) own|own version|(local|own|custom) ([[:alpha:]]+ )?(app|client|player|tool)|kannattaako (rakentaa|tehdä)|tehdäänkö oma|rakennetaanko
+trigger: tool :: ^Bash$ :: bin/harbor["'\\]* run|aja-maksulliset|openrouter\.ai/api :: context
 trigger: reply :: ((hours?|days?|weeks?|months?) of ((my|your|our|hand) )?(work|coding|development)|(tunnin|tuntia|päivän|päivää|viikon|viikkoa) (työ|työtä|koodaus|koodausta))([^[:alpha:]]|$)
 trigger: reply :: (minutes|hours?|days?|weeks?|months?)[^.?!]{0,60}, (my|an) estimate|my (earlier )?estimate of [0-9]+ (to [0-9]+ )?(minutes|hours?|days?|weeks?|months?)([^[:alpha:]]|$)
 ---
@@ -38,3 +39,14 @@ how-much question closed by asking which way another report should calculate its
 - Claude's reading: a reply to a how-much question opens with the one total asked for and its range.
   How it was worked out takes only the lines that explain the range or an assumption the user can
   correct, and no closing question asks about a method the user did not bring up.
+
+# Price of a run on paid models
+
+- An estimate for a run that pays per token, such as tasks a model tries through an API, gives the
+  most the run can cost beside the likely figure: every attempt lasting its whole time limit, at the
+  spending per minute the same model showed on the hardest like tasks, or, with none measured, at
+  its output speed times its price. An average from easier tasks is never the estimate for harder
+  ones, since a model thinks longer on them.
+- The cap the reply asks the user to approve covers that highest cost, or the reply says that the
+  run may stop at the cap before it is done. The script that enforces the cap saves and scores the
+  unfinished work when it stops the run, which a free test against a fake service shows first.
