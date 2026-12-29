@@ -46,6 +46,7 @@ trigger: tool :: ^Bash$ :: playerctl[^|;&]*[[:space:]](play|play-pause|next|prev
   issue for that game, and checks subtitles, vibration, controller button prompts and online play.
   The reply names what it did not test. For a player in another home it offers the user's
   Tailscale beside a router port.
+- A join address omits the game's default port once a join without it worked.
 - A test that a game's maps, levels or modes start goes the way the user goes: from the menus, in
   and out again, several times in one run. A start option that opens a map at once skips the change
   from menu to map, where the game restarts its graphics, so it proves only that the map loads. A
