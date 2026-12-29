@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Leave a game's default port out of a join address
+## Try a sudo script again after every change
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> [an ask for shortcuts between two operating systems, left out]
+
+**5.**
+> Yes, open the prompt
+
+## Leave a game's default port out of a join address
+
+2026-12-29, commit [60c85c1](https://github.com/zululima/setup/commit/60c85c15240063d945a0950a75438e656ff1b47c), model claude-opus-5-6, effort xhigh.
 
 **11.**
 > why not just [the server's name]

@@ -22,7 +22,10 @@ trigger: tool :: ^mcp__terminal__(open_terminal_tab|run_in_terminal|list_termina
 - A script the user runs with sudo in a tab runs each of its pipelines once first without sudo on a
   file of the same shape, since the user cannot rerun a sudo step cheaply. Under `set -o pipefail`
   a pipeline that `head` cuts short ends the script with code 141, as the writer before it gets
-  SIGPIPE: such a line turns pipefail off in its own subshell.
+  SIGPIPE: such a line turns pipefail off in its own subshell. A step that only root can take, such
+  as a mount, runs first in a small virtual machine on a disk in the same state, with the kernel
+  this machine runs, and the trial of the script stays until the real run has ended: any change to
+  the script after its trial, a safety check included, runs there again before the prompt opens.
 - A sudo prompt starts as the first tool call after the user's yes to it, and `show_pane` with its
   tab follows at once. When that call says no window shows the session, the prompt stays up, and the
   reply links its tab and says that it waits there with no time limit. sudo on macOS sets none. On
