@@ -45,3 +45,10 @@ trigger: reply :: (^|[^[:alpha:]])(dictate|dictation|dictating|push-to-talk|voic
   are no other devices` means that nothing is sent. Claude's own correction, 2026-12-29: two replies
   told the user that friends could not hear them at the start of a call and may have heard a click
   later, while that log showed the user alone in the call the whole time.
+- A step that has the user pick up a microphone, such as taking it out of its place to see the
+  colour of its light, is given only for what the computer cannot tell. Whether it is connected and
+  sends sound is read there first, such as from the load of the program that listens to it or the
+  state its receiver reports. Handling it can make sounds of its own, so a test of what the
+  microphone hears leaves out the minutes around such a step: "i always have to take it out to check
+  the light" [2026-12-29], said after several replies in a row told the user to keep a chair
+  microphone in place and to check its light.

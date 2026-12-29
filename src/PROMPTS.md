@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: match a stand-in colour to the saved theme
+## Read a microphone's state before asking for its light
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**39.**
+> yes. i always have to take it out to check the light
+
+## on-demand: match a stand-in colour to the saved theme
+
+2026-12-29, commit [f92e008](https://github.com/zululima/setup/commit/f92e008c1e0ae1210cac796cafe03076506c7d6c), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > standard notes was a bit too dark like cucked when i started it
