@@ -61,6 +61,14 @@ as a label `API:t:` that puts a Finnish case ending after an abbreviation, or a 
 draft holds no `:word:` outside code unless it means that emoji: reword it, such as
 `API-tunnisteet:`. This holds for a `text` block draft too, which no script checks.
 
+A draft that is to notify someone writes `@` and their display name exactly as Slack shows it,
+capital letters included, also in a draft that is otherwise all lowercase: `@Sam` for Sam, `@alex`
+for alex. A name in another letter case can stay plain text after the paste and notify no one. The
+session reads each display name in Slack in the turn that gives the draft, from the person's
+profile, DM or a message of theirs, and checks there that it is the person meant when two share a
+first name. The step that has the user paste the draft names each mention that must show highlighted
+before sending, and says to type `@` and pick the person from the list for one that does not.
+
 ## Steps
 
 1. Write the draft as an HTML fragment in `~/.claude/drafts/<topic>.html`, with words separated

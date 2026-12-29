@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(shopping): keep others' files on their own storage
+## docs(slack-draft): write a mention as Slack shows the name
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**19.** (answer to: have you posted the message in the channel?)
+> sent to [a channel]. [a colleague] worked but next time check
+> @[another colleague] works as well. now it didnt
+
+## docs(shopping): keep others' files on their own storage
+
+2026-12-29, commit [e2cc42e](https://github.com/zululima/setup/commit/e2cc42e562e34c88934f02629975e4b6994a1ce8), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > [a question on another topic left out]
