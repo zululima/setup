@@ -73,6 +73,12 @@ are in `~/.claude/about-me/programs.md`, a private file.
   `env -i HOME=$HOME USER=$USER TERM=xterm-256color /bin/zsh -lic 'whence <name>'`, and with bash
   as the login shell with `env -i HOME=$HOME USER=$USER TERM=xterm-256color /bin/bash -lic 'type
   <name>'`.
+- A program that another app starts, such as a browser extension's helper, is run the way that app
+  starts it before a reply calls it working, with the user's real folders and the real clipboard,
+  whose content the session puts back. On macOS that is a job of `launchctl submit`, removed with
+  `launchctl remove` right after, since the Bash tool carries the Claude app's folder permissions
+  and a test clipboard keeps a file that macOS drops from the real one. What the program left, such
+  as that file, is read by another program, never taken from its own answer.
 - A session adds a notifier of any kind, a command, hook, app setting or scheduled task, only when
   the user asks for one, and a request to stop notifications covers every source that posts one,
   each found and turned off in the same turn, never only the kind its examples name.
