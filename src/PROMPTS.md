@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Hold a git call that the Bash sandbox would break
+## Check who was in a call before saying what they heard
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**24.**
+> i have not. [an aside on where the user is, left out]
+
+## Hold a git call that the Bash sandbox would break
+
+2026-12-29, commit [fc4bd54](https://github.com/zululima/setup/commit/fc4bd54deac40be3b045d5e922653f5dc93c38bf), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
 

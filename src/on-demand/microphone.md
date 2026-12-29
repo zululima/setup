@@ -30,3 +30,10 @@ trigger: tool :: ^Bash$ :: set-default-source|easyeffects|wireplumber|pipewire\.
   checked it right after the switch. Easy Effects no longer saw an app behind it, so its idle timer
   let go of the voice microphone about ten seconds later, and the user sat in a call the next
   morning with no voice for about two minutes.
+- A reply says that people in a call heard, missed or may have heard something only once the app's
+  own log shows that someone else was in the call at that time. Signal on the CachyOS desktop writes
+  it to `~/.config/Signal/logs/app.log`: the `device count` of a group call's peek results counts the
+  user's own device too, so 1 is the user alone, and `Disable audio and outgoing media because there
+  are no other devices` means that nothing is sent. Claude's own correction, 2026-12-29: two replies
+  told the user that friends could not hear them at the start of a call and may have heard a click
+  later, while that log showed the user alone in the call the whole time.
