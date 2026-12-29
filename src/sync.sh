@@ -376,6 +376,7 @@ mirrored=(
   on-demand/plans.md
   on-demand/program-options.md
   on-demand/programs.md
+  on-demand/qr-codes.md
   on-demand/read-aloud.md
   on-demand/read-before-asking.md
   on-demand/rebase-dates.md
