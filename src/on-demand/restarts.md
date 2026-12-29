@@ -33,4 +33,7 @@ trigger: tool :: ^mcp__claude-in-chrome__ :: action_summary":"[^"]*(reboot|resta
   ended gets no next-step box, since the app asks for its buttons over the internet and gives up
   after 10 seconds. Right before the step the session reads `list_sessions`, waits with
   `~/.claude/hooks/sessions-idle-wait.sh` for each other session in progress, and takes the step
-  once none has been for 10 seconds. A user who wants it at once gets it at once.
+  once none has been for 10 seconds. A user who wants it at once gets it at once, so the reply that
+  names the wait asks that in its next-step box, as in "Shall I update the router now, without
+  waiting for the other sessions?". Only a machine whose own internet the step cuts has sessions to
+  wait for: the session checks that machine's network with `netstat -rn` first.

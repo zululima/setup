@@ -47,8 +47,11 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   one for which the app's own instructions say a turn with nothing pending ends without a question
   included. The exceptions, which the `Stop` hook `~/.claude/hooks/archive-when-done.sh` lets
   through, are a started session's first reply `ready`, a turn that ends with a background run in
-  flight, a turn that archives its own session, and a reply of a prompt spawner's session, which
-  runs in a terminal that draws no box. When nothing else is left, the question asks whether to
+  flight and leaves the user nothing to choose, a turn that archives its own session, and a reply of
+  a prompt spawner's session, which runs in a terminal that draws no box. A choice beside a run in
+  flight, such as taking a step now in place of waiting or a go for the step after the run, is that
+  reply's box question, never a sentence such as "tell me if you'd rather not wait", which gives
+  Cmd+Enter nothing to press. When nothing else is left, the question asks whether to
   archive the session. The question on that last line is one decision the `ask` can carry whole: at
   most 100 characters, with its task and its picks in their shortest full words, such as "Start the
   build on Fable 5.2 at high effort, or on Opus 5.5 at xhigh?", and how long each pick takes and

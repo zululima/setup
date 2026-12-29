@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let a reply suggest voice for a walk
+## next-step-box: ask the choice beside a background run
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.**
+> fix missing cmd enter. [an ask about a home device left out]
+
+## Let a reply suggest voice for a walk
+
+2026-12-29, commit [cd9f66e](https://github.com/zululima/setup/commit/cd9f66e9148f82f9b2059bb50bd2e95f48795238), model claude-opus-5-6, effort xhigh.
 
 **2.**
 > [a link to a podcast] this was pretty good sounding and finally
