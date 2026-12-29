@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have a replacement show all that the old one showed
+## Lead QR codes to the thing itself, not to a shop
 
 2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**18.**
+> [a question about an app's licence left out]
+
+**19.**
+> qr now links to to buy the pdf but we just built the pdf
+
+**20.**
+> i mean the epub
+
+## Have a replacement show all that the old one showed
+
+2026-12-29, commit [c155449](https://github.com/zululima/setup/commit/c155449f79380b4ec8d11953be58ef197d36d89b), model claude-opus-5-6, effort xhigh.
 
 **8.**
 > its there but it does not give the same graph as officila [the name of
@@ -17478,6 +17491,7 @@ Stop, add it to dotclaude?)
 - docx: the Word document file format
 - e.g.: for example
 - e2e: end to end
+- epub: electronic publication, an eBook file format
 - esim.: esimerkiksi, for example
 - etc: et cetera
 - eu: European Union
