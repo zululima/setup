@@ -67,6 +67,12 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   again before it leaves the editor. A trigger that Undo brought back had Enabled off. Enabled is
   kept per device: the Mac's list shows as off an automation that is on on the phone, and the Mac's
   switch stays as it is.
+- A shortcut that takes items of more than one kind, such as photos and videos from the Share menu,
+  counts as done only once one item of each kind has gone through its current version on the phone,
+  the kinds a change was not about included. Until then every reply on it, and its notes, name each
+  kind that has not run. A property only one kind has, such as a video's Duration, is read only in a
+  branch that has settled the kind: Shortcuts stops the whole run on an item it cannot convert, as
+  in "couldn't convert from Photo Media to Media", rather than counting the test as false.
 - The user, 2026-12-03: "riding a car didnt put a dnd mode on. very dangerous of you", after sessions
   had put car-volume into the Wave-BT-FM connected automation without ever seeing that automation's
   steps, then "lollll why didnt you add the dnd 😃 also shouldn that be in teh shortcut instead of
