@@ -15,33 +15,36 @@ description: Pages and documents read in a browser, such as an HTML page, a sche
 - A page meant to be taken in at a glance, such as a schedule, a roadmap, a status page or a whole
   README, fits one MacBook screen without scrolling: a table or columns in place of a long list, and
   one line per row or bar. Check it, and every other page a session makes for the user to open in a
-  browser with a viewport screenshot at 1440x730, about the browser
-  area of a 13-inch MacBook Air, taken as the page first opens, unscrolled, with the site's own
-  header above the content, never after scrolling the content into view and never with a taller or
-  full-page one alone. In Claude in Chrome, whose `resize_window` sizes the whole window, that is
-  the window sized until `window.innerWidth` by `window.innerHeight` is 1440x730. A change to a
-  page's title or icon is checked as a browser tab shows the two side by side, drawn on a canvas
-  from the page's own title and icon where Claude in Chrome's marker hides the icon, since a mark
-  in both shows twice. A whole README is
-  the one exception: its last line shows with its tab bar on GitHub 140 pixels below the window's
-  top, where a scroll down to it stops with the end of the file list still in view, so the top of
-  the tab bar and the bottom of the last line are at most 590 pixels apart. On a page the user works through, the first screen reaches what they act on first, what
-  stays in view sits at the side or in a thin bar, and a part they call too long gets shorter, not
-  folded behind a toggle. Text a page shows the user to read, such as the examples beside a review
-  row, is never cut at a character count: it shows whole, and a list too long for that picks fewer
-  or shorter items. A page the user answers on keeps each answer by the item's own id, and a new or
-  shorter version of it, at the old address or a new one, shows every answer given on the earlier
-  one. A shorter list of what to check holds only items something flagged, each with the reason it
-  is there. An item asks what one answer settles: a word whose form changes with its use, such as
-  a translation of Search as a verb or a noun, is asked on a string of each doubtful use, never as
-  one word for all of them. A term the user answers with a new word comes back as one row for each
-  string that uses it, with the word in the form that string needs, since a language such as
-  Finnish inflects it differently in each; a term the user accepts adds no rows. An item about past
-  work, such as whether a claim about an old session holds, asks what the page itself shows, and its
-  question says so, since the user does not recall most past sessions; an answer stands for an item
-  whose shown part does not settle it. A document modelled on another keeps its page size and page count: a copy
-  of a one-page A4 landscape PDF is one A4 landscape page, never a page stretched to fit the
-  content.
+  browser with a viewport screenshot at 1440x730, about the browser area of a 13-inch MacBook Air,
+  taken as the page first opens, unscrolled, with the site's own header above the content, never
+  after scrolling the content into view and never with a taller or full-page one alone. In Claude in
+  Chrome, whose `resize_window` sizes the whole window, that is the window sized until
+  `window.innerWidth` by `window.innerHeight` is 1440x730. A change to a page's title or icon is
+  checked as a browser tab shows the two side by side, drawn on a canvas from the page's own title
+  and icon where Claude in Chrome's marker hides the icon, since a mark in both shows twice. A whole
+  README is the one exception: its last line shows with its tab bar on GitHub 140 pixels below the
+  window's top, where a scroll down to it stops with the end of the file list still in view, so the
+  top of the tab bar and the bottom of the last line are at most 590 pixels apart. On a page the
+  user works through, the first screen reaches what they act on first, what stays in view sits at
+  the side or in a thin bar, and a part they call too long gets shorter, not folded behind a toggle.
+  On such a page the controls one item is worked with, such as Play, a check mark and a text box,
+  stand side by side, with nothing the user only looks at, such as a waveform or a time, between
+  them. An item carries a letter or a number only when the user has to name it somewhere else, such
+  as in chat, and loses it once the page saves the answers itself. Text a page shows the user to
+  read, such as the examples beside a review row, is never cut at a character count: it shows whole,
+  and a list too long for that picks fewer or shorter items. A page the user answers on keeps each
+  answer by the item's own id, and a new or shorter version of it, at the old address or a new one,
+  shows every answer given on the earlier one. A shorter list of what to check holds only items
+  something flagged, each with the reason it is there. An item asks what one answer settles: a word
+  whose form changes with its use, such as a translation of Search as a verb or a noun, is asked on
+  a string of each doubtful use, never as one word for all of them. A term the user answers with a
+  new word comes back as one row for each string that uses it, with the word in the form that string
+  needs, since a language such as Finnish inflects it differently in each; a term the user accepts
+  adds no rows. An item about past work, such as whether a claim about an old session holds, asks
+  what the page itself shows, and its question says so, since the user does not recall most past
+  sessions; an answer stands for an item whose shown part does not settle it. A document modelled on
+  another keeps its page size and page count: a copy of a one-page A4 landscape PDF is one A4
+  landscape page, never a page stretched to fit the content.
 - Questions a reader answers, such as those of a quiz, a practice exam or an exercise, each fold
   their answer in a collapsed block under the question, `<details>` in Markdown and HTML, so
   reading the questions shows no answer: a toggle that hides a spoiler, not one that shortens a

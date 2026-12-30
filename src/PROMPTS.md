@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep a mod for one game in that game's own repository
+## Keep the controls of one item on a page side by side
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**53.**
+> why have you named them a to z? why is the play button so far away
+> form the text box
+
+## Keep a mod for one game in that game's own repository
+
+2026-12-30, commit [56c0eb8](https://github.com/zululima/setup/commit/56c0eb89defda07c4cf3ed2f89b4110abdef12f7), model claude-opus-5-6, effort xhigh.
 
 **23.**
 > shouldnt that go to a ffxiii purist mod repo
