@@ -299,6 +299,7 @@ mirrored=(
   hooks/side-question-no-compact.sh
   hooks/missing-box-check.sh
   hooks/missing-box-retry.sh
+  hooks/away-push-wake.sh
   hooks/sync-conflicts.sh
   hooks/delete-sync-conflict.sh
   hooks/prompt-inbox.sh

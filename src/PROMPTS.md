@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask for a computer's model before building its boot stick
+## away-push: have a hook open the push turn, so the button stays
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.**
+> [an ask about a USB stick left out] also fix missing ctrl enter
+
+## Ask for a computer's model before building its boot stick
+
+2026-12-30, commit [18f0087](https://github.com/zululima/setup/commit/18f008716b0bfc28f47ecf190aed969345c5bd6b), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [an ask about writing an install image to a USB stick left out]

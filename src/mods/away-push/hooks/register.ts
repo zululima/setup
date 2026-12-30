@@ -14,6 +14,9 @@ const WAIT_LIMIT = 25 * 60_000
 const POLL = 20_000
 // A prompt queued during the turn, such as an answer from the phone, starts within this.
 const SETTLE = 2_000
+// The hook away-push-wake.sh starts the turn of a request within this.
+const WAKE = 15_000
+const HOUR = 60 * 60_000
 // Phones cut a longer message.
 const LONGEST = 200
 const LONGEST_TITLE = 60
@@ -163,6 +166,20 @@ const due = async ($: EngineInterface, own: string) => {
   return (await $.clock.now()) < from ? undefined : names.map(file => file.name)
 }
 
+// The desktop app takes a prompt a mod submits for one from another device, and
+// then draws no button under a reply until the user types there again
+// (anthropics/claude-code#119702). So a Notification hook wakes the session with
+// the request, and the notification itself is taken back before anyone sees it.
+const wake = async ($: EngineInterface, text: string) => {
+  const own = round
+  const isHooked = await $.ui
+    .notify(text, { title: 'away-push', key: 'request', delayMs: HOUR })
+    .then(() => $.ui.cancelNotify('request'))
+    .then(() => true, () => false)
+  if (isHooked) await $.clock.sleep(WAKE)
+  if (own === round) await $.prompt.submit({ text })
+}
+
 const push = async ($: EngineInterface, names: string[], isBox: boolean) => {
   const own = round
   const message = await messageOf($, names)
@@ -171,7 +188,7 @@ const push = async ($: EngineInterface, names: string[], isBox: boolean) => {
   await log($, { requested: message }).catch(() => undefined)
   if (own !== round) return
   named = names
-  await $.prompt.submit({ text: request(message, isBox) })
+  await wake($, request(message, isBox))
 }
 
 const wait = async ($: EngineInterface, question: string, isBox: boolean) => {

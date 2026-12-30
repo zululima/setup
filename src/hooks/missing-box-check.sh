@@ -53,6 +53,8 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
        origin: (.origin // {} | {kind, name, from}), result: ($c | type == "array" and any(.[]; .type == "tool_result")),
        command: (if .type == "user" and .origin.kind? == "plugin" and (.isMeta | not)
          then ($c | words | capture("<command-name>(?<name>/[^<\\s]+)").name) // null else null end),
+       pushed: (.type == "user" and .origin.kind? == "plugin" and ((.isMeta or .isCompactSummary) | not)
+         and ($c | words | test("<command-name>|<local-command") | not)),
        typed: (.type == "user" and ((.isMeta or .isCompactSummary) | not) and (.origin.kind? // "human") == "human"
          and (.turnOrigin // "" | . != "host_synthetic" and . != "auto_continuation")
          and ($c | type == "string" or (map(.type) | index("tool_result") | not))
@@ -75,6 +77,7 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
   | ($reply[-1].at | clock) as $ended
   | any($failures | split("\n")[]; .[0:19] >= $ended and .[0:19] <= ($report.at | clock)) as $failed
   | ([$rows[$from:$end][] | select(.command)] | last) as $command
+  | ([$rows[$from:$end][] | select(.pushed)] | last) as $pushed
   | ([$rows[$from:$end][].origin | select(.kind == "peer") | .from // "" | select(startswith("local_"))] | last) as $peer
   | ([$rows[$end + 1:][] | select(.type == "user" and (.result | not))] | .[0].at // "") as $next
   | ($next != "" and ($next | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) - ($reply[-1].at | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) <= 15) as $waiting
@@ -91,6 +94,8 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
        elif $rows[$from].far then "Remote Control: the prompt it answered came from another device"
        elif $command and $stored != "stored" and ($asked == "never" or $asked == "unread")
          then "Remote Control: the mod \($command.origin.name // "?") ran \($command.command) after the last prompt typed here, which the app takes for a prompt from another device"
+       elif $pushed and $stored != "stored" and ($asked == "never" or $asked == "unread")
+         then "Remote Control: the mod \($pushed.origin.name // "?") sent a message after the last prompt typed here, which the app takes for a prompt from another device"
        elif $bare then "the app read no decision in the last line, so its box holds a recap with no question and no button"
        elif $stored == "stored" and $first.action then "the first button is an action of the app, \($first.action)"
        elif $stored == "stored" and $report.far then "unexplained: this computer stored the box, the other device showed no button"

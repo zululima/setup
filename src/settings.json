@@ -1066,6 +1066,19 @@
           }
         ]
       }
+    ],
+    "Notification": [
+      {
+        "matcher": "plugin_notification",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/away-push-wake.sh\"",
+            "timeout": 10,
+            "asyncRewake": true
+          }
+        ]
+      }
     ]
   },
   "claudeMdExcludes": [

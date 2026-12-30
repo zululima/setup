@@ -18,8 +18,9 @@ const world = (on: On, { isHere = false, titles = '' }: { isHere?: boolean; titl
   const requested: string[] = []
   const texts: string[] = []
   const logged: string[] = []
+  const notified: string[] = []
   const files = new Map<string, { data: string; mtimeMs: number }>()
-  const state = { isHere, refusal: undefined as string | undefined, now: 0 }
+  const state = { isHere, refusal: undefined as string | undefined, now: 0, isHooked: false, isShown: false }
   const clock = mock.clock(on, { now: 0 })
   const advance = async (ms: number) => {
     for (let left = ms; left > 0; left -= 1_000) {
@@ -60,6 +61,13 @@ const world = (on: On, { isHere = false, titles = '' }: { isHere?: boolean; titl
     if (e.origin?.kind === 'plugin') texts.push(e.text) && requested.push(e.text.split('\n\n')[1] ?? '')
     return { text: e.text }
   })
+  on('ui.notify', ($, e) => {
+    if (!state.isHooked) throw new Error('no notifications')
+    notified.push(e.text)
+    state.isShown = true
+    return { value: { isSent: false, reason: 'no-surface' } } as never
+  })
+  on('ui.cancelNotify', () => ((state.isShown = false), { value: undefined }) as never)
   on('classic.PreToolUse', ($, e, next) => (state.refusal === undefined ? next(e) : { deny: state.refusal }))
   on('tool.call', { tool: 'PushNotification' }, ($, e) => ({ result: { message: e.message, pushSent: true } }))
   on('tool.call', { tool: BOX }, () => ({ result: 'ok' }))
@@ -67,7 +75,7 @@ const world = (on: On, { isHere = false, titles = '' }: { isHere?: boolean; titl
   on('turn.complete', () => ({ text: '' }))
   on('session.end', ($, e) => ({ sessionId: e.sessionId }))
 
-  return { requested, texts, logged, state, advance, put, drop, names, other }
+  return { requested, texts, logged, notified, state, advance, put, drop, names, other }
 }
 
 const start = ($: Engine, text = 'hi') => $.turn.start({ turnId: 't1', text } as never)
@@ -87,6 +95,30 @@ test('sends a question once nothing was typed for five minutes', async ($, on) =
   expect(names()).toEqual(['typed-mac', 'waiting-a'])
 
   await advance(MINUTE)
+  expect(requested).toEqual([QUESTION])
+})
+
+test('leaves the request to the hook, with no notification left on screen', async ($, on) => {
+  const { requested, notified, state, advance } = world(on)
+  state.isHooked = true
+  await turn($)
+  await advance(5.2 * MINUTE)
+  expect(notified).toHaveLength(1)
+  expect(notified[0]).toMatch(/^<system-reminder>\nThe user has left every machine/)
+  expect(state.isShown).toBe(false)
+
+  await start($, notified[0])
+  await advance(10 * MINUTE)
+  expect(requested).toEqual([])
+})
+
+test('sends the request itself when no hook starts the turn', async ($, on) => {
+  const { requested, notified, state, advance } = world(on)
+  state.isHooked = true
+  await turn($)
+  await advance(6 * MINUTE)
+
+  expect(notified).toHaveLength(1)
   expect(requested).toEqual([QUESTION])
 })
 

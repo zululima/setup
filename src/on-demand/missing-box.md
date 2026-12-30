@@ -90,13 +90,12 @@ trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
   device, or the session was started over Remote Control and no prompt has come from the host's own
   app yet. No setting opens that gate, and a prompt typed in the host's own app opens it again. The
   transcript row of a prompt from another device carries `queueSkipSlashCommands`, and the session's
-  record `local_<id>.json` among the app's session records then holds `steeredByRemoteClient`: on
-  the CachyOS desktop on 2026-12-22 none of the 109 boxes those records stored followed a prompt
-  with that mark. When the check names this gate, the reply says that a prompt typed on the host
-  brings the box back. Another computer's desktop app can draw the box the host did build, and a
-  button pressed there is itself a prompt from another device, so over Remote Control the buttons
-  work at most once after each prompt typed on the host. That is Claude's inference from six answers
-  in December 2026, such as "Yes, back it up", and a comment of the open issue
+  record `local_<id>.json` among the app's session records then holds `steeredByRemoteClient`. When
+  the check names this gate, the reply says that a prompt typed on the host brings the box back.
+  Another computer's desktop app can draw the box the host did build, and a button pressed there is
+  itself a prompt from another device, so over Remote Control the buttons work at most once after
+  each prompt typed on the host. That is Claude's inference from six answers, and a comment of the
+  open issue
   [https://github.com/anthropics/claude-code/issues/106279](https://github.com/anthropics/claude-code/issues/106279)
   reports the box on a second Windows computer. On 2026-12-22 a question to archive the session, in
   the wording `~/.claude/on-demand/next-step-box.md` gives, showed no button on the other device all
@@ -106,17 +105,18 @@ trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
   missing on a remote session, the reply covers each device without asking which it was, and files
   no new issue for any.
 
-- The same gate closes with nobody on another device. The app, in the same version, takes a slash
-  command that a mod runs through `$.command.run` for a prompt from another device, and a message
-  from a session that counts as steered makes the session that gets it count so too. The mark stays
-  until the user types a prompt in the host's own app, so with Remote Control on every reply to a
-  background task, a subagent or another session until then gets no box. The mod's command is the
-  open issue
+- The same gate closes with nobody on another device. The app takes a slash command that a mod runs
+  through `$.command.run` for a prompt from another device, and a message from a session that counts
+  as steered makes the session that gets it count so too. The mark stays until the user types a
+  prompt in the host's own app, so with Remote Control on every reply to a background task, a
+  subagent or another session until then gets no box. The mod's command is the open issue
   [https://github.com/anthropics/claude-code/issues/119702](https://github.com/anthropics/claude-code/issues/119702),
   the message
   [https://github.com/anthropics/claude-code/issues/105614](https://github.com/anthropics/claude-code/issues/105614).
   The `usage` mod runs `/effort` only when the `ultracode` key of `settings.json` changes under an
-  open session, never as one starts, and a mod that runs a command at a session's start or on a
-  timer brings the fault back. The check names the mod and its command, and a message from another
-  session as perhaps the cause, since only that session's own transcript shows whether it counted as
-  steered. The way out is the same: a prompt typed on the host.
+  open session, never as one starts; one that runs a command at a session's start or on a timer
+  brings the fault back. A message a mod submits with `$.prompt.submit` shuts the gate the same way,
+  so the `Notification` hook `~/.claude/hooks/away-push-wake.sh` opens the turn of the `away-push`
+  mod as a task's end, and a mod that needs a turn of its own takes that route too. The check names
+  the mod and its command or message, and a message from another session as perhaps the cause, since
+  only that session's own transcript shows whether it counted as steered.

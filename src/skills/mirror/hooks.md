@@ -104,7 +104,11 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `CLAUDE_CLIENT_PRESENCE_FILE` names while the user is at any machine, which the machines tell each
   other through the synced folder `~/Misc/.claude-presence`. A `PreToolUse` hook,
   `~/.claude/hooks/push-only-when-locked.sh`, refuses a push while that file is there, and the mod
-  `~/.claude/mods/away-push` pushes the question a turn ends on once it is gone. They back the
+  `~/.claude/mods/away-push` pushes the question a turn ends on once it is gone. The mod has Claude
+  send the push in a turn of its own, which the `Notification` hook
+  `~/.claude/hooks/away-push-wake.sh` starts, with `asyncRewake` and exit code 2, from a notification
+  the mod raises and takes back, since the desktop app takes a prompt a mod submits for one from
+  another device and then draws no next-step box until the user types there again. They back the
   `PushNotification` rules in `~/.claude/on-demand/notifications.md`.
 - A `PreToolUse` hook, `~/.claude/hooks/no-git-checkout.sh`, refuses `git checkout`. It backs the
   rule in `~/.claude/CLAUDE.md` on `git switch` and `git restore`.

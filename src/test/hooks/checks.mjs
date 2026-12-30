@@ -2388,6 +2388,12 @@ esac
         calls()
         return check(human('yes'), peer, asks, human('no cmd enter')).includes('cause: perhaps Remote Control: a message from the session local_9')
       }],
+      ['names a message a mod sent when the app never asked', () => {
+        calls()
+        const push = { ...human('The away-push plugin sent a message:\ncall PushNotification'), origin: { kind: 'plugin', name: 'away-push' } }
+        const typedAfter = check(push, human('yes'), asks, human('no cmd enter'))
+        return check(human('yes'), asks, push, asks, human('no cmd enter')).includes('cause: Remote Control: the mod away-push sent a message') && !typedAfter.includes('away-push')
+      }],
       ['names another message that waited as the turn ended', () => {
         calls()
         return check(human('yes'), asks, { ...human('and this'), timestamp: '2026-12-22T10:01:02.000Z' }).includes('cause: another message was waiting')
@@ -2455,6 +2461,18 @@ esac
         return quiet(stop('It is built.'))
       }],
       ['leaves a session of the prompt spawner alone', () => quiet(stop(undefined, { CLAUDE_PROMPT_BATCH: '1' }))],
+    ]
+  }],
+
+  ['away-push-wake.sh', run => {
+    const notify = (extra = {}) => run({ session_id: 's1', hook_event_name: 'Notification', notification_type: 'plugin_notification', title: 'away-push', message: '<system-reminder>\nCall it with:\n\nShall I?\n</system-reminder>', ...extra })
+    return [
+      ['wakes the session with the request, less the reminder tags', () => {
+        const r = notify()
+        return refused(r) && r.err.trim() === 'Call it with:\n\nShall I?'
+      }],
+      ['leaves every other notification alone', () => quiet(notify({ title: 'usage' })) && quiet(notify({ notification_type: 'idle_prompt' }))],
+      ['stays quiet on an empty request and on input it cannot read', () => quiet(notify({ message: '' })) && quiet(run('not json'))],
     ]
   }],
 

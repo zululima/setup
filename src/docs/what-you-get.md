@@ -354,12 +354,17 @@
   first and the chat compacted at your next prompt.
 - [`missing-box-check.sh`](../hooks/missing-box-check.sh): when you say that the question or its
   Cmd+Enter button was missing under a reply, or just type `x`, checks every known cause in one go,
-  such as a prompt you sent from another device, a command a mod ran or a question too open for a
-  button, and logs the misses that none of them explains. Claude runs it itself.
+  such as a prompt you sent from another device, a command or message of a mod or a question too
+  open for a button, and logs the misses that none of them explains. Claude runs it itself.
 - [`missing-box-retry.sh`](../hooks/missing-box-retry.sh): brings back the question and its
   Cmd+Enter button when they are missing because the answer behind them came too late. The desktop
   app gives up after 10 seconds, so Claude then writes the same reply once more by itself, and the
   app asks again.
+- [`away-push-wake.sh`](../hooks/away-push-wake.sh): keeps the question and its Cmd+Enter button
+  under a reply whose question went to your phone. The `away-push` mod below used to ask Claude for
+  that push with a message of its own, which the desktop app takes for one from another device, and
+  with Remote Control on the button then stayed away until you typed there again. Now this hook
+  wakes the session with the request instead.
 - [`transcript-lines.sh`](../hooks/transcript-lines.sh): gives the other hooks the lines of a chat's
   log that they look at. A long chat's log passes 100 MB, and a check that read all of it was cut
   off at its time limit, so the reply went out unchecked.
@@ -488,11 +493,12 @@
   stays quiet until then. The sessions keep their questions in `~/Misc/.claude-away-push`, which has
   to sync between your machines for one push to cover them all. The mod has Claude send the push,
   since one a mod sends itself never reaches the phone, which shows as a second turn that repeats
-  the answer. A question you stay at a machine with for 25 minutes, one about archiving the session
-  and a turn that ends with no question send nothing. Claude Code's own setting pushes only
-  permission prompts and question cards, not a question in the text. The mod goes by the file that
-  `presence` below keeps, and `/tmp/claude-away-push.log` shows each request and push with Claude
-  Code's answer.
+  the answer. The hook `away-push-wake.sh` above starts that turn, and without it the mod does so
+  itself after 15 seconds. A question you stay at a machine with for 25 minutes, one about archiving
+  the session and a turn that ends with no question send nothing. Claude Code's own setting pushes
+  only permission prompts and question cards, not a question in the text. The mod goes by the file
+  that `presence` below keeps, and `/tmp/claude-away-push.log` shows each request and push with
+  Claude Code's answer.
 - [`mods/theme-everywhere`](../mods/theme-everywhere): the theme you pick with `/custom-theme` shows
   in every session on that computer, not only in the project you picked it in. The Theme Examples
   plugin keeps one pick per project folder, so a session with no folder would never see it. This
