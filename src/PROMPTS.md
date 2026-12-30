@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): open local models in an app, not by command
+## docs(on-demand): keep the iPhone awake during runs over the cable
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.** Quoted under [d0fc81b](https://github.com/zululima/setup/commit/d0fc81bc3d50739cb452857e4ad2f8e610c3b4ee).
+
+Reply: [a reply on a widget's state left out]
+
+**13.**
+> when im cabled to mac can you make the automated running keep my
+> iphone awake and not locked i have to tap it every now and then cuz i
+> have 30s lock
+
+## docs(on-demand): open local models in an app, not by command
+
+2026-12-30, commit [ef110ef](https://github.com/zululima/setup/commit/ef110efa8639477e555075da7949838d1be5f119), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > those commands are incredibly too much. cant i just use them easily

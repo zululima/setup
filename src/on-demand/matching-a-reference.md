@@ -20,8 +20,10 @@ trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: import WidgetKit|StaticConfigu
   matches exactly" [2026-12-29], said after a session had called that widget the same from looking
   at two pictures. Claude's reading: each round photographs both, enlarges them and measures in
   pixels where every edge, letter and colour falls, changes what differs and photographs again,
-  until nothing differs. The last round is on the user's own device, and a reply before it says the
-  match is seen only in a simulator.
+  until nothing differs. The data it is measured with holds the hardest cases, such as the thinnest
+  and closest parts of a graph in every row, made up where the user's own data lacks them, since a
+  match on one easy night said nothing about the next. The last round is on the user's own device,
+  and a reply before it says the match is seen only in a simulator.
 
 # Something that replaces what the user looks at
 

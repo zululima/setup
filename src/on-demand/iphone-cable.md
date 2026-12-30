@@ -27,6 +27,13 @@ trigger: reply :: (^|[^[:alpha:]])on (the|your) iphone[^.]{0,20},? (open|go to|t
   reading: the reply that asks for the phone says as a step of its own that the iPhone will ask for
   its passcode within the first minute, that the session's remote control causes it, and what the
   prompt says: "Enter iPhone Passcode for XCTest, Enable UI Automation".
+- The user, 2026-12-30: "when im cabled to mac can you make the automated running keep my iphone
+  awake and not locked i have to tap it every now and then cuz i have 30s lock", said after they had
+  tapped the phone through several runs to keep it from locking. Claude's reading: every run on the
+  phone keeps it awake by itself from the passcode to its end, no reply asks the user to tap the
+  phone or change its Auto-Lock, and the phone locks as usual once the run is over. The driver does
+  this since that day: after 10 seconds with no touch it presses Shift, which changed nothing in
+  Today View and its edit mode, the two places it was tried in.
 - `xcrun devicectl device info
   details` shows whether the phone is on the cable or reached over Wi-Fi, which a test that turns
   Wi-Fi off would cut. Before a session asks for the phone for a test of Wi-Fi or Personal Hotspot,
