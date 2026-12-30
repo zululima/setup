@@ -1,6 +1,6 @@
 ---
 name: gn
-description: Good night on the Linux desktop: Hue lights and RAM lights off, every screen black, and the machine powered off once every Claude Code session there is done, and the same dark, with no power-off, while the user's phone is out. Load when the user types gn or good night, says they go to sleep, asks to turn that desktop off once the work is done, says they are up or back while gn runs, or says the screens or lights are dark while they are home.
+description: Good night on the Linux desktop: Hue lights and RAM lights off, every screen black, and the machine powered off once every Claude Code session there is done, and the same dark, with no power-off, at daydream and while the user's phone is out. Load when the user types gn, good night or daydream, says they go to sleep, asks to turn that desktop off once the work is done, says they are up or back while gn runs, or says the screens or lights are dark while they are home.
 ---
 
 # Good night
@@ -30,6 +30,11 @@ dont end" [2026-12-26].
   for goes on after that first call. The power-off waits for sessions and Firefox downloads alone,
   so a reply names a download in another program or another job outside them that it would cut, when
   the session knows of one.
+- `daydream`, a command the user types in a terminal, is gn without the power-off: "daydream command
+  from terminal should turn off lights and screens like gn does but not shut down computer"
+  [2026-12-30]. It runs `gn.sh daydream` and ends as a gn typed at that hour does. It takes the
+  place of a gn that runs, and a later gn takes its place. Typed to Claude Code, the session runs
+  `gn.sh daydream` outside the sandbox and goes on with its work, with no archive.
 - The word poweroff has no meaning of its own any more. A prompt that asks for this machine to go
   off once the work is done, in whatever words, gets gn. A reboot or a suspend is in `reboot.md` of
   the `cachyos` skill.

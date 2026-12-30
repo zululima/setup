@@ -4,9 +4,11 @@
 # and the rest go on working. Once every Claude Code session here is done and Firefox has finished
 # its downloads, the machine powers off.
 #   gn.sh start    starts the night as the user unit gn, so it outlives the session that starts it
+#   gn.sh daydream the same night with no power-off, as the user unit daydream, in place of a gn
+#                  that runs; ~/.local/bin/daydream runs it from a terminal
 #   gn.sh away     the same black and dark RAM for an empty home, as the user unit gn-away, with no
 #                  power-off
-#   gn.sh back     ends either of them now and turns the RGB lights back on
+#   gn.sh back     ends any of them now and turns the RGB lights back on
 #   gn.sh status   says which one runs, and what they logged
 # The power-off comes once sessions-at-work.sh and downloads-at-work.sh beside this file have listed
 # nothing, and nobody has touched the desktop, for 10 minutes on end, so a pause between two turns
@@ -233,9 +235,10 @@ night_until() {
   fi
 }
 
-# Runs the black for the mode night or away.
+# Runs the black for the mode night or away. A night with stay-on after it never powers off.
 black() {
-  local mode=$1 now line got input=0 failures=0 idle_since=0 lights_back=0 next_look=0
+  local mode=$1 stay_on=${2:-}
+  local now line got input=0 failures=0 idle_since=0 lights_back=0 next_look=0
   local names='' told='' next_check=0 busy_at
   busy_at=$(date +%s)
   # Without a way to see input, a cover could not be lifted.
@@ -315,7 +318,8 @@ black() {
         if wake "a morning greeting to Claude" gm; then lights_back=1; else stay_away; fi
       fi
     fi
-    if [ "$mode" = night ] && [ "$lights_back" = 0 ] && [ "$now" -ge "$next_check" ]; then
+    if [ "$mode" = night ] && [ -z "$stay_on" ] && [ "$lights_back" = 0 ] &&
+      [ "$now" -ge "$next_check" ]; then
       next_check=$(( now + 30 ))
       names=$(working)
       [ -z "$names" ] || [ "$names" = "$told" ] || say "at work: $names"
@@ -333,12 +337,18 @@ black() {
 case ${1:-} in
   start)
     if systemctl --user -q is-active gn; then echo "gn runs already"; exit 0; fi
-    systemctl --user stop gn-away 2>/dev/null
+    systemctl --user stop daydream gn-away 2>/dev/null
     systemd-run --user --quiet --collect --unit=gn -p PartOf=graphical-session.target \
       "$(realpath "$0")" night && echo "gn started"
     ;;
+  daydream)
+    # One that runs starts over, so typing it again covers the screens at once.
+    systemctl --user stop gn daydream gn-away 2>/dev/null
+    systemd-run --user --quiet --collect --unit=daydream -p PartOf=graphical-session.target \
+      "$(realpath "$0")" stay-on && echo "daydream started"
+    ;;
   away)
-    for unit in gn gn-away; do
+    for unit in gn daydream gn-away; do
       if systemctl --user -q is-active $unit; then echo "$unit runs already"; exit 0; fi
     done
     phone_out || { echo "$away_file is not fresh, so the phone counts as home"; exit 1; }
@@ -346,14 +356,15 @@ case ${1:-} in
       "$(realpath "$0")" empty-home && echo "gn-away started"
     ;;
   night) black night ;;
+  stay-on) black night stay-on ;;
   empty-home) black away ;;
   back)
-    systemctl --user stop gn gn-away 2>/dev/null
+    systemctl --user stop gn daydream gn-away 2>/dev/null
     wake "gn back"
     ;;
   status)
-    for unit in gn gn-away; do echo "$unit $(systemctl --user is-active $unit)"; done
-    journalctl --user -u gn -u gn-away --since -24h --no-pager -o cat
+    for unit in gn daydream gn-away; do echo "$unit $(systemctl --user is-active $unit)"; done
+    journalctl --user -u gn -u daydream -u gn-away --since -24h --no-pager -o cat
     ;;
   *) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

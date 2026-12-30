@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Report a missing reply button with the letter x
+## Add daydream, gn with the machine left on
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> daydream command from terminal should turn off lights and screens
+> like gn does but not shut down computer. do it now. also reboot
+> shouldnt turn off lights
+
+## Report a missing reply button with the letter x
+
+2026-12-30, commit [b446c0e](https://github.com/zululima/setup/commit/b446c0e6ad355a4c12f9a6917370b930ca544ca2), model claude-opus-5-6, effort xhigh.
 
 **19.**
 > [an answer about a game left out] fix missing ctrl enter prompt. what

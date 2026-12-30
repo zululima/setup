@@ -34,6 +34,7 @@ User services and timers that Claude set up, and what each does:
 | upgrades | `arch-autoupdate.timer`, a system timer | 15 minutes after boot and every 6 hours scores the pending pacman upgrade against the news and known breakages, stages it for the next boot when it passes, updates Flatpaks and builds AUR updates, which install at that boot too, apart from the Claude app, which installs as soon as it is built; its `arch-autoupdate-aur-now.service` also looks for a newer Claude app at each boot and installs it before the app opens at login, which the login script waits for, 2 minutes at most |
 | photo copy | `proton-photos-sync.timer` | copies new photos from Proton Drive to the hard disk every 6 hours, by month with a folder per album |
 | light strip | `hue-arrival.service` | turns a Hue light strip off when my iPhone leaves the home Wi-Fi and on when it comes back, unless [`gn`](../skills/gn/SKILL.md) runs a night, has `gn.sh away` darken the RAM lights and the screens until then, and marks me away for the lock listener meanwhile |
+| light strip at boot | `hue-strip.service`, a system unit | turns the strip on at boot and off at a power-off, and leaves it as it is at a restart |
 | RAM lights | `ram-lights-off.service`, `ram-lights-on.service`, system units | set the lights on the RAM sticks to black through OpenRGB, or to a slow rainbow through a script on `i2c-tools` that tells each stick its place in the row, which OpenRGB 1.1 does not, so its sticks drift apart; only [`gn.sh`](../skills/gn/gn.sh) starts them, and a polkit rule lets my user start these two without a password |
 | undim | `undim-on-unlock.service` | undoes KWin's dimming when the screens wake or unlock |
 | Steam menu | `steam-menu-sync.service` | adds a Plasma menu entry for each Steam game and shortcut |
@@ -58,5 +59,6 @@ turns the USB sound card's left-channel mic into a mono source for the recorder.
 | `pw` | copies an easy-to-type password until Enter, a screen lock or a restart |
 | `ytsig URL...` | downloads videos as H.264 and AAC mp4 files, which Signal plays |
 | `hue-strip on`, `hue-strip off` | turns the light strip on or off |
+| `daydream` | darkens the lights and the screens as [`gn`](../skills/gn/SKILL.md) does and leaves the computer on |
 | `bitcoin` | starts or stops two Bitcoin miners, on the processor and the graphics card, that heat the room |
 | `gta-connected` | starts GTA IV multiplayer in its Proton prefix inside gamescope |
