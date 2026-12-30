@@ -7,6 +7,9 @@ const QUIET = 5 * 60_000
 // Syncthing takes 10 to 25 seconds to carry a file to the other machine, and the
 // sessions with a question try one after the other, this far apart.
 const STEP = 60_000
+// In work mode another push follows for the questions that came after the last one,
+// this long after it, so questions asked close together share one.
+const GAP = 10 * 60_000
 // The Mac counts as left only after 20 minutes without a touch, and the phone as
 // gone from the home Wi-Fi after ten, so a question asked just before the user
 // left waits this long for them to be away.
@@ -44,8 +47,10 @@ const MARKS = /^[^\p{L}\p{N}]*(\d+[mh]\s+)?/u
 // file per machine to the first as the user comes and goes. This mod keeps in the
 // second waiting-<session> with its question, and typed-<machine> and
 // sent-<machine>, whose times say when the user last typed and the last push went.
+// work-mode there holds "on" while the user is out and wants every question.
 const PRESENCE = 'Misc/.claude-presence'
 const PUSHES = 'Misc/.claude-away-push'
+const WORK_MODE = 'work-mode'
 const TYPED = ['composer', 'bridge', 'sdk', 'auto-continuation']
 // The app sends these as if the user had typed them.
 const APP_EVENT = /^\s*<(side-sessions|ci-monitor)-event\b/
@@ -152,6 +157,12 @@ const messageOf = async ($: EngineInterface, names: string[]) => {
   return cut(`${found.length} questions wait: ${found.map(w => w.title || cut(w.question, LONGEST_TITLE)).join('; ')}`, LONGEST)
 }
 
+const isWorkMode = async ($: EngineInterface) => {
+  const text = await $.fs.read(await pathOf($, PUSHES, WORK_MODE)).catch(() => '')
+
+  return text.trim() === 'on'
+}
+
 // Whether it is this session's turn to send the push, and for which questions.
 const due = async ($: EngineInterface, own: string) => {
   const files = await filesOf($, PUSHES)
@@ -160,8 +171,11 @@ const due = async ($: EngineInterface, own: string) => {
   if (place < 0) return 'told'
   const lastOf = (kind: string) => files.find(file => file.name.startsWith(kind))?.mtimeMs ?? 0
   const lastSeen = Math.max(lastOf('typed-'), (await filesOf($, PRESENCE))[0]?.mtimeMs ?? 0)
-  if (lastOf('sent-') > lastSeen) return undefined
-  const from = Math.max(lastSeen + QUIET, (names[0]?.mtimeMs ?? 0) + STEP) + place * STEP
+  const lastSent = lastOf('sent-')
+  const isFollowUp = lastSent > lastSeen
+  if (isFollowUp && !(await isWorkMode($))) return undefined
+  const quietUntil = isFollowUp ? lastSent + GAP : lastSeen + QUIET
+  const from = Math.max(quietUntil, (names[0]?.mtimeMs ?? 0) + STEP) + place * STEP
 
   return (await $.clock.now()) < from ? undefined : names.map(file => file.name)
 }

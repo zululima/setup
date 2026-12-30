@@ -200,6 +200,80 @@ test('sends nothing more until the user has typed or been at a machine', async (
   expect(requested).toHaveLength(1)
 })
 
+test('sends another push in work mode for a question that came after the last one', async ($, on) => {
+  const { requested, advance, put } = world(on)
+  put(`${PUSHES}/work-mode`, 'on\n')
+  await type($)
+  await advance(MINUTE)
+  put(`${PUSHES}/sent-mac`)
+  await advance(2 * MINUTE)
+  await start($)
+  await ask($)
+  await advance(7.9 * MINUTE)
+  expect(requested).toEqual([])
+
+  await advance(MINUTE)
+  expect(requested).toEqual([QUESTION])
+})
+
+test('names the questions that came since the last push together in work mode', async ($, on) => {
+  const { requested, advance, other, put } = world(on, { titles: title('Tekken online') })
+  put(`${PUSHES}/work-mode`, 'on')
+  await type($)
+  await advance(MINUTE)
+  put(`${PUSHES}/sent-desktop`)
+  await advance(MINUTE)
+  other('b', 'Tax return')
+  await advance(3 * MINUTE)
+  await start($)
+  await ask($)
+  await advance(8 * MINUTE)
+
+  expect(requested).toEqual(['2 questions wait: Tekken online; Tax return'])
+})
+
+test('sends a question asked long after the last push within two minutes in work mode', async ($, on) => {
+  const { requested, advance, put } = world(on)
+  put(`${PUSHES}/work-mode`, 'on')
+  await type($)
+  await advance(MINUTE)
+  put(`${PUSHES}/sent-mac`)
+  await advance(60 * MINUTE)
+  await start($)
+  await ask($)
+  await advance(2 * MINUTE)
+
+  expect(requested).toEqual([QUESTION])
+})
+
+test('goes back to one push once work mode is off', async ($, on) => {
+  const { requested, advance, put } = world(on)
+  put(`${PUSHES}/work-mode`, 'on')
+  await type($)
+  await advance(MINUTE)
+  put(`${PUSHES}/sent-mac`)
+  await start($)
+  await ask($)
+  await advance(5 * MINUTE)
+  put(`${PUSHES}/work-mode`, 'off')
+  await advance(60 * MINUTE)
+
+  expect(requested).toEqual([])
+})
+
+test('sends nothing in work mode while the user is at a machine', async ($, on) => {
+  const { requested, advance, put } = world(on, { isHere: true })
+  put(`${PUSHES}/work-mode`, 'on')
+  await type($)
+  put(`${PUSHES}/sent-mac`)
+  await advance(MINUTE)
+  await start($)
+  await ask($)
+  await advance(20 * MINUTE)
+
+  expect(requested).toEqual([])
+})
+
 test('clears the questions a push named', async ($, on) => {
   const { texts, names, advance, other } = world(on)
   other('b', 'Tax return')

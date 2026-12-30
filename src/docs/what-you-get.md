@@ -499,15 +499,17 @@
   your machines, your phone gets one push for all of them, once you have typed to no session for 5
   minutes. A single question comes with its session's title, several as a count and the titles. The
   next push waits until you have typed or been at a machine again, so a question asked in between
-  stays quiet until then. The sessions keep their questions in `~/Misc/.claude-away-push`, which has
-  to sync between your machines for one push to cover them all. The mod has Claude send the push,
-  since one a mod sends itself never reaches the phone, which shows as a second turn that repeats
-  the answer. The hook `away-push-wake.sh` above starts that turn, and without it the mod does so
-  itself after 15 seconds. A question you stay at a machine with for 25 minutes, one about archiving
-  the session and a turn that ends with no question send nothing. Claude Code's own setting pushes
-  only permission prompts and question cards, not a question in the text. The mod goes by the file
-  that `presence` below keeps, and `/tmp/claude-away-push.log` shows each request and push with
-  Claude Code's answer.
+  stays quiet until then, unless the file `work-mode` in that folder holds `on`: then the questions
+  that came since get a push too, 10 minutes after the last one at the earliest. `shot-relay` below
+  fills that file from the iPhone. The sessions keep their questions in `~/Misc/.claude-away-push`,
+  which has to sync between your machines for one push to cover them all. The mod has Claude send
+  the push, since one a mod sends itself never reaches the phone, which shows as a second turn that
+  repeats the answer. The hook `away-push-wake.sh` above starts that turn, and without it the mod
+  does so itself after 15 seconds. A question you stay at a machine with for 25 minutes, one about
+  archiving the session and a turn that ends with no question send nothing. Claude Code's own
+  setting pushes only permission prompts and question cards, not a question in the text. The mod
+  goes by the file that `presence` below keeps, and `/tmp/claude-away-push.log` shows each request
+  and push with Claude Code's answer.
 - [`mods/theme-everywhere`](../mods/theme-everywhere): the theme you pick with `/custom-theme` shows
   in every session on that computer, not only in the project you picked it in. The Theme Examples
   plugin keeps one pick per project folder, so a session with no folder would never see it. This
@@ -736,8 +738,11 @@
   the `iphone-shortcuts` below and shares `~/Misc` with another computer through Syncthing. A
   background job moves each file the shortcuts save in iCloud Drive > Shortcuts > iphone-shots into
   `~/Misc/iphone-shots`, once iCloud has downloaded it, so the other computer gets it too and iCloud
-  Drive keeps none. It logs each move to `~/Library/Logs/shot-relay.log`. macOS asks once whether it
-  may read iCloud Drive, and never asks for a job that runs a shell script directly, so
+  Drive keeps none. It also copies the word `on` or `off` from `state/work-mode.txt` beside that
+  folder to `~/Misc/.claude-away-push/work-mode`, which the `away-push` mod above reads, so a
+  shortcut on the phone can switch work mode. It logs each move and each switch to
+  `~/Library/Logs/shot-relay.log`. macOS asks once whether it may read iCloud Drive, and never asks
+  for a job that runs a shell script directly, so
   [`shot-relay.swift`](../shot-relay/shot-relay.swift) is a small program that starts the script.
   [`install.sh`](../shot-relay/install.sh) builds it, signs it and starts it, with an optional
   `signing-identity` file beside it as for `dock-gap`:

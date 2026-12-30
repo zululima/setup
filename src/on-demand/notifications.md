@@ -21,10 +21,17 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
   `~/Misc/.claude-away-push`, which Syncthing carries between the machines. Once the user is away,
   and for 5 minutes has typed to no session and been at no machine, the session that asked last gets
   a prompt that asks for the push. After it none goes out until the user types or is at a machine
-  again. A session sends that push only when the mod's words say so. Claude's reading: it sends none
-  of its own accord for a question that waits, and a push the user asked for, such as at the end of
-  a lid test, still goes out by itself. The mod leaves out a question about archiving and a turn
-  that ends with no question.
+  again, unless work mode is on: "yes but maybe i should enter some work mode for all of this
+  somehow?" [2026-12-30], the answer to whether new questions should push too while they are out,
+  then "Yes, set it up" [2026-12-30] to the iPhone's Work Focus as that mode. While the file
+  `work-mode` in that folder holds `on`, questions that come after a push get one more, at least 10
+  minutes after the last, with all that wait named in it. shot-relay on the Mac copies that word
+  from `state/work-mode.txt` in iCloud Drive > Shortcuts, which the iPhone's shortcuts work-mode-on
+  and work-mode-off write once the Work Focus starts them; until both have that trigger, the mode
+  stays off. A session sends that push only when the mod's words say so. Claude's reading: it sends
+  none of its own accord for a question that waits, and a push the user asked for, such as at the
+  end of a lid test, still goes out by itself. The mod leaves out a question about archiving and a
+  turn that ends with no question.
 - `"pushSent":true` in the tool's answer does not show that a push reached the phone: one that a
   mod sends itself, through `$.tool.call`, gets that answer and never arrives, while one that
   Claude sends does. Only the user can say that a push arrived.

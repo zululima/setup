@@ -3,6 +3,7 @@
 # Builds shot-relay.swift and runs it as a LaunchAgent, which moves every picture and video the
 # iPhone's shortcuts save in iCloud Drive > Shortcuts > iphone-shots into ~/Misc/iphone-shots, a
 # Syncthing folder, so another computer without iCloud gets them too and iCloud Drive keeps none.
+# It also copies the iPhone's work mode, on or off, to the file the away-push mod reads.
 # It logs each move to ~/Library/Logs/shot-relay.log. Mac only; needs swiftc from Xcode or its
 # command line tools. Run it again after changing the Swift file.
 #
@@ -20,7 +21,7 @@ label=local.claude.shot-relay
 plist="$HOME/Library/LaunchAgents/$label.plist"
 domain="gui/$(id -u)"
 log="$HOME/Library/Logs/shot-relay.log"
-watch="$HOME/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents/iphone-shots"
+shortcuts="$HOME/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents"
 
 launchctl bootout "$domain/$label" 2>/dev/null || true
 if [ "${1:-}" = --uninstall ]; then
@@ -49,7 +50,8 @@ cat >"$plist" <<EOF
   </array>
   <key>WatchPaths</key>
   <array>
-    <string>$watch</string>
+    <string>$shortcuts/iphone-shots</string>
+    <string>$shortcuts/state</string>
   </array>
   <key>StartInterval</key>
   <integer>600</integer>

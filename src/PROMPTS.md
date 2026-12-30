@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Save the chair microphone when a fart is reported
+## Push each new question while work mode is on
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**18.**
+> yes but maybe i should enter some work mode for all of this somehow?
+
+Reply: Yes, a work mode is a good idea. Your computers can tell when you've left, but not whether you're out working or having the evening off. The mode would say which.
+
+**19.** (answer to: Shall I set up the iPhone's Work Focus as your work mode, over the cable?)
+> Yes, set it up
+
+## Save the chair microphone when a fart is reported
+
+2026-12-30, commit [b75d10a](https://github.com/zululima/setup/commit/b75d10a4b23553e69a916fceebc93cb08daf5398), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > Yes, save them
