@@ -88,6 +88,15 @@ page, an interface string, meeting minutes or a reply:
   only for the staging of cancer and a staging race in sport, and the English "Deployment
   environment" links to no Finnish article. Set by the dream's Finnish check, 2026-12-17.
 
+## Finnish prompts
+
+- A bare number beside a word for a day, as in "lomapäiville niiku 25 tms", is tried as a date
+  first, here the 25th, and as an amount only when no date fits. When both fit, the reply gives both
+  readings and answers the date one first. A figure found elsewhere that equals the number, such as
+  a total of 25 hours in a time log, does not settle which one is meant.
+- Lomapäivä in the user's prompts covers a public holiday, such as joulupäivä, as well as a day of
+  annual leave.
+
 ## Finnish replies
 
 - A Finnish reply to a yes-or-no question opens with the answer itself, as in "luku laski, koska
