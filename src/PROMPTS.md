@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say how a Find step built into a shortcut imports
+## Say where the user wants the Background tasks pane
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> when background tasks become relevant cant you just split them like
+> this
+
+## Say how a Find step built into a shortcut imports
+
+2026-12-30, commit [0fce5fe](https://github.com/zululima/setup/commit/0fce5fedaaafbc3218c081843b43355e9b32db6b), model claude-opus-5-6, effort xhigh.
 
 **4.**
 > [an answer about a disk clean-up left out]
