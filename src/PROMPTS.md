@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Call a shortcut done once each kind of item has run
+## Remove a trial's Docker images once it is done
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> disk seems to be full
+
+**2.**
+> [an ask about a failed phone shortcut left out]
+
+**3.**
+> how come we havent cleared those images again
+
+## Call a shortcut done once each kind of item has run
+
+2026-12-30, commit [0ac38a5](https://github.com/zululima/setup/commit/0ac38a55c631bc8979c4d98a087457c71bb2dd87), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > do you have the photo of [a thing at home]? [a question about it left
