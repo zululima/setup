@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let the user hear a sound before it is a false alarm
+## docs: PDF for texts to read, own figures named
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**26.**
+> ei pliis md se tyyliin avaa vscoden. also 30 [events]??? mitäs?
+
+## Let the user hear a sound before it is a false alarm
+
+2026-12-30, commit [8490045](https://github.com/zululima/setup/commit/8490045a8c237d151e16018f31c0eb18fed09894), model claude-opus-5-6, effort xhigh.
 
 **50.**
 > at least a and e sound like farts. i probably told you then no? the

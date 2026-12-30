@@ -298,14 +298,14 @@ apply to one repository belong in that repository's project memory.
   image or sound the user opens or uploads, such as a PDF or picture in `~/Downloads`, gets its
   `file://` address in a `text` block of its own to paste into Firefox, never an `open`, `open -a
   Firefox` or `open -R` command, which plays a sound in Apple Music. Sounds to compare go on one
-  HTML page with a player each. Any other file in the session's folders that the reader opens gets a
-  Markdown link to its path, which the app opens on a click. Any other file outside them, such as a
-  spreadsheet in `~/Downloads`, gets the command that opens it in its default app, `open` with its
-  full `~` path, or in a named app, such as `code`, in a `bash` block of its own, whose Run button
-  opens it. A file outside the session's folders is never sent with SendUserFile or linked, a
-  `file://` or an app-scheme link, such as `vscode://`, included, since the app's side pane, where a
-  click on either lands, opens only the session's folders and asks the user to add the folder
-  instead, and the user adds none for this.
+  HTML page with a player each. A `.md` the user reads is made a PDF first. Any other file in the
+  session's folders that the reader opens gets a Markdown link to its path, which the app opens on a
+  click. Any other file outside them, such as a spreadsheet in `~/Downloads`, gets the command that
+  opens it in its default app, `open` with its full `~` path, or in a named app, such as `code`, in
+  a `bash` block of its own, whose Run button opens it. A file outside the session's folders is
+  never sent with SendUserFile or linked, a `file://` or an app-scheme link, such as `vscode://`,
+  included, since the app's side pane, where a click on either lands, opens only the session's
+  folders and asks the user to add the folder instead, and the user adds none for this.
 
 ## Prompt feedback
 

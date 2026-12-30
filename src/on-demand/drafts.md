@@ -41,3 +41,8 @@ trigger: prompt :: draft|luonnos|vastaa|vastaus|email|sähköposti|signal|slack|
   chat is [the recipient]" and "ive spoken to [another recipient] though on signal", said after a
   reply gave one recipient's GitHub name, while an earlier prompt held their name in Signal, and
   wrote the other's draft for an app no source showed the two of them use.
+- A figure Claude picked itself for a draft, such as a number of events, participants or hours, is
+  called Claude's own proposal, with how it was counted, in every reply that shows it or asks the
+  user to decide on it, and is marked as one in the draft until the user confirms it. "also 30
+  [events]??? mitäs?" [2026-12-30], said after a reply asked whether about 30 events suited the
+  user, while only the draft's own notes said that Claude had made the number up.
