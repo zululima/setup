@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have a setup-screen step name the setting, not each key
+## Open the test's notes when a prompt reports a fart
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> farted
+
+Reply: Noted. Open a window, the balcony kind, not the desktop kind.
+
+**2.**
+> what. shouldnt you be listening and finetuning the model?
+
+## Have a setup-screen step name the setting, not each key
+
+2026-12-30, commit [9279321](https://github.com/zululima/setup/commit/9279321c6393fa5ac4289e544c6aa1504f4a1d20), model claude-opus-5-6, effort xhigh.
 
 **15.**
 > you say these f numbers like i dont understand computers. what should

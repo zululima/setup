@@ -2,6 +2,7 @@
 trigger: tool :: ^Bash$ :: -f[[:space:]]+avfoundation|AVCaptureDevice|AVAudioRecorder|inputNode|arecord|parec|pw-record|pw-cat[^|;&]*--record|(^|[^[:alnum:]_.-])rec[[:space:]]|ffmpeg[^|;&]*-f[[:space:]]+(pulse|alsa|pipewire)|(press|presslike|pressin)[[:space:]][^|;&]*(join|unmute|record|microphone) :: block
 trigger: tool :: ^mcp__.*__(find|computer|type|click|left_click|form_input)$ :: "(query|text)":"[^"]*(join|unmute|microphone|mikrofoni|liity) :: block
 trigger: prompt :: (^|[^[:alpha:]])(mic|mics|[[:alpha:]]*mikki|[[:alpha:]]*mikrofoni|microphone|voice|huddle|puhelu|puhelun|puheluun|recording|nauhoita|nauhoitus|speech|whisper|dictate|dictation|sanelu|sanella)([^[:alpha:]]|$)|(voice|video|audio|group|zoom|teams|discord|slack) ?calls?|google meet|meet\.google
+trigger: prompt :: (^|[^[:alpha:]])(fart(s|ed|ing)?|pier(u|ut|ua|uja|in|aisin|en|eskel[a-zäö]*))([^[:alpha:]]|$)
 trigger: tool :: ^Bash$ :: set-default-source|easyeffects|wireplumber|pipewire\.conf\.d :: context
 trigger: reply :: (^|[^[:alpha:]])(dictate|dictation|dictating|push-to-talk|voice input|sanelu|sanella)([^[:alpha:]]|$)
 ---
@@ -61,3 +62,9 @@ trigger: reply :: (^|[^[:alpha:]])(dictate|dictation|dictating|push-to-talk|voic
   e sound like farts" [2026-12-30], said on hearing eight clips a reply had counted as false alarms
   one and all. Claude's reading: where there are recordings, the user hears them before a reply
   rests a setting, such as a loudness limit, on how many false alarms it stops.
+- A prompt that only reports such an event, such as "farted", is a report for that test in whichever
+  session the user types it, a new one's first prompt included: "what. shouldnt you be listening"
+  [2026-12-30], said after a new session took one for a joke. Claude's reading: before its reply the
+  session reads the test's handoff note, for the chair microphone
+  `~/.claude/archive/pierumikki/handoff.md`, and the detector's log around the prompt's time. The
+  reply says whether the log holds the event, and the session adds that to the note.
