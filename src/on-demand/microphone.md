@@ -52,3 +52,9 @@ trigger: reply :: (^|[^[:alpha:]])(dictate|dictation|dictating|push-to-talk|voic
   microphone hears leaves out the minutes around such a step: "i always have to take it out to check
   the light" [2026-12-29], said after several replies in a row told the user to keep a chair
   microphone in place and to check its light.
+- In a test where the user tells the session each time something happens, such as a sound a detector
+  should catch, what they did not report did not happen: "only if i said so" [2026-12-30], said
+  after a reply asked again whether there had been one, though an earlier one had promised to stop
+  asking. Claude's reading: the session counts every other sound in the log as a false alarm, and no
+  reply or closing question asks whether one was real or whether the event has happened yet. A
+  closing question is then about something else, such as a choice the test's result puts to the user.

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Stop asking about events the user reports
+
+2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**47.** (answer to: Have you farted in the chair since 20:30?)
+> only if i said so
+
 ## on-demand: leave KDE's shutdown helper asleep
 
-2026-12-29, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-29, commit [3e36fff](https://github.com/zululima/setup/commit/3e36fff13df29065091a07878d12c0451181f1b3), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > why cant i restart my computer from kde
