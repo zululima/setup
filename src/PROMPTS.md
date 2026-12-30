@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: give a stand-in theme every colour
+## fix(hooks): ask a question when the other machine has the work
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> so what now. fix missing cmd enter
+
+## on-demand: give a stand-in theme every colour
+
+2026-12-30, commit [a82582d](https://github.com/zululima/setup/commit/a82582d6d7bb2801089692e684ed552fb27cce44), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [a screenshot of the web app with unreadable text, sent without
