@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs: PDF for texts to read, own figures named
+## Bring a sudo tab to the front until the user has it
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> typed it. you forgot to focus the sudo tab
+
+## docs: PDF for texts to read, own figures named
+
+2026-12-30, commit [9ac84b0](https://github.com/zululima/setup/commit/9ac84b058e1a7f364f288053ea19dfd7f6f478a7), model claude-opus-5-6, effort xhigh.
 
 **26.**
 > ei pliis md se tyyliin avaa vscoden. also 30 [events]??? mitäs?

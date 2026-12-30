@@ -28,7 +28,11 @@ trigger: tool :: ^mcp__terminal__(open_terminal_tab|run_in_terminal|list_termina
   the script after its trial, a safety check included, runs there again before the prompt opens.
 - A sudo prompt starts as the first tool call after the user's yes to it, and `show_pane` with its
   tab follows at once. When that call says no window shows the session, the prompt stays up, and the
-  reply links its tab and says that it waits there with no time limit. sudo on macOS sets none. On
+  session reads the tab with a wait of 30 seconds and calls `show_pane` again after each read, until
+  the tab stands in front, the password is typed or 5 minutes have passed, so the user finds the
+  prompt in front on coming back to the session. Only after those 5 minutes does the reply come
+  without it: it links the tab, says that it is not in front and that the prompt waits there with no
+  time limit. sudo on macOS sets none. On
   the CachyOS desktop `/etc/sudoers.d/passwd-timeout` lifts sudo's 5 minutes, and until
   `~/.claude/machine-setups.md` names that file, the reply there gives the 5 minutes instead. The
   session stops a prompt with `stop_terminal_tab` only when its script is no longer wanted. On the
