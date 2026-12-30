@@ -79,7 +79,10 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   session opens the page that step happens on in a tab of its group, leaves that tab open, selects it with
   `~/.claude/cookie-bridge/front-tab <tab id>`, puts the cursor in the field to fill and names the
   tab in the reply, and the turn ends with `wrap_up` and `blocked`, so the sidebar marks the session
-  as waiting on the user. A source behind the user's sign-in, such as Apple's developer downloads,
+  as waiting on the user. Chrome usually runs hidden there, so the step gives `open -a "Google Chrome"`
+  in a `bash` block of its own before it names the page. A value a page shows only once, such as a
+  new API token, is made only in a turn that finds the app it goes into running, such as 1Password,
+  and the reply says that a restart of Chrome or of the Mac loses it, so it is copied right away. A source behind the user's sign-in, such as Apple's developer downloads,
   is such a step, never one left unread or called not checked. A step that hands the user input to
   type in the browser names the button that saves it, and the session reads that page as it stands
   before its first navigate, reload or click away from it, saves what is still unsaved and leaves
