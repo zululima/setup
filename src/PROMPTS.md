@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name the new editor package among those kept
+## Have a game test read the menu before it chooses a row
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**26.**
+> maybe also make a quit button or osmething like that in the menu
+
+Reply: FFXIII now has its own public repository, Play should go straight to the game, and the title menu has a QUIT GAME row. I've tested the last two only on a hidden desktop, on a copy of the game, not from Steam on your screen.
+
+**27.** (answer to: shall I start the game from Steam on your main screen?)
+> Yes, start it
+
+## Name the new editor package among those kept
+
+2026-12-30, commit [11cabf1](https://github.com/zululima/setup/commit/11cabf19e7d37148cd3c20bde0b0af0f4020a8ab), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: shall I install the editor now?) Quoted under [cacb0b0](https://github.com/zululima/setup/commit/cacb0b0c39b566711d13ad3d498273ce77ae2bb6).
 

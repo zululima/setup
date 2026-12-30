@@ -1,5 +1,6 @@
 ---
 trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: LaunchOptions|localconfig\.vdf|compatibilitytools\.d|LD_PRELOAD=|DYLD_INSERT_LIBRARIES|WINEDLLOVERRIDES|user\.reg|AppDefaults|/autostart/|\.desktop"|ProgramArguments|ExecStart= :: context
+trigger: tool :: ^Bash$ :: uinput|XTestFake|xdotool|ydotool|wtype :: context
 trigger: prompt :: launch (option|command|script)|käynnistysvalin|(game|app|program|peli|ohjelma|sovellus)[^.?!]{0,20}((did|does|is|wo|ca)n.?t|not) (start|launch|open)|ei (käynnisty|lähde käyntiin)|(start|launch|käynnist)[^.?!]{0,30}(steam|proton|wrapper|gamescope)
 ---
 
@@ -26,6 +27,11 @@ trigger: prompt :: launch (option|command|script)|käynnistysvalin|(game|app|pro
   user met and a test in a copy does not show is repeated in the user's own setup before any cause is
   named, and each thing the copy leaves out or replaces, such as the sound device, its sample rate,
   the network or the launcher, is changed one at a time until the crash goes.
+- A test on the user's own screen that goes through a game's menus with key presses looks at a
+  picture before each press that chooses something, and presses only once the picture shows the
+  pointer on that row, never after a set number of presses or seconds, since an opening film or a
+  loading screen ends at another moment on each start. The same script first reaches its end off
+  screen, on the same game files, before the user is asked for their screen.
 - A game's start through Steam also opens Steam's overlay, takes a Steam screenshot, closes the
   overlay and then shows that the game still draws new frames, before a reply calls the game ready
   to play. An off-screen start outside Steam loads no overlay, so it cannot show a freeze the
