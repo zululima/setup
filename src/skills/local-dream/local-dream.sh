@@ -233,16 +233,45 @@ job_litteroi() {
 }
 
 # One line per message: the time, who spoke and the text with its line breaks
-# turned to spaces, so a quote a finding gives can be looked up with grep.
+# turned to spaces, so a quote a finding gives can be looked up with grep. A
+# reply that a Stop hook sent back is left out when a later one of the same
+# turn holds at least 60% of its words, or the model takes the two for work
+# done twice. One that nothing repeats stays.
 conversation() {
   jq -R -r 'fromjson?
-    | select((.type == "user" or .type == "assistant") and (.isSidechain | not) and (.isMeta | not))
+    | select(.isSidechain | not)
     | .timestamp as $ts | .type as $t
-    | (.message.content | if type == "string" then .
-        else (map(select(.type == "text") | .text) | join(" ")) end) as $x
-    | select($x != null and ($x | length) > 0)
-    | "[\($ts[0:16]) \(if $t == "user" then "USER" else "CLAUDE" end)] "
-      + ($x | gsub("\\s+"; " ") | .[0:(if $t == "user" then 3000 else 1500 end)])' "$1"
+    | (.message.content? | if type == "string" then .
+        elif type == "array" then (map(select(.type == "text") | .text) | join(" "))
+        else "" end) as $x
+    | if (.isMeta and ($x | startswith("Stop hook feedback")))
+        or (.attachment.type? == "hook_additional_context" and .attachment.hookEvent? == "Stop")
+      then "sent back"
+      elif ($t == "user" or $t == "assistant") and (.isMeta | not) and ($x | length) > 0
+      then "[\($ts[0:16]) \(if $t == "user" then "USER" else "CLAUDE" end)] "
+        + ($x | gsub("\\s+"; " ") | .[0:(if $t == "user" then 3000 else 1500 end)])
+      else empty end' "$1" | awk '
+    function repeated(i,  j, k, a, b, na, nb, has, same) {
+      na = split(line[i], a, " ")
+      for (j = i + 1; j <= n; j++) {
+        split("", has)
+        nb = split(line[j], b, " ")
+        for (k = 3; k <= nb; k++) has[b[k]] = 1
+        same = 0
+        for (k = 3; k <= na; k++) if (a[k] in has) same++
+        if (same >= 0.6 * (na - 2)) return 1
+      }
+      return 0
+    }
+    function flush(  i) {
+      for (i = 1; i <= n; i++) if (!(i in back) || !repeated(i)) print line[i]
+      n = 0
+      split("", back)
+    }
+    $0 == "sent back" { if (n > 0 && line[n] ~ /^[^ ]+ CLAUDE\]/) back[n] = 1; next }
+    $2 == "USER]" { flush() }
+    { line[++n] = $0 }
+    END { flush() }'
 }
 
 instructions() {
