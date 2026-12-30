@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say where the user wants the Background tasks pane
+## launch-changes: keep a game's screen changes out of its launcher
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**35.**
+> they look right. shouldnt the 120hz mode go on when playing the game
+> though and not already in plutnoum laucnehr? [an ask about the Steam
+> status left out]
+
+## Say where the user wants the Background tasks pane
+
+2026-12-30, commit [c652c17](https://github.com/zululima/setup/commit/c652c17cd19790b8dd359f92d90d8f3bc1b5fe4a), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > when background tasks become relevant cant you just split them like
@@ -18022,6 +18031,7 @@ Stop, add it to dotclaude?)
 - hdds: hard disk drives
 - HN: Hacker News
 - HTML: HyperText Markup Language
+- hz: hertz
 - i.e.: id est, that is
 - i.e.: that is
 - idc: I don't care
