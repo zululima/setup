@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): end a reply on a question while others are waited for
+## Say how a Find step built into a shortcut imports
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> [an answer about a disk clean-up left out]
+
+**5.** (answer to: is the fixed shortcut open in the Shortcuts app?)
+> It's open, add it
+
+## fix(hooks): end a reply on a question while others are waited for
+
+2026-12-30, commit [3fa7a8d](https://github.com/zululima/setup/commit/3fa7a8de0b461533828fb075633e712e8adaf250), model claude-opus-5-6, effort xhigh.
 
 **38.**
 > fix missing cmd enter prompt

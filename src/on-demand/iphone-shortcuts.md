@@ -27,6 +27,10 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   An If that compares with a fixed choice, such as Media Type is Video, keeps the choice in
   `WFEnumeration` as a plain string: written as a `WFStringSubstitutableState` dict, it imports as
   Choose.
+  A Find step, such as Find Photos, built right after a step that gives an output, such as Match
+  Text, imports as Filter of that output and never searches the library, also with an If between the
+  two. One that stands first in its loop imports as Find, so a session builds the search there and
+  reads in the editor after the import that every search says Find.
   When computer use holds the Shortcuts app for clicks only, a session types, presses and picks
   nothing there, so it changes no step's text and deletes no shortcut there: a new shortcut goes in
   as a signed file under a new name, and a deletion goes through the phone's screen, as
@@ -59,51 +63,17 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   `cat <signed> > <file>` or `cp`, where the user opens it: the copy holds the same bytes without
   the mark. Foundation's `isPurgeableKey` reads the mark. Before each reply that gives an `open`
   command for such a file, the session checks that the file is still there.
-- On iOS 27 an automation is a trigger block at the top of a shortcut, and the arrow at the end of
-  the trigger's line opens its switches, such as Enabled and Confirm Before Run. XCUITest gives that
-  arrow, labelled Expand, a frame that lies over the Remove Action button, so a tap by its label
-  takes the trigger out. A session that drives the phone's screen taps the arrow at the point a
-  screenshot taken right before shows, and reads the trigger, the actions and Enabled on the phone
-  again before it leaves the editor. A trigger that Undo brought back had Enabled off. Enabled is
-  kept per device: the Mac's list shows as off an automation that is on on the phone, and the Mac's
-  switch stays as it is.
 - A shortcut that takes items of more than one kind, such as photos and videos from the Share menu,
   counts as done only once one item of each kind has gone through its current version on the phone,
   the kinds a change was not about included. Until then every reply on it, and its notes, name each
   kind that has not run. A property only one kind has, such as a video's Duration, is read only in a
   branch that has settled the kind: Shortcuts stops the whole run on an item it cannot convert, as
   in "couldn't convert from Photo Media to Media", rather than counting the test as false.
-- The user, 2026-12-03: "riding a car didnt put a dnd mode on. very dangerous of you", after sessions
-  had put car-volume into the Wave-BT-FM connected automation without ever seeing that automation's
-  steps, then "lollll why didnt you add the dnd 😃 also shouldn that be in teh shortcut instead of
-  the automation?", after a reply handed the user phone steps to add it to the automation. The user,
-  2026-12-04: "what. you have already seen the automation :D", after a reply asked for a
-  screenshot of that automation, whose steps the user had given in words on 2026-12-01 and
-  2026-12-03. Claude's reading: before a session has the user put a shortcut it built into a phone
-  automation, or changes a shortcut such an automation runs, it knows the automation's whole
-  content, from a screenshot or from the user's own words, which the Car entry of
-  `~/.claude/about-me/profile.md` records. Before a step asks the user for a screenshot or a fact
-  about the phone, the session reads that entry and searches the user's earlier prompts for it with
-  `recall.py --role user`, and asks only for what neither holds. A step that keeps
-  the user safe, such as turning on Do Not Disturb while driving ("i just want dnd no different
-  autolla ajo dnd so probably in the shortcut not in automation", 2026-12-04), runs before anything that can
-  fail: as the first action of the shortcut the automation runs, which the session adds itself in
-  the Mac's editor, and only where that editor cannot offer it, as the automation's first step. The
-  reply that hands over such a change names that step and where it sits.
 - The user, 2026-12-19: "what. we cant just package a ytdlp app and use that?", said after a session
   built a shortcut that runs yt-dlp in a-Shell on the answer "Phone only", while the first prompt had
   asked to build an app and the closing question had offered only that shortcut and a route through
   another machine. Claude's reading: when the user asks for an app on the iPhone, every question on
   how to build it keeps that app among its options, with its cost, and a shortcut or a script run in
   another app is offered beside it and built only once the user picks it by name.
-- The user, 2026-12-02: "i started car, then plugged in airpods and sound was still 100% and output
-  wave", 2026-12-03: "airpods connected then wave it sets output to wave. fix" and 2026-12-07: "wave
-  then airpods gave 100% very bad", each said after a round that had fixed only the order last
-  reported, with muted copies run on the Mac for that order alone. Claude's reading: before a reply
-  hands over a change to a shortcut that a phone automation runs on a device event, the session
-  works through every order the events can come in: AirPods in before the car connects, during
-  car-volume's waits and later in the drive, AirPods out mid-drive, the car dropping and connecting
-  again, leaving the car with AirPods in and without, and the Mac holding the AirPods. For each, it
-  adds up the waits of the shortcuts that run at once and writes down where the sound ends and at
-  what volume. It runs a muted copy on the Mac, with `state/airpods.txt` set, for each order it can,
-  and the reply gives the list, naming each order no copy ran as not run.
+- A shortcut that an automation on the phone runs, such as car-volume, also follows
+  `~/.claude/on-demand/iphone-automations.md`.
