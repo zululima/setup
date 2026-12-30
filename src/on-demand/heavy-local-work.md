@@ -27,5 +27,9 @@ on estimate it will take"
   it: "those commands are incredibly too much. cant i just use them easily inside opencode or claude
   code" [2026-12-30], said after a reply gave two long terminal commands for chatting with a new
   Ollama model. Claude's reading: the session makes and tests that setup before the reply that hands
-  the model over, and asks in that reply for the go on what must run all the time for it, such as
-  Ollama starting at login. The same holds for any other local tool made to be used from an app.
+  the model over. The same holds for any other local tool made to be used from an app.
+- What such a model or tool needs running, such as Ollama, starts when the app first uses it and
+  stops once it is unused, never at login: "doesnt that eat resources? can it just open when i set a
+  new tab that uses local models?" [2026-12-30], said after a reply asked to start Ollama at every
+  login. Claude's reading: a reply proposes something that runs all the time only when the app
+  offers no way to start it on use, and then gives its measured memory and processor time.

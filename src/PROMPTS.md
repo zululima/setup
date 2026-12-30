@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs: look for awaited mail in all mail, not the inbox
+## docs(on-demand): start local tools on use, not at login
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.**
+> doesnt that eat resources? can it just open when i set a new tab that
+> uses local models?
+
+## docs: look for awaited mail in all mail, not the inbox
+
+2026-12-30, commit [de0db6a](https://github.com/zululima/setup/commit/de0db6ae8d7a01c81ab26cba5da583e9bc00b8b1), model claude-opus-5-6, effort xhigh.
 
 **27.**
 > [an ask about a reply from a service left out]
