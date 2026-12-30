@@ -7,3 +7,8 @@ trigger: tool :: ^(Write|Edit|MultiEdit)$ :: claude-prompts/ :: context
 
 - A command for a machine the session cannot see never rests on a guessed user name, path, file name
   or way of installing. It finds these out itself, or the session asks for them first.
+- Before a session picks, builds or writes an operating system, an install image or a boot stick for
+  a computer, it knows that computer's model. It asks for the model when no prompt names it, also
+  when a note lists another computer of the user's. From the maker's manual it reads whether the
+  processor is 32-bit or 64-bit, the memory and disk the computer can have and how it starts from a
+  stick, and the image it picks fits all of them. A test in a virtual machine shows none of these.

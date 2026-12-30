@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep the controls of one item on a page side by side
+## Ask for a computer's model before building its boot stick
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> [an ask about writing an install image to a USB stick left out]
+
+**7.**
+> [the laptop's model left out] dont recognize the device at boot menu
+
+## Keep the controls of one item on a page side by side
+
+2026-12-30, commit [65d4dd7](https://github.com/zululima/setup/commit/65d4dd78b1f04da34b81f53067deef6cbf87f283), model claude-opus-5-6, effort xhigh.
 
 **53.**
 > why have you named them a to z? why is the play button so far away
