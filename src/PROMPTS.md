@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(slack-draft): keep one empty line between paragraphs
+## Publish the evals of 30 December
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [57858d1](https://github.com/zululima/setup/commit/57858d106b34f34ffd55daa49fe2437fb51eaadb).
+
+## fix(slack-draft): keep one empty line between paragraphs
+
+2026-12-30, commit [9fa06d6](https://github.com/zululima/setup/commit/9fa06d6829d864b0823efc18cf10156f84f71c21), model claude-opus-5-6, effort xhigh.
 
 **2.**
 > nyt tekstisßä on 3 rivinvaihtoa yhden tyhjän sijaan tms
