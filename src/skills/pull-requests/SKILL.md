@@ -24,7 +24,8 @@ compaction:
 - `pictures.md`, Screenshots and recordings: before the reply that opens a PR, or reports a push to
   one, that changes what a page shows, and before capturing a picture or recording a video.
 - `repository.md`, The repository: before creating, forking, renaming or publishing a repository of
-  the user's, changing its settings, licences, banner or layout, or making a release.
+  the user's, offering to publish something new in one, changing its settings, licences, banner or
+  layout, or making a release.
 
 A new rule for one of these steps goes into its file, which keeps this one under 19,000 characters,
 below the 20,000 a compaction gives back whole.

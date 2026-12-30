@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add a Yes button for replies to another device
+## Keep a mod for one game in that game's own repository
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**23.**
+> shouldnt that go to a ffxiii purist mod repo
+
+## Add a Yes button for replies to another device
+
+2026-12-30, commit [0a330e1](https://github.com/zululima/setup/commit/0a330e136ccb9c55650cae8126453c1ef808e5a8), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > [a go for another step left out] also fix missing ctrl enter

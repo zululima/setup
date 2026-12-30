@@ -13,6 +13,10 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   `steam-shader-tray`. A fork takes such a name in place of its parent's, with `gh repo fork
   --fork-name <name>`. Files inside keep the names their tools and readers expect, such as
   `README.md` and `LICENSE`.
+- A mod, plugin, tool or setting made for one game goes into that game's own repository, such as
+  `gta-iv-ps3-purist`, never into one of tools for the desktop, which keeps only what serves any
+  game, such as a refresh rate per game. When the game has no repository yet, the session proposes
+  one, named like the others, before it offers to publish the part anywhere else.
 - When a change widens, narrows or shifts what a repository holds, such as another project merged
   into it or a part added or taken out that its name does not cover, the session rewrites in the
   same change everything that describes the repository to match, the README, the docs, `CLAUDE.md`
