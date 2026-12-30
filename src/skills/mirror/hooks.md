@@ -194,6 +194,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   secrets, a licence, serial or DRM check, or a firmware or disk image, and names the move to Sonnet
   5.5.
   It backs the rule on safeguard flags in the `models` skill.
+- The `UserPromptSubmit` hook `~/.claude/hooks/fart-report.sh` has pierumikki, on the computer that
+  runs it with `--keep`, save the chair microphone's last 2 minutes when a prompt says no more than
+  "farted", and names the file. It backs the last rule in `~/.claude/on-demand/microphone.md`.
 - An edit made to `~/.claude/CLAUDE.md`, to `~/.claude/skills/pull-requests/SKILL.md`, to the
   `commit-messages` skill or to the `models` skill from another session reaches a running one
   through `~/.claude/hooks/claude-md-changed.sh`: once one differs from the copy the session last

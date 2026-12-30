@@ -68,3 +68,12 @@ trigger: reply :: (^|[^[:alpha:]])(dictate|dictation|dictating|push-to-talk|voic
   session reads the test's handoff note, for the chair microphone
   `~/.claude/archive/pierumikki/handoff.md`, and the detector's log around the prompt's time. The
   reply says whether the log holds the event, and the session adds that to the note.
+- A prompt that says no more than "farted" also saves the chair microphone's last 2 minutes: "Yes,
+  save them" [2026-12-30], the answer to "Shall I have pierumikki save the last 2 minutes of chair
+  mic sound each time you write farted?". The hook `~/.claude/hooks/fart-report.sh` does it on the
+  computer that runs the detector and names the file. Claude's reading: the session reads the
+  `.tsv` beside it for the levels and scores near the end, says why the detector missed the sound
+  or that it caught it, and writes both into the test's note. The yes covers that word alone, so no
+  session sends the signal itself. The recordings hold the user's talk, so they stay in the
+  detector's folder on that computer, never in a synced folder, a repository or a request to a
+  service, and are deleted only on the user's word.

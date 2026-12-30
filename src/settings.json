@@ -287,6 +287,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/fart-report.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/on-demand.sh\"",
             "timeout": 30
           }

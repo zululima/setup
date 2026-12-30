@@ -1702,6 +1702,39 @@ esac`)
     ]
   }],
 
+  ['fart-report.sh', run => {
+    const dir = path.join(home, 'chair'), keep = path.join(dir, 'clips')
+    const env = { PATH: `${path.join(dir, 'bin')}:${process.env.PATH}` }
+    const say = prompt => run({ hook_event_name: 'UserPromptSubmit', session_id: 'f1', prompt }, { env })
+    const saved = () => fs.readdirSync(keep).filter(f => f.endsWith('.wav')).length
+    // Stands in for the service: notes each signal, and saves a file for it while "on" exists.
+    const service = write(path.join(dir, 'service.sh'), `trap 'echo x >> "${dir}/signals"; [ -e "${dir}/on" ] && echo sound > "${keep}/$(date +%s).wav"' USR1\nwhile :; do sleep 0.05; done\n`)
+    const signals = () => fs.existsSync(path.join(dir, 'signals')) ? fs.readFileSync(path.join(dir, 'signals'), 'utf8').length / 2 : 0
+    const started = []
+    const serve = (...args) => {
+      const child = spawn('bash', [service, ...args], { stdio: 'ignore' })
+      started.push(child)
+      write(path.join(dir, 'bin/systemctl'), `#!/bin/sh\necho ${child.pid}\n`)
+      fs.chmodSync(path.join(dir, 'bin/systemctl'), 0o755)
+      sleep(300)
+    }
+    fs.mkdirSync(keep, { recursive: true })
+    const checks = [
+      ['says nothing where no such service runs', () => { write(path.join(dir, 'bin/systemctl'), '#!/bin/sh\necho 0\n'); fs.chmodSync(path.join(dir, 'bin/systemctl'), 0o755); return quiet(say('farted')) }],
+      ['sends no signal to a service without --keep', () => { serve('--while', 'call'); return quiet(say('farted')) && signals() === 0 }],
+      ['says that nothing was saved while the microphone is off', () => { serve('--keep', keep); return context(say('farted')).includes('saved no recording') && signals() === 1 && saved() === 0 }],
+      ['saves at a report and names the file', () => { write(path.join(dir, 'on'), ''); const c = context(say('Farted.')); return saved() === 1 && c.includes(path.join(keep, fs.readdirSync(keep)[0])) }],
+      ['reads past the reminder in front of a first prompt', () => { sleep(1100); return context(say('<system-reminder>\nNo folder\n</system-reminder>\n\njust farted')).includes('has saved') && saved() === 2 }],
+      ['saves nothing at a prompt that is no report, a task notification or a peer message', () => {
+        const before = signals()
+        return ['fart', 'who farted', 'farted?', 'i have not farted', 'farted\nand fix the hook', '<task-notification>farted</task-notification>', '<agent-message from="x">farted</agent-message>'].every(p => quiet(say(p))) && signals() === before
+      }],
+      ['lets input it cannot read through without a word', () => quiet(run('not json', { env }))],
+      ['leaves the services it signalled running', () => { const alive = started.every(c => c.exitCode === null && c.signalCode === null); started.forEach(c => c.kill('SIGKILL')); return alive }],
+    ]
+    return fs.existsSync('/proc/self/cmdline') ? checks : checks.slice(0, 1)
+  }],
+
   ['safeguard-flag-suggest.sh', run => {
     const transcript = (name, ...records) => jsonl(path.join(home, `flags/${name}.jsonl`), [human('look at it'), ...records])
     const reply = (uuid, model, stop_reason, category) => ({ type: 'assistant', uuid, message: { model, stop_reason, ...(category && { stop_details: { type: stop_reason, category } }) } })

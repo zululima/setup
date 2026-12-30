@@ -415,6 +415,11 @@
   you typed since in the session that wrote it, and which question each prompt answered, so an idea
   you turned down on one computer is not started on the other. It finds that session in the
   transcripts, so the two computers have to share them. It does nothing otherwise.
+- [`fart-report.sh`](../hooks/fart-report.sh): if you run
+  [pierumikki](https://github.com/zululima/pierumikki) with its `--keep` option, a prompt that says
+  no more than "farted" saves what the microphone on your chair heard in the last 2 minutes, your
+  talk included, on your own computer, and tells Claude which file to read. It does nothing
+  otherwise.
 - [`plan-limits.sh`](../hooks/plan-limits.sh): a status line for Claude Code in a terminal, which
   shows how much of your plan's 5-hour and weekly limits is used, on the plans that report it, and
   keeps those figures in a file. It shows the weekly limit of Fable too, once a desktop session's
