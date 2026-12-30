@@ -16,9 +16,10 @@
 # models skill has a spawner end, never one that archived another session.
 # A turn that another Stop hook already
 # sent back is checked too, since its last message is the one the box is drawn
-# from, and passes once this hook's own feedback stands in the turn. The box call is
-# read from the transcript, whose format Claude Code does not document, so a
-# change there makes this hook quietly pass. It leaves alone a Harness chat,
+# from. Once this hook's own feedback stands in the turn, a last line that is a
+# question passes and any other goes back one time more, and nothing goes back a
+# third time. The box call is read from the transcript, whose format Claude Code
+# does not document, so a change there makes this hook quietly pass. It leaves alone a Harness chat,
 # which the Harness service marks with HARNESS_CHAT, and a session of the prompt
 # spawner, marked with CLAUDE_PROMPT_BATCH, which runs in a terminal where
 # nothing can act on the question.
@@ -95,17 +96,21 @@ kind="$("$reader" "$transcript" | jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
 ' 2>/dev/null)"
 [ -n "$kind" ] || exit 0
 
-# One send-back per turn: a turn that another Stop hook sent back runs this hook
-# again with stop_hook_active set, and goes back only while none of this hook's
-# own feedback lines stands after the prompt that opened the turn.
+# Two send-backs per turn at most: a turn that any Stop hook sent back runs this
+# hook again with stop_hook_active set. The second one is for a rewritten reply
+# whose last line is still no question, which leaves Cmd+Enter nothing to press.
 if [ "${active:-}" = true ]; then
-  "$reader" "$transcript" | jq -Rn -e '
+  ends=other
+  printf '%s' "$input" | jq -e '(.last_assistant_message // "") | strings
+    | split("\n") | map(select(test("\\S"))) | last // "" | test("\\?[*_`)\\s]*$")
+  ' >/dev/null 2>&1 && ends=question
+  "$reader" "$transcript" | jq -Rn -e --arg ends "$ends" '
     [inputs | fromjson? // empty] as $lines
     | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
        | last) as $turn
     | [$lines[$turn:][] | select(.type == "user") | .message.content | strings
        | select(test("closing message ends with no question|next-step box asked nothing|asks to archive the session in the words"))]
-    | length > 0
+    | length > (if $ends == "question" then 0 else 1 end)
   ' >/dev/null 2>&1 && exit 0
 fi
 
@@ -147,14 +152,16 @@ is left for the user or the session to do, its PRs merged, closed or left for ot
 answer, the session first writes its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, \
 and that question reads \"Shall I archive this session now that its handoff is written?\", Archive \
 as the first answer, so a yes leads straight to archive_session. \
-${spawner}When work of the session's own is still left, such as an open PR it still changes, name \
-it in a last message instead. Work of the session's own that needs no answer, such as a mirrored \
-edit not yet committed, is no such thing: do it now. Nor is work handed to a prompt file for the \
-other machine: the question still comes, such as a choice that work waits on or whether to archive \
-the session. When the user's answer is left, the question \
-asks it, the session's pick first. When a step the user takes is left, a draft to send included, \
-the question asks whether it is done, its first answer naming the step in the user's words, such \
-as Sent to Sam, or Done for several." >&2
+${spawner}No last message ends without a question, the one that answers this included. Work of the \
+session's own that needs no answer, such as a mirrored edit not yet committed, is done now, and \
+work that needs the user's go, such as a merge, has the question ask for it. What waits on someone \
+else for days, such as a secret a colleague sets, goes into handoff.md with every go the user \
+gave, and the question asks for the go on the session's next step after that wait or, once that go \
+is given, whether to archive the session. Work handed to a prompt file for the other machine gets \
+a question too, such as a choice that work waits on or whether to archive the session. When the \
+user's answer is left, the question asks it, the session's pick first. When a step the user takes \
+is left, a draft to send included, the question asks whether it is done, its first answer naming \
+the step in the user's words, such as Sent to Sam, or Done for several." >&2
   exit 2
 fi
 
@@ -187,21 +194,25 @@ session: write its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, 
 again with \"Shall I archive this session now that its handoff is written?\", Archive as its first \
 button, a reply rather \
 than the app's archive action, which Cmd+Enter presses, and Not yet as its second, then end the \
-message by asking it too. ${spawner}When something is still left with no step or answer of the \
-user's after it, such as an open PR or an error of the hand-over, name it in a last message \
-instead, without calling wrap_up again. A step the user can take only once a run the session can \
+message by asking it too. ${spawner}No last message ends without a question, the one that answers \
+this included, unless a background run is in flight. What waits on someone else for days, such as \
+a secret a colleague sets or a PR others merge, goes into handoff.md with every go the user gave: \
+call wrap_up again now with a question that asks for the go on the session's next step after that \
+wait or, once that go is given, whether to archive the session. After an error of a hand-over the \
+question asks whether to try it again. A step the user can take only once a run the session can \
 watch has ended, such as a test after a scheduled run, is asked about after it: start a \
 background wait on that run now, name it and when the question will come in a last message, and \
 call wrap_up no more this turn. When it waits on someone else and the user is to say when that \
 wait is over, such as a memo to be posted, call wrap_up again now asking whether it is over, its \
 first button the user's word that it is, such as Memo is up, which Cmd+Enter presses, then end \
 the message by asking it too. Work of the session's own that needs no answer, such as a mirrored \
-edit not yet committed, is no such thing: do it now. Nor is work handed to a prompt file for the \
-other machine: call wrap_up again now with a question all the same, such as a choice that work \
-waits on, a step of the user's that comes after it or whether to archive the session, then end \
-the message by asking it too. When the user's answer is left, the box should have asked it: call wrap_up again now with that question, its first button the session's \
-pick, which Cmd+Enter presses. When a step the user takes is left, such as a test, a drive of \
-theirs or a draft to send, the box should have asked whether it is done: call wrap_up again now \
-with that question and a first button that names the step in the user's words, such as Sent to \
-Sam, or Done for several, which Cmd+Enter presses, then end the message by asking it too." >&2
+edit not yet committed, is done now. For work handed to a prompt file for the other machine, call \
+wrap_up again now with a question all the same, such as a choice that work waits on, a step of \
+the user's that comes after it or whether to archive the session, then end the message by asking \
+it too. When the user's answer is left, the box should have asked it: call wrap_up again now with \
+that question, its first button the session's pick, which Cmd+Enter presses. When a step the user \
+takes is left, such as a test, a drive of theirs or a draft to send, the box should have asked \
+whether it is done: call wrap_up again now with that question and a first button that names the \
+step in the user's words, such as Sent to Sam, or Done for several, which Cmd+Enter presses, then \
+end the message by asking it too." >&2
 exit 2

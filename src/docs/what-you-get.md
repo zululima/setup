@@ -341,10 +341,11 @@
   known to give a reply button, with Archive as the first button, or, when it only started another
   session and handed its task to it, archive itself without a closing reply. When a step of yours is
   still left, it makes Claude ask in the next-step box whether it is done, with Done as the first
-  button. It checks a turn that another hook already sent back too, and sends it back once more only
-  until its own feedback stands in the turn. A session started from another one passes when it only
-  answers `ready` before its task arrives. So does a session that runs prompt files in a terminal,
-  where nothing can act on the question.
+  button. When all that is left waits for days on someone else, it makes Claude ask for your go on
+  the step after that wait, or whether to archive the session. It checks a turn that a hook already
+  sent back too, and sends back once more a rewritten reply that still ends on no question. A
+  session started from another one passes when it only answers `ready` before its task arrives. So
+  does a session that runs prompt files in a terminal, where nothing can act on the question.
 - [`stop-done-first-button.sh`](../hooks/stop-done-first-button.sh): when Claude's steps for you end
   with a reply to give about something it does next, after steps you carry out by hand, makes the
   next-step box's first button say Done together with its recommended reply, such as "Done, request

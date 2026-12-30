@@ -1642,7 +1642,23 @@ esac`)
       ['lets a turn through that archived itself', () => { jsonl(t, [human('archive it'), uses('mcp__ccd_session_mgmt__archive_session', { session_id: 'self' }), says('Archived.')]); return quiet(run(stop('Archived.'))) }],
       ['lets a turn through that called a box with a recap alone and then archived itself', () => { jsonl(t, [human('hand it over'), box({}), uses('mcp__ccd_session_mgmt__archive_session', { session_id: 'self' })]); return quiet(run(stop(''))) }],
       ['sends back a turn whose box asked nothing and that archived another session', () => { jsonl(t, [human('archive x'), box({}), uses('mcp__ccd_session_mgmt__archive_session', { session_id: 'local_x' }), says('Archived x.')]); return refused(run(stop('Archived x.'))) }],
-      ['lets the second stop of a turn through once this hook sent it back', () => { jsonl(t, [human('fix it'), box({}), hookSaid('[command hook 7]: The closing message ends with no question and no background work is in flight.')]); return quiet(run(stop('Fixed.', { stop_hook_active: true }))) }],
+      ['sends a rewritten reply that still ends on no question back once more, then never again', () => {
+        const own = hookSaid('[command hook 7]: The next-step box asked nothing and no background work is in flight.')
+        const other = hookSaid('[command hook 3]: This reply says something could not be opened.')
+        const after = (...records) => { jsonl(t, [human('wait for them'), box({}), says('Fixed.'), ...records]); return run(stop('Fixed.', { stop_hook_active: true })) }
+        return refused(after(own)) && refused(after(own, says('Fixed.'), other)) && quiet(after(own, says('Fixed.'), own))
+      }],
+      ['lets a rewritten reply through that ends on a question, with a box and without', () => {
+        const last = 'Fixed.\n\nShall I merge it once the secret is set?'
+        const after = first => { jsonl(t, [human('wait for them'), ...first, hookSaid('[command hook 7]: The next-step box asked nothing and no background work is in flight.'), says(last)]); return run(stop(last, { stop_hook_active: true })) }
+        return quiet(after([box({}), says('Fixed.')])) && quiet(after([says('Fixed.')])) && quiet(after([box({}), says('Fixed.'), box({ ask: 'Shall I merge it once the secret is set?', actions: [{ label: 'Yes' }] })]))
+      }],
+      ['asks for a question also when the work waits on someone else, with a box and without', () => {
+        jsonl(t, [human('wait for them'), box({})]); const boxed = run(stop('It waits for Sam.'))
+        jsonl(t, [human('wait for them'), says('It waits for Sam.')]); const plain = run(stop('It waits for Sam.'))
+        return [boxed, plain].every(r => refused(r) && r.err.includes('No last message ends without a question') && r.err.includes('What waits on someone else for days') && !r.err.includes('in a last message instead'))
+          && boxed.err.includes('call wrap_up again now with a question that asks for the go')
+      }],
       ['lets a turn through on another branch that the session worked on', () => {
         sh(`git init -q ${q(repo)} && git -C ${q(repo)} commit -q --allow-empty -m one && git -C ${q(repo)} update-ref refs/remotes/origin/main HEAD && git -C ${q(repo)} symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main && git -C ${q(repo)} switch -q -c feature`)
         jsonl(t, [human('fix it'), uses('Edit', { file_path: path.join(repo, 'a.txt'), old_string: 'a', new_string: 'b' }), box({})])
@@ -1656,7 +1672,7 @@ esac`)
       ['does not take a start_session call under another session id for its own', () => { jsonl(t, [human('fix it'), { ...uses('mcp__ccd_session_mgmt__start_session', { prompt: 'p' }), sessionId: 's0' }, box({})]); const r = run(stop('Fixed.', { session_id: 's1' })); return refused(r) && !r.err.includes('archive_session with self') }],
       ['lets the ready reply of a session started from another one through', () => { jsonl(t, [human('Reply ready, and your task comes next.'), says('ready')]); const before = refused(run(stop('Done.'))); jsonl(t, [human('Reply ready, and your task comes next.'), says('**Ready.**')]); return before && quiet(run(stop('ready'))) && quiet(run(stop('**Ready.**'))) }],
       ['puts a step the user takes, a draft to send included, into the box with a first button naming it', () => { jsonl(t, [human('fix it'), box({})]); const r = run(stop('Drafted. Paste it and send it.')); return refused(r) && r.err.includes('a draft to send, the box should have asked whether it is done') && r.err.includes('a first button that names the step in the user\'s words, such as Sent to Sam') }],
-      ['asks for a question also when the work waits in a prompt file for the other machine, with a box and without', () => { jsonl(t, [human('fix it'), box({})]); const boxed = run(stop('The other computer has it.')); jsonl(t, [human('fix it'), says('The other computer has it.')]); const plain = run(stop('The other computer has it.')); return [boxed, plain].every(r => refused(r) && r.err.includes('Nor is work handed to a prompt file for the other machine')) && boxed.err.includes('call wrap_up again now with a question all the same') }],
+      ['asks for a question also when the work waits in a prompt file for the other machine, with a box and without', () => { jsonl(t, [human('fix it'), box({})]); const boxed = run(stop('The other computer has it.')); jsonl(t, [human('fix it'), says('The other computer has it.')]); const plain = run(stop('The other computer has it.')); return [boxed, plain].every(r => refused(r) && /work handed to a prompt file for the other machine(,| gets a question)/i.test(r.err)) && boxed.err.includes('call wrap_up again now with a question all the same') }],
       ['has a gm session ask whether to archive, never archive itself or ask for Done', () => { jsonl(t, [human('gm'), uses('Skill', { skill: 'gm' }), box({}), human('a'), box({}), says('Added.')]); const r = run(stop('Added. Next: 1. Drive and tell me.')); return refused(r) && r.err.includes('A gm session') && r.err.includes('Archive as its first button') && !r.err.includes('archive_session with self') && !r.err.includes('names the step') }],
       ['lets a gm turn through whose box offers the day\'s job', () => { jsonl(t, [human('gm'), uses('Skill', { skill: 'gm' }), box({ ask: 'Start the next issue?', actions: [{ label: 'Yes' }] }), says('Next: 1. Review.')]); return quiet(run(stop('Next: 1. Review.'))) }],
       ['lets a session of the prompt spawner end on no question', () => { jsonl(t, [human('Run these prompt files one after another, in this order: a.md.'), says('Done.')]); return refused(run(stop('Done.'))) && quiet(run(stop('Done.'), { env: { CLAUDE_PROMPT_BATCH: 'a.md' } })) }],

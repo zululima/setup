@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Open the test's notes when a prompt reports a fart
+## fix(hooks): end a reply on a question while others are waited for
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**38.**
+> fix missing cmd enter prompt
+
+## Open the test's notes when a prompt reports a fart
+
+2026-12-30, commit [946ec31](https://github.com/zululima/setup/commit/946ec317cf6d57025ad7d8e87749942083010f91), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > farted
