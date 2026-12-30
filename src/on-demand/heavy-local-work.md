@@ -1,6 +1,6 @@
 ---
 trigger: tool :: ^Bash$ :: (while|until)[[:space:]].*AppleClamshellState :: block
-trigger: tool :: ^Bash$ :: AppleClamshellState|local-dream\.sh[[:space:]]+start|fine-tune-queue[[:space:]]+(add|estimate)|ollama[[:space:]]+pull|mlx_lm|(hf|huggingface-cli)[[:space:]]+download :: context
+trigger: tool :: ^Bash$ :: AppleClamshellState|local-dream\.sh[[:space:]]+start|fine-tune-queue[[:space:]]+(add|estimate)|ollama[[:space:]]+(pull|create|run|serve)|mlx_lm|(hf|huggingface-cli)[[:space:]]+download :: context
 trigger: prompt :: heavy (work|run|job|stuff|thing)|local heavy|how heavy
 ---
 
@@ -22,3 +22,10 @@ on estimate it will take"
   `estimate`, and `local-dream.sh start` and `status` print these. For other work the session
   takes them from an earlier run of the same script in its log, or else times a small part first
   and scales it, and calls a figure no run measured not measured.
+- A local model a session sets up for the user to chat or work with opens in an app they already
+  use, such as OpenCode, under a short name in its list of models, with no command to start or run
+  it: "those commands are incredibly too much. cant i just use them easily inside opencode or claude
+  code" [2026-12-30], said after a reply gave two long terminal commands for chatting with a new
+  Ollama model. Claude's reading: the session makes and tests that setup before the reply that hands
+  the model over, and asks in that reply for the go on what must run all the time for it, such as
+  Ollama starting at login. The same holds for any other local tool made to be used from an app.

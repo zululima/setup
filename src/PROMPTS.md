@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(chrome): make a value shown once only when it can be saved
+## docs(on-demand): open local models in an app, not by command
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> those commands are incredibly too much. cant i just use them easily
+> inside opencode or claude code
+
+## docs(chrome): make a value shown once only when it can be saved
+
+2026-12-30, commit [a4d9e94](https://github.com/zululima/setup/commit/a4d9e941cc8cce0e9a75a191ec9cb3c75bd17a94), model claude-opus-5-6, effort xhigh.
 
 **31.**
 > [a go on a downstream project left out]
