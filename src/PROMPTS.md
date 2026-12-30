@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Stop asking about events the user reports
+## docs(on-demand): keep signed shortcut files from being deleted
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.**
+> [an ask to merge two sessions on the user's own projects left out]
+
+## Stop asking about events the user reports
+
+2026-12-30, commit [2ba53be](https://github.com/zululima/setup/commit/2ba53be51f3163bb6b0dc57816b3486aff248c4a), model claude-opus-5-6, effort xhigh.
 
 **47.** (answer to: Have you farted in the chair since 20:30?)
 > only if i said so

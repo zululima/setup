@@ -54,6 +54,11 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   there itself, once the user has run the `open` command for its file, and reads from the Mac's
   library which version the phone has, rather than handing the Add Shortcut click or that question
   to the user; until the library has a new version, a reply says the phone still runs the old one.
+- `shortcuts sign` marks the file it writes as purgeable, so macOS may delete it when it frees disk
+  space. A session therefore signs into its temporary folder and puts a plain copy, made with
+  `cat <signed> > <file>` or `cp`, where the user opens it: the copy holds the same bytes without
+  the mark. Foundation's `isPurgeableKey` reads the mark. Before each reply that gives an `open`
+  command for such a file, the session checks that the file is still there.
 - On iOS 27 an automation is a trigger block at the top of a shortcut, and the arrow at the end of
   the trigger's line opens its switches, such as Enabled and Confirm Before Run. XCUITest gives that
   arrow, labelled Expand, a frame that lies over the Remove Action button, so a tap by its label
