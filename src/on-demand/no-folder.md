@@ -20,6 +20,13 @@ trigger: tool :: ^mcp__ccd_directory__ :: . :: context
   folder that already exists stops it, then moves there with `change_directory` before writing
   the first file: the tool cannot resolve a folder that does not exist yet, and the app's copy
   at a later move leaves `.git` behind.
+- A project the user gave no name, such as an app, a tool or an extension, gets one that tells what
+  it does: "i would appreciate if majority of these little projects would have a name that actually
+  tells what it does" [2026-12-30], said after a session named a bedtime video player after a
+  Finnish fairy-tale figure. Claude's reading: the name says it in plain words to someone who has
+  never heard of the project, such as Sleep Player, the same one stands on the folder, the
+  repository, the app and its button in a share menu, short enough that a phone shows it whole under
+  the icon, and a playful name is the user's to pick.
 - The sidebar's This computer group holds the No folder sessions, each in an empty folder the app
   makes for it under `~/Library/Application Support/Claude/scratch-workspaces/`. The home folder is
   a project folder like any other and gets a group of its own. `change_directory` refuses those
