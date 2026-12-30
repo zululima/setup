@@ -1111,7 +1111,7 @@
     ]
   },
   "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/session-usage:~/.claude/mods/archive-files:~/.claude/mods/away-push:~/.claude/mods/theme-everywhere:~/.claude/mods/theme-by-charge",
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/session-usage:~/.claude/mods/archive-files:~/.claude/mods/away-push:~/.claude/mods/theme-everywhere:~/.claude/mods/theme-by-charge:~/.claude/mods/reply-button",
     "CLAUDE_CLIENT_PRESENCE_FILE": "/tmp/claude-client-present",
     "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1",
     "CLAUDE_CODE_MAX_RETRIES": "15",

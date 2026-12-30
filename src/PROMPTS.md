@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Look at a game's own page in Steam too
+## Add a Yes button for replies to another device
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> [a go for another step left out] also fix missing ctrl enter
+
+Reply: [a status of another step left out] I can't fix the missing Ctrl+Enter button in the Claude app itself, but I can build a replacement.
+
+**8.** (answer to: shall I build the button you press with 1 on other devices?)
+> Build it
+
+## Look at a game's own page in Steam too
+
+2026-12-30, commit [55c062b](https://github.com/zululima/setup/commit/55c062bbc537df2ad0685cb7e686dd88f99bcd1a), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: Can you read all three lines on Melee's cover in Steam now, with "Dec 28" below them?) [a screenshot of the game's page in Steam, with no text on it]
 > it does not. [an ask about the Claude app's reply buttons left out]

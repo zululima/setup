@@ -244,7 +244,8 @@
   [`rebase-dates.md`](../on-demand/rebase-dates.md),
   [`release-docs.md`](../on-demand/release-docs.md),
   [`remote-branches.md`](../on-demand/remote-branches.md),
-  [`removals.md`](../on-demand/removals.md), [`restarts.md`](../on-demand/restarts.md),
+  [`removals.md`](../on-demand/removals.md), [`reply-button.md`](../on-demand/reply-button.md),
+  [`restarts.md`](../on-demand/restarts.md),
   [`screen-captures.md`](../on-demand/screen-captures.md),
   [`service-output.md`](../on-demand/service-output.md),
   [`session-messages.md`](../on-demand/session-messages.md),
@@ -508,6 +509,12 @@
   `/custom-theme` stays until you clear it. The limits come from measuring each theme on an M5
   MacBook Air, so another machine may want others, which stand in `theme.sh`. The scenes are copied
   unchanged from the Theme Examples plugin 0.6.0, under the Apache License 2.0 beside them.
+- [`mods/reply-button`](../mods/reply-button): the desktop app draws no reply buttons under an
+  answer to a prompt you sent from another device over Remote Control, nor under later ones until
+  you type on the computer that runs the session. This draws a Yes button there when the answer ends
+  on a question that yes answers. A click sends Yes, and so does 1 in an empty prompt field. An
+  either-or question gets no button. The button has been pressed in a terminal, not yet on a phone
+  or a second computer.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None

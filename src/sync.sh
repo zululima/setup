@@ -384,6 +384,7 @@ mirrored=(
   on-demand/release-docs.md
   on-demand/remote-branches.md
   on-demand/removals.md
+  on-demand/reply-button.md
   on-demand/restarts.md
   on-demand/schedule.md
   on-demand/screen-captures.md
@@ -506,6 +507,11 @@ mirrored=(
   mods/theme-by-charge/hooks/scenes/dither-dunes.ts
   mods/theme-by-charge/hooks/scenes/vector-range.ts
   mods/theme-by-charge/theme.sh
+  mods/reply-button/.claude-plugin/plugin.json
+  mods/reply-button/hooks/hooks.json
+  mods/reply-button/hooks/register.tsx
+  mods/reply-button/hooks/register.test.tsx
+  mods/reply-button/types/index.d.ts
   skills/commit-messages/SKILL.md
   skills/mirror/SKILL.md
   skills/mirror/hooks.md
