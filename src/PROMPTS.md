@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): start worn-device tests on the user's word
+## Have a setup-screen step name the setting, not each key
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**15.**
+> you say these f numbers like i dont understand computers. what should
+> i do? does f10 put everything to default
+
+## docs(on-demand): start worn-device tests on the user's word
+
+2026-12-30, commit [05b78ad](https://github.com/zululima/setup/commit/05b78ada3e914b7f7a38b94e3733af07d3628d6e), model claude-opus-5-6, effort xhigh.
 
 **17.** (answer to: did Siri read "Voice test from Claude" aloud?)
 > probably not 😃 i wasnt probably on my airpods idk why you assumed im

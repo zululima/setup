@@ -12,7 +12,7 @@ trigger: tool :: ^(Write|Edit|MultiEdit)$ :: claude-prompts/ :: context
   when a note lists another computer of the user's. From the maker's manual it reads whether the
   processor is 32-bit or 64-bit, the memory and disk the computer can have and how it starts from a
   stick, and the image it picks fits all of them. A test in a virtual machine shows none of these.
-- A step inside a machine's own setup screen, such as a BIOS setup, starts from the page that opens
-  first and names every key from there to the setting, as the maker's manual gives them: the keys
-  that move between pages and how many presses, the one that changes a value and the one that saves.
-  It never says that a key opens a page when the key opens only the setup that holds the page.
+- A step inside a machine's own setup screen, such as a BIOS setup, says which key opens the setup,
+  then names the page and the setting as the maker's manual does, such as USB HDD first on the Boot
+  page. The user knows their way around a setup, so the step leaves out the keys that the screen
+  itself lists, such as the arrows, and never says that a key opens a page when it opens the setup.
