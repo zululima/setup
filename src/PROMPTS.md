@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): keep phone taps off notification banners
+## Read a desktop job's state from its folder and report top
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**27.**
+> [a question about a print job left out] also no need to put the
+> readest on desktop although it never asked that. fix. [an ask for a 3D
+> model left out]
+
+## docs(on-demand): keep phone taps off notification banners
+
+2026-12-30, commit [fce60a3](https://github.com/zululima/setup/commit/fce60a35bd20e8fb8a3adafda00983c8c5ffa1af), model claude-opus-5-6, effort xhigh.
 
 **15.** (answer to: shall Siri read only Claude's notifications aloud?)
 > Yes, it's unlocked

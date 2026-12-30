@@ -1,6 +1,7 @@
 ---
 trigger: tool :: ^(Write|Edit|Bash)$ :: claude-prompts/pending/.*(install|brew tap|npm i -g|\.github/workflows) :: block
 trigger: prompt :: claude-prompts/started/
+trigger: tool :: ^(Read|Bash)$ :: claude-prompts/.*-report\.md :: context
 ---
 
 # Jobs for the CachyOS desktop that nobody sits at
@@ -16,3 +17,12 @@ trigger: prompt :: claude-prompts/started/
   step that does not need it, names the step in the report as waiting for the user and leaves the
   file in `started/`. It takes no other route to the same install, such as a built program copied
   into place.
+- What a reply says of such a job is read in that turn from the folder its file lies in, `done/`
+  meaning finished, and from the first lines of its report. It never comes from an earlier reply or
+  from the end of the report, where the open steps an earlier session listed can still stand: "no
+  need to put the readest on desktop although it never asked that. fix" [2026-12-30], said after a
+  reply on the M5 Air had an install on the desktop still waiting for a sudo password, a day after
+  it had finished there. The desktop had asked about it in one question together with a fix for
+  another program. Claude's reading: a new program that a prompt file installs gets a next-step box
+  question of its own before the sudo prompt, which names the program and what it is for, never one
+  shared with another job.
