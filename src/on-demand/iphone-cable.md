@@ -34,6 +34,13 @@ trigger: reply :: (^|[^[:alpha:]])on (the|your) iphone[^.]{0,20},? (open|go to|t
   phone or change its Auto-Lock, and the phone locks as usual once the run is over. The driver does
   this since that day: after 10 seconds with no touch it presses Shift, which changed nothing in
   Today View and its edit mode, the two places it was tried in.
+- No session taps the top 130 points of the phone's screen while a notification may drop down there.
+  It goes back with a swipe from the left edge, and before a tap up there, such as on the back arrow
+  or a switch in a page's first row, it reads the tree of `com.apple.springboard` with `activate=0`
+  and waits until no banner shows, as `clear()` in the driver's `announce-off.py` does. When another
+  app has come to the front all the same, the session reads nothing in it, goes back, and the reply
+  names the app. Claude's own correction, 2026-12-30: a tap meant for the back arrow in Settings
+  opened a messaging app from its notification, which can mark a message as read.
 - `xcrun devicectl device info
   details` shows whether the phone is on the cable or reached over Wi-Fi, which a test that turns
   Wi-Fi off would cut. Before a session asks for the phone for a test of Wi-Fi or Personal Hotspot,

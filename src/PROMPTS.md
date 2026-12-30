@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Leave installs out of the unattended part of desktop jobs
+## docs(on-demand): keep phone taps off notification banners
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**15.** (answer to: shall Siri read only Claude's notifications aloud?)
+> Yes, it's unlocked
+
+## Leave installs out of the unattended part of desktop jobs
+
+2026-12-30, commit [26b7531](https://github.com/zululima/setup/commit/26b75311fd4c9fc778f867f1820cc54b0dcf2cc0), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
 
