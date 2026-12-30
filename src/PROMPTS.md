@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Bring a sudo tab to the front until the user has it
+## docs: look for awaited mail in all mail, not the inbox
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**27.**
+> [an ask about a reply from a service left out]
+
+## Bring a sudo tab to the front until the user has it
+
+2026-12-30, commit [8f1a35b](https://github.com/zululima/setup/commit/8f1a35b6b8bc35c991576f11d2fa6e159a3f7694), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > typed it. you forgot to focus the sudo tab

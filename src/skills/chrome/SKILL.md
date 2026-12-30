@@ -116,6 +116,10 @@ description: Browser work in Claude in Chrome: starting the extension, the cooki
   the message in the web client at its `app.slack.com/client` address, then the app's own
   viewer, read page by page from zoomed screenshots, since the viewer's frame blocks scripts.
 - A reply calls a file unreadable only after both routes fail, and says how many tries each took.
+- An answer the user waits for by mail is looked for in the mailbox's view of all mail, such as
+  Proton Mail's All mail, never in the inbox alone, since the user or another session may have
+  archived it. A reply that names who has still to answer reads that view in the same turn, never
+  only another session's notes, or gives the time the mailbox was last read.
 - While the user is in a call in a Chrome tab, such as Google Meet, no session opens, loads or
   closes a tab in Chrome, since its tab can take the call's place on the screen. The `PreToolUse`
   hook `~/.claude/hooks/no-tab-during-call.sh` reads from macOS's log whether Chrome holds the
