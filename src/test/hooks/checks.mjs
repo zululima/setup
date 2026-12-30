@@ -2473,6 +2473,16 @@ esac
       }],
       ['lets a source number, an image and a file link through', () => quiet(run(stop('It holds [1](https://example.org/a). ![shot](https://example.org/b.png) [notes.md](notes.md)')))],
       ['skips code blocks, code spans and a draft label', () => quiet(run(stop('Run `gh pr view 12`.\n\n```\nPR 12\n```\n\nIssue 1 title: fix it')))],
+      ['sends back a Slack web client address and gives the one that opens the app', () => {
+        const web = 'https://app.slack.com/client/T0AAAAAAA/C0BBBBBBBBB/thread/C0BBBBBBBBB-1700000000.123456'
+        const r = run(stop(`Paste it at [${web}](${web}).`))
+        return refused(r) && r.err.includes('/archives/C0BBBBBBBBB/p1700000000123456?thread_ts=1700000000.123456&cid=C0BBBBBBBBB')
+      }],
+      ['sends back a Slack web client address in a block to copy', () => refused(run(stop('Open it:\n\n```text\nhttps://app.slack.com/client/T0AAAAAAA/C0BBBBBBBBB\n```')))],
+      ['lets a Slack workspace address and a web client address in code through', () => {
+        const app = 'https://acme.slack.com/archives/C0BBBBBBBBB/p1700000000123456?thread_ts=1700000000.123456&cid=C0BBBBBBBBB'
+        return quiet(run(stop(`Paste it at [${app}](${app}), since \`https://app.slack.com/client/T0AAAAAAA/C0BBBBBBBBB\` stays in the browser.`)))
+      }],
       ['lets the second stop of a turn through', () => quiet(run(stop('Landed with PR 343.', true)))],
     ]
   }],

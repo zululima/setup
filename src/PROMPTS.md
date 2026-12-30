@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read a desktop job's state from its folder and report top
+## Send back a Slack web client link in a reply
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> [an ask about a downstream project left out] also clicking the
+> firefox link didnt redirect to desktop slack
+
+## Read a desktop job's state from its folder and report top
+
+2026-12-30, commit [8cd44be](https://github.com/zululima/setup/commit/8cd44be7d24758460267148329032bb1636063d1), model claude-opus-5-6, effort xhigh.
 
 **27.**
 > [a question about a print job left out] also no need to put the

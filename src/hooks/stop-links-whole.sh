@@ -7,8 +7,10 @@
 # number to fix. Fenced blocks, code spans and images are skipped, and so are
 # a source link whose text is its number, as [1], a draft's label such as
 # Issue 1 title, and a link to another session, as [PR 12 merge](#local_x),
-# whose text is that session's title. It backs the link rule under Prose in
-# CLAUDE.md.
+# whose text is that session's title. It also sends back a Slack web client
+# address, app.slack.com/client/..., in a link or a fenced block, since it
+# stays in the browser where a workspace address opens the Slack app. It backs
+# the link rule under Prose in CLAUDE.md and step 4 of the slack-draft skill.
 
 set -u
 
@@ -39,7 +41,13 @@ found="$(jq -rn --arg last "$last" '
     | unique
     | map("- PR or issue \(.): link it at its first mention, with the address gh pr view or gh issue view prints")
     | . as $numbers
-  | ($links + $numbers)[:12] | join("\n")
+  | [$last | gsub("(?<![`\\[])`[^`\\n]+`(?![`\\]])"; " ")
+     | capture("https?://app\\.slack\\.com/client/[A-Z0-9]+/(?<c>[A-Z0-9]{8,})(?:/thread/[A-Z0-9]+-(?<s>[0-9]+)\\.(?<us>[0-9]+))?"; "g")
+     | "- the Slack web client address of \(.c): give https://<workspace>.slack.com/archives/\(.c)"
+       + (if .s then "/p\(.s)\(.us)?thread_ts=\(.s).\(.us)&cid=\(.c)" else "" end)
+       + " instead, which opens the Slack app"]
+    | unique as $slack
+  | ($slack + $links + $numbers)[:12] | join("\n")
 ' 2>/dev/null)"
 [ -n "$found" ] || exit 0
 

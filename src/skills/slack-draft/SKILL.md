@@ -131,9 +131,14 @@ to check one.
    for a new post, twice: as a clickable link whose text is the whole address, and in a `text`
    block of its own to copy. A message's address is its permalink from the Slack connector, with
    `thread_ts` and `cid` for a message inside a thread, and a channel's or a DM's is
-   `https://<workspace>.slack.com/archives/<conversation id>`. The second step is the command that
-   puts the draft back on the clipboard once something else overwrote it, with the draft's own file
-   name in place of `<topic>`:
+   `https://<workspace>.slack.com/archives/<conversation id>`. Without the connector the session
+   builds the permalink itself, as `https://<workspace>.slack.com/archives/<conversation id>/p<ts
+   without its dot>?thread_ts=<ts of the thread>&cid=<conversation id>`. No reply gives the
+   `app.slack.com/client` address the session reads Slack at, a DM's included: it stays in the
+   browser, where a workspace address opens the user's Slack app. The `Stop` hook
+   `~/.claude/hooks/stop-links-whole.sh` sends such a reply back. The second step is the command
+   that puts the draft back on the clipboard once something else overwrote it, with the draft's own
+   file name in place of `<topic>`:
    ```bash
    ~/.claude/skills/slack-draft/copy-rich.sh ~/.claude/drafts/<topic>.html
    ```
