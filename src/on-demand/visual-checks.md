@@ -11,8 +11,11 @@ trigger: prompt :: flash(es|ing)([^[:alpha:]]|$)|a flash of|flicker|välky|väl�
   done only when no flash, flicker or unintended view shows in between.
 - A colour that stands in for the user's theme or background, such as a filter that covers a white
   start, is read from the theme they have saved, such as in the app's own storage, never from the
-  app's stock dark theme. The recording compares the colours of each step, text included, with the
-  finished view, so a check that only counts white frames does not call it done.
+  app's stock dark theme. It takes every colour that theme's stylesheet sets, copied by a script,
+  never a selection, since a colour left out keeps the light theme's dark text on the dark stand-in.
+  The recording compares the colours of each step, text included, with the finished view, so a check
+  that only counts white frames does not call it done. A second run blocks the theme's stylesheet,
+  as when it fails to load, and compares a picture of that page with the finished view.
 - A step that has the user look at something that passes in under a second, such as an app's start,
   gives the action that replays it, tested here first with the fault still in place, and what they
   see when it is right and when it is not. That action is the one the user saw the fault in, such as
