@@ -44,10 +44,19 @@ fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-textutil -convert rtf -inputencoding UTF-8 -output "$tmp/draft.rtf" "$html"
-textutil -convert txt -inputencoding UTF-8 -output "$tmp/draft.txt" "$html"
+# Slack turns each line break between two tags into an empty line of the message.
+perl -0777 -ne 'for (split m{(<pre\b[^>]*>.*?</pre>)}is) {
+  unless (/^<pre\b/i) {
+    s{[ \t\r\n]*(</?(?:meta|p|ul|ol|li|blockquote|br)\b[^>]*>)[ \t\r\n]*}{$1}gi;
+    s/^[ \t\r\n]+|[ \t\r\n]+$//g;
+    s/[ \t]*[\r\n][ \t\r\n]*/ /g;
+  }
+  print }' "$html" > "$tmp/draft.html"
 
-osascript -l JavaScript - "$html" "$tmp/draft.rtf" "$tmp/draft.txt" <<'EOF'
+textutil -convert rtf -inputencoding UTF-8 -output "$tmp/draft.rtf" "$tmp/draft.html"
+textutil -convert txt -inputencoding UTF-8 -output "$tmp/draft.txt" "$tmp/draft.html"
+
+osascript -l JavaScript - "$tmp/draft.html" "$tmp/draft.rtf" "$tmp/draft.txt" <<'EOF'
 ObjC.import("AppKit");
 function run(argv) {
   const pb = $.NSPasteboard.generalPasteboard;

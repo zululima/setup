@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(mac): add the plugin that starts Ollama on demand
+## fix(slack-draft): keep one empty line between paragraphs
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.**
+> nyt tekstisßä on 3 rivinvaihtoa yhden tyhjän sijaan tms
+
+## docs(mac): add the plugin that starts Ollama on demand
+
+2026-12-30, commit [f345542](https://github.com/zululima/setup/commit/f34554297bf629926cd101685855a5306e9b91d4), model claude-opus-5-6, effort xhigh.
 
 **6.** Quoted under [7671cc3](https://github.com/zululima/setup/commit/7671cc306adbf0c61627a3418f462d2fdfabaaff).
 
@@ -17821,6 +17828,7 @@ Stop, add it to dotclaude?)
 - tf: the fuck
 - tg: Telegram
 - tmp: the temporary directory, /tmp
+- tms: tai muuta sellaista, or something like that
 - tms: tai muuta sellaista, or the like
 - ts: TypeScript
 - tui: text user interface, a program that runs in a terminal

@@ -72,13 +72,15 @@ however it is spelled:
 The label is the display name exactly as Slack shows it. The session reads the name and the ID in
 the turn that gives the draft, from the person's profile in the web client or the `data-member-id`
 of a mention of them, and checks there that it is the person meant when two share a first name.
-Before the reply it runs the draft through Slack's own paste code, in a tab of the web client:
+Before the reply it runs the whole draft, as the copy script left it on the clipboard and never a
+fragment of it, through Slack's own paste code, in a tab of the web client:
 `document.querySelector('.ql-container').__quill.clipboard` has `getPastedDelta(<event>)`, which
 takes a stand-in event whose `clipboardData.getData` returns the draft's HTML and text, and
 `preparePastedDelta({pastedDelta, type, formats: {}, lineAtCursor: ''})` for its result. Both only
 return what the box would hold and put nothing in it. Each mention must come out with `slackmention`
-and that person's ID. The reply says that the mentions were checked this way, and no step asks the
-user to check one.
+and that person's ID, and each gap between paragraphs as one empty line, which is `\n\n` and never
+more. The reply says that the mentions and the gaps were checked this way, and no step asks the user
+to check one.
 
 ## Steps
 
