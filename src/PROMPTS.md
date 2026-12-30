@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## away-push: have a hook open the push turn, so the button stays
+## Say that process checks run outside the sandbox
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> [an ask to bring a checkout over from another machine and to install
+> an editor left out]
+
+**2.** (answer to: shall I install the editor now?)
+> Yes, install it
+
+## away-push: have a hook open the push turn, so the button stays
+
+2026-12-30, commit [43ed598](https://github.com/zululima/setup/commit/43ed598a182f7b857b79bfae99c665fc92d22d7d), model claude-opus-5-6, effort xhigh.
 
 **9.**
 > [an ask about a USB stick left out] also fix missing ctrl enter
