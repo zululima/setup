@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): try a number beside a day word as a date first
+## docs(mac): add the plugin that starts Ollama on demand
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.** Quoted under [7671cc3](https://github.com/zululima/setup/commit/7671cc306adbf0c61627a3418f462d2fdfabaaff).
+
+## docs(on-demand): try a number beside a day word as a date first
+
+2026-12-30, commit [91a2e72](https://github.com/zululima/setup/commit/91a2e7228f3cc612a8478f6a8ce991350f9008c7), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > mitenkä tuo menee jos oon kirjannut lomapäiville niiku 25 tms
