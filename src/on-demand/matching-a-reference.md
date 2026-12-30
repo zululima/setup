@@ -24,6 +24,16 @@ trigger: tool :: ^(Write|Edit|MultiEdit|Bash)$ :: import WidgetKit|StaticConfigu
   and closest parts of a graph in every row, made up where the user's own data lacks them, since a
   match on one easy night said nothing about the next. The last round is on the user's own device,
   and a reply before it says the match is seen only in a simulator.
+- The reference is the original on the same device and in the same place, never its version for
+  another device: "watch dont show [a label] also color is not same bg" [2026-12-30], said after a
+  session had laid out its watch widget like the original's phone widget, since the simulated watch
+  did not offer the original there. Claude's reading: an original the simulator does not offer is
+  first run another way, such as a system widget from its framework in a throwaway copy of the app,
+  or photographed on the user's device, before the new one is built. Until it is seen, the reply
+  that hands the new one over says in its first lines that it was not compared with the original.
+- Before a comparison of two pictures counts, it shows that they are two different ones, such as by
+  a title or an order only one of them has: a scroll that did not move once compared a widget with
+  itself and found no difference.
 
 # Something that replaces what the user looks at
 
