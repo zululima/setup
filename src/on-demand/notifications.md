@@ -37,6 +37,14 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
   and asked which of them had reached the phone by their times. Claude's reading: the session also
   has it come a few minutes after the reply that announces it, from a session the user does not have
   open, so the phone can be locked by then.
+- A test push whose result hangs on something the user wears or does, such as AirPods in their ears,
+  goes out only once they say in the session that it is so, never on a sign such as both machines
+  being left: "i wasnt probably on my airpods idk why you assumed im all day on my airpods"
+  [2026-12-30], said after a session sent a push for Siri to read aloud the moment both machines
+  counted as left. Claude's reading: they say so when it suits them, such as from the Claude app on
+  the phone, and the push comes a minute later. Nor does a way to reach the user rest on AirPods
+  alone: the plan for it also says what happens with none in, such as a push on the lock screen or
+  the watch.
 - A desktop notification a session sets up or sends, a test one too, brings the app it is about to
   the front when clicked, such as the terminal a command ran in. On macOS, `osascript`'s `display
   notification` does not: macOS shows it as Script Editor's, and a click opens Script Editor's Open

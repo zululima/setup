@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have a setup-screen step name every key on the way
+## docs(on-demand): start worn-device tests on the user's word
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**17.** (answer to: did Siri read "Voice test from Claude" aloud?)
+> probably not 😃 i wasnt probably on my airpods idk why you assumed im
+> all day on my airpods
+
+## Have a setup-screen step name every key on the way
+
+2026-12-30, commit [e5a82ea](https://github.com/zululima/setup/commit/e5a82ead127fde243d4a3dbb55f6160a42b709af), model claude-opus-5-6, effort xhigh.
 
 **14.**
 > f2 wont bring up boot page its setup
