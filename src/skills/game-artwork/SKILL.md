@@ -22,3 +22,10 @@ Non-Steam shortcuts take their art from `~/.local/share/Steam/userdata/<id>/conf
 `<appid>p.jpg` (portrait), `<appid>.png` (wide), `<appid>_hero.png` and `<appid>_logo.png`, with
 the app ID from `shortcuts.vdf`. Steam reads them at start, so it is restarted with
 `steam -shutdown` and `steam -silent` once no game runs.
+
+Steam shows a game in two places that read different files: the library's grid shows the portrait,
+and the game's own page shows the hero with the logo on it. A change the user is to see, such as a
+text drawn on the art, goes into both, or the reply says which place it leaves out. After the
+restart the session looks at both in Steam before it calls the change done: Steam lays the day the
+game was last played over the portrait's bottom and crops the hero with the window's width.
+`steam steam://nav/games/details/<appid>` opens the page, also for a non-Steam shortcut.

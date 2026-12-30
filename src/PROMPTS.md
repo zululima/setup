@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Add daydream, gn with the machine left on
+## Look at a game's own page in Steam too
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** (answer to: Can you read all three lines on Melee's cover in Steam now, with "Dec 28" below them?) [a screenshot of the game's page in Steam, with no text on it]
+> it does not. [an ask about the Claude app's reply buttons left out]
+
+## Add daydream, gn with the machine left on
+
+2026-12-30, commit [d1ad9cb](https://github.com/zululima/setup/commit/d1ad9cb6294af70eb7bf25e70e642d7426c67818), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > daydream command from terminal should turn off lights and screens
