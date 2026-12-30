@@ -3,6 +3,7 @@ trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: actions[^[]*\[\{[^{}]*label[^[:alnu
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: label[^[:alnum:]]+[^"]*(build|rakenna|sovellu|[^[:alpha:]]app([^[:alpha:]]|$)) :: block
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: . :: context
 trigger: prompt :: (ctrl|cmd)[ +-]?enter
+trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
 ---
 
 # The next-step box

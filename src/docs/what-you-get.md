@@ -352,9 +352,9 @@
   for them, and a chat about to be compacted took longer, so the hook has the question answered
   first and the chat compacted at your next prompt.
 - [`missing-box-check.sh`](../hooks/missing-box-check.sh): when you say that the question or its
-  Cmd+Enter button was missing under a reply, checks every known cause in one go, such as a prompt
-  you sent from another device, a command a mod ran or a question too open for a button, and logs
-  the misses that none of them explains. Claude runs it itself.
+  Cmd+Enter button was missing under a reply, or just type `x`, checks every known cause in one go,
+  such as a prompt you sent from another device, a command a mod ran or a question too open for a
+  button, and logs the misses that none of them explains. Claude runs it itself.
 - [`missing-box-retry.sh`](../hooks/missing-box-retry.sh): brings back the question and its
   Cmd+Enter button when they are missing because the answer behind them came too late. The desktop
   app gives up after 10 seconds, so Claude then writes the same reply once more by itself, and the

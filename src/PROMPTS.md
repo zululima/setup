@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): ask a question when the other machine has the work
+## Report a missing reply button with the letter x
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**19.**
+> [an answer about a game left out] fix missing ctrl enter prompt. what
+> would be fastest way for me to say to you fix the missing cX enter
+> prompt? [an ask about a game left out]
+
+## fix(hooks): ask a question when the other machine has the work
+
+2026-12-30, commit [cf88863](https://github.com/zululima/setup/commit/cf888633c4559110210188e2f08bcb3fc6700ffe), model claude-opus-5-6, effort xhigh.
 
 **4.**
 > so what now. fix missing cmd enter
@@ -17794,6 +17803,7 @@ Stop, add it to dotclaude?)
 - ctrl: the Control key
 - cuz: because
 - cvss: Common Vulnerability Scoring System
+- cX: ctrl or cmd, the Control or Command key, as Claude read it
 - Dec: December
 - descr: description
 - dev: developer

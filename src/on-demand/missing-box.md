@@ -1,5 +1,6 @@
 ---
 trigger: prompt :: (ctrl|cmd)[ +-]?enter
+trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
 ---
 
 # A next-step box that was missing
@@ -9,14 +10,19 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   reads the reply before it, and when that reply's last line is no question, says so and writes the
   closing message again with one.
 
+- `x` is that report in one letter, alone or as the first or last word of a prompt where it names
+  nothing else, as in "yes x". The session runs the check below, gives its cause in one line and
+  writes the closing message that had no box again in full. Anything else the prompt asks is done
+  first, and the closing message of that work takes the old one's place.
+
 - For a missing box the session first runs `~/.claude/hooks/missing-box-check.sh`, which makes the
   checks of the bullets below in one call for the reply before its last prompt and prints what each
   read, then the cause or `unexplained`. It also reads Claude Code's own record of the app's side
   questions, `subagents/model-calls/calls.jsonl.record` in the folder beside the transcript, which
   tells a question the app never asked, so a closed gate, from one asked with no answer in time and
   one answered. It logs each miss in `~/.claude/archive/next-step-box/missing-box/`. An unexplained
-  one is reported as that and left to the log. A cold `claude -p` run of the side question tests
-  only its wording, never the wait.
+  one is reported as that, never with a guessed cause, and left to the log. A cold `claude -p` run
+  of the side question tests only its wording, never the wait.
 
 - A session with no `wrap_up` tool, as every session on the CachyOS desktop, gets its box from a
   side question the desktop app asks Claude Code once the turn ends and drops after 10 seconds, as
@@ -63,12 +69,9 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   `settings.json` sets, the side question itself passes the limit, and Claude Code compacts before
   it answers, which takes longer than the app waits. The `PreCompact` hook
   `~/.claude/hooks/side-question-no-compact.sh` holds that compaction for the side question alone,
-  so the chat compacts at the next prompt instead. For a missing box the session adds up the last
-  message's `usage` in the transcript, its input, cache reads, cache writes and output: from about
-  264,000 up, it checks that hook first, with a chat of its own at the limit, unless the check
-  calls the answer slow. Under that, it checks
-  the box's first button and the Remote Control gate, as the next bullets say, and a miss that none
-  of them explains is named as one no test has explained, never with a guessed cause.
+  so the chat compacts at the next prompt instead. From about 264,000 tokens up, a figure the check
+  prints, the session tests that hook first, with a chat of its own at the limit, unless the check
+  calls the answer slow.
 
 - A box that shows its question with no button for Cmd+Enter has one of the app's own actions, such
   as `merge`, as its first button. For a missing box the session reads `answerBox.actions` in the
@@ -89,12 +92,11 @@ trigger: prompt :: (ctrl|cmd)[ +-]?enter
   transcript row of a prompt from another device carries `queueSkipSlashCommands`, and the session's
   record `local_<id>.json` among the app's session records then holds `steeredByRemoteClient`: on
   the CachyOS desktop on 2026-12-22 none of the 109 boxes those records stored followed a prompt
-  with that mark. For a missing box the session reads that mark on the prompt the reply answered,
-  and with it names this gate as the cause and says that a prompt typed on the host brings the box
-  back. Another computer's desktop app can draw the box the host did build, and a button pressed
-  there is itself a prompt from another device, so over Remote Control the buttons work at most once
-  after each prompt typed on the host. That is Claude's inference from six answers in December 2026,
-  such as "Yes, back it up", and a comment of the open issue
+  with that mark. When the check names this gate, the reply says that a prompt typed on the host
+  brings the box back. Another computer's desktop app can draw the box the host did build, and a
+  button pressed there is itself a prompt from another device, so over Remote Control the buttons
+  work at most once after each prompt typed on the host. That is Claude's inference from six answers
+  in December 2026, such as "Yes, back it up", and a comment of the open issue
   [https://github.com/anthropics/claude-code/issues/106279](https://github.com/anthropics/claude-code/issues/106279)
   reports the box on a second Windows computer. On 2026-12-22 a question to archive the session, in
   the wording `~/.claude/on-demand/next-step-box.md` gives, showed no button on the other device all

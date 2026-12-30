@@ -44,7 +44,9 @@ asks=""
 found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box "${box:-null}" --argjson asks "${asks:-null}" --argjson window "$window" '
   def words: if type == "string" then . else map(select(.type == "text") | .text) | join("\n") end;
   def clock: sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601 | strflocaltime("%Y-%m-%d %H:%M:%S");
+  # Claude Code adds "No response requested." as it takes a chat up again, which is no reply of a turn.
   [inputs | fromjson? | select((.type == "user" or .type == "assistant") and (.isSidechain | not))
+    | select(.message.model? != "<synthetic>" or .isApiErrorMessage == true)
     | (.message.content // "") as $c
     | {type, uuid, at: (.timestamp // ""), far: (.queueSkipSlashCommands == true), error: (.isApiErrorMessage == true),
        text: ($c | words), usage: (if .message.model == "<synthetic>" then null else .message.usage end),

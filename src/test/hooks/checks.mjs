@@ -2360,6 +2360,10 @@ esac
         record({ afterUuid: 'u1', recap: 'Built.', actions: [{ action: 'merge' }] })
         return check(human('yes'), asks, human('no cmd enter')).includes('cause: the first button is an action of the app, merge')
       }],
+      ['passes over the empty reply Claude Code adds as it takes a chat up again', () => {
+        const empty = { type: 'assistant', message: { model: '<synthetic>', content: [{ type: 'text', text: 'No response requested.' }] } }
+        return check(far('yes'), asks, empty, human('x')).includes('cause: Remote Control')
+      }],
       ['names a box the app stored with a recap alone', () => {
         record({ afterUuid: 'u1', recap: 'Nothing waits.' })
         const out = check(human('hi'), says('What would you like to work on?'), human('no cmd enter'))
