@@ -188,9 +188,9 @@ removals picked go into the script of The run below.
 Kept at the user's word:
 
 - whipper, libburn (cdrskin) and cmatrix, 2026-11-11: "dont remove whipper cdrskin, cmatrix".
-- code, obs-studio, kdenlive, stress, gpu-burn-git and the Flatpaks Nicotine+, 86Box, PCSX2 and
-  melonDS, 2026-11-11: from the group of apps last used months ago the user said "remove qobuz"
-  alone. Claude's reading: the rest of that group stays.
+- visual-studio-code-bin (code until 2026-12-30), obs-studio, kdenlive, stress, gpu-burn-git and the
+  Flatpaks Nicotine+, 86Box, PCSX2 and melonDS, 2026-11-11: from the group of apps last used months
+  ago the user said "remove qobuz" alone. Claude's reading: the rest of that group stays.
 - protontricks and xorg-server-xvfb, 2026-12-17: "Yes, option a", the pick that removed 16 orphans
   and kept these two, which sessions use for Proton prefixes and off-screen game runs. jq, which
   `~/.claude`'s hooks run, was marked explicit in the same step.

@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say that process checks run outside the sandbox
+## Name the new editor package among those kept
 
 2026-12-30, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: shall I install the editor now?) Quoted under [cacb0b0](https://github.com/zululima/setup/commit/cacb0b0c39b566711d13ad3d498273ce77ae2bb6).
+
+Reply: The installer stopped before changing anything, since the old editor was still open.
+
+**3.** (answer to: is it closed, and are you ready for the sudo prompt?)
+> It's closed, start it
+
+## Say that process checks run outside the sandbox
+
+2026-12-30, commit [cacb0b0](https://github.com/zululima/setup/commit/cacb0b0c39b566711d13ad3d498273ce77ae2bb6), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [an ask to bring a checkout over from another machine and to install
