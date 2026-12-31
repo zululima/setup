@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-stacks: remove images a rebuild leaves untagged
+## terminal-tabs: ask for the sudo password only
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Ready for the sudo prompt, so I can switch the AirDrop link off and on for about two minutes?)
+> Yes, I'm ready
+
+Reply: The AirDrop test hasn't started yet. Its password prompt is waiting in the AirDrop link test tab. I couldn't bring that tab to the front because this session wasn't open in any window. The prompt has no time limit, and nothing has changed on the Mac so far.
+
+**3.** (answer to: Has the AirDrop test finished in the Terminal tab?)
+> you check it
+
+## local-stacks: remove images a rebuild leaves untagged
+
+2026-12-31, commit [f171887](https://github.com/zululima/setup/commit/f1718872d1f4addcd30afed7ddaeec5c1af47345), model claude-opus-5-6, effort xhigh.
 
 **11.** (answer to: shall we skip the large 4K video test?)
 > Yes, skip it

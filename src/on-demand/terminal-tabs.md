@@ -35,7 +35,9 @@ trigger: tool :: ^mcp__terminal__(open_terminal_tab|run_in_terminal|list_termina
   the tab stands in front, the password is typed or 5 minutes have passed, so the user finds the
   prompt in front on coming back to the session. Only after those 5 minutes does the reply come
   without it: it links the tab, says that it is not in front and that the prompt waits there with no
-  time limit. sudo on macOS sets none. On
+  time limit. The user's step there is the password alone, so that reply asks whether it is typed,
+  never whether the script has finished or to watch the tab until it has: the session reads the tab
+  to the script's end itself. sudo on macOS sets no time limit. On
   the CachyOS desktop `/etc/sudoers.d/passwd-timeout` lifts sudo's 5 minutes, and until
   `~/.claude/machine-setups.md` names that file, the reply there gives the 5 minutes instead. The
   session stops a prompt with `stop_terminal_tab` only when its script is no longer wanted. On the
