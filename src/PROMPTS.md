@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Start work mode from the iPhone's Work Focus
+## Remove the reply-button mod
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.** (answer to: shall I remove the Yes button add-on from both computers?)
+> Yes, remove it
+
+## Start work mode from the iPhone's Work Focus
+
+2026-12-31, commit [2f7138a](https://github.com/zululima/setup/commit/2f7138abe16ac23dfe2f322f2e27e34374440ac7), model claude-opus-5-6, effort xhigh.
 
 **19.** (answer to: Shall I set up the iPhone's Work Focus as your work mode, over the cable?) Quoted under [c6da541](https://github.com/zululima/setup/commit/c6da5419412fd05c772d9306e9d0c3c7cf3fd7f4).
 

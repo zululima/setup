@@ -528,14 +528,6 @@
   `/custom-theme` stays until you clear it. The limits come from measuring each theme on an M5
   MacBook Air, so another machine may want others, which stand in `theme.sh`. The scenes are copied
   unchanged from the Theme Examples plugin 0.6.0, under the Apache License 2.0 beside them.
-- [`mods/reply-button`](../mods/reply-button): the desktop app draws no reply buttons under an
-  answer to a prompt you sent from another device over Remote Control, nor under later ones until
-  you type on the computer that runs the session. This draws a Yes button there when the answer ends
-  on a question that yes answers. A click sends Yes, and so does 1 in an empty prompt field. An
-  either-or question gets no button. It works in a terminal, but it did not show on a second
-  computer: Claude Code 2.1.358 does not offer what a mod draws to a device connected over Remote
-  Control. What worked there is the grey suggestion in the prompt field, which Tab takes and Enter
-  sends.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None

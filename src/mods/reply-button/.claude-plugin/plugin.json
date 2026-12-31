@@ -1,6 +1,0 @@
-{
-  "name": "reply-button",
-  "version": "0.1.0",
-  "description": "Draws a Yes button, pressed with 1, under a question that answers a prompt from another device",
-  "types": "./types/index.d.ts"
-}

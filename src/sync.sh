@@ -513,11 +513,6 @@ mirrored=(
   mods/theme-by-charge/hooks/scenes/dither-dunes.ts
   mods/theme-by-charge/hooks/scenes/vector-range.ts
   mods/theme-by-charge/theme.sh
-  mods/reply-button/.claude-plugin/plugin.json
-  mods/reply-button/hooks/hooks.json
-  mods/reply-button/hooks/register.tsx
-  mods/reply-button/hooks/register.test.tsx
-  mods/reply-button/types/index.d.ts
   skills/commit-messages/SKILL.md
   skills/mirror/SKILL.md
   skills/mirror/hooks.md
