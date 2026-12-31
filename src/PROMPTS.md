@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have a test of a click start from the undone state
+## docs(slack-draft): look at a right before a draft says it is missing
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**12.**
+> Sent to [a colleague]
+
+Reply: [a recap about waiting for colleagues left out]
+
+**13.**
+> [pasted: an address of a colleague's message]
+
+## Have a test of a click start from the undone state
+
+2026-12-31, commit [93baed8](https://github.com/zululima/setup/commit/93baed835f53995f65c933e56e9ced7b1bfa5cf3), model claude-opus-5-6, effort xhigh.
 
 **7.** Quoted under [c652c17](https://github.com/zululima/setup/commit/c652c17cd19790b8dd359f92d90d8f3bc1b5fe4a).
 

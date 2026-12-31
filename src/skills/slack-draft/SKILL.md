@@ -28,6 +28,12 @@ reads for their answer and lists no work as next that needs them. When a prompt 
 a person a draft went to, such as that they are away, the session reads that conversation before
 anything else, since their answer there may be what the prompt reports.
 
+A draft that says the user lacks a right, or asks someone to do a step because of that, rests on a
+look at that right in the turn that writes it, at the very thing the step changes, such as the role
+bindings of its own namespace in the cloud console. A note, an earlier look or a look at another
+project is no source for it, since someone may have given the right since. When the look shows that
+the user has the right, no such draft is made and the step is the user's or the session's own.
+
 A draft that links a guide, a page or a document says only what the link does not: that it exists
 or changed, and what the reader should do with it. A step, a sign-in, a person to ask or an address
 that the linked page already gives stays out of the draft, and so does a list of what the page
