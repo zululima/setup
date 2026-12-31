@@ -68,6 +68,14 @@ reaches a running one through the hook that the `mirror` skill describes.
   `<id>+<login>@users.noreply.github.com` address, with the id from `gh api users/<login>`, and
   skip the account when neither resolves. A review alone never earns a `Co-authored-by`, an
   address never comes from another repository, and a bot never gets a trailer.
+- When the user makes a change together with another person, as with a colleague who sent the text,
+  figures or design it carries, the commit names that person in a `Co-authored-by: <name>
+  <address>` trailer, in every repository and without an ask, and so does a commit it is squashed
+  into. The identity comes from the person's own commits in that repository or the fallback address,
+  as for a `Reviewed-by`. When neither resolves, the session asks the user for the person's GitHub
+  login, since an address taken from a mail or a chat would be published with the history. The name
+  is cut to the one the person goes by when the line would pass the 72 columns that
+  `~/.claude/hooks/commit-message-width.sh` allows, since a trailer cannot wrap.
 - The prompt that says to merge is a prompt about the change too. Add it to the PR's prompts
   block before merging, and to the prompts section of the squash commit, which is the commit
   that prompt creates.

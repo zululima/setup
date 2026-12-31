@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): ask a question while a run waits on the user
+## Name everyone a change was made with as co-author
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> make [a colleague] coauthor of [a commit in a work repository]. also
+> in the future. [a question about signing commits left out]
+
+Reply: [a colleague] is now co-author of [the commit, details left out]
+
+**2.**
+> no i meant in the future if i work with someone else like this
+> coauthor them. [a question about signing commits left out]
+
+## fix(hooks): ask a question while a run waits on the user
+
+2026-12-31, commit [2f95071](https://github.com/zululima/setup/commit/2f95071b99f50e866400a813b10bedc312f69370), model claude-opus-5-6, effort xhigh.
 
 **5.** (answer to whether the session waits for a test in another project)
 > Yes, wait for it
