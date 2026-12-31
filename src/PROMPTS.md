@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask to answer iOS permission questions, never hand them over
+## rustdesk-airdrop: AirDrop's link off in a session
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** (answer to: Shall I turn the AirDrop link off only while RustDesk is connected?)
+> Yes, only then
+
+## Ask to answer iOS permission questions, never hand them over
+
+2026-12-31, commit [ca4773a](https://github.com/zululima/setup/commit/ca4773afff0561e75292c4a334c08706c5edcd59), model claude-opus-5-6, effort xhigh.
 
 **10.**
 > you do it

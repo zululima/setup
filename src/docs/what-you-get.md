@@ -731,6 +731,18 @@
   ```zsh
   ~/.claude/rustdesk-at-login/install.sh
   ```
+- [`rustdesk-airdrop`](../rustdesk-airdrop/rustdesk-airdrop.swift): for a Mac on Wi-Fi whose
+  RustDesk picture stutters on a steady beat. AirDrop's direct link between devices takes the Mac's
+  radio off the Wi-Fi channel for a moment again and again. A root service turns that link, `awdl0`,
+  off while RustDesk has a session open and on again when it ends, so AirDrop does not work during a
+  session. It knows a session by RustDesk's request to keep the display awake, and looks at it each
+  time RustDesk writes to its log. It logs each change to `/var/log/rustdesk-airdrop.log`.
+  [`install.sh`](../rustdesk-airdrop/install.sh) builds it, asks for your password and starts it
+  with the Mac, with an optional `signing-identity` file beside it as for `dock-gap`. `--uninstall`
+  removes it:
+  ```zsh
+  ~/.claude/rustdesk-airdrop/install.sh
+  ```
 - [`shot-relay`](../shot-relay/shot-relay.sh): for a Mac that gets pictures from an iPhone through
   the `iphone-shortcuts` below and shares `~/Misc` with another computer through Syncthing. A
   background job moves each file the shortcuts save in iCloud Drive > Shortcuts > iphone-shots into
