@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## terminal-tabs: ask for the sudo password only
+## Ask to answer iOS permission questions, never hand them over
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.**
+> you do it
+
+## terminal-tabs: ask for the sudo password only
+
+2026-12-31, commit [c1b1e33](https://github.com/zululima/setup/commit/c1b1e331a372b03037a8e55a1c94eb58665f873a), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Ready for the sudo prompt, so I can switch the AirDrop link off and on for about two minutes?)
 > Yes, I'm ready

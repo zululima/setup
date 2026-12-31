@@ -15,8 +15,14 @@ trigger: reply :: (^|[^[:alpha:]])on (the|your) iphone[^.]{0,20},? (open|go to|t
   request calls for, such as reading or changing a setting or a test and its result, is neither
   handed over as steps nor asked about first. The session takes it in the turn that needs it, with
   the driver that `~/.claude/drafts/iphone-automation/handoff.md` describes, or its copy under
-  `~/.claude/archive`, and the reply says what it changed. Only a deletion, and a change the request
-  does not call for, is asked about.
+  `~/.claude/archive`, and the reply says what it changed. Only a deletion, a change the request
+  does not call for, and an answer to a permission question of iOS, is asked about.
+- The user, 2026-12-31: "you do it", said after two replies in a row handed them the switch and the
+  Allow button of a Health question that an app of their own had brought up in a session's test.
+  Claude's reading: a permission question that comes up on the iPhone in such a test is never handed
+  over as steps. The closing question names the app and what it would be allowed, and asks whether
+  the session should allow it, and on the yes the session taps it over the cable. The yes covers
+  that one question and no later one.
 - Before it says a step waits on the user, the session runs `xcrun devicectl list devices`, outside
   the Bash sandbox. A phone listed as connected is used at once, or as soon as another session's
   `run.sh serve` is done with it. Otherwise the reply asks only for what the phone itself needs: to
