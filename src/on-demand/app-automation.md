@@ -43,3 +43,8 @@ trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: contex
   the CachyOS desktop `~/.config/Signal/logs/app.log` has a line `MediaDevice: selecting camera` with
   the end of the camera's id at each change, and the lines on available devices give the start and
   end of the name behind each id.
+- A test of whether such a script makes a change on screen first reads that the screen is not
+  already in the state the change gives, from a picture the user sent of it too, since the user may
+  have made the change there by hand. On a screen that is already there, the test first undoes the
+  change through the same controls and then makes it, so the screen ends as the user had it: a
+  script that finds nothing to do proves nothing about its clicks.

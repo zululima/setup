@@ -6,9 +6,27 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): hold a reply to its question on a branch too
+## Have a test of a click start from the undone state
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.** Quoted under [c652c17](https://github.com/zululima/setup/commit/c652c17cd19790b8dd359f92d90d8f3bc1b5fe4a).
+
+Reply: [the state of a downstream project left out]
+
+**8.** (answer to: shall I test splitting the panes through the app's own right-click menu?)
+> Yes, test it
+
+Reply: The pane test hasn't run yet, because the Claude window on the Mac was showing another session. The script for it is ready and can already read the app's tabs.
+
+**9.** (answer to: shall I run the one-minute pane test on the Mac now?)
+> Yes, start now
+
+Reply: The pane test is waiting for this session to be on the Mac's screen, and then it runs by itself.
+
+## fix(hooks): hold a reply to its question on a branch too
+
+2026-12-31, commit [c8f12dd](https://github.com/zululima/setup/commit/c8f12ddb104eb86a957b5144fad38409e01d717d), model claude-opus-5-6, effort xhigh.
 
 **6.** (a report that the reply before it had no buttons)
 > x
