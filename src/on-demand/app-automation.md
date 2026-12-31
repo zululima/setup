@@ -38,3 +38,8 @@ trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: contex
   since a call can sit in a small window on it whose Leave call button takes the Tab key's
   selection. With a call on, it presses nothing until the user says go to a question that names the
   call.
+- Before a session changes a setting in an app this way, asks for a go to do it or tells the user
+  that it is not set, it reads in the app's own log or files whether the setting is already made. On
+  the CachyOS desktop `~/.config/Signal/logs/app.log` has a line `MediaDevice: selecting camera` with
+  the end of the camera's id at each change, and the lines on available devices give the start and
+  end of the name behind each id.

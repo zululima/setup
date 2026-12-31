@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Remove the reply-button mod
+## Read whether an app's setting is made before setting it
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.**
+> Yes, pick it now
+
+## Remove the reply-button mod
+
+2026-12-31, commit [827e49a](https://github.com/zululima/setup/commit/827e49abfaf68c5eddac69b3febc2f3e1c891006), model claude-opus-5-6, effort xhigh.
 
 **11.** (answer to: shall I remove the Yes button add-on from both computers?)
 > Yes, remove it
