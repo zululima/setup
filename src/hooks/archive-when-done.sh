@@ -7,7 +7,8 @@
 # gives no end time, and the working directory is on its repository's default
 # branch, or on another that this session never worked on, it sends the turn back
 # once. A shared checkout can sit on a peer session's branch while this one only
-# reads or triages issues. A turn with no
+# reads or triages issues. A closing message that ends on no question goes back
+# on any branch, since the app draws its buttons from that line. A turn with no
 # box call, as in a session without the wrap_up tool, counts as asking nothing
 # when the last line of its closing message is no question, and goes back too
 # when that line asks to archive the session in any words but the one question
@@ -61,7 +62,7 @@ if [ -n "$cwd" ] && branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>
            or (.name == "Bash" and ((.input.command // "")
              | test("git[^|;&]* (commit|push|switch|merge|rebase)|gh pr (create|edit|merge|checkout)"))))]
       | length > 0
-    ' >/dev/null 2>&1 && exit 0
+    ' >/dev/null 2>&1 && branch_work=1
   fi
 fi
 
@@ -100,6 +101,10 @@ kind="$("$reader" "$transcript" | jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
     else empty end
 ' 2>/dev/null)"
 [ -n "$kind" ] || exit 0
+case "${branch_work:+work} $kind" in
+  "work plain line" | "work gm line") ;;
+  work*) exit 0 ;;
+esac
 
 # A run whose name opens with no estimate: often waits on a step the user takes,
 # such as a tap on a watch, so its turn goes back once for a question on that step.

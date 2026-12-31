@@ -1667,6 +1667,10 @@ esac`)
         jsonl(t, [human('fix it'), uses('Edit', { file_path: path.join(repo, 'a.txt'), old_string: 'a', new_string: 'b' }), box({})])
         return quiet(run(stop('Fixed.', { cwd: repo })))
       }],
+      ['sends back a closing message that ends on no question on a branch that the session worked on, and lets one that ends on a question through', () => {
+        const turn = last => { jsonl(t, [human('fix it'), uses('Edit', { file_path: path.join(repo, 'a.txt'), old_string: 'a', new_string: 'b' }), says(last)]); return run(stop(last, { cwd: repo })) }
+        return refused(turn('Fixed.')) && turn('Fixed.').err.includes('ends with no question') && quiet(turn('Fixed.\n\nShall I run it on the phone too?'))
+      }],
       ['still sends it back on another branch that the session never worked on', () => { jsonl(t, [human('fix it'), box({})]); return refused(run(stop('Fixed.', { cwd: repo }))) }],
       ['still sends it back on the default branch', () => { sh(`git -C ${q(repo)} switch -q main`); return refused(run(stop('Fixed.', { cwd: repo }))) }],
       ['sends back a reply that only mentions another session being archived', () => { jsonl(t, [human('fix it'), box({})]); return refused(run(stop('Fixed. The spawner had already archived itself, and `archive_session` was not needed.'))) }],

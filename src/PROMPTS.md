@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(mac): add the week npm waits before a new version
+## fix(hooks): hold a reply to its question on a branch too
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.** (a report that the reply before it had no buttons)
+> x
+
+## docs(mac): add the week npm waits before a new version
+
+2026-12-31, commit [870ab86](https://github.com/zululima/setup/commit/870ab8674be672b68e53667b524e01288e90fed9), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: shall I also make npm on this Mac wait a week before it installs a new version?)
 > Yes, add the wait
