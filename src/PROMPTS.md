@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say that a mod's row does not reach another device
+## sessions-idle-wait.sh: wait for a turn held in its first step
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> x
+
+## Say that a mod's row does not reach another device
+
+2026-12-31, commit [35e2989](https://github.com/zululima/setup/commit/35e2989f304aceb94de1cfc81fcf6546035d5ef2), model claude-opus-5-6, effort xhigh.
 
 **10.**
 > no button showed. cant you remote control my mac and check yourself?

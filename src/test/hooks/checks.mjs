@@ -2273,6 +2273,16 @@ esac
         const r = run('', { args: [], env: { AT_WORK: atWork, PATH: `${bin}:${ENV.PATH}` } })
         const lines = r.out.trim().split('\n')
         return r.code === 0 && lines.length === 4 && lines[0].includes('to-dos 2026-01-01') && !r.out.includes('another session') && lines[3] === 'all idle'
+      }], ['waits for a session whose record looks idle while the list names its title', () => {
+        const bin = path.join(home, 'idle-wait-held'), left = path.join(bin, 'left')
+        const stub = (name, body) => { fs.chmodSync(write(path.join(bin, name), `#!/usr/bin/env bash\n${body}\n`), 0o755); return path.join(bin, name) }
+        record('local_held0001', { title: '🐧 57m Flash a phone', lastActivityAt: 5000, lastTurnEdgeAt: 5087 })
+        stub('sleep', `rm -f ${q(left)}`)
+        write(left, '')
+        const atWork = stub('at-work', `echo "a phone case"; [ ! -e ${q(left)} ] || echo "Flash a phone"`)
+        const r = run('', { args: ['local_held0001'], env: { AT_WORK: atWork, PATH: `${bin}:${ENV.PATH}` } })
+        const lines = r.out.trim().split('\n')
+        return r.code === 0 && lines.length === 4 && lines[0].includes('held0001=working') && lines[1].includes('held0001=idle') && lines[3] === 'all idle'
       }]] : []),
     ]
   }],
