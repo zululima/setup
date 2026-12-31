@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## rustdesk-airdrop: AirDrop's link off in a session
+## mac: list the AirDrop link service
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** (answer to: Shall I turn the AirDrop link off only while RustDesk is connected?) Quoted under [22eb7ec](https://github.com/zululima/setup/commit/22eb7ec1ef3eead93c04ee6aaaf9b78fbbbe6310).
+
+Reply: The service that turns the AirDrop link off only while RustDesk is connected is built, but it isn't installed yet. The install is waiting for your Mac password.
+
+**5.** (answer to: Have you typed your Mac password in the AirDrop service install tab?)
+> I've typed it
+
+## rustdesk-airdrop: AirDrop's link off in a session
+
+2026-12-31, commit [22eb7ec](https://github.com/zululima/setup/commit/22eb7ec1ef3eead93c04ee6aaaf9b78fbbbe6310), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: Shall I turn the AirDrop link off only while RustDesk is connected?)
 > Yes, only then

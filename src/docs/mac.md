@@ -254,6 +254,8 @@ read from the Mac itself:
 - A keeper of macOS's mic and camera log lines, which a check of my hours reads.
 - A RustDesk helper that adds each device this Mac's RustDesk saves to the Linux desktop's RustDesk,
   without its password.
+- [rustdesk-airdrop](../rustdesk-airdrop/install.sh), a root service in `/Library/LaunchDaemons`
+  that turns AirDrop's link off while RustDesk is connected, added on 31 December 2026.
 - An OpenCode plugin, `~/.config/opencode/plugins/ollama-on-demand.js`, which starts Ollama when I
   send a local model a message and stops it once no model is loaded or OpenCode closes, added on 30
   December 2026. The `ollama` provider in `opencode.jsonc` sets `baseURL` to
