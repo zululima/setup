@@ -1,6 +1,6 @@
 ---
-trigger: tool :: ^WebSearch$ :: specifications|specs|owner.?s manual|headphone|jack|ports :: context
-trigger: prompt-words :: jack|port|ports|output|outputs|input|inputs|specs|liit채nt채|liit채nn채t :: 1
+trigger: tool :: ^WebSearch$ :: specifications|specs|owner.?s manual|headphone|jack|ports|firmware :: context
+trigger: prompt-words :: jack|port|ports|output|outputs|input|inputs|specs|firmware|liit채nt채|liit채nn채t|laiteohjelmisto|laiteohjelmiston :: 1
 ---
 
 # What a device has
@@ -22,3 +22,8 @@ trigger: prompt-words :: jack|port|ports|output|outputs|input|inputs|specs|liit�
   reverse-engineered implementation of that feature, and names one it finds with its project, the
   release that has it and the hardware it runs on. A lock-in the maker's docs state is the maker's
   claim, not a limit of what others built.
+- Before a reply advises for or against a firmware update of a device, it searches for unofficial
+  firmware and patches for that model as well as the maker's own releases, since a patch can undo
+  the side effect that speaks against the update. It names each one found with the versions it
+  supports, whether its change log calls it released or a test version, and what a failed install
+  costs.

@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## send-photos-to-mac: stop failing on every photo
+## Look for unofficial firmware before advising on an update
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** to 4.
+> [four prompts on setting up a camera left out]
+
+**5.**
+> really? no firmware update? not even third party
+
+## send-photos-to-mac: stop failing on every photo
+
+2026-12-31, commit [bfb8377](https://github.com/zululima/setup/commit/bfb83779c168bfbcbbe1a92362518e912c44654c), model claude-opus-5-6, effort xhigh.
 
 **2.**
 > shortcuts failed check the ss i sent to you
