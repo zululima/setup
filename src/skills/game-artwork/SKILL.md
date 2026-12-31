@@ -1,6 +1,6 @@
 ---
 name: game-artwork
-description: Artwork for games added to Steam or a launcher: real scans of the release, the Steam sizes, and where non-Steam shortcuts read them. Load before fetching or placing game art.
+description: Artwork and names for games added to Steam or a launcher: real scans of the release, the Steam sizes, where non-Steam shortcuts read them, and how long a name may be. Load before adding a game to Steam and before fetching or placing game art.
 ---
 
 # Artwork for games in Steam and launchers
@@ -29,3 +29,9 @@ text drawn on the art, goes into both, or the reply says which place it leaves o
 restart the session looks at both in Steam before it calls the change done: Steam lays the day the
 game was last played over the portrait's bottom and crops the hero with the window's width.
 `steam steam://nav/games/details/<appid>` opens the page, also for a non-Steam shortcut.
+
+The name a session gives an entry in Steam is at most 28 characters, since the library's sidebar and
+the friends list cut a longer one off, and what tells two entries apart, such as a II or a mode,
+comes before that point. After the restart the session looks at the names in the sidebar as well. A
+rename in `shortcuts.vdf` changes `AppName` alone and leaves `appid` as it is, since the art, the
+launch options and the Proton version hang on that ID.

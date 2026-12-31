@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Test a timed step of an image on a slowed machine too
+## Keep the names of entries added to Steam short
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**39.** [a screenshot of Steam's library, its sidebar cutting off two names]
+> oof i see. fix the wrapping. [a question about publishing an app on
+> Steam left out]
+
+## Test a timed step of an image on a slowed machine too
+
+2026-12-31, commit [2c6f728](https://github.com/zululima/setup/commit/2c6f72891aadeb14da4f0596fa6e86303b7af96d), model claude-opus-5-6, effort xhigh.
 
 **19.**
 > [a go to start an old laptop's installer over the network, left out]
