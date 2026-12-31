@@ -574,6 +574,8 @@ mirrored=(
   dream/work.sh
   dream/projects.sh
   dream/mac-copies.sh
+  dream/reply-times.sh
+  dream/reply-times.rs
   agents/dream-worker.md
   agents/feed-reader.md
 )

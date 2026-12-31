@@ -982,39 +982,45 @@
   Once a week it also checks whether each part of your setup earns its place: each rule in
   `CLAUDE.md` is followed, broken or never triggered, each hook helped, was noise or got in the way
   when it acted, and each skill was loaded and its result used, so one that never helps comes back
-  as a proposal to change or remove it. Type `/dream review` in a new session to read its report and
-  go through the changes. When [`dream/evals-checkout.txt`](../dream/evals-checkout.txt) names a
-  copy of this repository, the review also reruns the [evals](evals.md) and publishes their numbers.
-  When you keep a glossary at `~/.claude/on-demand/finnish-terms.md`, with a list headed "Keep the
-  English word", and one headed "Use the Finnish word" in `finnish-words.md` beside it, `/dream`
-  also reads the Finnish your sessions wrote and proposes entries for the terms from English it has
-  none for: the Finnish Wikipedia's article title or a term bank decides the word, and a term with
-  neither keeps its English one. Started with `unattended: true`, as a timer on a computer nobody
-  sits at would, it stops before it reads anything when it cannot see your limits. When two
-  computers share `~/.claude`, only one run goes at a time, and each run estimates from the earlier
-  runs of its own computer, since their plans may differ.
-  [`dream/projects.sh`](../dream/projects.sh) lists each computer's checkouts under `~/Projects` and
-  `~/src` in `~/.claude/dream/projects/`, and a run audits a project that only the other computer
-  has checked out from a partial clone of its origin under `~/.cache/claude-builds/dream/`. Before
-  your sessions, each run reads the two pieces of project work, such as an audit or a comparison
-  with a template, that have waited longest, once that is about a week, so a run short of usage
-  still gets to them. On a Mac, [`dream/mac-copies.sh`](../dream/mac-copies.sh) copies the PowerLog
-  rows, `pmset` logs and energy sampler files of the last days and the output of `claude doctor`
-  into `~/.claude/dream/mac/`, so a run on the other computer reads the Mac's battery use and
-  install from them and the Mac's next run starts where that reading ended. When one of them signs
-  in to an account that may not read work, list the others' host names in
-  `~/.claude/dream/work-hosts.txt`: there [`dream/work.sh`](../dream/work.sh) keeps out the
-  repositories of the owners on the `owners=` line of `~/.claude/shared-memories.conf`, their memory
-  and the sessions run on another computer or in their checkouts, and hands those sessions to the
-  next run on a computer that may read them. Once a week it also reads the repositories in
-  [`dream/skill-repos.txt`](../dream/skill-repos.txt) for skills worth borrowing from. Each proposal
-  from there says what the skill runs, reads and sends, and a repository with text that tries to
-  steer the AI past the skill's job is proposed off that list. One agent also scrolls your LinkedIn
-  feed in Claude in Chrome, up to 40 posts, for anything your setup lacks. It keeps what your own
-  connections posted in `~/.claude/dream/linkedin.jsonl`, and `/dream review` shows you those once.
-  LinkedIn's user agreement bans automated reading and an account can be restricted for it, so take
-  `linkedin` out of `SOURCES` in `dream.js` if you do not want that risk. When LinkedIn shows a
-  warning the agent stops, and no run reads the feed again until you say so.
+  as a proposal to change or remove it. Once a week it also looks for what makes you wait:
+  [`dream/reply-times.sh`](../dream/reply-times.sh) measures from the transcripts how long each
+  reply took and how much of that went to the model and to each kind of tool, compares the weeks,
+  and keeps the times in `~/.claude/dream/reply-times/` after Claude Code deletes the transcripts.
+  The run proposes ways to cut the wait that drop no check. The first run builds
+  [`dream/reply-times.rs`](../dream/reply-times.rs), which needs Rust. Type `/dream review` in a new
+  session to read its report and go through the changes. When
+  [`dream/evals-checkout.txt`](../dream/evals-checkout.txt) names a copy of this repository, the
+  review also reruns the [evals](evals.md) and publishes their numbers. When you keep a glossary at
+  `~/.claude/on-demand/finnish-terms.md`, with a list headed "Keep the English word", and one headed
+  "Use the Finnish word" in `finnish-words.md` beside it, `/dream` also reads the Finnish your
+  sessions wrote and proposes entries for the terms from English it has none for: the Finnish
+  Wikipedia's article title or a term bank decides the word, and a term with neither keeps its
+  English one. Started with `unattended: true`, as a timer on a computer nobody sits at would, it
+  stops before it reads anything when it cannot see your limits. When two computers share
+  `~/.claude`, only one run goes at a time, and each run estimates from the earlier runs of its own
+  computer, since their plans may differ. [`dream/projects.sh`](../dream/projects.sh) lists each
+  computer's checkouts under `~/Projects` and `~/src` in `~/.claude/dream/projects/`, and a run
+  audits a project that only the other computer has checked out from a partial clone of its origin
+  under `~/.cache/claude-builds/dream/`. Before your sessions, each run reads the two pieces of
+  project work, such as an audit or a comparison with a template, that have waited longest, once
+  that is about a week, so a run short of usage still gets to them. On a Mac,
+  [`dream/mac-copies.sh`](../dream/mac-copies.sh) copies the PowerLog rows, `pmset` logs and energy
+  sampler files of the last days and the output of `claude doctor` into `~/.claude/dream/mac/`, so a
+  run on the other computer reads the Mac's battery use and install from them and the Mac's next run
+  starts where that reading ended. When one of them signs in to an account that may not read work,
+  list the others' host names in `~/.claude/dream/work-hosts.txt`: there
+  [`dream/work.sh`](../dream/work.sh) keeps out the repositories of the owners on the `owners=` line
+  of `~/.claude/shared-memories.conf`, their memory and the sessions run on another computer or in
+  their checkouts, and hands those sessions to the next run on a computer that may read them. Once a
+  week it also reads the repositories in [`dream/skill-repos.txt`](../dream/skill-repos.txt) for
+  skills worth borrowing from. Each proposal from there says what the skill runs, reads and sends,
+  and a repository with text that tries to steer the AI past the skill's job is proposed off that
+  list. One agent also scrolls your LinkedIn feed in Claude in Chrome, up to 40 posts, for anything
+  your setup lacks. It keeps what your own connections posted in `~/.claude/dream/linkedin.jsonl`,
+  and `/dream review` shows you those once. LinkedIn's user agreement bans automated reading and an
+  account can be restricted for it, so take `linkedin` out of `SOURCES` in `dream.js` if you do not
+  want that risk. When LinkedIn shows a warning the agent stops, and no run reads the feed again
+  until you say so.
 
   The video shows one night of it, from the evening to the morning report, and how it works.
 

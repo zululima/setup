@@ -98,11 +98,11 @@ const marker = JSON.stringify({ machine: 'desk', runId: '2026-10-14', started: '
 // Work the pool starts, as against readings, listings and the scout.
 const work = s => /^(transcripts|prompt feedback|config|github|battery|project|shared library|upstream)( |$)/.test(s.label)
 // The weekly sources as a run that read them days before a scenario's time records them. Read 8 days before, they are due again but not a week past their cadence, so they keep their place behind tier 1.
-const WEEKLY = ['rules', 'tools', 'waste', 'harness', 'doctor', 'anthropic', 'hn', 'linkedin', 'finnish', 'skills']
+const WEEKLY = ['rules', 'tools', 'waste', 'speed', 'harness', 'doctor', 'anthropic', 'hn', 'linkedin', 'finnish', 'skills']
 const ranWeekly = (time, more = {}) => JSON.stringify({ date: time.slice(0, 10), time, model: 'claude-opus-5-5', effort: 'xhigh', ledger: {}, sources: WEEKLY, ...more })
 const daysBefore = (sc, days) => new Date(Date.parse(sc.now) - days * 24 * 3600000).toISOString()
 const notOverdue = (sc, machine) => ({ ...sc, earlierHistory: [machine ? on(machine, ranWeekly(daysBefore(sc, 8))) : ranWeekly(daysBefore(sc, 8))] })
-const firstRead = st => (st.started.find(s => /^(transcripts \d|token waste$|harness overlap$)/.test(s.label)) || {}).label
+const firstRead = st => (st.started.find(s => /^(transcripts \d|token waste$|reply speed$|harness overlap$)/.test(s.label)) || {}).label
 // A run that read all project work, or only the given pieces of it, 2 days before a scenario's time, within that work's cadence.
 const readProjects = (sc, pieces) => ranWeekly(daysBefore(sc, 2), pieces ? { sources: [], pieces } : { sources: ['projects', 'library', 'upstreams'] })
 const projectWork = st => st.started.filter(s => /^(project|shared library|upstream)( |$)/.test(s.label)).map(s => s.label)
@@ -690,10 +690,14 @@ const scenarios = [
     }],
     ['names both in its log', st => st.logs.includes('Project work read first: shared library, project ~/Projects/r1') && st.logs.includes('Overdue, so read before the transcripts: token waste')],
   ]],
+  ['the same run with only reply speed due', { ...wed, week: 30, sessions: 4, earlierHistory: [ranWeekly(daysBefore(wed, 2), { sources: WEEKLY.filter(s => s !== 'speed') })] }, [
+    ['measures the replies with the script and reads no other weekly source', st => /~\/\.claude\/dream\/reply-times\.sh/.test(st.prompts['reply speed'] || '') && !st.started.some(s => /^(token waste|harness overlap|doctor|rules: )/.test(s.label))],
+    ['records it as read', st => recorded(st).sources.includes('speed')],
+  ]],
   ['a final run with room for two pieces, no weekly source read yet', { ...sat, week: 94, sessions: 200, earlierHistory: [readProjects(sat)] }, [
     ['reads weekly pieces and no transcripts', st => firstRead(st) === 'token waste' && !st.started.some(s => s.label.startsWith('transcripts '))],
-    ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, harness overlap, doctor, anthropic changes, hacker news, linkedin feed, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
-    ['records the pieces it read', st => JSON.stringify(recorded(st).pieces) === '["token waste","harness overlap"]'],
+    ['puts the sources of one piece before the pieces of a larger one', st => /^Overdue, so read before the transcripts: token waste, reply speed, harness overlap, doctor, anthropic changes, hacker news, linkedin feed, finnish terms, tools: hooks/.test(st.logs.find(l => l.startsWith('Overdue')) || '')],
+    ['records the pieces it read', st => JSON.stringify(recorded(st).pieces) === '["token waste","reply speed"]'],
     noHits,
   ]],
   ['the same run with the weekly sources read 8 days ago', { ...sat, week: 94, sessions: 200, earlierHistory: [ranWeekly(daysBefore(sat, 8)), readProjects(sat)] }, [

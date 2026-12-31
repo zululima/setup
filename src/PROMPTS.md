@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs: say which reset days the eve run keeps room for
+## Have dreaming look for what makes replies slow
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> does dreaming also check the speed of answers? do we even have
+> data/log on that? does it check how the speed could be improved?
+
+Reply: No, dreaming doesn't check how fast answers are, and it doesn't look for ways to speed them up. None of its 21 sources measures time. The closest, token waste, only counts tokens. It has found one slow thing, by chance: `recall` holding its answer back for 30 seconds, fixed on 22 Dec.
+
+**2.** (answer to: Shall I add a weekly speed check to dreaming that also proposes fixes?)
+> Yes, add it
+
+## docs: say which reset days the eve run keeps room for
+
+2026-12-31, commit [0c246c4](https://github.com/zululima/setup/commit/0c246c4c7b7f7ad716b8cab33fb3afa8044512fa), model claude-opus-5-6, effort xhigh.
 
 **14.** (answer to: Shall I fix dream and gm so a 07:00 reset no longer keeps 28 points back?) Quoted under [a2307b0](https://github.com/zululima/setup/commit/a2307b07df32ceed794db56255e23d83339eb8b2).
 
