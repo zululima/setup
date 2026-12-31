@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Look for a fault's cause afresh after two failed fixes
+## docs(mac): add the week npm waits before a new version
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.** (answer to: shall I also make npm on this Mac wait a week before it installs a new version?)
+> Yes, add the wait
+
+## Look for a fault's cause afresh after two failed fixes
+
+2026-12-31, commit [917a895](https://github.com/zululima/setup/commit/917a89595008504ad39dd36d990b7a6f9b9328ee), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: shall I also add b, the blind second try after two failed fixes, to your model rules?)
 > Yes, add it

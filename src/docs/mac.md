@@ -82,6 +82,16 @@ From Homebrew, which `gm` updates every morning:
 
 Node.js comes from nvm, and Claude Code itself from its native installer in `~/.local/bin`.
 
+npm waits a week before it installs a new version, since a hijacked release is usually caught within
+days. One line in `~/.npmrc` does it, checked with npm 11.19 and 11.20:
+
+```ini
+min-release-age=7
+```
+
+`npm ci` still installs what a project's lock file holds. An exact version newer than a week fails,
+and `--min-release-age=0` lets it through for one command.
+
 ## Settings
 
 The settings that shape how I use this Mac, each with the key that holds it:
@@ -133,15 +143,26 @@ if [[ -n $CLAUDECODE ]]; then
 fi
 ```
 
-A session the Claude app starts right after it launches can get every nvm version on its PATH,
-oldest first, and nvm keeps the first one it finds. So the shell the app's Claude Code runs uses
-nvm's default, as a new terminal does, and a `claude` started in a terminal keeps that terminal's
-`nvm use`:
+Loading nvm in every new shell is slow, and a session the Claude app starts right after it launches
+can get every nvm version on its PATH, oldest first. So each shell puts nvm's default Node on PATH
+itself, in place of any other version there, and nvm loads the first time it is typed:
 
 ```zsh
-if [[ $CLAUDE_CODE_ENTRYPOINT == claude-desktop ]] && (( $+functions[nvm] )); then
-  nvm use --silent default >/dev/null
-fi
+export NVM_DIR="$HOME/.nvm"
+() {
+  local -a found=("$NVM_DIR"/versions/node/v${1#v}(/Nn) "$NVM_DIR"/versions/node/v${1#v}.*(/Nn))
+  if (( $#found )); then
+    export NVM_BIN=$found[-1]/bin NVM_INC=$found[-1]/include/node
+    path=("$NVM_BIN" ${path:#$NVM_DIR/versions/node/*})
+    nvm() {
+      unfunction nvm
+      \. "$NVM_DIR/nvm.sh" --no-use
+      nvm "$@"
+    }
+  elif [[ -s $NVM_DIR/nvm.sh ]]; then
+    \. "$NVM_DIR/nvm.sh"
+  fi
+} "$(cat "$NVM_DIR/alias/default" 2>/dev/null)"
 ```
 
 A long run that `long_command_notify` lists, such as a project's end to end tests, ends with a macOS
