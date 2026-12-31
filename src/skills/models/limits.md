@@ -47,6 +47,32 @@ text someone else reads.
   2026 show: the row of most tasks, so most tasks run where they are typed with no session started
   for them.
 
+## After two failed tries
+
+- When two fixes for the same fault have failed, the session starts one agent that looks for the
+  cause afresh before any third fix, since the session's own theory has already missed twice. The
+  agent runs on the model and effort of the fault's row, once for each fault, and while the pace is
+  `tight` it is asked about first, as Stepping down says.
+- Its brief gives the symptoms in the user's words, the error text and logs as they came, the steps
+  that reproduce the fault, and the folder and tools to look with. It leaves out what the session
+  worked out: the cause it suspected, the fixes it tried and what it ruled out. Where a failed fix
+  is still in the code, the agent gets a copy from before it, such as a worktree of the commit
+  before the first one.
+- The agent changes nothing outside a copy of its own. It returns the cause it found, the code path,
+  log line or test run that shows it, what it assumed and what it is unsure of.
+- The session then sets that cause beside its own and runs a test that tells the two apart before it
+  builds the third fix. Two answers that agree prove nothing by themselves, since both can rest on
+  one assumption. The reply says what the agent found, which cause the test backed and what was
+  fixed.
+- A task that shows itself hard only after it began is offered a move up, never moved without a
+  question. When a session on Opus 5.5 or a cheaper model has the context it needs and still got a
+  task wrong twice, the reply that reports the second failure offers a session on Opus 5.6 at xhigh
+  for it: the strongest pick on software, 57.6 on FrontierCode 2.0 against 44.7 for Opus 5.5 at
+  xhigh, for 60% of the cost per task. For a fault the fresh look above comes first, and the offer
+  only when it did not settle the cause. A session already on that model has no stronger one to
+  offer and says so. The offer comes once a task, on that model and effort also while the pace is
+  `tight`, and on yes the task goes there as a fork, as the bullet on moving a task up says.
+
 ## Stepping down
 
 - Before a session moves a task up or starts any work, such as a subagent, a workflow agent or a

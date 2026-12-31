@@ -926,13 +926,15 @@
   costs more than a cheaper model saves. While your plan's 5-hour or weekly limit is on pace to fill
   before it resets, a session asks before it moves a task up or starts work, such as a subagent, and
   offers a cheaper pick beside the usual one, unless you already said that usage does not matter for
-  that work. `pace.sh` beside the skill works out that pace from how your own weeks have gone. Work
-  it starts also gets its machine: an Apple build or anything on the Mac goes to the Mac and
-  anything on the Linux desktop to that desktop, as a prompt file that names the model and effort.
-  `/dream` keeps both tables current from each new model's launch page and from the unofficial
-  trackers that watch for a model quietly getting worse. `SKILL.md` holds the picks, and the files
-  beside it the pace, the scores and what to do around a safeguards flag. Picks of your own go in
-  `~/.claude/about-me/models.md`, which stays private and wins over the table.
+  that work. `pace.sh` beside the skill works out that pace from how your own weeks have gone. When
+  two fixes for the same fault have failed, an agent that knows only the symptoms looks for the
+  cause afresh before a third. Work it starts also gets its machine: an Apple build or anything on
+  the Mac goes to the Mac and anything on the Linux desktop to that desktop, as a prompt file that
+  names the model and effort. `/dream` keeps both tables current from each new model's launch page
+  and from the unofficial trackers that watch for a model quietly getting worse. `SKILL.md` holds
+  the picks, and the files beside it the pace, the scores and what to do around a safeguards flag.
+  Picks of your own go in `~/.claude/about-me/models.md`, which stays private and wins over the
+  table.
 - [`skills/local-dream`](../skills/local-dream/SKILL.md): while you are away, a model running on
   your own computer in Ollama reads your Claude Code transcripts for the corrections you made and
   for wasted work, and Whisper transcribes the meetings still waiting. It runs inside a macOS

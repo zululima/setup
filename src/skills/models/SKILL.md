@@ -1,16 +1,16 @@
 ---
 name: models
-description: The user's model effort picker, also called the model effort spawner, never the app's effort menu. Which Claude model and effort each kind of work runs on, when a task moves up to a stronger model, the cheaper picks for work a session starts when the limits run short, and the move to Sonnet 5.5 around a safeguards flag. Load before any other step at a prompt on another topic than the session's work, which gets a new session, or one that starts software that is hard or open, research across many web sources or chart reading, before the reply that reports a second failed try at the same task, before starting or offering a subagent, a workflow agent or a session, before a step that reads how a device or program guards itself, such as its certificates, keys, remote access or serial numbers, and when a session was stopped by a safeguards flag.
+description: The user's model effort picker, also called the model effort spawner, never the app's effort menu. Which Claude model and effort each kind of work runs on, when a task moves up to a stronger model, the cheaper picks for work a session starts when the limits run short, and the move to Sonnet 5.5 around a safeguards flag. Load before any other step at a prompt on another topic than the session's work, which gets a new session, or one that starts software that is hard or open, research across many web sources or chart reading, once a fix or a task has failed twice, before any third try or reply on it, before starting or offering a subagent, a workflow agent or a session, before a step that reads how a device or program guards itself, such as its certificates, keys, remote access or serial numbers, and when a session was stopped by a safeguards flag.
 ---
 
 # Models and effort
 
-Three sections named here stand in files beside this one. Read the file before its step, unless this
+Four sections named here stand in files beside this one. Read the file before its step, unless this
 session read it since its last compaction:
 
-- `limits.md`, What a session costs and Stepping down: before saying which model fits a task,
-  starting or offering any work and moving a task up, and again in each turn whose question names a
-  model and an effort.
+- `limits.md`, What a session costs, After two failed tries and Stepping down: before saying which
+  model fits a task, starting or offering any work, moving a task up or trying again what failed
+  twice, and again in each turn whose question names a model and an effort.
 - `flags.md`, Safeguard flags: before a step that reads how a device or program guards itself, and
   when a safeguards flag stopped a session or moved it to another model.
 
@@ -153,13 +153,6 @@ the 20,000 a compaction gives back whole.
   subagent starts from its brief alone. That read gives the limits too, which go to `pace.sh` as
   Stepping down says, and on `tight` its question comes first. The reply names the subagent's
   model and effort.
-- A task that shows itself hard only after it began is offered a move up, never moved without a
-  question. When a session on Opus 5.5 or a cheaper model has the context it needs and still got a
-  task wrong twice, the reply that reports the second failure offers a session on Opus 5.6 at xhigh
-  for it: the strongest pick on software, 57.6 on FrontierCode 2.0 against 44.7 for Opus 5.5 at
-  xhigh, for 60% of the cost per task. A session already on it has no stronger model to offer and
-  says so. The offer comes once a task, on that model and effort also while the pace is `tight`, and
-  on yes the task goes there as a fork, as above.
 - The Mac and the Linux desktop sign in to one Claude account and share its limits, the weekly
   Fable one included, so no task moves to the other machine for a limit. Where
   `set_session_model` or a subagent refuses Fable 5.2 with a 429 error, the task is offered as
