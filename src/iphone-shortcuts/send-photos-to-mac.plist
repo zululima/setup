@@ -27,11 +27,85 @@
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.filter.photos</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>2A6F1300-DECF-4EC4-9C3D-9BBA0F0F155F</string>
+				<key>WFContentItemFilter</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>WFActionParameterFilterPrefix</key>
+						<integer>1</integer>
+						<key>WFActionParameterFilterTemplates</key>
+						<array>
+							<dict>
+								<key>Operator</key>
+								<integer>4</integer>
+								<key>Property</key>
+								<string>Name</string>
+								<key>Removable</key>
+								<true/>
+								<key>Values</key>
+								<dict>
+									<key>String</key>
+									<dict>
+										<key>Value</key>
+										<dict>
+											<key>attachmentsByRange</key>
+											<dict>
+												<key>{0, 1}</key>
+												<dict>
+													<key>Aggrandizements</key>
+													<array>
+														<dict>
+															<key>PropertyName</key>
+															<string>Name</string>
+															<key>Type</key>
+															<string>WFPropertyVariableAggrandizement</string>
+														</dict>
+													</array>
+													<key>Type</key>
+													<string>Variable</string>
+													<key>VariableName</key>
+													<string>Repeat Item</string>
+												</dict>
+											</dict>
+											<key>string</key>
+											<string>￼</string>
+										</dict>
+										<key>WFSerializationType</key>
+										<string>WFTextTokenString</string>
+									</dict>
+									<key>Unit</key>
+									<integer>4</integer>
+								</dict>
+							</dict>
+						</array>
+						<key>WFContentPredicateBoundedDate</key>
+						<false/>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFContentPredicateTableTemplate</string>
+				</dict>
+				<key>WFContentItemLimitEnabled</key>
+				<true/>
+				<key>WFContentItemLimitNumber</key>
+				<real>1.0</real>
+				<key>WFContentItemSortOrder</key>
+				<string>Latest First</string>
+				<key>WFContentItemSortProperty</key>
+				<string>Creation Date</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.conditional</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>58BAE604-7D07-43C6-B44D-BEA554C9BB43</string>
+				<string>DE1CD06D-E598-446B-B302-CA288C5AF44A</string>
 				<key>WFCondition</key>
 				<integer>4</integer>
 				<key>WFControlFlowMode</key>
@@ -68,85 +142,11 @@
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.filter.photos</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>UUID</key>
-				<string>CA3F88A9-F2B9-4D3A-96FC-2B721B679212</string>
-				<key>WFContentItemFilter</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>WFActionParameterFilterPrefix</key>
-						<integer>1</integer>
-						<key>WFActionParameterFilterTemplates</key>
-						<array>
-							<dict>
-								<key>Operator</key>
-								<integer>4</integer>
-								<key>Property</key>
-								<string>Name</string>
-								<key>Removable</key>
-								<true/>
-								<key>Values</key>
-								<dict>
-									<key>String</key>
-									<dict>
-										<key>Value</key>
-										<dict>
-											<key>attachmentsByRange</key>
-											<dict>
-												<key>{0, 1}</key>
-												<dict>
-													<key>Aggrandizements</key>
-													<array>
-														<dict>
-															<key>PropertyName</key>
-															<string>Name</string>
-															<key>Type</key>
-															<string>WFPropertyVariableAggrandizement</string>
-														</dict>
-													</array>
-													<key>Type</key>
-													<string>Variable</string>
-													<key>VariableName</key>
-													<string>Repeat Item</string>
-												</dict>
-											</dict>
-											<key>string</key>
-											<string>￼</string>
-										</dict>
-										<key>WFSerializationType</key>
-										<string>WFTextTokenString</string>
-									</dict>
-									<key>Unit</key>
-									<integer>4</integer>
-								</dict>
-							</dict>
-						</array>
-						<key>WFContentPredicateBoundedDate</key>
-						<false/>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFContentPredicateTableTemplate</string>
-				</dict>
-				<key>WFContentItemLimitEnabled</key>
-				<true/>
-				<key>WFContentItemLimitNumber</key>
-				<real>1.0</real>
-				<key>WFContentItemSortOrder</key>
-				<string>Latest First</string>
-				<key>WFContentItemSortProperty</key>
-				<string>Creation Date</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.conditional</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D37FAC01-2D86-4498-B119-48FE778DE37D</string>
+				<string>2AD60700-A511-494E-B279-A31937219468</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -162,7 +162,7 @@
 							<key>OutputName</key>
 							<string>Photos</string>
 							<key>OutputUUID</key>
-							<string>CA3F88A9-F2B9-4D3A-96FC-2B721B679212</string>
+							<string>2A6F1300-DECF-4EC4-9C3D-9BBA0F0F155F</string>
 							<key>Type</key>
 							<string>ActionOutput</string>
 						</dict>
@@ -178,7 +178,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>AB97B26C-25D8-41B7-9A91-4F8A548D5BFF</string>
+				<string>9E0F25DA-1782-445B-B80B-EA16163B34B9</string>
 				<key>WFAskWhereToSave</key>
 				<false/>
 				<key>WFFileDestinationPath</key>
@@ -190,7 +190,7 @@
 						<key>OutputName</key>
 						<string>Photos</string>
 						<key>OutputUUID</key>
-						<string>CA3F88A9-F2B9-4D3A-96FC-2B721B679212</string>
+						<string>2A6F1300-DECF-4EC4-9C3D-9BBA0F0F155F</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -207,7 +207,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D37FAC01-2D86-4498-B119-48FE778DE37D</string>
+				<string>2AD60700-A511-494E-B279-A31937219468</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 			</dict>
@@ -218,7 +218,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>16559C1D-981C-486A-8219-A1AC3AAC3845</string>
+				<string>19033902-2BC0-49EB-958A-02E0CDA9D44C</string>
 				<key>WFAskWhereToSave</key>
 				<false/>
 				<key>WFFileDestinationPath</key>
@@ -245,7 +245,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D37FAC01-2D86-4498-B119-48FE778DE37D</string>
+				<string>2AD60700-A511-494E-B279-A31937219468</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -256,9 +256,51 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>58BAE604-7D07-43C6-B44D-BEA554C9BB43</string>
+				<string>DE1CD06D-E598-446B-B302-CA288C5AF44A</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.match</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>6313F8AA-9B75-41AB-A93A-1CD00F978ABA</string>
+				<key>WFMatchTextCaseSensitive</key>
+				<false/>
+				<key>WFMatchTextPattern</key>
+				<string>^(mov|mp4|m4v)$</string>
+				<key>text</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Aggrandizements</key>
+								<array>
+									<dict>
+										<key>PropertyName</key>
+										<string>File Extension</string>
+										<key>Type</key>
+										<string>WFPropertyVariableAggrandizement</string>
+									</dict>
+								</array>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>Repeat Item</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
 			</dict>
 		</dict>
 		<dict>
@@ -267,7 +309,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>56277546-2C8C-4563-9E8F-BB0F5DC4A134</string>
+				<string>D1830A60-4A4C-4668-94BC-F42926993A89</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -280,25 +322,12 @@
 					<dict>
 						<key>Value</key>
 						<dict>
-							<key>Aggrandizements</key>
-							<array>
-								<dict>
-									<key>CoercionItemClass</key>
-									<string>WFAVAssetContentItem</string>
-									<key>Type</key>
-									<string>WFCoercionVariableAggrandizement</string>
-								</dict>
-								<dict>
-									<key>PropertyName</key>
-									<string>Duration</string>
-									<key>Type</key>
-									<string>WFPropertyVariableAggrandizement</string>
-								</dict>
-							</array>
+							<key>OutputName</key>
+							<string>Matches</string>
+							<key>OutputUUID</key>
+							<string>6313F8AA-9B75-41AB-A93A-1CD00F978ABA</string>
 							<key>Type</key>
-							<string>Variable</string>
-							<key>VariableName</key>
-							<string>Repeat Item</string>
+							<string>ActionOutput</string>
 						</dict>
 						<key>WFSerializationType</key>
 						<string>WFTextTokenAttachment</string>
@@ -308,85 +337,11 @@
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
-			<string>is.workflow.actions.filter.photos</string>
-			<key>WFWorkflowActionParameters</key>
-			<dict>
-				<key>UUID</key>
-				<string>08849140-3017-4C7C-BB4B-29010F40E115</string>
-				<key>WFContentItemFilter</key>
-				<dict>
-					<key>Value</key>
-					<dict>
-						<key>WFActionParameterFilterPrefix</key>
-						<integer>1</integer>
-						<key>WFActionParameterFilterTemplates</key>
-						<array>
-							<dict>
-								<key>Operator</key>
-								<integer>4</integer>
-								<key>Property</key>
-								<string>Name</string>
-								<key>Removable</key>
-								<true/>
-								<key>Values</key>
-								<dict>
-									<key>String</key>
-									<dict>
-										<key>Value</key>
-										<dict>
-											<key>attachmentsByRange</key>
-											<dict>
-												<key>{0, 1}</key>
-												<dict>
-													<key>Aggrandizements</key>
-													<array>
-														<dict>
-															<key>PropertyName</key>
-															<string>Name</string>
-															<key>Type</key>
-															<string>WFPropertyVariableAggrandizement</string>
-														</dict>
-													</array>
-													<key>Type</key>
-													<string>Variable</string>
-													<key>VariableName</key>
-													<string>Repeat Item</string>
-												</dict>
-											</dict>
-											<key>string</key>
-											<string>￼</string>
-										</dict>
-										<key>WFSerializationType</key>
-										<string>WFTextTokenString</string>
-									</dict>
-									<key>Unit</key>
-									<integer>4</integer>
-								</dict>
-							</dict>
-						</array>
-						<key>WFContentPredicateBoundedDate</key>
-						<false/>
-					</dict>
-					<key>WFSerializationType</key>
-					<string>WFContentPredicateTableTemplate</string>
-				</dict>
-				<key>WFContentItemLimitEnabled</key>
-				<true/>
-				<key>WFContentItemLimitNumber</key>
-				<real>1.0</real>
-				<key>WFContentItemSortOrder</key>
-				<string>Latest First</string>
-				<key>WFContentItemSortProperty</key>
-				<string>Creation Date</string>
-			</dict>
-		</dict>
-		<dict>
-			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.conditional</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>BB17DE37-3F90-4E97-98D4-89B921E29971</string>
+				<string>029CE407-7BD3-4489-BF55-A87B104E8918</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -402,7 +357,7 @@
 							<key>OutputName</key>
 							<string>Photos</string>
 							<key>OutputUUID</key>
-							<string>08849140-3017-4C7C-BB4B-29010F40E115</string>
+							<string>2A6F1300-DECF-4EC4-9C3D-9BBA0F0F155F</string>
 							<key>Type</key>
 							<string>ActionOutput</string>
 						</dict>
@@ -418,7 +373,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>E2BBF55C-FA2F-4E53-823F-82BAFF27435D</string>
+				<string>29629430-5D65-40E3-911E-DD3B7B39437C</string>
 				<key>WFAskWhereToSave</key>
 				<false/>
 				<key>WFFileDestinationPath</key>
@@ -430,7 +385,7 @@
 						<key>OutputName</key>
 						<string>Photos</string>
 						<key>OutputUUID</key>
-						<string>08849140-3017-4C7C-BB4B-29010F40E115</string>
+						<string>2A6F1300-DECF-4EC4-9C3D-9BBA0F0F155F</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -447,7 +402,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>BB17DE37-3F90-4E97-98D4-89B921E29971</string>
+				<string>029CE407-7BD3-4489-BF55-A87B104E8918</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 			</dict>
@@ -458,7 +413,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
-				<string>BA96D326-B3AB-491C-B180-C27C0A46C7AB</string>
+				<string>BBD8D1A4-7F97-4396-BED5-39D03626EA05</string>
 				<key>WFAskWhereToSave</key>
 				<false/>
 				<key>WFFileDestinationPath</key>
@@ -485,7 +440,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>BB17DE37-3F90-4E97-98D4-89B921E29971</string>
+				<string>029CE407-7BD3-4489-BF55-A87B104E8918</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -496,7 +451,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>56277546-2C8C-4563-9E8F-BB0F5DC4A134</string>
+				<string>D1830A60-4A4C-4668-94BC-F42926993A89</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 			</dict>
@@ -563,7 +518,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>56277546-2C8C-4563-9E8F-BB0F5DC4A134</string>
+				<string>D1830A60-4A4C-4668-94BC-F42926993A89</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -574,7 +529,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>58BAE604-7D07-43C6-B44D-BEA554C9BB43</string>
+				<string>DE1CD06D-E598-446B-B302-CA288C5AF44A</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>

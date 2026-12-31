@@ -6,9 +6,46 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep the names of entries added to Steam short
+## send-photos-to-mac: stop failing on every photo
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.**
+> shortcuts failed check the ss i sent to you
+
+Reply: That's the screenshot: your share sheet shortcut `send-photos-to-mac` stopped at its "If Duration has any value" step. I'm finding how it was built so I can fix that step.
+
+**5.**
+> It's open, add it
+
+Reply: I added `send-photos-to-mac-2`, but reading its steps showed a mistake of mine, so I built version 3, which you need to open once. In version 2, one of the two photo searches looks through the wrong data and never searches Photos. Some videos could then arrive as the smaller converted copy...
+
+**6.**
+> It's open, add it
+
+Reply: `send-photos-to-mac-3` is now in your Shortcuts library, and all 22 steps read correctly, including the photo search that was wrong in version 2. It still isn't proven: no photo or video has gone all the way through it, on the Mac or on the iPhone.
+
+**7.** (answer to: if both files arrive, shall I delete send-photos-to-mac and send-photos-to-mac-2?)
+> Yes, delete both
+
+Reply: This is the same reply again, because the app drew no button under it.
+
+**8.** (answer to: may I tap Allow on the iPhone when version 3 asks?)
+> Yes, tap Allow
+
+Reply: The test isn't finished: nothing has reached the Mac through version 3 yet, and both old shortcuts are still there.
+
+**9.** (answer to: shall I tap Always Allow so version 3 stops asking?)
+> Yes, always allow
+
+Reply: The test is still waiting for the iPhone. Nothing has arrived through version 3 so far, and nothing is deleted.
+
+**10.** (answer to: shall I also send one large 4K video?)
+> Yes, send one
+
+## Keep the names of entries added to Steam short
+
+2026-12-31, commit [a9ca9ce](https://github.com/zululima/setup/commit/a9ca9ced039823834c049d9d6c1cf4c6a985a05f), model claude-opus-5-6, effort xhigh.
 
 **39.** [a screenshot of Steam's library, its sidebar cutting off two names]
 > oof i see. fix the wrapping. [a question about publishing an app on

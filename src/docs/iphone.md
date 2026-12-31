@@ -51,11 +51,17 @@ plutil -convert binary1 -o "${TMPDIR}car-off.shortcut" \
   goes through send-photos-to-mac in the Share menu. It finds that item with Find Photos sorted by
   date, since Get Latest Photos skips videos.
 - send-photos-to-mac receives Media as well as Images and Photo media, since the Share menu offers
-  it for a video only then. It tells a video by its Media Type, or by its having a duration when the
-  Share menu hands the video over as a file. iOS hands a video over converted, so a 4K 60 fps HEVC
-  video arrived as 4K H.264 at about 30 fps, but the copy keeps the original's name, so the shortcut
-  finds the original in Photos by that name and saves it, and saves the copy only when no name
-  matches.
+  it for a video only then. It first looks each shared item up in Photos by its name and saves the
+  original of one that Photos calls a video, since iOS hands a video over converted: a 4K 60 fps
+  HEVC video arrived as 4K H.264 at about 30 fps under the original's name. An item Photos does not
+  find or does not call a video counts as one by its file extension, mov, mp4 or m4v, and any other
+  is saved as a JPEG. It never reads an item's duration: that stopped the whole run on every photo,
+  as Shortcuts could not convert one to Media.
+- The search stands first in its loop, since a Find Photos step that follows one with an output is
+  imported as a filter of that output and never searches the library.
+- On 31 December 2026 a photo and an 8-second 4K 60 fps video went through it on the phone, the
+  video as the original with the same byte count. Its first run asks to save the item to a file, and
+  Always Allow, given on a photo, stopped that question for a video too.
 - Shortcuts has no action that tells which audio output or Bluetooth device is connected, only one
   that sets the output, so the AirPods automations keep that state in a file the car shortcuts read.
 - The Mac can read neither the phone's Focus state nor its automation runs, so car-volume and
