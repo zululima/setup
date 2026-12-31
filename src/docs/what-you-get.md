@@ -532,8 +532,10 @@
   answer to a prompt you sent from another device over Remote Control, nor under later ones until
   you type on the computer that runs the session. This draws a Yes button there when the answer ends
   on a question that yes answers. A click sends Yes, and so does 1 in an empty prompt field. An
-  either-or question gets no button. The button has been pressed in a terminal, not yet on a phone
-  or a second computer.
+  either-or question gets no button. It works in a terminal, but it did not show on a second
+  computer: Claude Code 2.1.358 does not offer what a mod draws to a device connected over Remote
+  Control. What worked there is the grey suggestion in the prompt field, which Tab takes and Enter
+  sends.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None

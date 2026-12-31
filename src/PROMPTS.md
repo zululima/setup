@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check for a call before pressing keys in an app
+## Say that a mod's row does not reach another device
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.**
+> no button showed. cant you remote control my mac and check yourself?
+> [a question about a hook left out]
+
+## Check for a call before pressing keys in an app
+
+2026-12-31, commit [b696289](https://github.com/zululima/setup/commit/b6962897e7ef69b8126e9eed49ade515a4cfda93), model claude-opus-5-6, effort xhigh.
 
 **10.**
 > not really no. cant you control this desktop yourself
