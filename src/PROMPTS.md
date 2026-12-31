@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Keep a test of a click off a layout the user made
+## docs(slack-draft): skip the done message nobody asked for
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.**
+> probably no need to tell i said already to them ill handle it
+
+## Keep a test of a click off a layout the user made
+
+2026-12-31, commit [950f889](https://github.com/zululima/setup/commit/950f889eb04db860012c6a545e95e571e34ea96d), model claude-opus-5-6, effort xhigh.
 
 **9.** (answer to: shall I run the one-minute pane test on the Mac now?) Quoted under [93baed8](https://github.com/zululima/setup/commit/93baed835f53995f65c933e56e9ced7b1bfa5cf3).
 

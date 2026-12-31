@@ -16,6 +16,10 @@ in other words than the question's, such as screen capture for screenshot, and a
 question's words misses that. When an answer there settles the question, no draft is made: the
 reply names who answered, when and what they said, and what the session's own finding adds to it.
 
+Someone the user has already told that they will do the work gets no draft that says it is done,
+and no step or question about one, unless that person asked to be told. The reply says that the
+work is done and leaves telling them to the user.
+
 A draft that asks a person for something, or tells them about work that goes on, first checks in
 Slack, in the turn that writes it, that they will be there for it: their status in the web client,
 their own messages of the last month, and a search for their name, inflected forms included, over
