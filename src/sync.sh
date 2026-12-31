@@ -545,6 +545,7 @@ mirrored=(
   skills/cachyos/dream-when.sh
   skills/cachyos/kwin-windows.sh
   skills/cachyos/reboot.md
+  skills/gm/clean-build-files.sh
   skills/gn/SKILL.md
   skills/gn/gn.sh
   skills/gn/sessions-at-work.sh

@@ -956,6 +956,13 @@
   Ollama and `qwen3-embedding:0.6b` (about 640 MB) it searches by keywords alone. More files to
   index go in [`sources.txt`](../skills/recall/sources.txt) as a kind and a glob per line, mine
   being meeting notes and my private background files.
+- [`skills/gm/clean-build-files.sh`](../skills/gm/clean-build-files.sh): gives back the disk space
+  that old builds take on a Mac. It deletes the build folders of Xcode, Swift, Cargo and Gradle in
+  `~/Projects`, `~/.cache/claude-builds` and Xcode's DerivedData that nothing has written to for 3
+  days, so the next build of such a project starts from scratch. It keeps a folder that holds files
+  Git tracks or a finished release, or that a program runs from. With `--list` it only shows what it
+  would delete. My morning routine runs it, and that skill is private, so run it yourself or from a
+  skill of your own.
 - [`skills/test-value`](../skills/test-value/SKILL.md): how often a failing test in your Claude Code
   sessions caught a real mistake, per repository and month. It pairs each failing test run in your
   transcripts with the next passing one, has Sonnet label each pair as a real catch, a stale test, a

@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Install macOS updates in the terminal gm run
+## Delete build files unused for 3 days each morning
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> running low on disk space again
+
+Reply: The Mac has 7.6 GB free, down from about 53 GB after last night's cleanup. I haven't deleted anything yet, but about 73 GB can go without losing any work.
+
+**2.** (answer to: shall I delete the old build files, Docker's build cache and an unused model copy?)
+> Yes, delete them
+
+Reply: The Mac now has 80 GB free, up from 7.6 GB. About 12 GB of that came back before I deleted anything, and I haven't traced where from.
+
+**3.** (answer to: shall I build a nightly cleanup of build files unused for 3 days and cap Docker's cache at 5 GB?)
+> sure. why not gm. [an aside about a new computer left out]
+
+## Install macOS updates in the terminal gm run
+
+2026-12-31, commit [77f3cc4](https://github.com/zululima/setup/commit/77f3cc4e6f49c24c9e59fb5642682f7733f509c5), model claude-opus-5-6, effort xhigh.
 
 **11.**
 > cant the gm terminal update macos? also how to connect google
