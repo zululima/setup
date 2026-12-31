@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## dream: measure a morning reset on morning resets alone
+## docs: say which reset days the eve run keeps room for
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**14.** (answer to: Shall I fix dream and gm so a 07:00 reset no longer keeps 28 points back?) Quoted under [a2307b0](https://github.com/zululima/setup/commit/a2307b07df32ceed794db56255e23d83339eb8b2).
+
+## dream: measure a morning reset on morning resets alone
+
+2026-12-31, commit [a2307b0](https://github.com/zululima/setup/commit/a2307b07df32ceed794db56255e23d83339eb8b2), model claude-opus-5-6, effort xhigh.
 
 **14.** (answer to: Shall I fix dream and gm so a 07:00 reset no longer keeps 28 points back?)
 > Yes, fix it
