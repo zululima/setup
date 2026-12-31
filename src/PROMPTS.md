@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read whether an app's setting is made before setting it
+## Print an app's settings by key, never the whole file
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> [an ask to run a prompt file on remote desktop lag left out]
+
+## Read whether an app's setting is made before setting it
+
+2026-12-31, commit [e9270f2](https://github.com/zululima/setup/commit/e9270f2ac23d2c35fad5263541ba51e58c125bbb), model claude-opus-5-6, effort xhigh.
 
 **11.**
 > Yes, pick it now

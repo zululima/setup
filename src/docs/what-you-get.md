@@ -237,6 +237,7 @@
   [`notifications.md`](../on-demand/notifications.md),
   [`page-entry.md`](../on-demand/page-entry.md),
   [`phone-screens.md`](../on-demand/phone-screens.md), [`plans.md`](../on-demand/plans.md),
+  [`printing-secrets.md`](../on-demand/printing-secrets.md),
   [`process-checks.md`](../on-demand/process-checks.md),
   [`program-options.md`](../on-demand/program-options.md),
   [`programs.md`](../on-demand/programs.md), [`qr-codes.md`](../on-demand/qr-codes.md),

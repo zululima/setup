@@ -378,6 +378,7 @@ mirrored=(
   on-demand/page-entry.md
   on-demand/phone-screens.md
   on-demand/plans.md
+  on-demand/printing-secrets.md
   on-demand/process-checks.md
   on-demand/program-options.md
   on-demand/programs.md
