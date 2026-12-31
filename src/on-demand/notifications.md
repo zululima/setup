@@ -27,8 +27,9 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
   `work-mode` in that folder holds `on`, questions that come after a push get one more, at least 10
   minutes after the last, with all that wait named in it. shot-relay on the Mac copies that word
   from `state/work-mode.txt` in iCloud Drive > Shortcuts, which the iPhone's shortcuts work-mode-on
-  and work-mode-off write once the Work Focus starts them; until both have that trigger, the mode
-  stays off. A session sends that push only when the mod's words say so. Claude's reading: it sends
+  and work-mode-off write when the Work Focus turns on and off. On 2026-12-31, with the phone
+  unlocked, "on" reached the Mac in 6 seconds and "off" in 15; with the phone locked neither has
+  run yet. A session sends that push only when the mod's words say so. Claude's reading: it sends
   none of its own accord for a question that waits, and a push the user asked for, such as at the
   end of a lid test, still goes out by itself. The mod leaves out a question about archiving and a
   turn that ends with no question.

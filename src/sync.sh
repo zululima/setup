@@ -481,6 +481,8 @@ mirrored=(
   iphone-shortcuts/airpods-out.plist
   iphone-shortcuts/car-volume.plist
   iphone-shortcuts/car-off.plist
+  iphone-shortcuts/work-mode-on.plist
+  iphone-shortcuts/work-mode-off.plist
   mods/session-usage/.claude-plugin/plugin.json
   mods/session-usage/hooks/hooks.json
   mods/session-usage/hooks/register.ts

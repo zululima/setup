@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## sessions-idle-wait.sh: wait for a turn held in its first step
+## Start work mode from the iPhone's Work Focus
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**19.** (answer to: Shall I set up the iPhone's Work Focus as your work mode, over the cable?) Quoted under [c6da541](https://github.com/zululima/setup/commit/c6da5419412fd05c772d9306e9d0c3c7cf3fd7f4).
+
+Reply: Work mode isn't usable yet. The Mac side is live, but the iPhone came off the cable before I finished there. My remote control crashed at 23:31, and by 23:34 the phone was unplugged.
+
+**20.** (answer to: Is the iPhone plugged into the Mac, so I can finish setting up Work on it?)
+> Yes, it's plugged in
+
+## sessions-idle-wait.sh: wait for a turn held in its first step
+
+2026-12-31, commit [7e7071e](https://github.com/zululima/setup/commit/7e7071e6330cb266a85594e5e06fbac85cbbbd9c), model claude-opus-5-6, effort xhigh.
 
 **7.**
 > x

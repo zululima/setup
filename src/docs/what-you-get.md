@@ -753,7 +753,7 @@
   ```zsh
   ~/.claude/shot-relay/install.sh
   ```
-- [`iphone-shortcuts`](iphone.md#shortcuts): the six shortcuts my iPhone runs for Claude, as
+- [`iphone-shortcuts`](iphone.md#shortcuts): the eight shortcuts my iPhone runs for Claude, as
   unsigned files. [`send-to-mac.plist`](../iphone-shortcuts/send-to-mac.plist) sends the newest
   photo, screenshot or video to the Mac on a double tap on the back of the phone, and
   [`send-photos-to-mac.plist`](../iphone-shortcuts/send-photos-to-mac.plist) sends the photos I
@@ -761,7 +761,10 @@
   [`airpods-out.plist`](../iphone-shortcuts/airpods-out.plist) note whether the AirPods are in.
   [`car-volume.plist`](../iphone-shortcuts/car-volume.plist) and
   [`car-off.plist`](../iphone-shortcuts/car-off.plist) turn Do Not Disturb on and off and set the
-  sound and the volume as the phone joins and leaves the car. [My iPhone](iphone.md) says when each
+  sound and the volume as the phone joins and leaves the car.
+  [`work-mode-on.plist`](../iphone-shortcuts/work-mode-on.plist) and
+  [`work-mode-off.plist`](../iphone-shortcuts/work-mode-off.plist) tell the computers whether the
+  phone's Work Focus is on, for the `away-push` mod above. [My iPhone](iphone.md) says when each
   runs and how to sign one for the phone.
 - [`cookie-bridge`](../cookie-bridge/host.py): you stay signed in to your sites in the Chrome that
   Claude in Chrome drives, without ever typing a password there. An extension in Firefox sends

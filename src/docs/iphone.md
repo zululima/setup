@@ -1,7 +1,8 @@
 # My iPhone
 
 The shortcuts and automations Claude built for my iPhone, as the Mac's Shortcuts library held them
-on 13 December 2026. The rules Claude follows for them are in
+on 13 December 2026, and work-mode-on and work-mode-off as Claude wrote them on 30 December 2026.
+The rules Claude follows for them are in
 [`on-demand/iphone-photos.md`](../on-demand/iphone-photos.md).
 
 Claude writes a new shortcut as a file on the Mac, signs it with `shortcuts sign --mode anyone` into
@@ -19,16 +20,23 @@ changes in the Mac's editor, and the phone runs the new version once iCloud brin
 | [airpods-out](../iphone-shortcuts/airpods-out.plist) | the AirPods disconnect | writes 0 there |
 | [car-volume](../iphone-shortcuts/car-volume.plist) | the phone connects to the car's Bluetooth FM transmitter | turns Do Not Disturb on, then reads `state/airpods.txt`: with the AirPods in, it moves the sound to them and turns it down to 50% if it is over 60%; otherwise it moves the sound to the car and sets the volume to 100%, unless the file says by then that the AirPods are in |
 | [car-off](../iphone-shortcuts/car-off.plist) | the phone disconnects from the car | turns Do Not Disturb off and, unless the AirPods are in, sets the volume to 25% and pauses |
+| [work-mode-on](../iphone-shortcuts/work-mode-on.plist) | the Work Focus turns on | writes `on` to `state/work-mode.txt` in iCloud Drive > Shortcuts, which [shot-relay](what-you-get.md) copies to where the `away-push` mod reads it, so new questions reach the phone while I am away from my computers |
+| [work-mode-off](../iphone-shortcuts/work-mode-off.plist) | the Work Focus turns off | writes `off` there |
 
-The last four run from personal automations on the phone. The files car-volume and car-off write in
-`state/` show both running on drives since 5 December 2026. The turn-down to 50% was added on 7
-December 2026 and is not yet seen working with the AirPods.
+The airpods and car shortcuts run from personal automations on the phone. The files car-volume and
+car-off write in `state/` show both running on drives since 5 December 2026. The turn-down to 50%
+was added on 7 December 2026 and is not yet seen working with the AirPods.
+
+The Work Focus starts the two work-mode shortcuts. On 31 December 2026, with the phone unlocked,
+their word reached the Mac 6 seconds after Work turned on and 15 seconds after it turned off.
 
 Each link opens the shortcut as an unsigned property list. send-photos-to-mac is the file Claude
 wrote, icon included. The others are copied from the Mac's library and have no icon, so they import
 with the default one, and their Change Playback Destination steps name the device but leave out its
 Bluetooth address, so pick your own AirPods and car device in each after import. `shortcuts sign`
-reads only the binary form, so convert the file first. For car-off:
+reads only the binary form, so convert the file first. The work-mode files are as Claude wrote them
+too, icon included, and hold no trigger: on the phone, add When Work Is Turned On or Off as the
+first block of each. For car-off:
 
 ```zsh
 plutil -convert binary1 -o "${TMPDIR}car-off.shortcut" \
@@ -51,7 +59,8 @@ plutil -convert binary1 -o "${TMPDIR}car-off.shortcut" \
 - Shortcuts has no action that tells which audio output or Bluetooth device is connected, only one
   that sets the output, so the AirPods automations keep that state in a file the car shortcuts read.
 - The Mac can read neither the phone's Focus state nor its automation runs, so car-volume and
-  car-off each write how far a run got to a file of their own in `state/`.
+  car-off each write how far a run got to a file of their own in `state/`, and work-mode-on and
+  work-mode-off write whether the Work Focus is on.
 - A step that keeps me safe, such as Do Not Disturb while driving, is the first action of the
   shortcut, before anything that can fail.
 - iOS shows a banner each time an automation runs. Settings > Screen Time > See All App & Website
