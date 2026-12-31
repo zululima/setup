@@ -66,7 +66,8 @@ if [ -n "$cwd" ] && branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>
 fi
 
 # A session that loaded the gm skill, the morning routine, gets a message of its
-# own: it never archives itself and never asks whether the day's steps are done.
+# own: it never archives itself, and it asks about the day's steps one a reply,
+# never about all of them at once, before it asks whether to archive.
 kind="$("$reader" "$transcript" | jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
   [inputs | fromjson? // empty] as $lines
   | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
@@ -158,14 +159,15 @@ fi
 
 if [ "$kind" = "gm line" ]; then
   echo "The closing message ends with no question. A gm session with no job offer and no other \
-question open asks whether to archive it, since the steps of its Next list are the user's day and \
-keep it open no longer. With no wrap_up call, the message's last line is the next-step box: write \
-its handoff.md first, as the archive rule in ~/.claude/CLAUDE.md says, then the closing message \
-again in full, ending with \"Shall I archive this session now that its handoff is written?\" \
-alone on its last line, after Prompt feedback, where the app draws its buttons, Archive \
-as the first answer, and call wrap_up with it first where the session has that tool. It never \
-archives itself, also after it started a session, and never asks whether the day's steps are \
-done." >&2
+question open asks about the first step of its Next list that the user takes by hand, can finish \
+now and was not asked about yet, such as \"Have you posted the draft?\", as the step \
+questions of the gm skill's next.md say. Once each has had its question, it writes its handoff.md, \
+as the archive rule in ~/.claude/CLAUDE.md says, and asks \"Shall I archive this session now that \
+its handoff is written?\", Archive as the first answer. With no wrap_up call, the message's last \
+line is the next-step box: write the closing message again in full, ending with that question \
+alone on its last line, after Prompt feedback, where the app draws its buttons, and call wrap_up \
+with it first where the session has that tool. It never archives itself, also after it started a \
+session, and never asks about all the day's steps at once." >&2
   exit 2
 fi
 
@@ -204,13 +206,15 @@ fi
 
 if [ "$kind" = "gm box" ]; then
   echo "The next-step box asked nothing. A gm session with no job offer and no other question \
-open asks whether to archive it, since the steps of its Next list are the user's day and keep it \
-open no longer: write its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, then call \
-wrap_up again with \"Shall I archive this session now that its handoff is written?\", Archive as \
-its first button, a reply \
-rather than the app's archive action, which Cmd+Enter presses, and Not yet as its second, then end \
-the message by asking it too. It never archives itself, also after it started a session, and never \
-asks whether the day's steps are done." >&2
+open asks about the first step of its Next list that the user takes by hand, can finish now and \
+was not asked about yet, such as \"Have you posted the draft?\", as the step questions of \
+the gm skill's next.md say: call wrap_up again with that question, its first button, which \
+Cmd+Enter presses, saying that the step is done, such as Posted it, and Not yet as its second. \
+Once each has had its question, write its handoff.md, as the archive rule in ~/.claude/CLAUDE.md \
+says, and call wrap_up again with \"Shall I archive this session now that its handoff is \
+written?\", Archive as its first button, a reply rather than the app's archive action, and Not yet \
+as its second. Then end the message by asking that question too. It never archives itself, also \
+after it started a session, and never asks about all the day's steps at once." >&2
   exit 2
 fi
 

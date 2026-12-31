@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## mac: list the AirDrop link service
+## Ask about the steps of a gm one at a time, a draft to post first
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**4.**
+> you should probably cmd enter ask about findings etc everytime cuz
+> otherwise i miss those
+
+## mac: list the AirDrop link service
+
+2026-12-31, commit [00a71fb](https://github.com/zululima/setup/commit/00a71fb82e7204aed051c4d4735f5855d8fb3a36), model claude-opus-5-6, effort xhigh.
 
 **4.** (answer to: Shall I turn the AirDrop link off only while RustDesk is connected?) Quoted under [22eb7ec](https://github.com/zululima/setup/commit/22eb7ec1ef3eead93c04ee6aaaf9b78fbbbe6310).
 
