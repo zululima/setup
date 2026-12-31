@@ -36,6 +36,10 @@ trigger: prompt :: launch (option|command|script)|käynnistysvalin|(game|app|pro
   overlay and then shows that the game still draws new frames, before a reply calls the game ready
   to play. An off-screen start outside Steam loads no overlay, so it cannot show a freeze the
   overlay causes, and a reply after such a start alone names the overlay as not tested.
+- A start, also one in a copy, counts as one that worked only once a picture shows the program's own
+  window past its console or loading screen, such as a game's menu, or its own log shows that it got
+  there. That its process runs, for however long, is no pass: a start that hangs keeps its process
+  too. No note calls a way to start a program tested on less.
 - A change a start makes for a game, such as the screen's refresh rate, comes on when the game itself
   starts and goes when it ends, never while only its launcher is open.
 - Steam on Linux counts a library entry as running until every process under its `reaper` has

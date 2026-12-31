@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name everyone a change was made with as co-author
+## launch-changes: a living process is no proof of a start
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**37.** (answer to a question whether to add two games to Steam and start each once)
+> Yes, add and test
+
+## Name everyone a change was made with as co-author
+
+2026-12-31, commit [53a78b5](https://github.com/zululima/setup/commit/53a78b54c37517f37c215cd28ab4afd8eb82e53e), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > make [a colleague] coauthor of [a commit in a work repository]. also
