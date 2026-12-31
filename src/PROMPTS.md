@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(schedule): learning left over is searched for first
+## Install macOS updates in the terminal gm run
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.**
+> cant the gm terminal update macos? also how to connect google
+> calendar here for you
+
+## docs(schedule): learning left over is searched for first
+
+2026-12-31, commit [156f4fa](https://github.com/zululima/setup/commit/156f4fa312ff792e914352da38025f0f0c3b2bc8), model claude-opus-5-6, effort xhigh.
 
 **9.**
 > surely something ive done non work is counted as learning 0.5h
@@ -18409,6 +18417,7 @@ Stop, add it to dotclaude?)
 - gif: Graphics Interchange Format, a picture format that can move
 - gm: good morning, the alias that runs the start of day script
 - gm: good morning, the morning routine skill
+- gm: good morning, the start of day command and the morning routine
 - gm: good morning, the start-of-day command
 - gn: good night, the end-of-day routine skill
 - gn: good night, the skill that turns the desktop's lights off

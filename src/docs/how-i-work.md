@@ -23,7 +23,13 @@ And this is the script it runs:
 #!/bin/zsh
 set -euo pipefail
 
-sudo -v
+# macOS wants the password again to install an update, so it is asked here once and kept for that.
+sudo -k
+tries=0
+until read -rs "password?Password: "; print; print -r -- "$password" | sudo -S -p '' -v 2>/dev/null; do
+  (( ++tries < 3 )) || { print "Wrong password three times."; exit 1 }
+  print "Sorry, try again."
+done
 while sleep 60; do kill -0 $$ 2>/dev/null && sudo -n -v 2>/dev/null || exit; done &!
 
 online() { curl -fs -o /dev/null --max-time 3 https://detectportal.firefox.com/success.txt }
@@ -43,6 +49,22 @@ brew update
 brew upgrade -y
 brew cleanup
 
+# Only updates of the macOS version in use, such as 27.3 to 27.3.1, never the next major one.
+major="$(sw_vers -productVersion | cut -d. -f1)"
+update="$(softwareupdate --list 2>/dev/null \
+  | sed -n "s/^\* Label: \(macOS [A-Za-z ]*$major\.[0-9.]*-[0-9A-Za-z]*\)\$/\1/p" | sort -V | tail -1 || true)"
+if [[ -n "$update" ]]; then
+  print "Installing $update. The Mac restarts by itself once it is ready."
+  touch "$HOME/.cache/gm-clear-screen"
+  if print -r -- "$password" | sudo softwareupdate --install "$update" --restart --user "$USER" --stdinpass; then
+    sleep 300
+    print "No restart in five minutes, so gm restarts the Mac itself."
+  else
+    print "The macOS update failed, restarting without it."
+  fi
+fi
+unset password
+
 sleep 60
 trace="$HOME/Library/Logs/gm-restart/trace-$(date +%F-%H%M%S).log"
 mkdir -p "${trace:h}"
@@ -58,10 +80,16 @@ osascript -e 'tell application "System Events" to restart with state saving pref
 It asks for my password first, so I can type it and walk away. `brew upgrade` needs it for any cask
 that installs from a `.pkg` file or removes a system service, and without it `gm` would wait at a
 `Password:` prompt halfway through. sudo forgets the password after five minutes, so the loop after
-`sudo -v` renews it every minute until the script ends. Homebrew also clears it with `sudo
+the prompt renews it every minute until the script ends. Homebrew also clears it with `sudo
 --reset-timestamp` before its first sudo command in each run, unless `HOMEBREW_SUDO_CHECKED=1` says
 that check already ran. That is Homebrew's internal flag rather than a documented setting, so a
 Homebrew update can bring the prompt back.
+
+macOS updates install in the same run. After Homebrew, the script asks `softwareupdate` whether the
+macOS version in use has an update, such as 27.3.1 for 27.3, and leaves the next major version to
+me. `softwareupdate` wants the password again, so the script keeps it in a variable until then and
+passes it on through a pipe, where no process list shows it. The update brings its own restart. When
+it fails, or no restart comes within five minutes, the script restarts the Mac as on any other day.
 
 Then it waits until the internet answers, since the Wi-Fi can take a while to connect after I open
 the lid, and the Docker Desktop update and Homebrew both need it. It asks every second for the small
