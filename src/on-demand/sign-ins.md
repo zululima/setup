@@ -19,3 +19,12 @@ trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: "ask":"([^"]*[^[:alpha:]])?(sign(ed
   replies listed a reader app's account as a step towards reading a book and a box asked whether it
   was done, while the app's docs say to sign in only to sync with other devices.
 - A sign-in the task does need says in its own step what it is for.
+
+# A password a step has the user look up
+
+- Before a step has the user look up a password or key, the session finds out who can open it now. A
+  hint in a project's settings, one a tool prints and an old guide only say where it was once kept,
+  so the session searches where colleagues talk, such as Slack, for the item's name, and reads how
+  the last person who needed it got it. When ordinary users have no access to it, the step is a
+  request to someone who has, never a look in the password manager. Which of several commands asks
+  for the password is read from the tool's code or a run with stand-ins, and the reply names it.

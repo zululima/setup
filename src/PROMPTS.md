@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Take a tentative answer as the answer
+## docs(sign-ins): find who has a password before a step asks for it
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**14.**
+> [a password item's name left out] no such item in 1pass
+
+## Take a tentative answer as the answer
+
+2026-12-31, commit [e1e64a9](https://github.com/zululima/setup/commit/e1e64a941aa284ad06181da82b0f908fddd62e9b), model claude-opus-5-6, effort xhigh.
 
 **9.**
 > [an answer about a downstream document left out]
@@ -18309,6 +18316,7 @@ Stop, add it to dotclaude?)
 
 ## Abbreviations
 
+- 1pass: 1Password
 - 5h: 5-hour
 - 5h: five hours
 - agpl3orlater: GNU Affero General Public License v3.0 or later
