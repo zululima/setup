@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Delete build files unused for 3 days each morning
+## dream: measure a morning reset on morning resets alone
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**14.** (answer to: Shall I fix dream and gm so a 07:00 reset no longer keeps 28 points back?)
+> Yes, fix it
+
+## Delete build files unused for 3 days each morning
+
+2026-12-31, commit [9be6135](https://github.com/zululima/setup/commit/9be613530ecb6d61c7e46e7c69f01ed8175387aa), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > running low on disk space again

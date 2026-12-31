@@ -30,9 +30,9 @@ export const meta = {
 // Optional args: {mode:
 // "eve", "final", "night" or "day", workAt: "HH:MM" the user starts on the reset day (default
 // 08:00), keep: <5-hour windows an eve run keeps
-// back instead of its default: none when the reset comes before workAt, else the most the user
-// spent outside dream runs on one of the last four reset days, or 2 windows when none is
-// measured>, since: "<ISO time>", only: [transcripts,
+// back instead of its default: the most the user spent outside dream runs on one of the last four
+// reset days whose reset came on the same side of workAt, or when none is measured, nothing before
+// workAt and 2 windows after it>, since: "<ISO time>", only: [transcripts,
 // config, github, battery, local, rules, tools, waste, harness, doctor, anthropic, hn, linkedin,
 // finnish, skills, projects, library, upstreams, prs, brief, subagents], all: true for every source, out: "<dir>",
 // margin: <points to leave free, default 5>, pool: <default 7>, unattended: true for a run nobody
@@ -566,8 +566,10 @@ function weeklyPerWindow(runs) {
   }
   return five >= 20 ? (100 * week) / five : DEFAULT_WEEKLY_PER_WINDOW
 }
-// What the user's own work used on a reset day: the weekly percent at the final run's last reading, less the eve run's, less what the final runs spent themselves.
-function ownResetDayUses(weekLines, isMine) {
+// Whether a weekly reset comes before the user starts work that day, to the minute, since two readings of one reset can differ by a second.
+const beforeWork = (ms, offsetMs) => new Date(Math.round(ms / 60000) * 60000 + offsetMs).toISOString().slice(11, 16) <= WORK_AT.padStart(5, '0')
+// What the user's own work used on a reset day: the weekly percent at the final run's last reading, less the eve run's, less what the final runs spent themselves. Only days whose reset falls on the same side of the start of work as resetFirst says count, since a day's work comes before an afternoon reset and after a morning one.
+function ownResetDayUses(weekLines, isMine, resetFirst, offsetMs) {
   const weeks = {}
   for (const line of weekLines || []) {
     let r = null
@@ -575,7 +577,7 @@ function ownResetDayUses(weekLines, isMine) {
     const card = r && Array.isArray(r.windows) ? r.windows.find(w => /all models/i.test(w.label)) : null
     const ends = r ? Date.parse(r.weekEnds) : NaN
     const at = r ? Date.parse(r.readAt) : NaN
-    if (!card || !isMine(r) || !Number.isFinite(ends) || !Number.isFinite(at) || (r.mode !== 'eve' && r.mode !== 'final')) continue
+    if (!card || !isMine(r) || !Number.isFinite(ends) || !Number.isFinite(at) || (r.mode !== 'eve' && r.mode !== 'final') || beforeWork(ends, offsetMs) !== resetFirst) continue
     const key = Math.round(ends / 3600000)
     weeks[key] = (weeks[key] || []).concat({ mode: r.mode, at, used: card.percentUsed, spent: Number(r.dreamSpent) || 0 })
   }
@@ -620,12 +622,12 @@ function ownPace(weekLines, isMine, card, nowMs) {
   return paces.length ? Math.max(...paces) : null
 }
 // What an eve run keeps back of the weekly limit for the user's own work. Until a reset day is measured, a run whose reset comes before the user starts work keeps nothing back: the user does no serious work of their own before it.
-function eveReserve(resetFirst, runs, weekLines, isMine) {
+function eveReserve(resetFirst, runs, weekLines, isMine, offsetMs) {
   if (KEEP_GIVEN) return { points: KEEP_WINDOWS * weeklyPerWindow(runs), why: `${KEEP_WINDOWS} 5-hour windows, as asked` }
-  const uses = ownResetDayUses(weekLines, isMine)
-  if (uses.length) return { points: Math.max(...uses), why: `the user's own work, the most it used on one of the last ${uses.length} reset days measured` }
-  if (resetFirst) return { points: 0, why: `no reset day is measured yet, and the user does no work of their own before a reset that comes before ${WORK_AT}` }
-  return { points: KEEP_WINDOWS * weeklyPerWindow(runs), why: `${KEEP_WINDOWS} 5-hour windows, since no reset day is measured yet` }
+  const uses = ownResetDayUses(weekLines, isMine, resetFirst, offsetMs)
+  if (uses.length) return { points: Math.max(...uses), why: `the user's own work, the most it used on one of the last ${uses.length} reset days measured with a reset ${resetFirst ? 'before' : 'after'} ${WORK_AT}` }
+  if (resetFirst) return { points: 0, why: `no such reset day is measured yet, and the user does no work of their own before a reset that comes before ${WORK_AT}` }
+  return { points: KEEP_WINDOWS * weeklyPerWindow(runs), why: `${KEEP_WINDOWS} 5-hour windows, since no such reset day is measured yet` }
 }
 // Four stops before the scout, which reads every transcript of the window: another run is going, an unattended run cannot read the limits, this is a final run that no work could start in, or the weekly limit has no room left above the margin and the eve reserve.
 const READ_MARKER = `jq -c 'select(now - .aliveEpoch < ${MARKER_MINUTES * 60} or now - (.waitUntil // 0) < ${MARKER_MINUTES * 60})' ${MARKER_FILE} 2>/dev/null`
@@ -729,8 +731,8 @@ if (preCard && Number.isFinite(Date.parse(pre.now)) && Number.isFinite(Date.pars
     if (room < MIN_NIGHT_ROOM) return { error: `Nothing ran. The weekly limit is at ${preCard.percentUsed}%, and a bare night run keeps ${ownKeep.toFixed(1)} points back for ${ownWhy}, and 5 more free, which leaves ${Math.max(0, room).toFixed(1)}, under the ${MIN_NIGHT_ROOM} a run needs. The run stopped before its scout, so only the local model dreams. Usage: ${shown}.` }
   }
   const runs = (pre.historyLines || []).map(line => { try { return JSON.parse(line) } catch (e) { return null } }).filter(r => r && r.ledger && isMine(r))
-  const workAt = Date.parse(`${day(resetMs)}T${WORK_AT.padStart(5, '0')}:00Z`) - parseOffset(pre.utcOffset)
-  const held = mode === 'eve' ? eveReserve(resetMs <= workAt, runs, pre.weekLines, isMine) : { points: 0, why: '' }
+  const preOffsetMs = parseOffset(pre.utcOffset)
+  const held = mode === 'eve' ? eveReserve(beforeWork(resetMs, preOffsetMs), runs, pre.weekLines, isMine, preOffsetMs) : { points: 0, why: '' }
   if (100 - preCard.percentUsed - marginFor(mode) - held.points <= 0) {
     const shown = pre.windows.map(w => `${w.label} ${w.percentUsed}%`).join(', ')
     return { error: `Nothing ran. The weekly limit is at ${preCard.percentUsed}%, and this ${mode} run leaves ${marginFor(mode)} points of it free${held.points ? ` and keeps ${held.points.toFixed(1)} back (${held.why})` : ''}, so no work could start before the weekly reset at ${preShift(resetMs).slice(0, 16).replace('T', ' ')}. The run stopped before its scout. Usage: ${shown}.` }
@@ -871,9 +873,9 @@ const SAFETY = MODE === 'final' ? 1.5 : 1
 const MAX_PROPOSALS = WEEKEND ? 50 : 30
 const workAtMs = MODE === 'eve' && resetDay ? Date.parse(`${resetDay}T${WORK_AT.padStart(5, '0')}:00Z`) - offsetMs : NaN
 // Where the weekly limit resets before the user starts work that day, no final run follows the eve run, so the eve run stops before the reset as a final run does.
-const RESET_FIRST = MODE === 'eve' && Number.isFinite(workAtMs) && weeklyResetMs <= workAtMs
+const RESET_FIRST = MODE === 'eve' && Number.isFinite(workAtMs) && beforeWork(weeklyResetMs, offsetMs)
 
-const { points: RESERVE, why: RESERVE_FOR } = MODE === 'eve' ? eveReserve(RESET_FIRST, ownHistory, scout.weekLines, mine) : { points: 0, why: '' }
+const { points: RESERVE, why: RESERVE_FOR } = MODE === 'eve' ? eveReserve(RESET_FIRST, ownHistory, scout.weekLines, mine, offsetMs) : { points: 0, why: '' }
 
 const explicit = Array.isArray(opts.only) && opts.only.length
 const due = s => {

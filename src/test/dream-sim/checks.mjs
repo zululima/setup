@@ -42,6 +42,11 @@ const weekRows = [
   weekRow('eve', '2026-10-31T14:00:00.454Z', '2026-10-30T20:14:32.000Z', 61, 8),
   weekRow('final', '2026-10-31T13:59:59.794Z', '2026-10-31T13:15:33.000Z', 77, 4),
 ]
+// A reset day at 16:00 on which the user spent 28 points, as on 5 Dec.
+const busySaturday = [
+  weekRow('eve', '2026-11-07T14:00:00Z', '2026-11-06T21:06:00Z', 58, 5),
+  weekRow('final', '2026-11-07T14:00:00Z', '2026-11-07T12:35:00Z', 86, 0),
+]
 // Merges the backlog patch a run wrote into sc.backlog with its own merge.jq, as the write backlog agent does.
 const between = (p, head) => (p.split(`${head} <<'EOF'\n`)[1] || '').split('\nEOF')[0]
 const mergedBacklog = (st, sc) => {
@@ -496,7 +501,7 @@ const scenarios = [
   ['eve on a machine whose week resets at 07:00, before the work day', thu, [
     ['mode is eve', (st, r) => /^eve/.test(r.mode)],
     ['says that no final run follows, so it also stops 75 minutes before the reset', (st, r) => /That reset comes before 08:00, so no final run follows, and it also stops starting work 75 minutes before the reset/.test(r.mode)],
-    ['keeps nothing back while no reset day is measured, since the user does no work before that reset', (st, r) => /it keeps no weekly points back \(no reset day is measured yet, and the user does no work of their own before a reset that comes before 08:00\)/.test(r.mode) && st.maxWeek <= 95 + 1],
+    ['keeps nothing back while no reset day is measured, since the user does no work before that reset', (st, r) => /it keeps no weekly points back \(no such reset day is measured yet, and the user does no work of their own before a reset that comes before 08:00\)/.test(r.mode) && st.maxWeek <= 95 + 1],
     ['uses nothing after the 07:00 reset', st => st.afterWeekReset === 0 && st.lastUse < fridayReset],
     ['no window the run touched is open at 08:00 Friday', st => !st.windows.some(([a, b]) => a <= fridayWork && fridayWork < b && st.lastUse >= a)],
     ['a session without the usage card, or whose card has no numbers, reads the limits written for this machine in the last 5 minutes', st => {
@@ -525,6 +530,15 @@ const scenarios = [
   ]) }, [
     ['keeps back the 3 points used between its last run and 06:50, not the 12 the other machine measured', (st, r) => /keeps 3\.0 weekly points back until that reset/.test(r.mode) && /"reserve":3,/.test(st.historyLine || '')],
     noHits,
+  ]],
+  ['eve before a 07:00 reset on a machine whose measured resets came at 16:00, the week at 76%', { ...thu, args: {}, week: 76, weekLines: [...weekRows, ...busySaturday].map(l => on('desk', l)) }, [
+    ['starts work, since the 28 points of a day with a 16:00 reset say nothing of this one', (st, r) => !r.error && st.started.some(work) && /it keeps no weekly points back \(no such reset day is measured yet/.test(r.mode)],
+    ['keeps the week under its margin', st => st.maxWeek <= 95 + 1],
+    ['uses nothing after the 07:00 reset', st => st.afterWeekReset === 0 && st.lastUse < fridayReset],
+    noHits,
+  ]],
+  ['eve before a 16:00 reset, the last measured reset at 07:00', { ...nov6, weekLines: [...weekRows, weekRow('eve', '2026-11-06T05:00:00Z', '2026-11-05T19:00:00Z', 40, 5), weekRow('final', '2026-11-06T05:00:00Z', '2026-11-06T04:51:00Z', 80, 0)] }, [
+    ['keeps back the 12 points of 31 Oct, not the 40 before the 07:00 reset', (st, r) => /keeps 12\.0 weekly points back/.test(r.mode) && /reset days measured with a reset after 08:00/.test(r.mode)],
   ]],
   ['unattended, the limits out of reach', { ...thu, unreadable: true }, [
     ['stops before its scout and says why', (st, r) => !st.labels.scout && /This run is unattended and the plan's limits cannot be read here/.test(r.error || '') && /plan-limits\.sh/.test(r.error) && /stopped before its scout/.test(r.error)],
@@ -605,7 +619,7 @@ const scenarios = [
     ['stops before its scout and says why', (st, r) => !st.labels.scout && /^Nothing ran\. The weekly limit is at 96%, and this night run leaves 5 points of it free, so no work could start before the weekly reset at 2026-10-17 16:59\. The run stopped before its scout\./.test(r.error || '')],
   ]],
   ['an eve run with no weekly room above its reserve', { ...nov6, week: 62, weekLines: weekRows.filter(l => !l.includes('"final"')) }, [
-    ['stops before its scout and names the reserve', (st, r) => !st.labels.scout && /this eve run leaves 5 points of it free and keeps 33\.8 back \(2 5-hour windows, since no reset day is measured yet\)/.test(r.error || '') && /stopped before its scout/.test(r.error)],
+    ['stops before its scout and names the reserve', (st, r) => !st.labels.scout && /this eve run leaves 5 points of it free and keeps 33\.8 back \(2 5-hour windows, since no such reset day is measured yet\)/.test(r.error || '') && /stopped before its scout/.test(r.error)],
   ]],
   ['the eve run of 12 Nov on the machine whose week resets at 07:00, the week at 67%', { ...thu, args: {}, week: 67, five: 14, fiveReset: '2026-11-12T17:10:00Z', now: '2026-11-12T13:53:00Z', since: '2026-10-31T11:14:25Z', sessions: 325 }, [
     ['starts work instead of finding that nothing fits', (st, r) => !r.error && st.started.some(work)],
