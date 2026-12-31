@@ -19,10 +19,12 @@ trigger: tool :: ^Bash$ :: (npx|pnpx|bunx|uvx)( -y| --yes)? [^ ;|&]*mcp|method\\
   `docker rm -f` and that name once its output is read, also after a timeout or an interrupt.
 - An image a session built or pulled for a test or a trial goes too, in the turn after which nothing
   needs it, with `docker rmi` and its name, never with a prune, which takes other sessions' images.
-  One a later turn or session still needs is named in the work's `handoff.md` with what it waits
-  for. The user, 2026-12-30: "how come we havent cleared those images again", said when 41 images
-  held 34 GB on a full disk, twelve days after a clean-up had left ten. Docker removes no image by
-  itself: the limit in `~/.docker/daemon.json` covers the build cache alone.
+  A rebuild under the same name leaves the old image with no name, so that one goes by its id right
+  after the rebuild, once no container uses it. An image a later turn or session still needs is
+  named in the work's `handoff.md` with what it waits for. The user, 2026-12-30: "how come we havent
+  cleared those images again", said when 41 images held 34 GB on a full disk, twelve days after a
+  clean-up had left ten. Docker removes no image by itself: the limit in `~/.docker/daemon.json`
+  covers the build cache alone.
 - A compose stack with fixed container names is one per machine, shared by every session of
   the repository and its worktrees. A stack another live session started stays that session's
   until its containers are down: ask it with SendMessage to say when they are, and run what

@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Look for unofficial firmware before advising on an update
+## local-stacks: remove images a rebuild leaves untagged
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.** (answer to: shall we skip the large 4K video test?)
+> Yes, skip it
+
+Reply: Skipped, and I've noted it so no later session offers the large video test again. That finishes the photo shortcut: use `send-photos-to-mac-3` in the iPhone's Share menu.
+
+**12.** (answer to: shall I delete the four leftover Docker images now?)
+> Yes, delete them
+
+## Look for unofficial firmware before advising on an update
+
+2026-12-31, commit [02c086e](https://github.com/zululima/setup/commit/02c086ea68d23e9fe9c9667a586bd98bccd5de0a), model claude-opus-5-6, effort xhigh.
 
 **1.** to 4.
 > [four prompts on setting up a camera left out]
