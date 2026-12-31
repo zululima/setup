@@ -197,6 +197,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
 - The `UserPromptSubmit` hook `~/.claude/hooks/fart-report.sh` has pierumikki, on the computer that
   runs it with `--keep`, save the chair microphone's last 2 minutes when a prompt says no more than
   "farted", and names the file. It backs the last rule in `~/.claude/on-demand/microphone.md`.
+- The `UserPromptSubmit` hook `~/.claude/hooks/toggl-month-end.sh` has a session check Toggl on the
+  last day of a month, as the `toggl` skill's `month-end.md` says: whole at the day's first typed
+  prompt, and after it at each prompt that the session judges to be work and no entry covers yet. It
+  backs the bullet on Toggl hours in `~/.claude/on-demand/schedule.md`.
 - An edit made to `~/.claude/CLAUDE.md`, to `~/.claude/skills/pull-requests/SKILL.md`, to the
   `commit-messages` skill or to the `models` skill from another session reaches a running one
   through `~/.claude/hooks/claude-md-changed.sh`: once one differs from the copy the session last

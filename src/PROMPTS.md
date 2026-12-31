@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(slack-draft): skip the done message nobody asked for
+## feat(hooks): check Toggl at the prompts of a month's last day
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> when its the last day of the month can you check the toggl is correct
+> every prompt i make since it could be my last
+
+## docs(slack-draft): skip the done message nobody asked for
+
+2026-12-31, commit [f15fd19](https://github.com/zululima/setup/commit/f15fd198a359613c19e240ee4f3e85e3de8d3bf9), model claude-opus-5-6, effort xhigh.
 
 **3.**
 > probably no need to tell i said already to them ill handle it

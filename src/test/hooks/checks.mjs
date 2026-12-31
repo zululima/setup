@@ -1743,6 +1743,55 @@ esac`)
     return fs.existsSync('/proc/self/cmdline') ? checks : checks.slice(0, 1)
   }],
 
+  ['toggl-month-end.sh', run => {
+    const state = path.join(config, 'dream/toggl-month-end')
+    const env = (when, more) => ({ TZ: 'Europe/Helsinki', TOGGL_MONTH_END_NOW: String(Date.parse(when) / 1000), ...more })
+    const say = (when, prompt = 'fix the build', more) => run({ hook_event_name: 'UserPromptSubmit', session_id: 't1', prompt }, { env: env(when, more) })
+    const step = (when, ...args) => run('', { args, env: env(when) }).out
+    const clear = () => fs.rmSync(state, { recursive: true, force: true })
+    const fresh = (when, prompt, more) => { clear(); return say(when, prompt, more) }
+    const whole = r => context(r).includes('No session has checked today yet')
+    const judges = r => context(r).includes('If the prompt is work')
+    const at = time => `2026-12-31T${time}:00+02:00`
+    const checked = (from, to, end) => { clear(); step(at(from), 'start'); return step(at(to), 'done', end) }
+    const checks = [
+      ['says nothing without the check it names', () => quiet(fresh(at('13:27')))],
+      ['asks for a whole check at the first prompt of the last day of each length of month', () => {
+        write(path.join(config, 'skills/toggl/month-end.md'), 'x')
+        return [at('13:27'), '2027-01-31T00:10:00+02:00', '2027-02-28T09:00:00+02:00', '2028-02-29T09:00:00+02:00', '2027-04-30T23:50:00+03:00', '2027-10-31T00:30:00+03:00', '2030-03-31T12:00:00+03:00'].every(d => whole(fresh(d)))
+      }],
+      ['says nothing on other days', () => ['2026-12-30T13:27:00+02:00', '2027-01-01T00:01:00+02:00', '2028-02-28T09:00:00+02:00', '2027-05-30T09:00:00+03:00', '2030-03-30T23:30:00+02:00'].every(d => quiet(fresh(d)))],
+      ['says nothing at a prompt no one typed', () => ['<task-notification>done</task-notification>', '<agent-message from="x">hi</agent-message>', '<cross-session-message from="x">hi</cross-session-message>', 'Background (from the session that started this one): a hook', '<system-reminder>\nNo folder\n</system-reminder>\n', 'The app was quit while you were working. Please continue from where you left off.'].every(p => quiet(fresh(at('13:27'), p)))],
+      ['says nothing in a headless run', () => quiet(fresh(at('13:27'), 'reply with ok', { CLAUDE_CODE_ENTRYPOINT: 'sdk-cli' }))],
+      ['reads past the reminder in front of a first prompt', () => whole(fresh(at('13:27'), '<system-reminder>\nNo folder\n</system-reminder>\n\ngm'))],
+      ['says nothing while the last entry reaches past the prompt, then has the session judge it', () => checked('13:27', '13:29', '13:45') === 'Toggl is right through 13:45.\n' && quiet(say(at('13:44'))) && judges(say(at('13:45')))],
+      ['has the session judge a prompt after an entry that ended before the check', () => checked('13:46', '13:47', '13:30') === 'Toggl is right through 13:46.\n' && judges(say(at('13:49')))],
+      ['gives the check to one session at a time, and to the next once it has stopped or failed', () => {
+        clear()
+        const first = step(at('13:27'), 'start').includes('is yours') && step(at('13:29'), 'start').includes('Leave Toggl to it')
+        const stopped = step(at('13:42'), 'start').includes('is yours')
+        step(at('13:43'), 'drop')
+        return first && stopped && step(at('13:44'), 'start').includes('is yours')
+      }],
+      ['has a check go on for a work prompt past the last entry, and end for one before it', () => {
+        const during = (prompt, end) => { clear(); step(at('13:27'), 'start'); step(at(prompt), 'start'); return step(at('13:33'), 'done', end) }
+        return during('13:32', '13:30').includes('Check the time since 13:30 too') && step(at('13:35'), 'done', '13:45') === 'Toggl is right through 13:45.\n' && during('13:29', '13:30') === 'Toggl is right through 13:30.\n'
+      }],
+      ['ends no check without the time of the last entry', () => run('', { args: ['done'], env: env(at('13:29')) }).code === 2],
+      ['takes the last month end for no check of today', () => { clear(); step('2026-11-30T15:00:00+02:00', 'done', '15:00'); return whole(say(at('13:27'))) }],
+      ['prints the typed prompts since the last check', () => {
+        clear()
+        const log = (timestamp, prompt) => ({ timestamp, session_id: 'abcdefgh-1', cwd: '/x/shop', prompt })
+        jsonl(path.join(config, 'prompt-log/abcdefgh-1.jsonl'), [log('2026-12-30T21:59:00Z', 'yesterday'), log('2026-12-31T08:00:00Z', 'first\none'), log('2026-12-31T11:20:00Z', '<task-notification>x</task-notification>'), log('2026-12-31T11:31:00Z', 'second')])
+        const all = step(at('13:27'), 'prompts')
+        step(at('13:27'), 'done', '13:30')
+        return all === '10:00\tabcdefgh\tshop\tfirst one\n13:31\tabcdefgh\tshop\tsecond\n' && step(at('13:32'), 'prompts') === '13:31\tabcdefgh\tshop\tsecond\n'
+      }],
+      ['lets input it cannot read through without a word', () => { clear(); return quiet(run('not json', { env: env(at('13:27')) })) }],
+    ]
+    return process.platform === 'darwin' ? checks : checks.slice(0, 1)
+  }],
+
   ['safeguard-flag-suggest.sh', run => {
     const transcript = (name, ...records) => jsonl(path.join(home, `flags/${name}.jsonl`), [human('look at it'), ...records])
     const reply = (uuid, model, stop_reason, category) => ({ type: 'assistant', uuid, message: { model, stop_reason, ...(category && { stop_details: { type: stop_reason, category } }) } })

@@ -304,6 +304,7 @@ mirrored=(
   hooks/delete-sync-conflict.sh
   hooks/prompt-inbox.sh
   hooks/fart-report.sh
+  hooks/toggl-month-end.sh
   hooks/transcript-lines.sh
   hooks/security-news.sh
   hooks/plan-limits.sh

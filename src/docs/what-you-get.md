@@ -424,6 +424,11 @@
   no more than "farted" saves what the microphone on your chair heard in the last 2 minutes, your
   talk included, on your own computer, and tells Claude which file to read. It does nothing
   otherwise.
+- [`toggl-month-end.sh`](../hooks/toggl-month-end.sh): on the last day of a month, has Claude check
+  your Toggl hours at the first prompt you type and then at every prompt that is work and that no
+  entry covers yet, in whatever session, since Toggl can lock the month once it is over. How to
+  check them is yours to write, in `~/.claude/skills/toggl/month-end.md`: without that file, or away
+  from a Mac, it does nothing.
 - [`plan-limits.sh`](../hooks/plan-limits.sh): a status line for Claude Code in a terminal, which
   shows how much of your plan's 5-hour and weekly limits is used, on the plans that report it, and
   keeps those figures in a file. It shows the weekly limit of Fable too, once a desktop session's
