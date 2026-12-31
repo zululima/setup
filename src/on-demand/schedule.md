@@ -18,10 +18,11 @@ trigger: prompt :: (^|[^[:alpha:]])(gm|toggl|calendar|kalenteri|kalenteriin|prot
   and a count that includes them marks them as not yet logged and leaves it there. The exception is
   an allowance that lapses, such as a month's learning hours or a week's exercise hour: "you should
   probably still ask about the remaining things that dont have a session like learning hours"
-  [2026-12-31]. The morning routine asks about each one left, and logs it on a yes. On the last day
-  of a month the hours go in the same day, with no question: "when its the last day of the month can
-  you check the toggl is correct every prompt i make since it could be my last" [2026-12-31]. The
-  hook `~/.claude/hooks/toggl-month-end.sh` asks for that check in whatever session a prompt comes.
+  [2026-12-31]. The morning routine first looks for learning in what the user found out in their own
+  time and logs that by itself, and asks only about what is still left. On the last day of a month
+  the hours go in the same day, with no question: "when its the last day of the month can you check
+  the toggl is correct every prompt i make since it could be my last" [2026-12-31]. The hook
+  `~/.claude/hooks/toggl-month-end.sh` asks for that check in whatever session a prompt comes.
 - Claude resets are the limit resets that claude.ai lists under Settings > Usage > Limit resets,
   each used with a button: "nope not weekly resets but the one thats like push to reset"
   [2026-11-23], said after a session put the weekly limit reset on the work calendar. Claude's
