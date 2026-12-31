@@ -12,6 +12,9 @@ trigger: tool :: ^(Write|Edit|MultiEdit)$ :: claude-prompts/ :: context
   when a note lists another computer of the user's. From the maker's manual it reads whether the
   processor is 32-bit or 64-bit, the memory and disk the computer can have and how it starts from a
   stick, and the image it picks fits all of them. A test in a virtual machine shows none of these.
+- A part of an image that rests on a time limit, such as a login window that logs in by itself after
+  one second, is also tested on a virtual machine slower than the real computer, such as QEMU
+  without KVM, and started several times there, before a reply says that it works.
 - A step inside a machine's own setup screen, such as a BIOS setup, says which key opens the setup,
   then names the page and the setting as the maker's manual does, such as USB HDD first on the Boot
   page. The user knows their way around a setup, so the step leaves out the keys that the screen
