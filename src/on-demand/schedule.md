@@ -15,7 +15,10 @@ trigger: prompt :: (^|[^[:alpha:]])(gm|toggl|calendar|kalenteri|kalenteriin|prot
 - The user logs Toggl hours the day after: "dont suggest things like that i always log hours the day
   after" [2026-11-06], said after a reply asked whether to log that day's half hour to Toggl now.
   Claude's reading: no reply or next-step box offers to log, add or move the current day's hours,
-  and a count that includes them marks them as not yet logged and leaves it there.
+  and a count that includes them marks them as not yet logged and leaves it there. The exception is
+  an allowance that lapses, such as a month's learning hours or a week's exercise hour: "you should
+  probably still ask about the remaining things that dont have a session like learning hours"
+  [2026-12-31]. The morning routine asks about each one left, and logs it on a yes.
 - Claude resets are the limit resets that claude.ai lists under Settings > Usage > Limit resets,
   each used with a button: "nope not weekly resets but the one thats like push to reset"
   [2026-11-23], said after a session put the weekly limit reset on the work calendar. Claude's
