@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(slack-draft): check that the reader is still there
+## docs(slack-draft): count on nothing from someone away
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.**
+> Sent both
+
+Reply: [a recap about messages to colleagues left out]
+
+**10.**
+> [a colleague] is on vacation
+
+## docs(slack-draft): check that the reader is still there
+
+2026-12-31, commit [8a5976c](https://github.com/zululima/setup/commit/8a5976c3c658cebd8fa1b6d74f43da413412edc7), model claude-opus-5-6, effort xhigh.
 
 **8.**
 > [a remark on a colleague left out] check slack

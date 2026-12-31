@@ -22,7 +22,9 @@ their own messages of the last month, and a search for their name, inflected for
 the same time, since a farewell stands in a channel such as #general under words nobody would guess.
 Nothing goes to someone who is leaving about work that outlasts them: the draft goes to whoever takes
 the work over, or, when no source names one, to whoever decides that, as a question. For someone who
-is away, the reply says so beside the step, with the day they are back or that none was found.
+is away, the reply says so beside the step, with the day they are back or that none was found, and
+names who else could do it. Until that day the session counts on nothing from them: it times no
+reads for their answer and lists no work as next that needs them.
 
 A draft that links a guide, a page or a document says only what the link does not: that it exists
 or changed, and what the reader should do with it. A step, a sign-in, a person to ask or an address
