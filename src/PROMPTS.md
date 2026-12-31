@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## launch-changes: a living process is no proof of a start
+## Check for a call before pressing keys in an app
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.**
+> not really no. cant you control this desktop yourself
+
+## launch-changes: a living process is no proof of a start
+
+2026-12-31, commit [6b3dcf4](https://github.com/zululima/setup/commit/6b3dcf4041b954fbf498200f527b4b1c4d38d038), model claude-opus-5-6, effort xhigh.
 
 **37.** (answer to a question whether to add two games to Steam and start each once)
 > Yes, add and test

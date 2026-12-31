@@ -1,5 +1,5 @@
 ---
-trigger: tool :: ^Bash$ :: AXUIElement|AXShowMenu|kAXFrontmost|System Events|cliclick :: context
+trigger: tool :: ^Bash$ :: AXUIElement|AXShowMenu|kAXFrontmost|System Events|cliclick|ydotool :: context
 trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: context
 ---
 
@@ -32,3 +32,9 @@ trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: contex
   sheet under System Settings > Privacy & Security > System & App Protection Override is off. A
   reply that asks the user to allow such a program names the pill as part of the cost, and the steps
   that allow it end with turning that switch off, which macOS has the user approve.
+- Before a session sends the first key press or click to an app that makes calls, such as Signal, it
+  checks for a call by the sound the app records, never by the app's own name alone: Signal's calls
+  show in `pactl list source-outputs` as `ringrtc`. It looks at the whole page before each press too,
+  since a call can sit in a small window on it whose Leave call button takes the Tab key's
+  selection. With a call on, it presses nothing until the user says go to a question that names the
+  call.
