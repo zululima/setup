@@ -24,7 +24,9 @@ Nothing goes to someone who is leaving about work that outlasts them: the draft 
 the work over, or, when no source names one, to whoever decides that, as a question. For someone who
 is away, the reply says so beside the step, with the day they are back or that none was found, and
 names who else could do it. Until that day the session counts on nothing from them: it times no
-reads for their answer and lists no work as next that needs them.
+reads for their answer and lists no work as next that needs them. When a prompt says something about
+a person a draft went to, such as that they are away, the session reads that conversation before
+anything else, since their answer there may be what the prompt reports.
 
 A draft that links a guide, a page or a document says only what the link does not: that it exists
 or changed, and what the reader should do with it. A step, a sign-in, a person to ask or an address

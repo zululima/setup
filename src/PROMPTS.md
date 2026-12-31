@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask about learning and exercise hours left in gm
+## docs(slack-draft): read the conversation a prompt is about
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** Quoted under [cd7f116](https://github.com/zululima/setup/commit/cd7f11644fba1586d7dc1047f25c4650d863c977).
+
+Reply: [a recap about waiting for a colleague left out]
+
+**11.** (answer to: wait for one colleague, or ask another?)
+> Ask [another colleague]
+
+## Ask about learning and exercise hours left in gm
+
+2026-12-31, commit [33b2fc2](https://github.com/zululima/setup/commit/33b2fc230a037178b929b80b04351620eeb81c28), model claude-opus-5-6, effort xhigh.
 
 **5.** to 7.
 > [answers about steps of the user's day left out]
