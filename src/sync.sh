@@ -401,6 +401,7 @@ mirrored=(
   on-demand/sign-ins.md
   on-demand/simulators.md
   on-demand/sleep-settings.md
+  on-demand/staging-links.md
   on-demand/stop-log.md
   on-demand/submodules.md
   on-demand/terminal-tabs.md
