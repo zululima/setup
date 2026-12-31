@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(sign-ins): find who has a password before a step asks for it
+## Keep a test of a click off a layout the user made
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.** (answer to: shall I run the one-minute pane test on the Mac now?) Quoted under [93baed8](https://github.com/zululima/setup/commit/93baed835f53995f65c933e56e9ced7b1bfa5cf3).
+
+Reply: The first pane test showed nothing: this session's panes were already split, by the user on 30 December, so it never opened the menu. A changed test joins them and splits them again, once this session is on the Mac's screen.
+
+## docs(sign-ins): find who has a password before a step asks for it
+
+2026-12-31, commit [014dd87](https://github.com/zululima/setup/commit/014dd873c4465908dc7599fd69f9cff6fc50ae70), model claude-opus-5-6, effort xhigh.
 
 **14.**
 > [a password item's name left out] no such item in 1pass

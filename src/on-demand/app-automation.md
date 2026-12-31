@@ -43,8 +43,10 @@ trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: contex
   the CachyOS desktop `~/.config/Signal/logs/app.log` has a line `MediaDevice: selecting camera` with
   the end of the camera's id at each change, and the lines on available devices give the start and
   end of the name behind each id.
-- A test of whether such a script makes a change on screen first reads that the screen is not
-  already in the state the change gives, from a picture the user sent of it too, since the user may
-  have made the change there by hand. On a screen that is already there, the test first undoes the
-  change through the same controls and then makes it, so the screen ends as the user had it: a
-  script that finds nothing to do proves nothing about its clicks.
+- A test of whether such a script makes a change on screen starts where the change is not made yet,
+  read first from the screen and from any picture the user sent of it, since a script that finds
+  nothing to do proves nothing about its clicks. It never undoes an arrangement the user made by
+  hand to get there, since the script may not be able to make it again: it runs in another place,
+  such as another session's panes, or the box asks first and says what may be lost. Its check
+  compares the place and size of each part with what the user asked for, never only that something
+  moved.

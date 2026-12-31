@@ -38,10 +38,12 @@ trigger: reply-words :: helper|subagent|in the background|tasks pane :: 1
   `tasks` once before the reply.
 - The user wants the Background tasks pane under the Terminal pane, both in view, not as a tab that
   hides it. `show_pane` takes no place for a pane, and neither the app's menu bar nor its Code tab
-  preferences can split one, so a session cannot do it with those: only the user moves a pane. The
-  app keeps a split for the session the user made it in, after a restart of the app too, and for
-  that session alone. No reply says that a pane was split, or that both are in view, unless
-  `get_layout` or a screenshot shows it.
+  preferences can split one. The tab's own right-click menu can, but its Bottom, under Move to, puts
+  the pane under the whole window, the chat included, so only a drag of the tab onto the lower half
+  of the Terminal gives that layout, and only the user makes it. The app keeps the split for that
+  session alone, after a restart of the app too, and a pane once moved back among the tabs opens as
+  a tab again. No reply says that a pane was split, or that both are in view, unless `get_layout` or
+  a screenshot shows it.
 - A reply that ends a turn before the run does names the run it waits on. A wait another tool
   already wakes the session for, such as Auto-fix on a pull request or `gh run watch` on CI, keeps
   that tool.
