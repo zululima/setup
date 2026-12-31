@@ -20,3 +20,8 @@ trigger: prompt :: arkistoi|archive (this|it|the session)|uu(si|teen) istunto|ne
 - No reply sends the user to another open session for the rest of the same topic's steps without
   suggesting the merge in the same reply. A reply that offers to go on in a new session says that
   the old one is archived once the new one has started.
+- A reply that leaves work to a later session names no folder to start it in, only what to type
+  there, such as "sleep player, i slept a night with it": "i dont start sessions in folders. i
+  always start from [the home folder] etc so you decide the folder etc if needed" [2026-12-31], said
+  after a reply told the user to start a new session in a project's folder. The new session finds
+  the topic's `handoff.md` and moves to its folder by itself.

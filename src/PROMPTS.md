@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat: check a staging page against the ask before sharing its link
+## Never ask the user to start a session in a folder
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**21.**
+> i dont start sessions in folders. i always start from [the home
+> folder] etc so you decide the folder etc if needed. [an ask to archive
+> the session left out]
+
+## feat: check a staging page against the ask before sharing its link
+
+2026-12-31, commit [5f8d0df](https://github.com/zululima/setup/commit/5f8d0df788844663a93b8157751144cc015b1b58), model claude-opus-5-6, effort xhigh.
 
 **4.**
 > häh eihäntuolla ole niitä uusia [a colleague's] haluamia muutoksia

@@ -1,5 +1,5 @@
 ---
-trigger: start :: cwd=.*scratch-workspaces
+trigger: start :: cwd=(.*scratch-workspaces|/(Users|home)/[^/ ]+ os=)
 trigger: tool :: ^mcp__ccd_directory__ :: . :: context
 ---
 
@@ -36,6 +36,8 @@ trigger: tool :: ^mcp__ccd_directory__ :: . :: context
   reports did not happen, or after which the shell still starts outside the folder or `get_session`
   shows another `cwd`, is made again with the same path, without asking, at once and at the start of
   each later turn until it lands.
-- A No folder session whose prompt names a project, or something that belongs to one, such as a
-  device image or a pull request, moves there with `change_directory` as its first tool call, before
-  it reads, searches or analyses anything.
+- A session started with No folder or in the home folder, whose prompt names a project, or something
+  that belongs to one, such as a device image or a pull request, moves there with `change_directory`
+  as its first tool call, before it reads, searches or analyses anything. The user picks no folder:
+  "i dont start sessions in folders. i always start from [the home folder] etc so you decide the
+  folder etc if needed" [2026-12-31].
