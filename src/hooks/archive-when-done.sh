@@ -3,10 +3,11 @@
 # Claude Code Stop hook for the rule that a session with nothing left to do
 # asks in its next-step box whether to archive it, and a spawner, which handed
 # its task to another session, archives itself. When the turn's next-step box
-# asked nothing, no background work is in flight and the working directory is
-# on its repository's default branch, or on another that this session never
-# worked on, it sends the turn back once. A shared checkout can sit on a peer
-# session's branch while this one only reads or triages issues. A turn with no
+# asked nothing, the background work in flight, if any, holds a run whose name
+# gives no end time, and the working directory is on its repository's default
+# branch, or on another that this session never worked on, it sends the turn back
+# once. A shared checkout can sit on a peer session's branch while this one only
+# reads or triages issues. A turn with no
 # box call, as in a session without the wrap_up tool, counts as asking nothing
 # when the last line of its closing message is no question, and goes back too
 # when that line asks to archive the session in any words but the one question
@@ -30,9 +31,12 @@ set -u
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
-read -r event active tasks < <(printf '%s' "$input" | jq -r \
-  '"\(.hook_event_name // "") \(.stop_hook_active // false) \(.background_tasks // [] | length)"' 2>/dev/null)
-[ "${event:-}" = Stop ] && [ "${tasks:-}" = 0 ] || exit 0
+read -r event active tasks open_ended < <(printf '%s' "$input" | jq -r \
+  '(.background_tasks // []) as $tasks
+   | "\(.hook_event_name // "") \(.stop_hook_active // false) \($tasks | length) \(
+       [$tasks[] | .description? // "" | strings | select(test("^no estimate:"; "i"))] | length)"' 2>/dev/null)
+[ "${event:-}" = Stop ] || exit 0
+[ "${tasks:-}" = 0 ] || [ "${open_ended:-0}" -gt 0 ] || exit 0
 
 # A session started from another one first replies only ready, as the starting
 # session asks, and its task comes in the next message, so that reply passes.
@@ -95,6 +99,28 @@ kind="$("$reader" "$transcript" | jq -Rn -r --arg box mcp__ccd_turn__wrap_up '
     else empty end
 ' 2>/dev/null)"
 [ -n "$kind" ] || exit 0
+
+# A run whose name opens with no estimate: often waits on a step the user takes,
+# such as a tap on a watch, so its turn goes back once for a question on that step.
+if [ "$tasks" != 0 ]; then
+  [ "$kind" != "archive line" ] || exit 0
+  "$reader" "$transcript" | jq -Rn -e '
+    [inputs | fromjson? // empty] as $lines
+    | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
+       | last) as $turn
+    | [$lines[$turn:][] | select(.type == "user") | .message.content | strings
+       | select(test("run in flight has no end time"))]
+    | length > 0
+  ' >/dev/null 2>&1 && exit 0
+  echo "The reply asks nothing, and a background run in flight has no end time. When that run \
+waits on a step the user takes, such as a tap on a watch or a password, or the reply gives the \
+user any step, the next-step box asks about that step: call wrap_up again where the session has \
+that tool, with that question and a first button that names the step in the user's words, such as \
+I tapped Start, which Cmd+Enter presses, then write the closing message again in full, ending \
+with that question alone on its last line. Only a run that waits on no step of the user's, with \
+nothing for them to choose, ends without one: then write the closing message again as it stood." >&2
+  exit 2
+fi
 
 # Two send-backs per turn at most: a turn that any Stop hook sent back runs this
 # hook again with stop_hook_active set. The second one is for a rewritten reply

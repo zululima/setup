@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Say that a sudo prompt opens beside the user's tab
+## fix(hooks): ask a question while a run waits on the user
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.** (answer to whether the session waits for a test in another project)
+> Yes, wait for it
+
+Reply: [the state of that project left out]
+
+**6.**
+> x
+
+## Say that a sudo prompt opens beside the user's tab
+
+2026-12-31, commit [ea85909](https://github.com/zululima/setup/commit/ea85909128c9bbc2bec695b326d9611f340aba29), model claude-opus-5-6, effort xhigh.
 
 **9.**
 > cant you open the sudo in the termianl window i opened in the sidebar
@@ -18133,4 +18145,5 @@ Stop, add it to dotclaude?)
 - VTI: Statens väg- och transportforskningsinstitut, the Swedish National Road and Transport Research Institute
 - wtf: what the fuck
 - wth: what the hell
+- x: the next-step box was missing
 - XDG: X Desktop Group, now freedesktop.org

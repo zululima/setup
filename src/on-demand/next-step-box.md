@@ -47,8 +47,8 @@ trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
   question: one that only reports a read or a finished action, one that a `Stop` hook sent back and
   one for which the app's own instructions say a turn with nothing pending ends without a question
   included. The exceptions, which the `Stop` hook `~/.claude/hooks/archive-when-done.sh` lets
-  through, are a started session's first reply `ready`, a turn that ends with a background run in
-  flight and leaves the user nothing to choose, a turn that archives its own session, and a reply of
+  through, are a started session's first reply `ready`, a turn that ends beside a background
+  run and leaves the user no choice or step, a turn that archives its own session, and a reply of
   a prompt spawner's session, which runs in a terminal that draws no box. A choice beside a run in
   flight, such as taking a step now in place of waiting or a go for the step after the run, is that
   reply's box question, never a sentence such as "tell me if you'd rather not wait", which gives
