@@ -2,6 +2,27 @@
 
 Part of the `pull-requests` skill, whose `SKILL.md` says before which step to read this file.
 
+## A fresh review
+
+- Before a session opens a PR for a change it wrote, an agent that has seen none of its work reviews
+  the change once, since the author of a change trusts their own reasoning and nobody else may read
+  it. The agent starts when the repository's verify command passes, on the model and effort the
+  `models` skill gives software, and only reads: it edits, pushes and posts nothing.
+- Its brief gives the checkout's path, the base and head to compare, what the change is for in the
+  words of the issue or the user, and the repository's agent instructions. It leaves out what the
+  session worked out, such as its reasoning, the parts it doubts, what it tested and the PR body.
+- The agent looks first for bugs, in the callers outside the diff too, then for mistakes in the data
+  model and its migrations, then for code the change does not need, then for logic in the wrong
+  place or against the repository's own rules. It skips style and whatever a linter catches. Each
+  finding names its file and line, what goes wrong and how the agent showed it, by following the
+  code or running it. One it could not show is called a suspicion.
+- The session checks each finding against the code, fixes on the branch each one that holds, runs
+  the verify command again and then opens the PR. The reply that opens it says how many findings the
+  review gave, what was fixed, and which were left and why.
+- A diff that separate agents have already reviewed as it stands, such as in a workflow, needs no
+  second review. When no agent can run, the session reviews the change itself, and the reply says
+  that the author did it.
+
 ## Reviewing a PR
 
 - A check or review the user asks for on a PR whose author is the user, such as of its links or its

@@ -6,9 +6,22 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(slack-draft): read the conversation a prompt is about
+## Have a fresh agent review a change before its PR opens
 
 2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> [pasted: the address of a public repository of agent skills] any good
+> picks from ehre
+
+Reply: Yes, four ideas are worth taking, but don't run its installer. [an address] is one person's setup, first committed on 30 December, and much of it is built around Supabase, Linear and Cursor.
+
+**2.** (answer to: shall I add a, the fresh agent review of your own PRs, to your pull request rules?)
+> Yes, add the review
+
+## docs(slack-draft): read the conversation a prompt is about
+
+2026-12-31, commit [e6307c0](https://github.com/zululima/setup/commit/e6307c0f75d6ab7be83184902858dd8947f77afc), model claude-opus-5-6, effort xhigh.
 
 **10.** Quoted under [cd7f116](https://github.com/zululima/setup/commit/cd7f11644fba1586d7dc1047f25c4650d863c977).
 

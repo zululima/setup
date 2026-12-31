@@ -828,9 +828,11 @@
 - [`skills/pull-requests`](../skills/pull-requests/SKILL.md): how Claude writes a pull request: the
   description, the narrated video you check it from, and how it reviews one, running the test steps
   itself. Before it fixes a bug from an issue, Claude shows the bug with a failing test or a
-  screenshot, and asks you when it can't. Its `SKILL.md` keeps opening a pull request and its
-  description, and names the file beside it that Claude reads before each other step: issues, test
-  steps, reviews and merges, pictures and videos, and the repository's own settings.
+  screenshot, and asks you when it can't. Before it opens a pull request, a separate agent that saw
+  none of the work reviews the change, and Claude fixes what holds. Its `SKILL.md` keeps opening a
+  pull request and its description, and names the file beside it that Claude reads before each other
+  step: issues, test steps, reviews and merges, pictures and videos, and the repository's own
+  settings.
 - [`skills/pull-requests/pane-upload.sh`](../skills/pull-requests/pane-upload.sh): puts screenshots
   into a pull request through GitHub's own comment box, from a tab Claude drives in Chrome.
 - [`pane-bridge.mjs`](../hooks/pane-bridge.mjs): gets files too big for Claude in Chrome's own
