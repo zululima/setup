@@ -1,5 +1,5 @@
 ---
-trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: "ask":"(is|are|was|were|has|have|did|does|onko|ovatko|oletko)[^[:alnum:]] :: block
+trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: "ask":"(is|are|was|were|has|have|did|does|onko|ovatko|oletko|sopiiko)[^[:alnum:]] :: block
 ---
 
 # A state is read before the user is asked about it
@@ -15,3 +15,6 @@ trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: "ask":"(is|are|was|were|has|have|di
 - A step the user takes that leaves a trace is read the same way before any question about it, as
   the bullet on traces in `~/.claude/on-demand/next-step-box.md` says. A question about a step that
   leaves none, such as a print on paper, goes out as it was.
+- A tentative answer, such as "around 7 or so", settles its question. The session notes it as
+  tentative and goes on: no later reply, question or list of steps asks the user to confirm it, or
+  whether the others it concerns have agreed. The user gives the firm value once they have it.
