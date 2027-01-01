@@ -75,5 +75,12 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   another machine. Claude's reading: when the user asks for an app on the iPhone, every question on
   how to build it keeps that app among its options, with its cost, and a shortcut or a script run in
   another app is offered beside it and built only once the user picks it by name.
+- The user, 2027-01-01: "my iphone is in english so finnish commands might not get registered", said
+  after sessions had named two shortcuts for Siri in Finnish without reading the phone's language.
+  Claude's reading: a shortcut the user is to start by voice gets its name only once the session
+  has read the device's language, with `ideviceinfo -q com.apple.international` over the cable. The
+  name is in that language, or in Siri's own where a screenshot shows Siri set to another one, and
+  it is none of the phrases that the app behind it already gives Siri, which the app's
+  `AppShortcuts.loctable` on the Mac lists per language.
 - A shortcut that an automation on the phone runs, such as car-volume, also follows
   `~/.claude/on-demand/iphone-automations.md`.

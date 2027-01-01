@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(settings): leave claude.ai skills out of the terminal
+## docs(iphone-shortcuts): name Siri shortcuts in the phone's language
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**27.**
+> [asides about a recording test and about working outside left out]
+> also my iphone is in english so finnish commands might not get
+> registered
+
+## feat(settings): leave claude.ai skills out of the terminal
+
+2027-01-01, commit [c86662d](https://github.com/zululima/setup/commit/c86662d92d65aa30b385630002a933f7cebe1f95), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I add the 27 changes that touch no security or privacy?) Quoted under [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04).
 
