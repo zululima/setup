@@ -1182,6 +1182,7 @@
     "steal": "name-only",
     "eval-builder": "name-only"
   },
+  "syncClaudeAiSkills": false,
   "includeGitInstructions": false,
   "sandbox": {
     "enabled": true,
