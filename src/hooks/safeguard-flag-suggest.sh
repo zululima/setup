@@ -22,7 +22,8 @@
 # after such a block is held with a suggestion to pick Sonnet 5.5, under which
 # Claude Code repeats the prompt. That move was tried on cyber flags only, so
 # for a flag of another category the notice calls it untried and names a new
-# session too.
+# session too. For a frontier_llm flag it suggests Opus 5.5, the fallback that
+# Claude Code's docs give for that flag on Opus 5.6.
 
 set -u
 command -v jq >/dev/null 2>&1 || exit 0
@@ -96,6 +97,8 @@ category="$(jq -r '.category' <<<"$last")"
 
 if [ "$name" = "Sonnet 5.5" ]; then
   advice="Sonnet 5.5 was stopped too, so the next route is a new session whose first prompt says what the work is for. To send this message here anyway, send it again."
+elif [ "$category" = frontier_llm ] && [ "$name" != "Opus 5.5" ]; then
+  advice="A message sent here on $name is likely to be stopped too. Anthropic's docs move this flag from Opus 5.6 to Opus 5.5. ${pick/Sonnet 5.5/Opus 5.5}, then send your message again. If you already picked another model, just send it again."
 else
   case "$category" in
     cyber | cryptanalysis)

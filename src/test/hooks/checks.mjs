@@ -1847,6 +1847,10 @@ esac`)
       ['holds a prompt once more after a new block', () => { transcript('f1', reply('a4', 'claude-opus-5-5', 'refusal', 'cyber')); return reason(run(prompt('sf1', flagged))) !== '' }],
       ['names a new session when Sonnet 5.5 was stopped too', () => reason(run(prompt('sf4', transcript('f3', reply('a5', 'claude-sonnet-5-5', 'refusal', 'cyber'))))).includes('next route is a new session')],
       ['suggests Sonnet 5.5 for a cryptanalysis flag', () => reason(run(prompt('sf7', transcript('f4', reply('a6', 'claude-opus-5-5', 'refusal', 'cryptanalysis'))))).includes('Pick Sonnet 5.5 in the model menu')],
+      ['suggests Opus 5.5 for a frontier_llm flag on Opus 5.6, also when the blocked reply names no model', () => ['claude-opus-5-6', '<synthetic>'].every((model, i) => {
+        const r = reason(run(prompt(`sf9${i}`, transcript(`f8${i}`, reply(`b${i}`, model, 'refusal', 'frontier_llm')))))
+        return r.includes('(flagged as frontier_llm)') && r.includes('Pick Opus 5.5 in the model menu') && !r.includes('tried only on cyber flags')
+      })],
       ['calls Sonnet 5.5 untried for a flag of another category and names a new session', () => {
         const r = reason(run(prompt('sf8', transcript('f5', reply('a7', 'claude-opus-5-5', 'refusal', 'frontier_llm')))))
         return r.includes('(flagged as frontier_llm)') && r.includes('tried only on cyber flags') && r.includes('a new session whose first prompt says what the work is for') && !r.includes('Pick Sonnet 5.5')

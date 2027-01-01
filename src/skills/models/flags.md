@@ -51,15 +51,18 @@ Part of the `models` skill, whose `SKILL.md` says before which step to read this
 - A session that a flag stopped cannot reply. The same hook holds the first prompt sent to it after
   the block with a notice, and lets the next prompt through. The notice suggests picking Sonnet
   5.5 in the model menu for a `cyber` or `cryptanalysis` flag: the move was tried on cyber flags,
-  and Anthropic's note on the cryptanalysis safeguards names no Sonnet model. For a flag of any other
-  category, such as `frontier_llm`, or of none, it calls the move untried and names, as the other
-  route, a new session whose first prompt says what the work is for. When the user shows another
-  session such a block, by a screenshot of the card or in
-  words, that session offers in its next-step box to move
-  the stopped one to Sonnet 5.5, and on yes calls `set_session_model` on it with
-  `claude-sonnet-5-5` and `set_session_effort` with `xhigh`, and sends it, with `send_message`, the
-  task to go on from what it found. The stopped session's transcript holds the
-  block as an assistant message whose `stop_reason` is `refusal`.
+  and Anthropic's note on the cryptanalysis safeguards names no Sonnet model. For a `frontier_llm`
+  flag, which Opus 5.6 raises on LLM pretraining topics such as tokenizers, architectures and
+  scaling, it suggests Opus 5.5, the fallback the Claude Code docs give for that flag on Opus 5.6.
+  That move is not tried here, and the platform docs list the flag for Sonnet 5.6 too. For a flag of
+  any other category, or of none, the notice calls the move to Sonnet 5.5 untried and names, as the
+  other route, a new session whose first prompt says what the work is for. When the user shows
+  another session such a block, by a screenshot of the card or in words, that session offers in its
+  next-step box to move the stopped one to Sonnet 5.5, or to Opus 5.5 after a `frontier_llm` flag,
+  and on yes calls `set_session_model` on it with `claude-sonnet-5-5` or `claude-opus-5-5` and
+  `set_session_effort` with `xhigh`, and sends it, with `send_message`, the task to go on from what
+  it found. The stopped session's transcript holds the block as an assistant message whose
+  `stop_reason` is `refusal`.
 - The card's "Apply for verification" opens Anthropic's Cyber Verification Program, which is for
   security work. Its Defense Access tier takes individuals on Pro, Max and Ultra too, such as
   open-source maintainers and independent researchers, its other tiers organisations only. It asks
