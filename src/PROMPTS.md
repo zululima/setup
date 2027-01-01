@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(dream): borrow costs across machines, wait 60 minutes
+## local-dream: stop on battery at a set charge
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> maybe dont dream so much that you run out of battery
+
+## feat(dream): borrow costs across machines, wait 60 minutes
+
+2027-01-01, commit [a54680c](https://github.com/zululima/setup/commit/a54680c9f3ec86ede1fafeb6d2be483a8c8a598a), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
 

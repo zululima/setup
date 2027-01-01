@@ -21,7 +21,8 @@
 #   local-dream.sh waiting    how many findings no dream run has had
 #   local-dream.sh lapse [n]  keep the n strongest of those (60) and move the
 #                             rest to lapsed.jsonl unchecked
-#   local-dream.sh battery pause|run  what the worker does on battery
+#   local-dream.sh battery <percent>|pause|run  on battery, work only while the
+#                             charge is above the percentage, never or always
 #   local-dream.sh once <transcript> [viewpoint]  read one transcript now
 #
 # LOCAL_DREAM_MODEL, LOCAL_DREAM_CTX (tokens), LOCAL_DREAM_NEED_GB (free
@@ -126,12 +127,28 @@ set_job() {
 
 on_battery() { pmset -g batt | head -1 | grep -q 'Battery Power'; }
 
-# Lid open or shut. Battery pause: no work on battery. run: work whatever the
-# power.
+charge() { pmset -g batt | grep -Eo '[0-9]+%' | head -1 | tr -d '%'; }
+
+battery_mode() { cat "$base/battery" 2> /dev/null || echo pause; }
+
+battery_says() {
+  case "$(battery_mode)" in
+    run) echo 'works at any charge' ;;
+    pause) echo 'pauses' ;;
+    *) echo "works above $(battery_mode)%" ;;
+  esac
+}
+
+# Lid open or shut. An unreadable charge counts as too low.
 power_ok() {
-  [ "$(cat "$base/battery" 2> /dev/null)" = run ] && return 0
-  on_battery && return 1
-  return 0
+  on_battery || return 0
+  local mode
+  mode="$(battery_mode)"
+  case "$mode" in
+    run) return 0 ;;
+    '' | *[!0-9]*) return 1 ;;
+  esac
+  [ "$(charge)" -gt "$mode" ] 2> /dev/null
 }
 
 # The screen never locks while something keeps the display awake, so input
@@ -456,7 +473,7 @@ cmd_worker() {
   log "worker up, $model"
   while [ -e "$state/on" ]; do
     if ! power_ok; then
-      set_job waiting 'on battery'
+      set_job waiting "on battery, where it $(battery_says)"
       unload
       away release dream
       nap 60
@@ -570,7 +587,7 @@ cmd_status() {
   else
     echo 'awake: not dreaming'
   fi
-  echo "on battery: $(cat "$base/battery" 2> /dev/null || echo pause)"
+  echo "on battery: $(battery_says)"
   if [ "$(uname)" = Darwin ]; then
     echo "estimate: $(estimate)"
   else
@@ -645,8 +662,11 @@ cmd_lapse() {
 
 cmd_battery() {
   case "${1:-}" in
-    pause | run) mkdir -p "$base"; echo "$1" > "$base/battery"; echo "on battery: $1" ;;
-    *) die 'battery takes pause or run' ;;
+    pause | run | [1-9] | [1-9][0-9])
+      mkdir -p "$base"
+      echo "$1" > "$base/battery" || die "could not write $base/battery"
+      echo "on battery: $(battery_says)" ;;
+    *) die 'battery takes a percentage from 1 to 99, pause or run' ;;
   esac
 }
 
@@ -672,5 +692,5 @@ case "${1:-}" in
   battery) cmd_battery "${2:-}" ;;
   once) cmd_once "${2:-}" "${3:-}" ;;
   worker) cmd_worker ;;
-  *) sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) sed -n '3,32p' "$0" | sed 's/^# \{0,1\}//' ;;
 esac

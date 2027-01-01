@@ -948,8 +948,9 @@
   sandbox that refuses every connection but those to the machine itself, so it needs no network and
   can reach none. You say dream to start it and wake up to stop it, and it pauses within seconds
   whenever you touch the keyboard or trackpad, going on once you have left them alone for 10
-  minutes. What it finds are claims for a dream run to check, up to 12 a run, since a small model
-  gets many wrong. It does nothing until you install Ollama and pull `gpt-oss:20b`.
+  minutes. On battery it works only while the charge is above a percentage you set. What it finds
+  are claims for a dream run to check, up to 12 a run, since a small model gets many wrong. It does
+  nothing until you install Ollama and pull `gpt-oss:20b`.
 - [`skills/recall`](../skills/recall/SKILL.md): one search over what your earlier Claude Code
   sessions said, your memory notes and your meeting notes, by keywords, by meaning and by regex, so
   Claude looks there before it asks you something it was told before. The index stays on your

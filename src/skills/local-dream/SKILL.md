@@ -34,9 +34,10 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   at the mean time of the last 300, the Litteroi meetings waiting at the mean time and peak memory
   of earlier ones, and the memory free now. While the worker holds it, `~/bin/away-apps`, where
   installed, quits the apps not needed whenever the lid shuts, such as the browsers and chat apps,
-  and reopens them as the lid opens. On battery the worker goes on unless `local-dream.sh battery pause` was run, after which it
-  waits while the Mac is on battery. On a machine without macOS, Ollama or the model, `start`
-  prints why it skipped.
+  and reopens them as the lid opens. On battery the worker follows what `local-dream.sh battery` was
+  last given: a percentage, such as 30, has it work only while the charge is above that, so that
+  dreaming never empties the battery, `pause`, the default, not at all, and `run` at any charge. On
+  a machine without macOS, Ollama or the model, `start` prints why it skipped.
 
 ## Dream and wake up
 
