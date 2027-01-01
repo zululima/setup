@@ -1321,11 +1321,19 @@ give "\${url%%&numericFilters*}" "$out"`)
         return quiet(run({}, { env })) && !remoteBranches().includes('origin/later')
       }],
       ['does nothing outside a repository', () => quiet(run({}, { env: { CLAUDE_PROJECT_DIR: path.join(home, 'tmp') } }))],
+      ['fetches again at the next prompt after a fetch that failed', () => {
+        fs.rmSync(path.join(work, '.git/claude-code-fetch.stamp'))
+        fs.renameSync(origin, `${origin}.away`)
+        const failed = run({}, { env })
+        fs.renameSync(`${origin}.away`, origin)
+        return quiet(failed) && quiet(run({}, { env })) && remoteBranches().includes('origin/later')
+      }],
     ]
   }],
 
   ['git-fetch-before-remote-base.sh', run => {
     const origin = path.join(home, 'base-origin.git'), other = path.join(home, 'base-other'), work = path.join(home, 'base-work')
+    const lastFetch = minutes => ['FETCH_HEAD', 'claude-code-fetch.stamp'].forEach(name => fs.utimesSync(path.join(work, '.git', name), new Date(), new Date(Date.now() - minutes * 60000)))
     const remoteBranches = () => sh(`git -C ${q(work)} branch -r`)
     return [
       ['fetches before a rebase onto an origin ref', () => {
@@ -1337,6 +1345,23 @@ give "\${url%%&numericFilters*}" "$out"`)
         return quiet(run(bash('git switch -c topic origin/main', work))) && !remoteBranches().includes('origin/later')
       }],
       ['leaves a command without a remote ref alone', () => quiet(run(bash('git status', work)))],
+      ['fetches before a read of an origin ref in a second repository, named by a variable', () => {
+        lastFetch(20)
+        return quiet(run(bash(`R=${work}; git -C $R log HEAD..origin/main`))) && remoteBranches().includes('origin/later')
+      }],
+      ['skips that fetch when one ran in the last 15 minutes', () => {
+        sh(`git -C ${q(other)} push -q origin main:last`)
+        lastFetch(10)
+        return quiet(run(bash('git show origin/main', work))) && !remoteBranches().includes('origin/last')
+      }],
+      ['leaves the fetch to a command whose own one runs outside the sandbox', () => {
+        lastFetch(20)
+        const unsandboxed = bash('git fetch --all | tail -3; git show origin/main', work)
+        unsandboxed.tool_input.dangerouslyDisableSandbox = true
+        return [unsandboxed, bash('git fetch --all && git show origin/main', work)].every(call => quiet(run(call))) && !remoteBranches().includes('origin/last')
+      }],
+      ['fetches when the command has a fetch of its own that the sandbox stops', () =>
+        quiet(run(bash('git fetch --all | tail -3; git show origin/main', work))) && remoteBranches().includes('origin/last')],
     ]
   }],
 

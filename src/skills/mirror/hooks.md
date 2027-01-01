@@ -35,11 +35,14 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   use in a minute.
 - A `UserPromptSubmit` hook in `~/.claude/settings.json` runs `~/.claude/hooks/git-fetch-prune.sh`
   in the background on every prompt. Inside a repository with remotes it fetches all of them with
-  pruning at most once every 15 minutes per repository, with every credential prompt disabled so
-  it can never hang a prompt. It is a safety net, not a substitute for fetching before a decision.
-  A `PreToolUse` hook, `~/.claude/hooks/git-fetch-before-remote-base.sh`, is that fetch for a
-  command that branches, rebases, merges, hard-resets or adds a worktree from an `origin/` or
-  `upstream/` ref: it runs the same script and waits, unless a fetch ran in the last 2 minutes.
+  pruning at most once every 15 minutes per repository, or again at the next prompt when the fetch
+  failed, with every credential prompt disabled so it can never hang a prompt. It is a safety net,
+  not a substitute for fetching before a decision. A `PreToolUse` hook,
+  `~/.claude/hooks/git-fetch-before-remote-base.sh`, is that fetch for a command that branches,
+  rebases, merges, hard-resets or adds a worktree from an `origin/` or `upstream/` ref, or only
+  reads one, as `git log` and `git show` do, in the repository the command names: it runs the same
+  script and waits, unless a fetch succeeded there in the last 2 minutes, 15 before a read. The
+  command's own fetch stands in for it only outside the Bash sandbox, which hides the SSH key.
 - A `Stop` hook, `~/.claude/hooks/stop-unreachable-claim.sh`, sends a turn back once when its
   closing message says in the first person that something could not be opened, read, reached, found
   or uploaded, and no Claude in Chrome tool ran since the prompt. Its phrase list is a heuristic

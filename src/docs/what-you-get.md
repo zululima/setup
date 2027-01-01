@@ -166,8 +166,8 @@
 - [`git-fetch-prune.sh`](../hooks/git-fetch-prune.sh): keeps Claude's picture of GitHub up to date,
   in the background, so it does not act on old information.
 - [`git-fetch-before-remote-base.sh`](../hooks/git-fetch-before-remote-base.sh): fetches first and
-  waits when Claude is about to branch, rebase or reset from the copy on GitHub, so it never starts
-  from an old one.
+  waits when Claude is about to branch, rebase or reset from the copy on GitHub, or only to read it,
+  so it never starts from an old one.
 - [`git-prune-gone-branches.sh`](../hooks/git-prune-gone-branches.sh): deletes old branches when no
   work would be lost, and lists the ones it kept.
 - [`delete-leftover-branch.sh`](../hooks/delete-leftover-branch.sh): lets Claude delete a branch on

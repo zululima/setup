@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(iphone-shortcuts): name Siri shortcuts in the phone's language
+## feat(hooks): fetch before a command that reads origin refs
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Shall I add the 27 changes that touch no security or privacy?) Quoted under [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04).
+
+## docs(iphone-shortcuts): name Siri shortcuts in the phone's language
+
+2027-01-01, commit [a3f660b](https://github.com/zululima/setup/commit/a3f660bb3f41172014c14edbd90c692a3e146ae9), model claude-opus-5-6, effort xhigh.
 
 **27.**
 > [asides about a recording test and about working outside left out]
