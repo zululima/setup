@@ -59,14 +59,15 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   in that file, that a person whose pronouns no source states is they.
 - A `Stop` hook, `~/.claude/hooks/stop-prose-lint.sh`, sends a turn back once when its closing
   message, or the recap or question of its next-step box, names a company with its form Oy or Oyj
-  outside a table, a text block and a line with a business ID, writes a dash or bullet character,
-  a typographic quote, an arrow or an ellipsis character, opens with a Finnish yes word, or points
-  to an earlier reply or to text above, outside code, quotes and links, and when a turn with no
-  `wrap_up` call ends on a question over 100 characters, on one that leaves the answer open, on one
-  that asks to merge or open a pull request with no sentence on the app's missing button, or on one
-  that asks to commit. It backs the Prose rules of `~/.claude/CLAUDE.md` that a pattern can check,
-  and the bullets of `~/.claude/on-demand/next-step-box.md` on the merge question, on the app's
-  other actions and on a question a button can answer.
+  outside a table, a text block and a line with a business ID, writes a dash or bullet character, a
+  typographic quote, an arrow or an ellipsis character, opens with a Finnish yes word, points to an
+  earlier reply or to text above, or gives a step with an if such as "if you haven't yet", outside
+  code, quotes and links, and when a turn with no `wrap_up` call ends on a question over 100
+  characters, on one that leaves the answer open, on one that asks to merge or open a pull request
+  with no sentence on the app's missing button, or on one that asks to commit. It backs the Prose
+  rules of `~/.claude/CLAUDE.md` that a pattern can check, and the bullets of
+  `~/.claude/on-demand/next-step-box.md` on the merge question, on the app's other actions and on a
+  question a button can answer.
 - Two hooks back the two stack rules in `~/.claude/on-demand/local-stacks.md` and replace
   neither. A `Stop` hook, `~/.claude/hooks/stop-running-stack.sh`, sends a turn back once when it
   started a stack that is still up. A `PreToolUse` hook, `~/.claude/hooks/stack-held-by-peer.sh`,

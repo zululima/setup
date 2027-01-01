@@ -2714,6 +2714,14 @@ esac
         return refused(r) && r.err.includes('company form: Acme Works Oy') && r.err.includes('character:') && asksForPart(r.err)
       }],
       ['sends back a Finnish yes word as the first word', () => refused(run(stop('Kyllä, luku laski.')))],
+      ['sends back a step given with an if, in a list, a heading or bold text', () => [
+        '1. Update the phone if you haven\'t yet, on Wi-Fi.', '- Book the visit, unless you already have.', '**Steps, if you haven\'t started Windows yet**',
+        '6. Lähetä Signalissa kolme pyyntöä, jos et ole jo lähettänyt niitä.', '2. Varaa aika, ellet ole jo varannut.',
+      ].every(step => { const r = run(stop(`The list:\n\n${step}`)); return refused(r) && r.err.includes('step with an if:') })],
+      ['lets a plain step, another condition, a quote and a text block through', () => quiet(run(stop([
+        '1. Send the three requests in Signal.', '2. Restart it. The updates install first if they haven\'t already.', '3. Press play if the film stops.',
+        '4. Search for "if you haven\'t yet".', '', '```text', '- Fill in the form if you haven\'t yet', '```',
+      ].join('\n'))))],
       ['sends back a pointer to an earlier reply', () => {
         const r = run(stop('Linkit ovat edellisessä vastauksessa, ja steps from my last reply still hold.'))
         return refused(r) && r.err.includes('pointer:')
