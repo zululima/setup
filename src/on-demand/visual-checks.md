@@ -22,6 +22,11 @@ trigger: prompt :: flash(es|ing)([^[:alpha:]]|$)|a flash of|flicker|välky|väl�
   starting the browser with its tabs reopened, never a shorter one, such as a reload. Where the
   session can check the fix itself, such as by reading the saved setting, it does that and asks for
   no look at all.
+- A fix kept in one computer's browser or app, such as a theme or a uBlock Origin filter, is made on
+  each other computer where the user opens that site or app in the same turn: the reply gives the
+  steps there too, or leaves a prompt for Claude Code there, and names each computer still without
+  it. Whether the account syncs the setting or each device keeps its own is read from the app's
+  source or docs, never assumed.
 - Before an image, sticker, map or app screen is called done, the session views it at the size
   people will see it, such as a sticker in a chat or a map on a phone. Text and details that cannot
   be read there are made larger or taken out.
