@@ -27,3 +27,10 @@ trigger: reply :: (^|[[:cntrl:]])[*_]*(is|are|was|were|has|have|did|does|onko|ov
 - A tentative answer, such as "around 7 or so", settles its question. The session notes it as
   tentative and goes on: no later reply, question or list of steps asks the user to confirm it, or
   whether the others it concerns have agreed. The user gives the firm value once they have it.
+- A question whether the user has made a click, such as "Did you pick ...?", goes out only with
+  steps that say, beside each control, where in the window it sits and, for one not on screen yet,
+  such as a cookie banner, which click opens it: "and where would that clicking banner be?"
+  [2027-01-01], asked after a reply took such a click from an article's text alone. Claude's
+  reading: before it writes the steps, the session looks at the article's own pictures of those
+  controls, since the text can name a button otherwise than the picture does, and at the app's
+  window on the user's computer. The reply says which controls it saw in neither.

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Let gn wait for background jobs of terminal sessions
+## on-demand: say where a control sits before asking about a click
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**9.**
+> and where would that clicking banner be?
+
+## Let gn wait for background jobs of terminal sessions
+
+2027-01-01, commit [5d4e54d](https://github.com/zululima/setup/commit/5d4e54d2dad4f43d829a3bd050bea676e94e8146), model claude-opus-5-6, effort xhigh.
 
 **14.** (answer to: Shall I make gn also wait for background jobs in sessions from the job queue?)
 > Yes, fix gn
