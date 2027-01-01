@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## on-demand: say where a control sits before asking about a click
+## Check a changed plan against the user's goals
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**17.**
+> nah it should be more easier like [a relative] shouldnt have to do
+> anything really. wireless
+
+## on-demand: say where a control sits before asking about a click
+
+2027-01-01, commit [9b4a3a6](https://github.com/zululima/setup/commit/9b4a3a64a4982c6ec9adb631c81d47ccfa02af35), model claude-opus-5-6, effort xhigh.
 
 **9.**
 > and where would that clicking banner be?

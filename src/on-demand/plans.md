@@ -10,6 +10,17 @@ trigger: tool :: ^(Write|Edit|MultiEdit)$ :: /handoff\.md|claude-prompts/(pendin
   today's date and what the user has said. What is past or done is marked done and never listed as
   still open.
 
+# A plan that has to change
+
+- When a new fact rules out a plan, such as a computer that turns out to belong to an employer, the
+  session first lists the goals the user has set for the work, from every earlier prompt and the
+  work's `handoff.md`, such as that it runs by itself, and checks each new option against each of
+  them. An option that misses one is never the new plan: the reply leaves it out, or names it with
+  the goal it misses. "nah it should be more easier like [a relative] shouldnt have to do anything
+  really. wireless" [2027-01-01], said after a reply put a drive to plug in and a button to tap in
+  place of a backup that ran by itself. Claude's reading: a setup for someone else asks nothing of
+  them after the day it is set up.
+
 # What comes next
 
 - Before a session proposes what to build or do next, it reads the priorities the user has stated
