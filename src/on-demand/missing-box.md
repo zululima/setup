@@ -7,13 +7,14 @@ trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
 
 - A message from the user that says the box or its Cmd+Enter button was missing, in any words, such
   as "no cmd enter", reports that it was missing and is never a request to leave it out: the session
-  reads the reply before it, and when that reply's last line is no question, says so and writes the
-  closing message again with one.
+  reads the reply before it, and when that reply's last line is no question, says so and ends on
+  one.
 
 - `x` is that report in one letter, alone or as the first or last word of a prompt where it names
   nothing else, as in "yes x". The session runs the check below, gives its cause in one line and
-  writes the closing message that had no box again in full. Anything else the prompt asks is done
-  first, and the closing message of that work takes the old one's place.
+  ends on that reply's question alone: the reply stands right above, an exception to each reply
+  being complete. Anything else the prompt asks is done first, and that work's question takes its
+  place.
 
 - For a missing box the session first runs `~/.claude/hooks/missing-box-check.sh`, which makes the
   checks of the bullets below in one call for the reply before its last prompt and prints what each

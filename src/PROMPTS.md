@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask only for the missing part in three more checks
+## Answer x with the question alone
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.** (a report that the button under the reply was missing)
+> x
+
+## Ask only for the missing part in three more checks
+
+2027-01-01, commit [7be5dc4](https://github.com/zululima/setup/commit/7be5dc47f71c8bb323c96adf9977fb7e23c91ce4), model claude-opus-5-6, effort xhigh.
 
 **5.** (answer to: Shall I test and shorten the link, pronoun and refused-request checks the same way?)
 > yes
