@@ -418,6 +418,8 @@ const suites = [
     ['lets git log --author through', () => quiet(run(bash('git log --author=someone --oneline')))],
     ['ignores the words inside quotes', () => quiet(run(bash(`echo 'git -c user.email=x commit --author=y' && git commit -m "never set GIT_AUTHOR_EMAIL=x"`)))],
     ['ignores the words inside a heredoc body', () => quiet(run(bash(`cat > notes.md <<'EOF'\ngit -c user.email=x commit --author="Bot <b>"\nGIT_AUTHOR_EMAIL=x git config user.name Bot\nEOF\ngit add notes.md`)))],
+    ['refuses a made-up git config identity in a container script, quoted or in a heredoc', () => [`docker run --rm alpine sh -c 'git config --global user.name test; git commit -m x'`, `cat > c.sh <<'EOF'\ngit config --global user.email "${address('test')}"\nEOF\npodman exec -i box sh < c.sh`].every(c => refused(run(bash(c))))],
+    ['lets the configured identity into a container', () => quiet(run(bash(`docker run --rm -e N="$(git config user.name)" -e E="$(git config user.email)" alpine sh -c 'git config --global user.name "$N"; git config --global user.email "$E"'`)))],
   ]],
 
   ['root-rendered-only.sh', run => {

@@ -5,7 +5,8 @@
 # name or email variable, and git commit --author. A scratch or test repository
 # commits under the configured identity too. Asks the user before git config
 # sets or unsets user.name or user.email, since the user does ask for that.
-# Quoted strings and heredoc bodies are not looked at.
+# Quoted strings and heredoc bodies are looked at only in a command that runs a
+# container, for a git config name or address written out in its script.
 
 set -u
 
@@ -16,6 +17,12 @@ case "$cmd" in
     *GIT_AUTHOR_* | *GIT_COMMITTER_* | *--author*) ;;
   *) exit 0 ;;
 esac
+
+container=''
+if printf '%s\n' "$cmd" | grep -Eq '(docker|podman)[[:space:]]([^;&|]*[[:space:]])?(run|exec)[[:space:]]' &&
+  printf '%s\n' "$cmd" | grep -Eiq "git[[:space:]]([^;&|()]*[[:space:]])?config[[:space:]]([^;&|()]*[[:space:]])?user\.(name|email)[[:space:]]+[\\\"']*[a-z]"; then
+  container=1
+fi
 
 cmd="$(printf '%s\n' "$cmd" | awk '
   skip { t = $0; if (dash) sub(/^\t+/, "", t); if (t == end) skip = 0; next }
@@ -52,7 +59,8 @@ sp='[[:space:]]'
 word='[^[:space:];&|()]'
 start="(^|[;&|({]|$sp(do|then|else))$sp*($word+=$word*$sp+)*($word*/)?git($sp+-[Cc]$sp+$word+)*"
 
-if printf '%s\n' "$cmd" | grep -Eiq "(^|$sp)-c$sp*user\.(name|email)=" ||
+if [ -n "$container" ] ||
+  printf '%s\n' "$cmd" | grep -Eiq "(^|$sp)-c$sp*user\.(name|email)=" ||
   printf '%s\n' "$cmd" | grep -Eq "(^|[^A-Za-z0-9_])GIT_(AUTHOR|COMMITTER)_(NAME|EMAIL)=" ||
   printf '%s\n' "$cmd" | grep -Eiq "$start$sp+commit($sp[^;&|()]*)?$sp--author(=|$sp|\$)"; then
   cat >&2 <<'EOF'
@@ -61,6 +69,10 @@ author, in a scratch or test repository too. Commit under the identity that
 git config user.name and git config user.email already give:
 
   a sandbox with its own HOME    cp ~/.gitconfig into that HOME first
+  a container                    docker run -e N="$(git config user.name)" \
+                                   -e E="$(git config user.email)" ..., in it
+                                 git config --global user.name "$N"
+                                 git config --global user.email "$E"
   a second person a test needs   a Signed-off-by: <name> <address> trailer
   an existing commit's author    git commit -C <commit>, then
                                  git commit --amend -F <message file>

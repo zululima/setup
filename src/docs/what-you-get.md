@@ -78,8 +78,8 @@
   of that file before, or of the files beside a new one, so Claude cuts them to what the code cannot
   say before anyone reviews it.
 - [`no-identity-override.sh`](../hooks/no-identity-override.sh): stops Claude from making up a git
-  author, even in a throwaway test repository, and asks you before it changes the name or address
-  your commits carry.
+  author, even in a throwaway test repository or container, and asks you before it changes the name
+  or address your commits carry.
 - [`no-own-email-in-requests.sh`](../hooks/no-own-email-in-requests.sh): stops Claude from sending
   your own email address to a website, in a User-Agent, a From header, a mailto contact, a link or a
   web search, also from a script it writes. It reads your addresses from your Claude account, your

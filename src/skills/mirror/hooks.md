@@ -96,9 +96,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   loads a Slack workspace link, `/archives/` or `/messages/`, and gives the web client's address for
   the same channel or message. It backs the rule in the `chrome` skill on reading Slack.
 - A `PreToolUse` hook, `~/.claude/hooks/no-identity-override.sh`, refuses `-c user.name=` and `-c
-  user.email=`, the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` name and email variables and `git commit
-  --author`, and asks the user before `git config` sets or unsets a name or address. It backs the
-  rule in `~/.claude/CLAUDE.md` that never overrides the git author.
+  user.email=`, the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` name and email variables, `git commit
+  --author` and a name or address written out for `git config` in a container's script, and asks the
+  user before `git config` sets or unsets a name or address. It backs the rule in
+  `~/.claude/CLAUDE.md` that never overrides the git author.
 - A `PostToolUse` hook, `~/.claude/hooks/detach-started-session.sh`, hands the `detach_session` step
   back to the model after each `start_session` and `hand_off_to_session` call, and the
   `archive_session` step of a spawner, a session with nothing left after the hand-over. It backs the
