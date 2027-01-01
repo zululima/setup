@@ -22,8 +22,8 @@ the 20,000 a compaction gives back whole.
 - Every piece of work a session starts runs on the model and effort of its task's row below, set
   through the starting tool's own fields: `model` and `effort` of the Agent tool, the `model` and
   `effort` options of a workflow's `agent()` and `model` and `effort` of `start_session`. The Agent
-  tool and `agent()` take the row's short name, such as `fable`, and `start_session` and
-  `set_session_model` its full id, such as `claude-fable-5-2`. A task that fits two rows takes the
+  tool and `agent()` take the row's short name, such as `opus`, and `start_session` and
+  `set_session_model` its full id, such as `claude-opus-5-6`. A task that fits two rows takes the
   stronger one. This skill is the instruction the Agent tool's `effort` field waits for.
 - `start_session` takes a model and effort only at or below the starting session's own. A session
   that needs another model or effort, both as its row gives them, starts with a prompt that asks it
@@ -117,9 +117,9 @@ the 20,000 a compaction gives back whole.
   it stands. A spawner writes no reply after the start, so the question that asked is where its
   model, effort and reason stand.
 - No row uses max effort: on software Opus 5.6 and Fable 5.2 both score lower there than at xhigh,
-  Opus 5.6 56.0 against 57.6 for four times the cost per task. No row uses Fable 5.2 at xhigh
-  either: on software Opus 5.6 beats it at every effort, and the 5-hour limit cannot carry it, as
-  What a session costs shows.
+  Opus 5.6 56.0 against 57.6 for four times the cost per task. No row uses Fable 5.2 either: with
+  both at xhigh, Opus 5.6 scores level with it or above on every row's benchmark, for under half its
+  cost per task.
 - A task on the session's own topic runs in the session it is typed in, on that session's model and
   effort, with no question and no session started for it: handing a task on costs a second context
   and the turns that arrange it, more than a cheaper model saves, as What a session costs shows. The
@@ -127,26 +127,26 @@ the 20,000 a compaction gives back whole.
   A session that switches its own model or effort, with the usage mod's `switch_model`, gets the
   new one only once its turn ends, after the task it was for, so at a prompt that starts software
   that is hard or open, research across many web sources or chart reading, each more than a few tool
-  calls, it reads them with `get_session` and `self`. In a session on Opus 5.5 or a cheaper model
-  for such software, or on a cheaper model than Fable 5.2 for the other two, the task goes to a new
-  session on its row, after a question when the pace is `tight`, as Stepping down says: started as
-  above, with `context` "fork" so it holds this conversation, and with a task that asks it to carry
-  out the user's last prompt there, so the prompt stays the user's own in its log and its commits.
-  This session does none of it: a session that stays links that one in its reply and says the work
-  goes on there, and a spawner writes no reply, so no question named the fork's model and effort and
-  its task asks the fork's first reply to say them, with why, as the sentence below does. Every
-  other task runs here, also in a session on a model that costs more than its row's, such as a draft
-  in a session on Fable 5.2: the user picked that model, and no reply asks to move the task down.
-  When the session's model or effort is not its task's row's, the first line of the reply that
-  starts the task says so in a full sentence of plain words: which model and effort this skill gives
-  that kind of task and which the session runs on, such as "This skill gives software like this to
-  Opus 5.6 at xhigh, and this session runs on Opus 5.5 at xhigh". No line a reply writes under this
-  skill opens with a label before a colon, such as the task's kind, which reads as a question put to
-  the user, and none uses this skill's own words row, rung or tight: it names the model, the effort
-  and the limit, and says of the limit how full it is and what it is on pace for. A session whose
-  opening prompt says the user picked its model and effort for the pace keeps them, as Stepping down
-  says. That settles its own model and effort only: it still loads this skill before it starts or
-  proposes a session, and its reply names that session's model and effort as the bullet above says.
+  calls, it reads them with `get_session` and `self`. In a session on Opus 5.5 or a cheaper model,
+  the task goes to a new session on its row, after a question when the pace is `tight`, as Stepping
+  down says: started as above, with `context` "fork" so it holds this conversation, and with a task
+  that asks it to carry out the user's last prompt there, so the prompt stays the user's own in its
+  log and its commits. This session does none of it: a session that stays links that one in its
+  reply and says the work goes on there, and a spawner writes no reply, so no question named the
+  fork's model and effort and its task asks the fork's first reply to say them, with why, as the
+  sentence below does. Every other task runs here, also in a session on a model that costs more than
+  its row's, such as a draft in a session on Fable 5.2: the user picked that model, and no reply
+  asks to move the task down. When the session's model or effort is not its task's row's, the first
+  line of the reply that starts the task says so in a full sentence of plain words: which model and
+  effort this skill gives that kind of task and which the session runs on, such as "This skill gives
+  software like this to Opus 5.6 at xhigh, and this session runs on Opus 5.5 at xhigh". No line a
+  reply writes under this skill opens with a label before a colon, such as the task's kind, which
+  reads as a question put to the user, and none uses this skill's own words row, rung or tight: it
+  names the model, the effort and the limit, and says of the limit how full it is and what it is on
+  pace for. A session whose opening prompt says the user picked its model and effort for the pace
+  keeps them, as Stepping down says. That settles its own model and effort only: it still loads this
+  skill before it starts or proposes a session, and its reply names that session's model and effort
+  as the bullet above says.
 - A session whose context is over half full, as `get_usage` with `self` reports it, sends work of
   more than a few tool calls to a subagent on the model and effort of the work's row, without
   asking, while the limits allow: every reply of such a session carries its whole context, and a
@@ -174,8 +174,8 @@ the 20,000 a compaction gives back whole.
 | Task | Model | Effort | Benchmarks behind it |
 |---|---|---|---|
 | Software: building, changing, debugging or reviewing code, scripts, hooks, skills and workflows, also when it is hard or open, such as a cause not yet found, a design decision or a change across layers | Opus 5.6 (`opus`) | xhigh | FrontierCode 2.0: 57.6 at xhigh, Fable 5.2 50.2 and Opus 5.5 44.7 at xhigh, for 22% and 60% of their cost per task. Terminal-Bench 4.1: 73.0, Opus 5.5 69.2, Fable 5.2 68.0 |
-| Research across many web sources and collecting data from them | Fable 5.2 (`fable`) | medium | WANDR: medium matches Opus 5.5's top score for about 40% of its cost per task |
-| Reading charts, figures and screenshots | Fable 5.2 (`fable`) | medium | Chartography: 66.4 at medium, Opus 5.5 64.4 at max, for under a tenth of the cost |
+| Research across many web sources and collecting data from them | Opus 5.6 (`opus`) | xhigh | WANDR, system card: 74.3 at xhigh for about $17 a task, Fable 5.2 66.2 at medium for $14 and 74.0 at xhigh for $37 |
+| Reading charts, figures and screenshots | Opus 5.6 (`opus`) | xhigh | Chartography, system card: 79.0 without tools and 91.0 with them at xhigh, level with high, Fable 5.2 66.4 and 86.3 at medium for 1.3 to 1.5 times the cost |
 | Everything else: writing, drafts, documents, planning and questions | Opus 5.6 (`opus`) | xhigh | AA Intelligence Index v5.1: 62 at xhigh, Fable 5.2 59 and Opus 5.5 54 at xhigh, for 22% and 53% of their cost per task, and 65 at max for three times the cost |
 | A bounded step that needs judgement, such as summarising one file | Sonnet 5.6 (`sonnet`) | medium | FrontierCode 2.0: 47 at medium for $0.59 a task, Sonnet 5.5 15 for $0.37. Anthropic: move down to Sonnet or Haiku when a task is simpler |
 | A mechanical step: a lookup, a listing, reading one value, a format check | Haiku 5.5 (`haiku`) | low | The same guidance |
@@ -183,9 +183,8 @@ the 20,000 a compaction gives back whole.
 - The table changes only when newer benchmarks back another pick, or when two or more independent
   trackers that rerun a fixed test on live models show a row's model has dropped. The dream
   workflow's `anthropic` source reads each model launch page and those trackers, and proposes the
-  row as it would read, with the scores behind it. The research and chart rows still compare Fable
-  5.2 with Opus 5.5: the Opus 5.6 launch page gives no score on their benchmarks. A change of the
-  software row also goes into the `hi inbox` line of `~/.claude/hooks/prompt-inbox.sh`.
+  row as it would read, with the scores behind it. A change of the software row also goes into the
+  `hi inbox` line of `~/.claude/hooks/prompt-inbox.sh`.
 - A model can come out after this skill's last edit. When the model list in the system prompt names
   a higher version than this skill's files give for its family, or a family they lack, the session
   reads that model's launch page in the same turn, before it says which model or effort is best or

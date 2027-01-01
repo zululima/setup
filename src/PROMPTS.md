@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Answer x with the question alone
+## feat(models): give research and chart reading to Opus 5.6
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Shall I add the 27 changes that touch no security or privacy?)
+> Yes, add all 27
+
+## Answer x with the question alone
+
+2027-01-01, commit [539d646](https://github.com/zululima/setup/commit/539d6465b038a9ac8a9f9a1fcc593f82fe750529), model claude-opus-5-6, effort xhigh.
 
 **6.** (a report that the button under the reply was missing)
 > x

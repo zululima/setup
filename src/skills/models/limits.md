@@ -81,16 +81,14 @@ text someone else reads.
   `~/.claude/skills/models/pace.sh`, which prints what the 5-hour limit and each weekly limit is
   on pace for, and a verdict. On `fits` or `unknown` the move is made and the work runs on its
   row. A task that stays where it is typed and starts no work needs no read.
-- On `tight` no task moves up without the user's yes and no work starts on Fable 5.2, apart from
-  research and chart reading in a subagent or a workflow agent, whose benchmarks put every Opus
-  5.5 rung at a higher cost per task or far below. A task the pace keeps off its row is asked about
-  before any step of it, and the turn ends with that question: the next-step box asks whether to
-  move the task to its row's model and effort, and the reply gives what `pace.sh` printed for the
-  limit that binds. Its first button, which Cmd+Enter presses, starts the fork on the task's row, as
-  the bullet on moving a task up says. Its second runs the task on the second rung of its line
-  below, with the limits in mind: here on this session's model and effort for software, where Opus
-  5.5 at xhigh scores 12.9 points under its row, and in a subagent on that rung for research and
-  chart reading.
+- On `tight` no task moves up without the user's yes and no work starts on Fable 5.2. A task the
+  pace keeps off its row is asked about before any step of it, and the turn ends with that question:
+  the next-step box asks whether to move the task to its row's model and effort, and the reply gives
+  what `pace.sh` printed for the limit that binds. Its first button, which Cmd+Enter presses, starts
+  the fork on the task's row, as the bullet on moving a task up says. Its second runs the task on
+  the second rung of its line below, with the limits in mind: here on this session's model and
+  effort for software, where Opus 5.5 at xhigh scores 12.9 points under its row, and in a subagent
+  on that rung for research and chart reading.
 - Right before a question under this section, the session reads the section from this file again:
   `~/.claude/hooks/claude-md-changed.sh` adds a change to this skill to the session's next prompt,
   so a change made since its last prompt would otherwise reach it only after the question, and a
@@ -101,16 +99,14 @@ text someone else reads.
   model. A reply that kept a task off its row for the limit, or started work on a second rung,
   gives what `pace.sh` printed for the limit that binds.
 - Work a session starts while the pace is `tight`, such as a subagent, a workflow agent or a new
-  session, is offered on its row and on the second rung of its line: Opus 5.6 at high for software
-  and for everything else, and Fable 5.2 at low for research and chart reading, or Opus 5.5 at
-  medium when the limit that binds is the weekly Fable one. The Sonnet and Haiku rows stay as they
-  are. No such work starts before the user picks: the turn ends with a question in the next-step box
-  that names both picks in full, its first button, which Cmd+Enter presses, starting the work on the
-  model and effort of its row, the pick when the 5-hour and weekly limits are left out of the count,
-  and its second on that rung, with the limits in mind. The reply gives what `pace.sh` printed for
-  the limit that binds, and an offer to start a session asks the same way. The brief of a session
-  started on such a rung says the user picked its model and effort for the pace, so that session
-  keeps them and moves no task up.
+  session, is offered on its row and on the second rung of its line: Opus 5.6 at high for each row
+  on Opus 5.6. The Sonnet and Haiku rows stay as they are. No such work starts before the user
+  picks: the turn ends with a question in the next-step box that names both picks in full, its first
+  button, which Cmd+Enter presses, starting the work on the model and effort of its row, the pick
+  when the 5-hour and weekly limits are left out of the count, and its second on that rung, with the
+  limits in mind. The reply gives what `pace.sh` printed for the limit that binds, and an offer to
+  start a session asks the same way. The brief of a session started on such a rung says the user
+  picked its model and effort for the pace, so that session keeps them and moves no task up.
 - A prompt in this conversation that says usage does not matter for the work, such as "I don't care
   about usage", or a yes to working until a limit is full, already picks the row over the cheaper
   rung, and is the yes this section wants for a move up on `tight`. That work starts at once on its
@@ -141,8 +137,8 @@ not: Fable 5.2 at high costs 84% of xhigh per response, not 47%.
 | Task | Score and cost per task, strongest first | Benchmark |
 |---|---|---|
 | Software | Opus 5.6 xhigh 57.6, $3.12, 22%. Opus 5.6 low 56.2, $1.28, 9%. Opus 5.6 medium 56.0, $1.35, 10%. Opus 5.6 high 55.7, $1.82, 13%. Fable 5.2 xhigh 50.2, $14.19, 100%. Fable 5.2 high 46.2, $6.72, 47%. Opus 5.5 xhigh 44.7, $5.18, 37%. Fable 5.2 medium 38.8, $2.48, 17%. Opus 5.5 high 36.3, $2.42, 17%. Opus 5.5 medium 31.4, $1.70, 12% | FrontierCode 2.0 |
-| Research | Fable 5.2 xhigh 80.6, $39.84, 100%. Fable 5.2 high 79.3, $29.20, 73%. Fable 5.2 medium 73.6, $15.71, 39%. Fable 5.2 low 71.4, $12.66, 32%. Opus 5.5 xhigh 71.3, $29.25, 73%. Opus 5.5 high 67.3, $17.31, 43%. Opus 5.5 medium 62.8, $11.40, 29% | WANDR |
-| Charts, figures and screenshots | Fable 5.2 xhigh 71.4, $0.151, 100%. Fable 5.2 high 69.8, $0.068, 45%. Fable 5.2 medium 66.4, $0.035, 23%. Fable 5.2 low 64.2, $0.031, 21%. Opus 5.5 xhigh 62.4, $0.082, 54%. Opus 5.5 high 59.2, $0.032, 21%. Opus 5.5 medium 59.0, $0.025, 17% | Chartography |
+| Research | Opus 5.6 xhigh 74.3, $17.0, 45%. Fable 5.2 xhigh 74.0, $37.5, 100%. Opus 5.6 high 72.5, $10.8, 29%. Fable 5.2 high 71.6, $28.5, 76%. Opus 5.6 medium 70.4, $7.6, 20%. Opus 5.6 low 70.0, $7.0, 19%. Opus 5.5 xhigh 66.5, $26.6, 71%. Fable 5.2 medium 66.2, $14.2, 38%. Fable 5.2 low 63.3, $11.5, 31%. Opus 5.5 high 62.5, $16.0, 43%. Opus 5.5 medium 58.6, $11.1, 30% | WANDR, soft F1, read off the system card's chart |
+| Charts, figures and screenshots | Opus 5.6 high 79.4, $0.025, 16%. Opus 5.6 xhigh 79.0, $0.031, 19%. Opus 5.6 medium 78.4, $0.022, 14%. Opus 5.6 low 77.4, $0.021, 13%. Fable 5.2 xhigh 71.4, $0.159, 100%. Fable 5.2 high 69.8, $0.073, 46%. Fable 5.2 medium 66.4, $0.046, 29%. Fable 5.2 low 64.2, $0.035, 22%. Opus 5.5 xhigh 62.4, $0.082, 52%. Opus 5.5 high 59.2, $0.034, 22%. Opus 5.5 medium 59.0, $0.029, 18% | Chartography without tools, read off the system card's chart |
 | Everything else | Opus 5.6 xhigh 62, $3.95, 22%. Opus 5.6 high 61, $2.54, 14%. Opus 5.6 low 59, $1.69, 9%. Opus 5.6 medium 59, $1.91, 10%. Fable 5.2 xhigh 59, $18.26, 100%. Fable 5.2 high 58, $11, 60%. Fable 5.2 medium 54, $4.61, 25%. Opus 5.5 xhigh 54, $7.40, 41%. Fable 5.2 low 51, $3.74, 20%. Opus 5.5 high 48, $4.17, 23%. Opus 5.5 medium 45, $2.91, 16% | AA Intelligence Index v5.1 |
 | Everything else | Fable 5.2 xhigh 73.4, $1.48, 100%. Fable 5.2 high 71.5, $0.63, 42%. Fable 5.2 medium 68.6, $0.21, 14%. Fable 5.2 low 68.4, $0.19, 13%. Opus 5.5 xhigh 66.4, $0.69, 47%. Opus 5.5 high 63.9, $0.29, 20%. Opus 5.5 medium 63.0, $0.17, 12% | Humanity's Last Exam with tools |
 
@@ -176,6 +172,8 @@ Exam with tools that page gives Sonnet 5.5 64.5 and Opus 5.5 67.7, with no effor
 
 Sources: the Claude Opus 5.6 and Sonnet 5.6 launch page, read on 22 December 2026,
 [https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
+the system card of both, 21 December 2026, sections 8.11.2 and 8.13.1,
+[www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card](https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card),
 Claude Fable 5.2 and Mythos 5.2 launch page, 9 November 2026,
 [https://www.anthropic.com/claude-fable-and-mythos-5-2](https://www.anthropic.com/claude-fable-and-mythos-5-2),
 the Claude Sonnet 5.5 launch page, 28 September 2026,
