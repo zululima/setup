@@ -382,6 +382,16 @@ test('takes the question of the next-step box over the answer', async ($, on) =>
   expect(texts[0]).toMatch(/call mcp__ccd_turn__wrap_up again/)
 })
 
+test('asks for the question alone, never for the whole message again', async ($, on) => {
+  const { texts, advance } = world(on)
+  await turn($)
+  await advance(6 * MINUTE)
+
+  expect(texts[0]).toMatch(/end this turn with two short lines/)
+  expect(texts[0]).toMatch(/write none of it again/)
+  expect(texts[0]).not.toMatch(/again in full/)
+})
+
 test('takes a question whose mark stands inside a closing quote or bracket', async ($, on) => {
   const { requested, advance } = world(on)
   await ask($, 'Was it "Is it on?"')

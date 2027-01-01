@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(dream): count holiday costs double once the doubling ends
+## Ask the question alone after a push or a missing box
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> you keep calling some tools then you output the same message twice.
+> why? can we fix that?
+
+## feat(dream): count holiday costs double once the doubling ends
+
+2027-01-01, commit [a8ba8b2](https://github.com/zululima/setup/commit/a8ba8b2130b8f54a53fd427dac1158e318729bd6), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: Shall I apply the proposal that counts holiday costs double from Monday 4 January at 02:00?)
 > Yes, apply it

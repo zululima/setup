@@ -33,6 +33,12 @@ trigger: tool :: ^Bash$ :: display notification|terminal-notifier|notify-send|kd
   none of its own accord for a question that waits, and a push the user asked for, such as at the
   end of a lid test, still goes out by itself. The mod leaves out a question about archiving and a
   turn that ends with no question.
+- The turn that sends the mod's push ends on two short lines, that the question went to the user's
+  phone and the question itself, never on the closing message again: "you keep calling some tools
+  then you output the same message twice" [2027-01-01], said after the mod's words had asked for
+  that message again word for word. Claude's reading: the message still stands right above, so this
+  turn is an exception to the rules of `~/.claude/CLAUDE.md` that each reply is complete without the
+  earlier ones and gives every step still to do again.
 - `"pushSent":true` in the tool's answer does not show that a push reached the phone: one that a
   mod sends itself, through `$.tool.call`, gets that answer and never arrives, while one that
   Claude sends does. Only the user can say that a push arrived.

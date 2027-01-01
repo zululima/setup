@@ -168,9 +168,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   with no background run in flight and the pane still shown. It sends no turn back. It backs the
   rule in `~/.claude/on-demand/background-runs.md` on the tasks pane.
 - The `Stop` hook `~/.claude/hooks/missing-box-retry.sh` runs with `asyncRewake`, so it goes on in
-  the background after the reply and its exit code 2 wakes the session. It has a reply written again
-  once per prompt when the desktop app dropped the side question that builds the next-step box after
-  10 seconds. It backs the rules in `~/.claude/on-demand/missing-box.md`.
+  the background after the reply and its exit code 2 wakes the session. It has a reply's question
+  asked again, without the reply, once per prompt when the desktop app dropped the side question that
+  builds the next-step box after 10 seconds. It backs the rules in
+  `~/.claude/on-demand/missing-box.md`.
 - The `PostToolUse` hook `~/.claude/hooks/memory-plain-characters.sh` hands back every em dash in a
   memory file changed in the last two minutes. It backs the rule in
   `~/.claude/on-demand/memory-notes.md` on index lines.

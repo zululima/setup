@@ -5,8 +5,9 @@
 # next-step box from a side question it asks once a turn ends, drops the answer
 # after 10 seconds and asks again only in an SSH session, so one slow answer
 # leaves the reply with no question and no Cmd+Enter button. This waits for the
-# end of that side question and, when the app dropped it, has the reply written
-# again, once per prompt, since the app asks anew at the end of every turn.
+# end of that side question and, when the app dropped it, has the question alone
+# asked again, once per prompt, since the app asks anew at the end of every turn
+# and the reply itself still stands above.
 #
 # Claude Code keeps each side question as a "sent" row and a "came" row that
 # names it, in subagents/model-calls beside the transcript. Neither that file
@@ -66,6 +67,9 @@ log="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/archive/next-step-box/missing-box/retri
 
 echo "The desktop app got no answer to its side question within 10 seconds, so your last reply \
 shows no question box and no Ctrl+Enter or Cmd+Enter button. The app asks again when a turn ends. \
-Call no tool. Write that closing message again in full, with the same last line, and open it with \
-one line that says it is the same reply again because the app drew no button under it." >&2
+Call no tool. That reply still stands right above this turn, so write none of it again. End this \
+turn with two short lines: one that says the question comes again because the app drew no button \
+under it, and that question, word for word, alone on the last line. Only what the question needs \
+goes between the two: the sentence that says the app has no button for it, when one stood above \
+it, and the link of each pull request or issue it names." >&2
 exit 2

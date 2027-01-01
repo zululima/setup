@@ -53,8 +53,8 @@ trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
   report opened, and a chat under the compaction limit do not close the gate.
 
 - When the app drops a side question after 10 seconds, the `Stop` hook
-  `~/.claude/hooks/missing-box-retry.sh` wakes the session once per prompt to write its closing
-  message again, whole and with no tool call, and the app asks anew. It logs each retry in
+  `~/.claude/hooks/missing-box-retry.sh` wakes the session once per prompt to ask its question
+  again, alone and with no tool call, and the app asks anew. It logs each retry in
   `retries-<system>.jsonl` beside the log of misses: for a miss the check calls dropped, a line at
   that time means the second try failed too.
 

@@ -2545,10 +2545,11 @@ esac
     ])
     const stop = (last = 'Built.\n\nShall I start the build?', env = {}) => run({ session_id: 'r1', hook_event_name: 'Stop', transcript_path: transcript, stop_hook_active: false, last_assistant_message: last }, { env })
     return [
-      ['has a reply written again when the app dropped its side question', () => {
+      ['has the question alone asked again when the app dropped its side question', () => {
         jsonl(transcript, [typed('p1')])
         calls(9.8)
-        return refused(stop())
+        const r = stop()
+        return refused(r) && r.err.includes('write none of it again')
       }],
       ['tries once per prompt', () => { calls(9.8); return quiet(stop()) }],
       ['tries again at the next prompt', () => {

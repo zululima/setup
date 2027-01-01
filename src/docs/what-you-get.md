@@ -367,8 +367,8 @@
   open for a button, and logs the misses that none of them explains. Claude runs it itself.
 - [`missing-box-retry.sh`](../hooks/missing-box-retry.sh): brings back the question and its
   Cmd+Enter button when they are missing because the answer behind them came too late. The desktop
-  app gives up after 10 seconds, so Claude then writes the same reply once more by itself, and the
-  app asks again.
+  app gives up after 10 seconds, so Claude then asks the question once more by itself, without the
+  reply above it, and the app asks again.
 - [`away-push-wake.sh`](../hooks/away-push-wake.sh): keeps the question and its Cmd+Enter button
   under a reply whose question went to your phone. The `away-push` mod below used to ask Claude for
   that push with a message of its own, which the desktop app takes for one from another device, and
@@ -513,10 +513,10 @@
   that came since get a push too, 10 minutes after the last one at the earliest. `shot-relay` below
   fills that file from the iPhone. The sessions keep their questions in `~/Misc/.claude-away-push`,
   which has to sync between your machines for one push to cover them all. The mod has Claude send
-  the push, since one a mod sends itself never reaches the phone, which shows as a second turn that
-  repeats the answer. The hook `away-push-wake.sh` above starts that turn, and without it the mod
-  does so itself after 15 seconds. A question you stay at a machine with for 25 minutes, one about
-  archiving the session and a turn that ends with no question send nothing. Claude Code's own
+  the push, since one a mod sends itself never reaches the phone, which shows as a short second turn
+  that asks the question again. The hook `away-push-wake.sh` above starts that turn, and without it
+  the mod does so itself after 15 seconds. A question you stay at a machine with for 25 minutes, one
+  about archiving the session and a turn that ends with no question send nothing. Claude Code's own
   setting pushes only permission prompts and question cards, not a question in the text. The mod
   goes by the file that `presence` below keeps, and `/tmp/claude-away-push.log` shows each request
   and push with Claude Code's answer.
