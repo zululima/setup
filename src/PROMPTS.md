@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Ask for a step beside a run in the same reply
+
+2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**11.**
+> hooked now to mac. you should have said you need something from me
+> via cmd enter instead of waiting
+
 ## Keep a go free of steps the user did not ask for
 
-2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md).
+2027-01-01, commit [ad5b193](https://github.com/zululima/setup/commit/ad5b19392b22f9141faa1303c2dcccb146a09b0f).
 
 **2.** (said after a reply gave steps for a trial call from localhost)
 > what. why not just the [a site's address]

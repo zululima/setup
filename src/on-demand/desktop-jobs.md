@@ -17,6 +17,9 @@ trigger: tool :: ^(Read|Bash)$ :: claude-prompts/.*-report\.md :: context
   step that does not need it, names the step in the report as waiting for the user and leaves the
   file in `started/`. It takes no other route to the same install, such as a built program copied
   into place.
+- A prompt file asks for a line `State: running`, `State: finished` or `State: stopped, <why>` near
+  the top of its report, and the wait that the session on the M5 Air starts for it ends on the last
+  two in `started/` as in `done/`, since a job with a part left open never reaches `done/`.
 - What a reply says of such a job is read in that turn from the folder its file lies in, `done/`
   meaning finished, and from the first lines of its report. It never comes from an earlier reply or
   from the end of the report, where the open steps an earlier session listed can still stand: "no
