@@ -309,49 +309,6 @@ const suites = [
     ['still refuses $TMPDIR in a call outside the sandbox', () => refused(run({ ...bash(''), tool_input: { command: 'cd "$TMPDIR"; ls', dangerouslyDisableSandbox: true } }))],
   ]],
 
-  ['cd-into-synced-folder.sh', hookRun => {
-    const run = (command, { cwd = home, os = 'Linux', start = home } = {}) => hookRun(bash(command, cwd), { env: { CD_SYNCED_OS: os, CLAUDE_PROJECT_DIR: start } })
-    const syncthing = path.join(home, '.local/state/syncthing')
-    return [
-      ['refuses a cd into ~/.claude', () => refused(run('cd ~/.claude/projects && ls'))],
-      ['refuses a cd into ~/Misc through $HOME', () => refused(run('cd "$HOME/Misc/claude-prompts"; ls'))],
-      ['refuses a pushd into ~/Misc', () => refused(run('pushd ~/Misc >/dev/null'))],
-      ['refuses a cd on a later line', () => refused(run('ls\ncd ~/.claude'))],
-      ['reads a relative cd from the cd before it', () => refused(run('cd ~ && cd .claude'))],
-      ['reads a relative cd from the current directory', () => refused(run('cd ../.claude', { cwd: path.join(home, 'Projects') }))],
-      ['names the shared folder and the subshell in its refusal', () => { const r = run('cd ~/.claude'); return refused(r) && r.err.includes(`${config}, a folder that Syncthing`) && r.err.includes('(cd <dir> || exit 1') }],
-      ['refuses a cd into a folder that is not shared, and names the start directory', () => { const r = run('cd ~/Projects && ls'); return refused(r) && r.err.includes(`away from ${home},`) && !r.err.includes('Syncthing') }],
-      ['refuses a cd into a folder under the start directory', () => refused(run('cd Projects/app && make'))],
-      ['refuses a cd to a directory it cannot read', () => refused(run('cd "$repo" && git status'))],
-      ['refuses a bare cd home when the session started elsewhere', () => {
-        const at = { cwd: path.join(home, 'Projects'), start: path.join(home, 'Projects') }
-        return refused(run('cd', at)) && refused(run('cd;ls', at))
-      }],
-      ['lets a cd inside a subshell through', () => quiet(run('(cd ~/.claude && ls)'))],
-      ['lets a cd inside a command substitution through', () => quiet(run('x=$(cd ~/.claude && pwd)'))],
-      ['ignores a cd inside quotes', () => quiet(run("echo 'cd ~/.claude'"))],
-      ['ignores a cd in a heredoc body', () => quiet(run('cat <<EOF\ncd ~/.claude\nEOF'))],
-      ['lets a cd back to the start directory through', () => quiet(run('cd ~/.claude/drafts/x', { start: path.join(config, 'drafts/x') }))],
-      ['lets a cd back to the start directory through $CLAUDE_PROJECT_DIR and --', () => quiet(run('cd -- "$CLAUDE_PROJECT_DIR"', { cwd: path.join(home, 'Projects') }))],
-      ['lets a bare cd through when the session started in the home folder', () => quiet(run('cd'))],
-      ['lets a cd out of a shared folder back to the start directory through', () => quiet(run('cd ~', { cwd: config }))],
-      ['lets a cd that keeps the shell where it is through', () => quiet(run('cd .', { cwd: path.join(home, 'Projects') }))],
-      ['lets cd - through', () => quiet(run('cd -'))],
-      ['lets a cd into $TMPDIR, a folder under it and the scratchpad through', () => ['cd "$TMPDIR" && ls; pwd', 'mkdir -p "${TMPDIR}/x" && cd "${TMPDIR}/x" && cd y', `cd /tmp/claude-${process.getuid()}/s/1/scratchpad`, `cd "$TMPDIR" && ls; cd ${home}`].every(c => quiet(run(c)))],
-      ['refuses a cd that leaves $TMPDIR again', () => ['cd "$TMPDIR/../.."', 'cd "$TMPDIR"; cd ~/.claude', 'cd "$TMPDIR" && cd ../other', `cd /tmp/claude-${process.getuid()}0`].every(c => refused(run(c)))],
-      ['refuses $TMPDIR in a command that sets it and in a call outside the sandbox', () => refused(run('TMPDIR=~/.claude; cd "$TMPDIR"')) && refused(hookRun({ ...bash(''), tool_input: { command: 'cd "$TMPDIR" && ls', dangerouslyDisableSandbox: true } }, { env: { CD_SYNCED_OS: 'Linux', CLAUDE_PROJECT_DIR: home } }))],
-      ['lets a subagent cd where the main thread may not', () => ['cd ~/.claude/projects && ls', 'cd ~/Projects; ls', 'pushd ~/Misc'].every(c => refused(run(c)) && quiet(hookRun({ ...bash(c), agent_id: 'a1' }, { env: { CD_SYNCED_OS: 'Linux', CLAUDE_PROJECT_DIR: home } })))],
-      ['lets a cd through on macOS', () => quiet(run('cd ~/.claude', { os: 'Darwin' }))],
-      ['reads the shared folders from the Syncthing config', () => {
-        write(path.join(syncthing, 'config.xml'), `<configuration>\n  <folder id="m" label="m" path="${home}/Memes" type="sendreceive">\n  </folder>\n</configuration>\n`)
-        try {
-          const memes = run('cd ~/Memes'), misc = run('cd ~/Misc')
-          return refused(memes) && memes.err.includes('Syncthing') && refused(misc) && !misc.err.includes('Syncthing')
-        } finally { fs.rmSync(syncthing, { recursive: true, force: true }) }
-      }],
-    ]
-  }],
-
   ['no-foreground-ci-wait.sh', run => {
     const background = (id, command, result) => [
       { type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'Bash', input: { command, run_in_background: true } }] } },

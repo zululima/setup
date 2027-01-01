@@ -79,16 +79,12 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
 - A `PreToolUse` hook, `~/.claude/hooks/cd-fall-through.sh`, refuses a Bash command with a part
   after a `cd` that runs when the `cd` failed, unless the `cd` goes into a directory that exists
   already. It backs the rule in `~/.claude/CLAUDE.md` on commands that run in another directory.
-- A `PreToolUse` hook, `~/.claude/hooks/cd-into-synced-folder.sh`, refuses on Linux a `cd` or
-  `pushd` outside a subshell that moves the shell away from the session's start directory, unless
-  it goes back there, stays where the shell is or goes into the sandbox's temp folder, `$TMPDIR`,
-  after which the Bash tool puts the shell back. A subagent's `cd` goes through too, since each of
-  its calls starts in its start directory. On the main thread the tool keeps a folder inside the
-  session's working directories for the calls after it, and the Linux sandbox leaves empty
-  placeholders such as `.claude/.cc-writes` there. The refusal says so, and for a folder that
-  Syncthing's `config.xml` shares, or `~/.claude` and `~/Misc` when it names none, that Syncthing
-  carries them to the other machine. It backs the rule in `~/.claude/CLAUDE.md` on commands that run
-  in another directory.
+- `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` in the `env` of `settings.json` starts every Bash call
+  in the session's start directory, whatever folder the call before moved to, as a subagent's calls
+  always do. On Linux the sandbox leaves empty placeholders such as `.claude/.cc-writes` in the
+  folder the shell sits in and in those between it and the start directory, and Syncthing carries
+  them to the other machine from a folder it shares. It backs the rule in `~/.claude/CLAUDE.md` on
+  commands that run in another directory.
 - A `PreToolUse` hook, `~/.claude/hooks/no-tab-during-call.sh`, refuses on macOS a Claude in Chrome
   call that opens, loads or closes a tab while the system log shows Chrome holding the camera or the
   microphone. It backs the rule in the `chrome` skill on a call in a Chrome tab.

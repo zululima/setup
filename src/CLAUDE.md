@@ -364,8 +364,8 @@ apply to one repository belong in that repository's project memory.
   returns on its own. Every part after the `cd` depends on it: joined with `&&`, or in a subshell
   that opens with `cd <dir> || exit 1`. A part after a `;` or a line break still runs when the `cd`
   failed, inside a subshell too, and runs in the start directory, which in a shared checkout holds
-  another session's branch. This holds in commands run and in commands given to the user, since the
-  working directory persists from one command to the next.
+  another session's branch. This holds in commands run, which all start in the start directory, and
+  in commands given to the user, whose shell keeps a `cd`.
 - The Bash tool runs zsh, as the user's terminal does. A block in `~/.zshrc` sets `nonomatch`,
   `noequals` and `shwordsplit` for the tool alone, so a glob, a leading `=` and an unquoted variable
   act as in bash. The rest still differs: call `/usr/bin/log`, since `log` is a builtin; and never

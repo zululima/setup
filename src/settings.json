@@ -553,16 +553,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.claude/hooks/cd-into-synced-folder.sh\"",
-            "timeout": 30
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
             "command": "\"$HOME/.claude/hooks/no-meta-prompts.sh\"",
             "timeout": 30
           }
@@ -1150,7 +1140,8 @@
     "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1",
     "CLAUDE_CODE_MAX_RETRIES": "15",
     "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "300000",
-    "SSL_CERT_FILE": "/etc/ssl/cert.pem"
+    "SSL_CERT_FILE": "/etc/ssl/cert.pem",
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1"
   },
   "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,

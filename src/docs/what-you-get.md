@@ -44,12 +44,6 @@
   browser.
 - [`cd-fall-through.sh`](../hooks/cd-fall-through.sh): stops a command from carrying on in the wrong
   folder when moving to the right one failed.
-- [`cd-into-synced-folder.sh`](../hooks/cd-into-synced-folder.sh): on Linux, stops Claude from
-  moving its shell away from the folder the session started in, where later commands would run in
-  the wrong place and the sandbox leaves empty placeholder folders, which sync to your other
-  machines from a folder that Syncthing shares, and sends it to a subshell or a full path. Claude's
-  own temporary folder is let through, and so are subagents, whose shell goes back to the start
-  folder after every command.
 - [`no-foreground-ci-wait.sh`](../hooks/no-foreground-ci-wait.sh): stops Claude from holding its
   turn on a CI run, in the foreground, in a polling loop or in a Monitor, and sends it to the one
   background `gh run watch` per run, which wakes it when the run ends. It also stops a background
@@ -460,7 +454,9 @@
   stops the shell commands that a skill or custom command can run as it loads, before Claude has
   read it, so one of your own that needs them shows a placeholder in their place. It also turns on
   Anthropic's Theme Examples plugin, 38 animated backdrops behind the chat in the desktop app, which
-  show nothing until you pick one with `/custom-theme`.
+  show nothing until you pick one with `/custom-theme`. It also starts each of Claude's commands in
+  the session's own folder, whatever folder the one before moved to, so none runs in the wrong place
+  and, on Linux, the sandbox leaves no empty placeholder folders elsewhere.
 - [`mods/session-usage`](../mods/session-usage): a line under the prompt box that shows how much of
   your plan's 5-hour and weekly limits is used and, after an open book, how much of its weekly limit
   of Fable, which only the desktop app's usage card reports, each with a blue circle, which Fable's
