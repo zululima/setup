@@ -100,13 +100,14 @@ text someone else reads.
   gives what `pace.sh` printed for the limit that binds.
 - Work a session starts while the pace is `tight`, such as a subagent, a workflow agent or a new
   session, is offered on its row and on the second rung of its line: Opus 5.6 at high for each row
-  on Opus 5.6. The Sonnet and Haiku rows stay as they are. No such work starts before the user
-  picks: the turn ends with a question in the next-step box that names both picks in full, its first
-  button, which Cmd+Enter presses, starting the work on the model and effort of its row, the pick
-  when the 5-hour and weekly limits are left out of the count, and its second on that rung, with the
-  limits in mind. The reply gives what `pace.sh` printed for the limit that binds, and an offer to
-  start a session asks the same way. The brief of a session started on such a rung says the user
-  picked its model and effort for the pace, so that session keeps them and moves no task up.
+  on Opus 5.6, and Opus 5.6 at xhigh for the row on Opus 5.5. The Sonnet and Haiku rows stay as they
+  are. No such work starts before the user picks: the turn ends with a question in the next-step box
+  that names both picks in full, its first button, which Cmd+Enter presses, starting the work on the
+  model and effort of its row, the pick when the 5-hour and weekly limits are left out of the count,
+  and its second on that rung, with the limits in mind. The reply gives what `pace.sh` printed for
+  the limit that binds, and an offer to start a session asks the same way. The brief of a session
+  started on such a rung says the user picked its model and effort for the pace, so that session
+  keeps them and moves no task up.
 - A prompt in this conversation that says usage does not matter for the work, such as "I don't care
   about usage", or a yes to working until a limit is full, already picks the row over the cheaper
   rung, and is the yes this section wants for a move up on `tight`. That work starts at once on its
@@ -173,6 +174,9 @@ Sources: the Claude Opus 5.6 and Sonnet 5.6 launch page, read on 22 December 202
 [https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
 the system card of both, 21 December 2026, sections 8.11.1, 8.11.2 and 8.13.1,
 [www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card](https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card),
+the GDPval-AA and AA-Briefcase leaderboards of Artificial Analysis, read on 31 December 2026,
+[https://artificialanalysis.ai/evaluations/gdpval-aa](https://artificialanalysis.ai/evaluations/gdpval-aa),
+[https://artificialanalysis.ai/evaluations/aa-briefcase](https://artificialanalysis.ai/evaluations/aa-briefcase),
 Claude Fable 5.2 and Mythos 5.2 launch page, 9 November 2026,
 [https://www.anthropic.com/claude-fable-and-mythos-5-2](https://www.anthropic.com/claude-fable-and-mythos-5-2),
 the Claude Sonnet 5.5 launch page, 28 September 2026,

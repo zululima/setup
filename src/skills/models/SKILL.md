@@ -23,8 +23,10 @@ the 20,000 a compaction gives back whole.
   through the starting tool's own fields: `model` and `effort` of the Agent tool, the `model` and
   `effort` options of a workflow's `agent()` and `model` and `effort` of `start_session`. The Agent
   tool and `agent()` take the row's short name, such as `opus`, and `start_session` and
-  `set_session_model` its full id, such as `claude-opus-5-6`. A task that fits two rows takes the
-  stronger one. This skill is the instruction the Agent tool's `effort` field waits for.
+  `set_session_model` its full id, such as `claude-opus-5-6`. The row on Opus 5.5 is for sessions
+  alone: the short name `opus` starts Opus 5.6, so a subagent with such a task runs on that. A task
+  that fits two rows takes the stronger one. This skill is the instruction the Agent tool's `effort`
+  field waits for.
 - `start_session` takes a model and effort only at or below the starting session's own. A session
   that needs another model or effort, both as its row gives them, starts with a prompt that asks it
   only to reply `ready` and run no tools, so its first turn costs next to nothing. It then gets
@@ -118,8 +120,8 @@ the 20,000 a compaction gives back whole.
   model, effort and reason stand.
 - No row uses max effort: on software Opus 5.6 and Fable 5.2 both score lower there than at xhigh,
   Opus 5.6 56.0 against 57.6 for four times the cost per task. No row uses Fable 5.2 either: with
-  both at xhigh, Opus 5.6 scores level with it or above on every row's benchmark, for under half its
-  cost per task.
+  both at xhigh, Opus 5.6 scores level with it or above on the benchmark of every row that names it,
+  for under half its cost per task.
 - A task on the session's own topic runs in the session it is typed in, on that session's model and
   effort, with no question and no session started for it: handing a task on costs a second context
   and the turns that arrange it, more than a cheaper model saves, as What a session costs shows. The
@@ -177,6 +179,7 @@ the 20,000 a compaction gives back whole.
 | Research across many web sources and collecting data from them | Opus 5.6 (`opus`) | xhigh | WANDR, system card: 74.3 at xhigh for about $17 a task, Fable 5.2 66.2 at medium for $14 and 74.0 at xhigh for $37 |
 | Reading charts, figures and screenshots | Opus 5.6 (`opus`) | xhigh | Chartography, system card: 79.0 without tools and 91.0 with them at xhigh, level with high, Fable 5.2 66.4 and 86.3 at medium for 1.3 to 1.5 times the cost |
 | Everything else: writing, drafts, documents, planning and questions | Opus 5.6 (`opus`) | xhigh | AA Intelligence Index v5.1: 62 at xhigh, Fable 5.2 59 and Opus 5.5 54 at xhigh, for 22% and 53% of their cost per task, and 65 at max for three times the cost |
+| A document built from many source files, such as a report, a grant application, a slide deck or a spreadsheet, apart from legal work | Opus 5.5 (`claude-opus-5-5`) | xhigh | Elo at xhigh, read on 31 December 2026: GDPval-AA v2.1 1848, Opus 5.6 1720. AA-Briefcase v1.1 1750, Opus 5.6 1699. On the AA Index it costs 1.9 times as much per task as Opus 5.6 |
 | A bounded step that needs judgement, such as summarising one file | Sonnet 5.6 (`sonnet`) | medium | FrontierCode 2.0: 47 at medium for $0.59 a task, Sonnet 5.5 15 for $0.37. Anthropic: move down to Sonnet or Haiku when a task is simpler |
 | A mechanical step: a lookup, a listing, reading one value, a format check | Haiku 5.5 (`haiku`) | low | The same guidance |
 
