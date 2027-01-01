@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(whole-links): fix link text before a reply is saved
+## feat(shopping): read a shop's ads before ruling out a sale
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> i thought [a shop] had a sale rn
+
+Reply: There was a sale, but on Amazon, and the deals I found look over. [The shop]'s own shop still shows a plain [price], with no discount.
+
+**6.**
+> sent a screenshot
+
+## feat(whole-links): fix link text before a reply is saved
+
+2027-01-01, commit [a1ea9ac](https://github.com/zululima/setup/commit/a1ea9ac27129e63182ec8bd639b8f71f7cdf101c), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I finish and install the add-on that corrects link text before a reply is saved?)
 > Yes, go ahead

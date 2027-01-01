@@ -59,6 +59,12 @@ description: Finding, comparing and buying products and parts in Finland: review
   a subagent or a price comparison site gives for a shop is read on the shop's own page, in Claude
   in Chrome when curl is blocked, before a reply repeats it, and one the shop's page could not
   confirm is called not confirmed beside it.
+- A page with no crossed-out price is no proof that a shop has no sale, since a lasting price drop
+  shows none. Before a reply says that a shop has no sale, or that a sale the user saw was somewhere
+  else, the session reads the shop's running ads in Meta's ad library at
+  `https://www.facebook.com/ads/library/`, with their start dates and the page they lead to, and an
+  archived copy of the product page from before them. The reply then says whether the drop is
+  already in today's price.
 - A comparison and the buttons that pick from it price every offer as the user would get it: with
   the cheapest delivery the shop's own page offers to the user's area, or a free pickup at a store
   near them that the page shows holding the product, and the reply names which one each price
