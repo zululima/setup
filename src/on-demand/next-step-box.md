@@ -29,10 +29,9 @@ trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
   5.6, five runs a wording:
   - No question asks to commit, and no text above a question on putting something in offers a
     commit, such as an option `I commit it from here`: either gave the `commit` action in 20 of 20
-    runs, with a sentence like the merge one too. A commit needs no ask, and where a real choice is
-    left, such as a branch another session works on, the question names that choice, as in "Shall I
-    put the row into pull request 12 from here, without waking the other session?", which gave reply
-    buttons in 25 of 25.
+    runs, with a sentence like the merge one too. A commit needs no ask, also on a branch a cold
+    session works on, as `~/.claude/on-demand/session-messages.md` says. Where a real choice is
+    left, the question names that choice and no commit, which gave reply buttons in 25 of 25.
   - A question whose yes opens a pull request, fixes a failing check, answers review comments,
     resolves a conflict or tries the result in the running app has a sentence of the merge one's
     kind above it that names the thing: `The app has no button for this pull request, so answer
