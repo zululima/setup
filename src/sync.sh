@@ -1593,8 +1593,17 @@ elif [ -n "$message_file" ]; then
           return 1
       done
     }
-    stale="$(gh search prs --author @me --state open --limit 100 --json url --jq '.[].url' |
-      while IFS= read -r pr; do
+    # One query returns every body, so gh reads again only a PR with a link
+    # whose rules changed, just before its edit.
+    stale="$(gh api graphql -f query='{viewer{pullRequests(states:OPEN,first:100){nodes{url body}}}}' \
+        --jq '.data.viewer.pullRequests.nodes[] | .url, (.body | @base64)' |
+      while IFS= read -r pr && IFS= read -r body; do
+        body="$(printf '%s' "$body" | base64 -d)"
+        moved=""
+        for i in "${!repo_urls[@]}"; do
+          [[ "$body" != *"${repo_urls[$i]}/"* ]] || rules_stand "$body" "$i" || moved=1
+        done
+        [ -n "$moved" ] || continue
         body="$(gh pr view "$pr" --json body --jq .body 2>/dev/null)" || { echo "sync: could not read $pr" >&2; continue; }
         new="$body"
         for i in "${!repo_urls[@]}"; do
