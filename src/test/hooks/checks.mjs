@@ -1500,6 +1500,14 @@ esac`)
       ['takes feedback in Finnish', () => { const last = 'Korjattu.\n\nKehote oli selkeä.'; jsonl(t, [human('korjaa bugi'), says(last)]); return quiet(run(stop(last))) }],
       ['takes feedback whose only sign is the rewritten prompt', () => { const last = 'Turned it off.\n\n"Melee" could mean either machine. I picked this one.\n\nRewritten: "turn off melee music on the desktop"\n\nArchive this session?'; jsonl(t, [human('turn off melee music'), says(last)]); return quiet(run(stop(last))) }],
       ['takes Finnish feedback whose only sign is the rewrite', () => { const last = 'Korjattu.\n\nKirjoitettuna uudelleen: "korjaa kirjautumisen bugi"'; jsonl(t, [human('korjaa bugi'), says(last)]); return quiet(run(stop(last))) }],
+      ['takes feedback that calls the prompt a question or an answer, or quotes it', () => ['Your question was clear.', 'Kysymyksesi oli selvä.', '"continue" was enough here.', 'The paste was all I needed.'].every(line => {
+        const last = `Fixed it.\n\n${line}`
+        jsonl(t, [human('fix the bug'), says(last)]); return quiet(run(stop(last)))
+      })],
+      ['sends back an end that speaks of another message, and says that one line is enough', () => {
+        const last = 'Fixed it.\n\nThe message was sent, and the answer is in the log.'
+        jsonl(t, [human('fix the bug'), says(last)]); const r = run(stop(last)); return refused(r) && r.err.includes('one line such as')
+      }],
       ['takes feedback before a closing question', () => { const last = 'Fixed it.\n\nYour prompt was fine.\n\nShall I commit it?'; jsonl(t, [human('fix the bug'), says(last)]); return quiet(run(stop(last))) }],
       ['sends back a turn that names the prompt only far above its end', () => {
         const last = 'Your prompt was fine.\n\nFixed it.\n\nThe tests pass.\n\nThe build is green.'

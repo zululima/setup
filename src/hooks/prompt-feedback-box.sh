@@ -4,15 +4,16 @@
 # heading that end each reply, run when a turn ends and on every prompt. In a
 # turn a typed prompt opened, it sends the turn back once while none of the
 # last three paragraphs of the turn's last message, code blocks left out, says
-# prompt or kehote, so the feedback ends the closing reply, which in the
-# desktop app comes right after the next-step box. On a prompt that repeats a
-# reply button of the last box, it tells Claude that it wrote those words
-# itself, so the feedback is left out.
-# The turn is read from the transcript, whose format Claude Code does not
-# document, so a change there makes this hook quietly pass. The last message
-# comes from last_assistant_message, since Claude Code writes the transcript
-# from a queue and may not have written that message yet; only when the input
-# lacks the field is the turn's last text read from the transcript.
+# prompt or kehote, gives a rewrite or speaks of the prompt by another word, as
+# in "Your question was clear.", so the feedback ends the closing reply, which
+# in the desktop app comes right after the next-step box. On a prompt that
+# repeats a reply button of the last box, it tells Claude that it wrote those
+# words itself, so the feedback is left out. The turn is read from the
+# transcript, whose format Claude Code does not document, so a change there
+# makes this hook quietly pass. The last message comes from
+# last_assistant_message, since Claude Code writes the transcript from a queue
+# and may not have written that message yet; only when the input lacks the
+# field is the turn's last text read from the transcript.
 #
 # When those paragraphs say the fault was Claude's and then that the prompt did
 # not say something, or that saying it would have saved a step, it sends the
@@ -99,7 +100,11 @@ last="$(printf '%s' "$input" | jq -c 'if has("last_assistant_message") then .las
 [ -n "$last" ] || exit 0
 
 ending='gsub("```[\\s\\S]*?```"; "") | [splits("\n\\s*\n") | select(test("\\S"))] | .[-3:] | join("\n\n")'
-about='test("\\bprompt|kehot|rewrit|uudelleen ?kirjoit|kirjoitettuna uudelleen"; "i")'
+other='\\b(your (question|message|answer|reply|request|pushback)|the (question|paste|screenshot))s? (was|were) (clear|enough|fair|fine|all i needed)\\b'
+other="$other"'|\"[^\"\\n]+\" (was|were) (clear|enough)\\b|\\bi read \"[^\"\\n]+\" as\\b|\\bnothing to guess\\b'
+other="$other"'|\\b(asking|saying|naming) [^.\\n]+ would have (named|saved|settled)\\b'
+other="$other"'|\\b(kysymy|viesti|vastau)\\w* (oli(vat)? sel[kv]|riitti)'
+about='test("\\bprompt|kehot|rewrit|uudelleen ?kirjoit|kirjoitettuna uudelleen|'"$other"'"; "i")'
 if printf '%s' "$last" | jq -e "
   strings | $ending | select($about)"'
   | test("(fault|mistake|misread(ing)?) was mine|my (fault|mistake|misread(ing)?)"; "i")
@@ -211,4 +216,6 @@ reply's closing question, word for word, alone on the last line, since the app d
 from the turn's last message alone, without calling wrap_up again. When that reply only pointed \
 back to text above the next-step box, or left out the answer or a step still to do, those go \
 before the feedback." >&2
+echo "When the prompt was already as good as it could be, one line such as \"Your prompt was clear \
+as it was.\" is enough: look for no flaw to name." >&2
 exit 2

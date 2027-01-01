@@ -122,10 +122,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `~/.claude/hooks/push-only-when-locked.sh`, refuses a push while that file is there, and the mod
   `~/.claude/mods/away-push` pushes the question a turn ends on once it is gone. The mod has Claude
   send the push in a turn of its own, which the `Notification` hook
-  `~/.claude/hooks/away-push-wake.sh` starts, with `asyncRewake` and exit code 2, from a notification
-  the mod raises and takes back, since the desktop app takes a prompt a mod submits for one from
-  another device and then draws no next-step box until the user types there again. They back the
-  `PushNotification` rules in `~/.claude/on-demand/notifications.md`.
+  `~/.claude/hooks/away-push-wake.sh` starts, with `asyncRewake` and exit code 2, from a
+  notification the mod raises and takes back, since the desktop app takes a prompt a mod submits for
+  one from another device and then draws no next-step box until the user types there again. They
+  back the `PushNotification` rules in `~/.claude/on-demand/notifications.md`.
 - A `PreToolUse` hook, `~/.claude/hooks/no-git-checkout.sh`, refuses `git checkout`. It backs the
   rule in `~/.claude/CLAUDE.md` on `git switch` and `git restore`.
 - A `PreToolUse` hook, `~/.claude/hooks/commit-message-width.sh`, refuses a commit whose message,
@@ -173,22 +173,23 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `~/.claude/CLAUDE.md` that never posts on GitHub holds without it.
 - The `Stop` hook `~/.claude/hooks/prompt-feedback-box.sh` sends a turn back once when a typed
   prompt opened it and none of the last three paragraphs of its last message, code blocks left out,
-  speaks of the prompt or gives it rewritten, in English or Finnish, or when they say the fault was
-  Claude's and then that the prompt did not say something or that saying it would have saved a step,
-  or own a fault and name no commit, `.md` file or path under `~/.claude` in a turn that wrote no
-  rule, skill, hook or note, or say that a part of the prompt reads two ways and the turn built both
-  readings, and marks a prompt that repeats a button's words, or of at most five words in any case
-  after a reply that closed with a question. A message the desktop app sends by itself to resume a
-  turn counts as part of that turn. It backs the Prompt feedback rules of `~/.claude/CLAUDE.md`, its
-  Prose rule that a reply owning up to a mistake makes the change in the same turn, and its rule in
-  Running things that a part of a request that reads two ways is asked before it is built.
+  speaks of the prompt, also by another word as in "Your question was clear", or gives it rewritten,
+  in English or Finnish, or when they say the fault was Claude's and then that the prompt did not
+  say something or that saying it would have saved a step, or own a fault and name no commit, `.md`
+  file or path under `~/.claude` in a turn that wrote no rule, skill, hook or note, or say that a
+  part of the prompt reads two ways and the turn built both readings, and marks a prompt that
+  repeats a button's words, or of at most five words in any case after a reply that closed with a
+  question. A message the desktop app sends by itself to resume a turn counts as part of that turn.
+  It backs the Prompt feedback rules of `~/.claude/CLAUDE.md`, its Prose rule that a reply owning up
+  to a mistake makes the change in the same turn, and its rule in Running things that a part of a
+  request that reads two ways is asked before it is built.
 - The `Stop` hook `usage-waiting.sh` has the `usage` mod close the tasks pane after a turn that ends
   with no background run in flight and the pane still shown. It sends no turn back. It backs the
   rule in `~/.claude/on-demand/background-runs.md` on the tasks pane.
 - The `Stop` hook `~/.claude/hooks/missing-box-retry.sh` runs with `asyncRewake`, so it goes on in
   the background after the reply and its exit code 2 wakes the session. It has a reply's question
-  asked again, without the reply, once per prompt when the desktop app dropped the side question that
-  builds the next-step box after 10 seconds. It backs the rules in
+  asked again, without the reply, once per prompt when the desktop app dropped the side question
+  that builds the next-step box after 10 seconds. It backs the rules in
   `~/.claude/on-demand/missing-box.md`.
 - The `PostToolUse` hook `~/.claude/hooks/memory-plain-characters.sh` hands back every em dash in a
   memory file changed in the last two minutes. It backs the rule in
