@@ -19,7 +19,10 @@ trigger: tool :: ^(Read|Bash)$ :: claude-prompts/.*-report\.md :: context
   into place.
 - A prompt file asks for a line `State: running`, `State: finished` or `State: stopped, <why>` near
   the top of its report, and the wait that the session on the M5 Air starts for it ends on the last
-  two in `started/` as in `done/`, since a job with a part left open never reaches `done/`.
+  two in `started/` as in `done/`, since a job with a part left open never reaches `done/`. The
+  wait also ends, and says why, once the desktop has not answered on the network for 5 minutes, or
+  once the job is 15 minutes past the end time the reply gave. The session then looks for what
+  holds the job up and tells the user in that turn.
 - What a reply says of such a job is read in that turn from the folder its file lies in, `done/`
   meaning finished, and from the first lines of its report. It never comes from an earlier reply or
   from the end of the report, where the open steps an earlier session listed can still stand: "no
