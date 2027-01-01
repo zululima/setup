@@ -236,15 +236,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$HOME/.claude/hooks/energy-session-pid.sh\"",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "\"$HOME/.claude/hooks/hide-remote-rows.sh\"",
             "timeout": 10
           }
@@ -330,15 +321,6 @@
           {
             "type": "command",
             "command": "\"$HOME/.claude/hooks/claude-md-changed.sh\"",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$HOME/.claude/hooks/energy-session-pid.sh\"",
             "timeout": 10
           }
         ]

@@ -290,7 +290,6 @@ mirrored=(
   hooks/kwin-run.sh
   hooks/windows.sh
   hooks/chrome-tabs-lost.sh
-  hooks/energy-session-pid.sh
   hooks/hide-remote-rows.sh
   hooks/work-awake.sh
   hooks/login-path.sh

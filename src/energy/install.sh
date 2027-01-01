@@ -3,10 +3,10 @@
 # Builds energy-sampler.swift and runs it as a LaunchAgent at login, so the Mac
 # logs, while it runs on battery, the energy each Claude Code session and each
 # app used to ~/Library/Logs/claude-energy, one file a day, kept 30 days.
-# report.py beside it reads the log. The hook hooks/energy-session-pid.sh, set
-# in settings.json for SessionStart and UserPromptSubmit, tells the sampler which
-# process belongs to which session. Mac only; needs swiftc from Xcode or its
-# command line tools. Run it again after changing the Swift file.
+# report.py beside it reads the log. The files Claude Code keeps in
+# ~/.claude/sessions tell the sampler which process belongs to which session. Mac
+# only; needs swiftc from Xcode or its command line tools. Run it again after
+# changing the Swift file.
 #
 #   install.sh               build, install and start the agent
 #   install.sh --uninstall   stop and remove the agent; the log stays
@@ -22,12 +22,11 @@ logs="$HOME/Library/Logs/claude-energy"
 launchctl bootout "$domain/$label" 2>/dev/null || true
 if [ "${1:-}" = --uninstall ]; then
   rm -f "$plist" "$dir/energy-sampler"
-  rm -rf "$logs/pids"
   exit 0
 fi
 
 swiftc -O -o "$dir/energy-sampler" "$dir/energy-sampler.swift"
-mkdir -p "$HOME/Library/LaunchAgents" "$logs/pids"
+mkdir -p "$HOME/Library/LaunchAgents" "$logs"
 cat >"$plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

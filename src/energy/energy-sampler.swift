@@ -1,9 +1,9 @@
 // Logs where the Mac's energy goes while it runs on battery, so a session can tell which Claude
 // Code sessions and prompts cost the most. Every interval it reads each process's CPU energy, CPU
-// time and GPU time, groups the processes by the session that ran them, as the pid files that
-// hooks/energy-session-pid.sh writes say, or else by the app at the top of their parent chain,
-// and appends one JSON line to <log dir>/<date>.jsonl. The LaunchAgent that install.sh writes
-// runs it with the log directory as its one argument.
+// time and GPU time, groups the processes by the session that ran them, as the files Claude Code
+// keeps in ~/.claude/sessions say, or else by the app at the top of their parent chain, and appends
+// one JSON line to <log dir>/<date>.jsonl. The LaunchAgent that install.sh writes runs it with the
+// log directory as its one argument.
 //
 // Each line: t (Unix seconds), dt (seconds since the last line), w (battery draw in watts, the
 // mean of the gauge's momentary readings at both ends, which it updates about once a minute), b
@@ -38,9 +38,9 @@ guard arguments.count == 1 else {
   exit(64)
 }
 let logDir = arguments[0]
-let pidDir = logDir + "/pids"
+let sessionDir = NSHomeDirectory() + "/.claude/sessions"
 let keepDays = 30
-try? FileManager.default.createDirectory(atPath: pidDir, withIntermediateDirectories: true)
+try? FileManager.default.createDirectory(atPath: logDir, withIntermediateDirectories: true)
 
 var timebase = mach_timebase_info_data_t()
 mach_timebase_info(&timebase)
@@ -255,21 +255,17 @@ struct ChipCounters {
   }
 }
 
-// A pid file holds the session id of the claude process with that pid, written at each prompt.
+// Claude Code keeps <pid>.json for each running session and puts the new id in it at a /clear.
 func sessions(alive: Set<Int32>) -> [Int32: String] {
   var found: [Int32: String] = [:]
-  for name in (try? FileManager.default.contentsOfDirectory(atPath: pidDir)) ?? [] {
-    guard let pid = Int32(name) else { continue }
-    let file = pidDir + "/" + name
-    guard alive.contains(pid) else {
-      try? FileManager.default.removeItem(atPath: file)
-      continue
-    }
-    if let id = try? String(contentsOfFile: file, encoding: .utf8)
-      .trimmingCharacters(in: .whitespacesAndNewlines), !id.isEmpty
-    {
-      found[pid] = id
-    }
+  for name in (try? FileManager.default.contentsOfDirectory(atPath: sessionDir)) ?? []
+  where name.hasSuffix(".json") {
+    guard let pid = Int32(name.dropLast(5)), alive.contains(pid),
+      let data = FileManager.default.contents(atPath: sessionDir + "/" + name),
+      let session = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+      let id = session["sessionId"] as? String, !id.isEmpty
+    else { continue }
+    found[pid] = id
   }
   return found
 }
