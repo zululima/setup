@@ -1042,6 +1042,18 @@
 - [`agents/feed-reader.md`](../agents/feed-reader.md): the one agent of `/dream` that gets your
   browser, to scroll your LinkedIn feed. `feed-reader-guard.sh` keeps it to looking.
 
+## OpenCode setup
+
+- [`opencode/AGENTS.md`](../opencode/AGENTS.md): the rules OpenCode reads in every session,
+  mirroring `~/.config/opencode/AGENTS.md`.
+- [`opencode/opencode.jsonc`](../opencode/opencode.jsonc): the model, provider and MCP
+  configuration, mirroring `~/.config/opencode/opencode.jsonc`. The browse entry uses
+  `{env:HOME}` so no home path is published.
+- [`opencode/plugins/ollama-on-demand.js`](../opencode/plugins/ollama-on-demand.js): the plugin that
+  starts Ollama on demand, mirroring `~/.config/opencode/plugins/ollama-on-demand.js`.
+
+Claude skips this checkout's OpenCode rules through `claudeMdExcludes` in `settings.json`.
+
 ## Only for this repo
 
 - [`mirror-sync.sh`](../hooks/mirror-sync.sh): runs `sync.sh` in the background at the start of

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
 # Keeps the mirrored files in sync between the local Claude Code configuration
-# directory and this checkout, in both directions, then scans everything that
-# would be published for values that must stay private. Exits non-zero on a
-# conflict or a scan hit, so nothing gets committed by reflex.
+# directory and this checkout, with files under opencode/ also mirrored to and
+# from the OpenCode configuration directory, in both directions, then scans
+# everything that would be published for values that must stay private. Exits
+# non-zero on a conflict or a scan hit, so nothing gets committed by reflex.
 #
 #   sync.sh            pull, reconcile, scan, show git status
 #   sync.sh --install  copy every mirrored file from the checkout into the
@@ -62,7 +63,8 @@
 # Bash tool's sandbox, the run stops at once instead of waiting on the lock.
 #
 # Layout: this script sits in src/ beside every mirrored file, under the names
-# they have in the configuration directory, so the top of the repository holds
+# they have in the configuration directory, with OpenCode files under opencode/
+# mirroring ~/.config/opencode, so the top of the repository holds
 # only what GitHub reads there: README.md, the licences and .github/. A path
 # after --commit may leave out src/. A tracked file anywhere else at the top
 # fails the checks. The mirrors hold what src/ holds at their own top, with
@@ -149,6 +151,13 @@
 set -euo pipefail
 
 source_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+opencode_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
+local_path() {
+  case "$1" in
+    opencode/*) printf '%s\n' "$opencode_dir/${1#opencode/}" ;;
+    *) printf '%s\n' "$source_dir/$1" ;;
+  esac
+}
 checkout="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(dirname "$checkout")"
 installed_log="$repo/.git/sync-installed.log"
@@ -224,6 +233,9 @@ fi
 mirrored=(
   CLAUDE.md
   settings.json
+  opencode/AGENTS.md
+  opencode/opencode.jsonc
+  opencode/plugins/ollama-on-demand.js
   hooks/calendar-free-busy-only.sh
   hooks/mirror-sync.sh
   hooks/git-fetch-prune.sh
@@ -631,7 +643,7 @@ pull_blockers() {
     [ -n "$(git status --porcelain -- ":(literal)$path")" ] || continue
     name="${path#src/}"
     [ "$name" != "$path" ] && is_mirrored "$name" && git cat-file -e "HEAD:$path" 2>/dev/null &&
-      [ -f "$checkout/$name" ] && same_file "$checkout/$name" "$source_dir/$name" || return 1
+      [ -f "$checkout/$name" ] && same_file "$checkout/$name" "$(local_path "$name")" || return 1
     printf '%s\n' "$path"
     found=0
   done < <(git -c core.quotePath=false diff --name-only --no-renames HEAD '@{upstream}')
@@ -651,15 +663,15 @@ local_over_blockers() {
     [ "${path#src/}" != "$path" ] || return 1
     path="${path#src/}"
     is_mirrored "$path" && git cat-file -e "HEAD:src/$path" 2>/dev/null &&
-      [ -f "$checkout/$path" ] && [ -f "$source_dir/$path" ] || return 1
-    same_file "$checkout/$path" "$source_dir/$path" && continue
-    same_as_commit HEAD "$path" "$source_dir/$path" && return 1
+      [ -f "$checkout/$path" ] && [ -f "$(local_path "$path")" ] || return 1
+    same_file "$checkout/$path" "$(local_path "$path")" && continue
+    same_as_commit HEAD "$path" "$(local_path "$path")" && return 1
     copies+=("$path")
   done < <(git -c core.quotePath=false diff --name-only --no-renames HEAD '@{upstream}')
   [ "${#copies[@]}" -gt 0 ] || return 1
   for path in "${copies[@]}"; do
-    case "$path" in *.json) keep_key_order "$checkout/$path" "$source_dir/$path" ;; esac
-    cp "$source_dir/$path" "$checkout/$path"
+    case "$path" in *.json) keep_key_order "$checkout/$path" "$(local_path "$path")" ;; esac
+    cp "$(local_path "$path")" "$checkout/$path"
     echo "sync: $path took the local copy for the pull, as reconciling would give it"
   done
 }
@@ -763,7 +775,7 @@ is_private() {
 
 if [ "${1:-}" = "--install" ]; then
   for path in "${mirrored[@]}"; do
-    target="$source_dir/$path"
+    target="$(local_path "$path")"
     if [ -f "$target" ] && ! same_file "$checkout/$path" "$target"; then
       cp "$target" "$target.bak"
     fi
@@ -869,7 +881,7 @@ pulled() {
   return 1
 }
 for path in "${mirrored[@]}"; do
-  local_file="$source_dir/$path"
+  local_file="$(local_path "$path")"
   repo_file="$checkout/$path"
   if [ ! -f "$local_file" ]; then
     if git rev-parse --verify --quiet '@{upstream}' >/dev/null 2>&1 &&
@@ -918,7 +930,7 @@ if [ -f "$copied_log" ]; then
 fi
 {
   for path in "${mirrored[@]}"; do
-    if [ -f "$source_dir/$path" ]; then printf '%s\n' "$path"; fi
+    if [ -f "$(local_path "$path")" ]; then printf '%s\n' "$path"; fi
   done
   for path in ${deleted_here[@]+"${deleted_here[@]}"}; do printf '%s\n' "$path"; done
 } > "$had_file.tmp" && mv "$had_file.tmp" "$had_file"

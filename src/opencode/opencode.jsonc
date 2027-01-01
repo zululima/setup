@@ -1,0 +1,44 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+  "providers": {
+    "openrouter": {
+      "models": {
+        "deepseek/deepseek-v4.1-flash-1214": {
+          "body": {
+            "provider": {
+              "order": ["fireworks/spot/flex", "together/spot", "together"],
+              "allow_fallbacks": false
+            }
+          }
+        }
+      }
+    },
+    "ollama": {
+      "settings": { "baseURL": "http://127.0.0.1:11436/v1" },
+      "models": {
+        "heretic:latest": {
+          "name": "Heretic 26B",
+          "body": { "reasoning_effort": "none" },
+          "limit": { "context": 32768, "output": 8192 }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "{env:HOME}/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "{env:HOME}",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
+    }
+  }
+}
