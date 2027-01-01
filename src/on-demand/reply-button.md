@@ -8,8 +8,8 @@ trigger: tool :: ^(Edit|Write)$ :: [.]claude/(mods|dev-mods)/ :: context
 # A yes from another device, and mods there
 
 - Under a reply to a prompt from another device, where the Remote Control gate that
-  `~/.claude/on-demand/missing-box.md` describes keeps the box away, the grey suggestion in the
-  empty prompt field is the quick yes: Tab takes it, Enter sends it. Seen on 2026-12-31 on the
+  `~/.claude/on-demand/missing-box-remote.md` describes keeps the box away, the grey suggestion in
+  the empty prompt field is the quick yes: Tab takes it, Enter sends it. Seen on 2026-12-31 on the
   session's claude.ai page in Chrome on the M5 Air, where the text was a yes to the question both
   times. The Mac's Claude app and the iPhone are not checked.
 - What a mod draws does not show on that page. Claude Code 2.1.358 lists `ui_surface_v1` among the

@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Have a reply sent back written whole again
+## Name the missing button of a session started remotely
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.** Quoted under [2fef13e](https://github.com/zululima/setup/commit/2fef13ecefd166dc24ad8987f193464b56158861).
+
+**11.** (answer to: Have you turned on sessions with no folder?)
+> maybe
+
+Reply: You have: sessions with no folder have been on since 18:41. I checked it in the app's own settings file and log.
+
+**12.** (answer to: Did "No folder button test" show a Ctrl+Enter button under its last reply?)
+> no
+
+## Have a reply sent back written whole again
+
+2027-01-01, commit [b93063a](https://github.com/zululima/setup/commit/b93063a1b1da7dc8149872084905ef5ca6f36239), model claude-opus-5-6, effort xhigh.
 
 **6.**
 > you do remember i wont read anything beyond this? just under

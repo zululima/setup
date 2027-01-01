@@ -2572,6 +2572,14 @@ esac
         calls({ isAborted: false, isAnswered: true }, 2)
         return check(human('yes'), modCommand, asks, human('no cmd enter')).includes('cause: unexplained: the app asked its side question and got an answer')
       }],
+      ['names a session started from another device, a prompt typed here included', () => {
+        const born = turnBox => write(path.join(own, '.config/Claude/claude-code-sessions/a/local_1.json'), JSON.stringify({ cliSessionId: 'b1', remoteControlSpawn: {}, promptAppendSnapshot: { toolSets: { turnBox } } }))
+        born(false)
+        const barred = check(human('yes'), asks, human('no cmd enter'))
+        born(true)
+        const open = check(human('yes'), asks, human('no cmd enter'))
+        return barred.includes('cause: Remote Control: this session was started from another device') && !open.includes('started from another device')
+      }],
       ['stops on a session with no transcript', () => run('', { args: ['b2'] }).code === 1],
     ]
   }],

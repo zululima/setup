@@ -367,6 +367,7 @@ mirrored=(
   on-demand/memory-notes.md
   on-demand/memory-sharing.md
   on-demand/microphone.md
+  on-demand/missing-box-remote.md
   on-demand/missing-box.md
   on-demand/new-tools.md
   on-demand/next-step-box.md

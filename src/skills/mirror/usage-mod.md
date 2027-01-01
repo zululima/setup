@@ -127,7 +127,7 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   the session's process starts, the mod only notes the value, since Claude Code has just read it. The
   desktop app takes a command a mod runs for a prompt from another device, and with Remote Control on
   such a session gets no next-step box until the user types in it, as
-  `~/.claude/on-demand/missing-box.md` says.
+  `~/.claude/on-demand/missing-box-remote.md` says.
 - The desktop app cuts the line at about 40 characters, so it stays within that, and no hook adds
   it to the transcript as a notice.
 - One `usage.sh` at a time reads the transcripts on a machine, for every open session together.

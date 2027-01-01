@@ -27,6 +27,9 @@ transcript="$(find "$root/projects/" -maxdepth 2 -name "$session*.jsonl" -type f
 record="$(grep -rl --include='local_*.json' "\"cliSessionId\": *\"$session" "$app/claude-code-sessions" 2>/dev/null | head -n 1)"
 box=""
 [ -n "$record" ] && box="$(jq -c '.answerBox // {}' "$record" 2>/dev/null)"
+# The app settles at a session's first start whether it may have a box, and never for one started over Remote Control.
+barred=false
+[ -n "$record" ] && jq -e '.remoteControlSpawn != null and .promptAppendSnapshot.toolSets.turnBox == false' "$record" >/dev/null 2>&1 && barred=true
 failures="$(grep -hF '[AnswerBox]' "$logs"/main*.log 2>/dev/null | tail -n 200)"
 window="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}"
 case "$window" in "" | *[!0-9]*) window=300000 ;; esac
@@ -41,7 +44,7 @@ asks=""
       | {at: .timestamp, answered: ($end.attachment.came.isAnswered == true),
          waited: (if $end then ($end.timestamp | clock) - (.timestamp | clock) | . * 10 | round / 10 else null end)}]' "$calls" 2>/dev/null)"
 
-found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box "${box:-null}" --argjson asks "${asks:-null}" --argjson window "$window" '
+found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box "${box:-null}" --argjson asks "${asks:-null}" --argjson window "$window" --argjson barred "$barred" '
   def words: if type == "string" then . else map(select(.type == "text") | .text) | join("\n") end;
   def clock: sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601 | strflocaltime("%Y-%m-%d %H:%M:%S");
   # Claude Code adds "No response requested." as it takes a chat up again, which is no reply of a turn.
@@ -89,7 +92,8 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
      first: (if $stored != "stored" then null elif $bare then "none" elif $first.action then "the action \($first.action)" else "a reply" end),
      failed: $failed, asked: $asked, waited: $waited,
      cause: (
-       if $reply[-1].error then "the turn ended on an error, not normally"
+       if $barred then "Remote Control: this session was started from another device, and the app gives such a session no box for as long as it lives"
+       elif $reply[-1].error then "the turn ended on an error, not normally"
        elif ($line | endswith("?") | not) then "the last line of the reply is no question"
        elif $rows[$from].far then "Remote Control: the prompt it answered came from another device"
        elif $command and $stored != "stored" and ($asked == "never" or $asked == "unread")
