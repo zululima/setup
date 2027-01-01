@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## fix(hooks): share notes edited from a session outside the project
+## Propose merging repositories that cover the same subject
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> surely youll know when to merge repos if topics become too same
+
+## fix(hooks): share notes edited from a session outside the project
+
+2027-01-01, commit [31fd6ed](https://github.com/zululima/setup/commit/31fd6edcc9dab8780c6867128ef4e67370c23a9f), model claude-opus-5-6, effort xhigh.
 
 **6.** (answer to: Shall I make sharing work from every session and send the 8 waiting notes?)
 > Yes, do both
@@ -18949,6 +18956,7 @@ Stop, add it to dotclaude?)
 - r: retry
 - RCS: Rich Communication Services
 - repo: repository
+- repos: repositories
 - rest: REST, an HTTP API style
 - RGB: red, green, blue, here lights that show colours
 - rn: right now

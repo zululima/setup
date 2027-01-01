@@ -29,6 +29,16 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   renames the checkout's folder, sets its `origin` to the new address, moves the project's memory
   folder to the new folder's key, and repoints every memory note and background file that names the
   old name or path.
+- Two repositories of the user's own that have come to cover the same subject are proposed for a
+  merge. A session looks for such a pair before it creates a repository or adds a part to one, and
+  whenever its work shows one, in the names, descriptions and READMEs of what `gh repo list <login>
+  --source --no-archived` lists. The subject is the same when both serve the same app, game or
+  device and one person would install both, or when they repeat the same code or facts. Being built
+  alike is not enough, so two games keep a repository each. The proposal goes in the next-step box
+  with yes as its pick, and names the repository that takes the other in and what both cover. On the
+  yes, the bullet above on what a repository holds applies, and once the moved part is pushed and
+  checked in its new place, the old repository gets the description `Moved into <owner>/<name> as
+  its <folder> folder` and is archived, never deleted.
 - The user's own repositories on GitHub turn off Releases, Packages and Deployments in the About
   dialog in Claude in Chrome, each one the repository has none of, and carry a few short topics, a
   word each where one does, that fit one line of the sidebar. The description is one short
