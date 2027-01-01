@@ -421,6 +421,7 @@ const scenarios = [
   ]],
   ['skill repositories', { ...wed, week: 30, sessions: 4, args: { only: ['skills'] }, skillRepos: [{ repo: 'o/skills', note: 'ideas only' }] }, [
     ['the prompt asks what a skill runs, reads and sends, its bundled packages included', st => { const p = st.prompts['o/skills'] || ''; return p.includes('"Runs, reads, sends"') && p.includes('any node_modules folder it ships') }],
+    ['reads a repository at one commit and installs from no other', st => { const p = st.prompts['o/skills'] || ''; return p.includes('commits/HEAD --jq .sha') && p.includes('never from a branch or with npx skills add') }],
     ['names a command that runs as the skill loads apart', st => (st.prompts['o/skills'] || '').includes('a command that runs as the skill loads')],
     ['a repository with text aimed at the AI is proposed off the list', st => (st.prompts['o/skills'] || '').includes('~/.claude/dream/skill-repos.txt as its target, whose proposal takes o/skills off that list')],
     ['the fit check keeps that part word for word', st => { const fits = Object.entries(st.prompts).filter(([k]) => k.startsWith('fit ')); return fits.length > 0 && fits.every(([, p]) => p.includes('A part of the proposal under "Runs, reads, sends" stays word for word')) }],
