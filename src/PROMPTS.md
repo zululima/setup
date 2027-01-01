@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Check a changed plan against the user's goals
+## Ask which reading holds before dropping a plan
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**19.**
+> bro no. they have a work laptop and their own laptop
+
+## Check a changed plan against the user's goals
+
+2027-01-01, commit [e500a8f](https://github.com/zululima/setup/commit/e500a8f0c22bb94a5ee2c0da7d997978387ddddc), model claude-opus-5-6, effort xhigh.
 
 **17.**
 > nah it should be more easier like [a relative] shouldnt have to do

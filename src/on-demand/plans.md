@@ -20,6 +20,11 @@ trigger: tool :: ^(Write|Edit|MultiEdit)$ :: /handoff\.md|claude-prompts/(pendin
   really. wireless" [2027-01-01], said after a reply put a drive to plug in and a button to tap in
   place of a backup that ran by itself. Claude's reading: a setup for someone else asks nothing of
   them after the day it is set up.
+- Before a plan is dropped over something the user said, those words are read beside every earlier
+  answer on the same thing. When one reading ends the plan and another keeps it, the reply asks which
+  one holds before it withdraws anything or plans anew. "bro no. they have a work laptop and their
+  own laptop" [2027-01-01], said after two replies took an employer's laptop for the only one, though
+  the user had answered "maybe both" when asked whose laptop it was.
 
 # What comes next
 
