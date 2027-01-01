@@ -2253,6 +2253,23 @@ esac`)
         settle()
         return quiet(r) && !fs.existsSync(copied) && !fs.existsSync(lock)
       }],
+      ['shares the project whose memory folder a call names, from a session that started in a scratch folder', () => {
+        const elsewhere = tool_input => { const r = run({ tool_input }, { env: { CLAUDE_PROJECT_DIR: path.join(home, 'tmp') } }); settle(); return quiet(r) }
+        const there = name => fs.existsSync(path.join(dest, name))
+        note('edited.md', 'A note edited from a scratch folder.\n')
+        const unnamed = elsewhere({ command: 'ls ~/Projects/proj' }) && !there('edited.md')
+        const edited = elsewhere({ file_path: path.join(memory, 'edited.md') }) && there('edited.md')
+        note('typed.md', 'A note written by a command.\n')
+        return unnamed && edited && elsewhere({ command: `cd ~/.claude/projects/${path.basename(path.dirname(memory))}/memory && touch typed.md` }) && there('typed.md')
+      }],
+      ['names a note it holds back in such a project', () => {
+        const key = path.join(memory, 'key.md')
+        note('key.md', 'The test password is "hunter2hunter2".\n')
+        const r = run({ tool_input: { file_path: key } }, { env: { CLAUDE_PROJECT_DIR: path.join(home, 'tmp') } })
+        settle()
+        fs.rmSync(key)
+        return r.code === 2 && r.err.includes('key.md') && !fs.existsSync(path.join(dest, 'key.md'))
+      }],
       ['leaves repositories of other owners alone', () => {
         sh(`git -C ${q(proj)} remote set-url origin https://github.com/other/proj.git`)
         note('later.md', 'A later note.\n')

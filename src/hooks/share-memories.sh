@@ -3,7 +3,8 @@
 # Claude Code PostToolUse hook that shares project memory with colleagues. The
 # untracked shared-memories.conf beside the hooks folder names a clone of a
 # shared repository (dir=), the GitHub owners whose repositories are shared
-# (owners=) and the user's handle (handle=). When the session's repository has
+# (owners=) and the user's handle (handle=). When the repository the session
+# started in, or one under ~/Projects whose memory folder the call names, has
 # its origin under one of those owners and a note of its memory changed, every
 # note without share: no in its frontmatter is copied to
 # <dir>/<repository>/<handle>/, with ~ for the home directory, then committed
@@ -31,8 +32,27 @@ handle="$(setting handle)"
 [ -n "$dir" ] && [ -n "$owners" ] && [ -n "$handle" ] || exit 0
 git -C "$dir" rev-parse --show-toplevel > /dev/null 2>&1 || exit 0
 
-# The memory belongs to the folder the session started in, not to wherever a cd left it.
-project="${CLAUDE_PROJECT_DIR:-$(jq -r '.cwd // empty' 2> /dev/null)}"
+# The memory belongs to the folder the session started in, not to wherever a cd
+# left it. A session that started elsewhere, such as in a scratch folder, writes
+# to a project's memory by its path, so each project whose memory folder the
+# call names gets a run of its own.
+if [ "${1:-}" != --project ]; then
+  input="$(cat 2> /dev/null)"
+  start="${CLAUDE_PROJECT_DIR:-$(jq -r '.cwd // empty' <<< "$input" 2> /dev/null)}"
+  named="$(jq -r '.tool_input | .file_path // .command // empty' <<< "$input" 2> /dev/null |
+    grep -oE '\.claude/projects/-[A-Za-z0-9-]+/memory')"
+  status=0
+  [ -z "$start" ] || bash "$0" --project "$start" < /dev/null || status=$?
+  [ -n "$named" ] || exit "$status"
+  for root in "$HOME"/Projects/*; do
+    [ "$root" != "$start" ] || continue
+    case "$named" in
+      *"/${root//[^A-Za-z0-9]/-}/memory"*) bash "$0" --project "$root" < /dev/null || status=$? ;;
+    esac
+  done
+  exit "$status"
+fi
+project="${2:-}"
 [ -n "$project" ] || exit 0
 common="$(git -C "$project" rev-parse --path-format=absolute --git-common-dir 2> /dev/null)" || exit 0
 root="$(dirname "$common")"

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Propose a game's own repository before its first commit
+## fix(hooks): share notes edited from a session outside the project
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.** (answer to: Shall I make sharing work from every session and send the 8 waiting notes?)
+> Yes, do both
+
+## Propose a game's own repository before its first commit
+
+2027-01-01, commit [f5fe113](https://github.com/zululima/setup/commit/f5fe1138480d6c20b38c1b28799b8e3cc563cffe), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > [a question about where one game's setup is on GitHub, left out]
