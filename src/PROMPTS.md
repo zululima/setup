@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Keep a go free of steps the user did not ask for
+
+2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md).
+
+**2.** (said after a reply gave steps for a trial call from localhost)
+> what. why not just the [a site's address]
+
 ## Name the missing button of a session started remotely
 
-2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2027-01-01, commit [97cd7d6](https://github.com/zululima/setup/commit/97cd7d64394b91f50adf92258e6fab221e03e755), model claude-opus-5-6, effort xhigh.
 
 **7.** Quoted under [2fef13e](https://github.com/zululima/setup/commit/2fef13ecefd166dc24ad8987f193464b56158861).
 
