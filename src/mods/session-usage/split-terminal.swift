@@ -1,15 +1,15 @@
-// Puts the Background tasks pane of the Claude app under the pane it shares with the Terminal, by
-// dragging its tab, since neither a tool nor a menu of the app gives that place.
-// Usage: split-tasks <session title>
+// Puts the Terminal pane of the Claude app under the other side panes, by dragging its tab, since
+// neither a tool nor a menu of the app gives that place.
+// Usage: split-terminal <session title>
 // It drags only while the app is in front with that session and nobody has used the mouse or keyboard
 // for 2 seconds, takes the pointer for about a second and puts it and the typing cursor back.
-// Exit: 0 under the other pane, 1 bad call or no access, 4 not now, 6 not moved, 8 landed elsewhere,
+// Exit: 0 under the other panes, 1 bad call or no access, 4 not now, 6 not moved, 8 landed elsewhere,
 // 9 someone used the mouse meanwhile.
 
 import ApplicationServices
 import Cocoa
 
-let tasks = "Background tasks"
+let terminalLabel = "Terminal"
 
 func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
   var value: CFTypeRef?
@@ -34,7 +34,7 @@ func visit(_ element: AXUIElement, _ depth: Int = 0, _ body: (AXUIElement) -> Vo
 func pause(_ seconds: Double) { RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds)) }
 
 let log = FileHandle(forWritingAtPath: {
-  let path = NSHomeDirectory() + "/Library/Logs/split-tasks.log"
+  let path = NSHomeDirectory() + "/Library/Logs/split-terminal.log"
   if !FileManager.default.fileExists(atPath: path) { FileManager.default.createFile(atPath: path, contents: nil) }
   return path
 }())
@@ -68,21 +68,53 @@ func window() -> AXUIElement? {
 }
 guard window() != nil else { exit(4) }
 
-struct Panel {
-  var groups = 0
-  var tab: AXUIElement?
+// A group is a row of tabs with the pane under it, where the front tab shows. Tabs the row has no
+// room for stand in the menu of its More tabs button.
+struct Group {
+  var tabs: [AXUIElement] = []
+  var more: AXUIElement?
+  var strip = CGRect.null
   var pane = CGRect.null
+  var terminal: AXUIElement? { tabs.first { label($0) == terminalLabel } }
 }
-func read() -> Panel {
-  var panel = Panel()
-  guard let window = window() else { return panel }
+func read() -> [Group] {
+  var groups: [Group] = []
+  var panes: [CGRect] = []
+  var buttons: [AXUIElement] = []
+  guard let window = window() else { return [] }
   visit(window) { element in
-    let subrole = text(element, "AXSubrole")
-    if text(element, "AXRole") == "AXTabGroup", label(element) == "Side panel tabs" { panel.groups += 1 }
-    if subrole == "AXTabButton", label(element) == tasks { panel.tab = element }
-    if subrole == "AXLandmarkRegion", label(element) == tasks { panel.pane = frame(element) }
+    if text(element, "AXRole") == "AXTabGroup", label(element) == "Side panel tabs" {
+      var group = Group(strip: frame(element))
+      visit(element) { if text($0, "AXSubrole") == "AXTabButton" { group.tabs.append($0) } }
+      groups.append(group)
+    }
+    if text(element, "AXSubrole") == "AXLandmarkRegion" { panes.append(frame(element)) }
+    if text(element, "AXRole") == "AXPopUpButton", label(element) == "More tabs" { buttons.append(element) }
   }
-  return panel
+  for index in groups.indices {
+    let strip = groups[index].strip
+    let middle = CGPoint(x: strip.midX, y: strip.midY)
+    let around = panes.filter { $0.contains(middle) }
+    let pane = around.min { $0.width * $0.height < $1.width * $1.height } ?? .null
+    groups[index].pane = pane
+    groups[index].more = buttons.first { pane.contains(frame($0)) }
+  }
+  return groups
+}
+
+// Where the Terminal stands: with no pane beside it, under the others, behind them in a menu, or with
+// a tab to drag under the pane that shows.
+enum Place { case alone, under, behind(Group), movable(tab: AXUIElement, over: CGRect) }
+func place(_ groups: [Group]) -> Place {
+  guard let own = groups.first(where: { $0.terminal != nil }), let tab = own.terminal else {
+    return groups.first { $0.more != nil }.map { .behind($0) } ?? .alone
+  }
+  if own.tabs.count > 1 || own.more != nil { return .movable(tab: tab, over: own.pane) }
+  let others = groups.filter { $0.terminal == nil && !$0.tabs.isEmpty && !$0.pane.isNull }
+  if others.isEmpty { return .alone }
+  let isUnder = others.contains { $0.pane.maxY <= own.pane.minY + 12 && $0.pane.minX < own.pane.maxX && $0.pane.maxX > own.pane.minX }
+  let tallest = others.max { $0.pane.height < $1.pane.height }!
+  return isUnder ? .under : .movable(tab: tab, over: tallest.pane)
 }
 
 // The app builds the tree its panes are read from only while something asks for it.
@@ -164,7 +196,7 @@ func drag(from start: CGPoint, to end: CGPoint) -> Bool {
 
 // Move to, then Side panel, in the tab's own menu puts the pane back among the tabs.
 func putBack() {
-  guard let tab = read().tab else { return }
+  guard let tab = read().compactMap(\.terminal).first else { return }
   AXUIElementPerformAction(tab, "AXShowMenu" as CFString)
   for step in ["Move to", "Side panel"] {
     var item: AXUIElement?
@@ -181,33 +213,74 @@ func putBack() {
   for menu in children(root) where text(menu, "AXRole") == "AXMenu" { AXUIElementPerformAction(menu, "AXCancel" as CFString) }
 }
 
+// Brings a tab to the front from the More tabs menu, and closes the menu when the tab is not in it.
+func bringForward(_ name: String, in group: Group) -> Bool {
+  func item() -> AXUIElement? {
+    var found: AXUIElement?
+    if let window = window() { visit(window) { if found == nil, text($0, "AXRole") == "AXMenuItem", label($0) == name { found = $0 } } }
+    return found
+  }
+  guard let more = group.more else { return false }
+  AXUIElementPerformAction(more, "AXPress" as CFString)
+  for _ in 0..<15 where item() == nil { pause(0.1) }
+  guard let item = item() else {
+    AXUIElementPerformAction(more, "AXPress" as CFString)
+    return false
+  }
+  AXUIElementPerformAction(item, "AXPress" as CFString)
+  for _ in 0..<15 {
+    pause(0.1)
+    if read().contains(where: { $0.tabs.contains { label($0) == name } }) { return true }
+  }
+  return false
+}
+
 listen(true)
 var before = read()
-for _ in 0..<8 where before.tab == nil || before.pane.isNull {
+for _ in 0..<8 where before.isEmpty {
   pause(0.5)
   before = read()
 }
 guard window() != nil else { leave(4) }
-guard let tab = before.tab, before.pane.height >= 240 else { leave(6, "no tab in view, or the pane is too low") }
+if before.isEmpty { leave(6, "no side pane in view") }
+if case .under = place(before) { leave(0) }
+
+let cursor = attribute(root, "AXFocusedUIElement") as! AXUIElement?
+func putCursorBack() { if let cursor { AXUIElementSetAttributeValue(cursor, "AXFocused" as CFString, kCFBooleanTrue) } }
+var hidden: String?
+func leaveAsItWas(_ code: Int32, _ line: String? = nil) -> Never {
+  if let hidden, let group = read().first(where: { $0.terminal != nil }) { _ = bringForward(hidden, in: group) }
+  putCursorBack()
+  leave(code, line)
+}
+if case .behind(let group) = place(before) {
+  guard isIdle() else { leave(4) }
+  hidden = group.tabs.first.map(label)
+  guard bringForward(terminalLabel, in: group) else { leaveAsItWas(6, "the Terminal tab did not come forward") }
+  before = read()
+}
+guard case .movable(let tab, let over) = place(before) else { leave(4) }
+guard over.height >= 240 else { leaveAsItWas(6, "the pane is too low, \(over)") }
 
 let grip = CGPoint(x: frame(tab).minX + 18, y: frame(tab).midY)
 // The app reads the lowest tenth of a pane as the place under it, and the window's last points as the
 // place under everything, the chat included.
-let drop = CGPoint(x: before.pane.midX, y: before.pane.maxY - before.pane.height * 0.1)
-let cursor = attribute(root, "AXFocusedUIElement") as! AXUIElement?
-guard let number = appWindow(at: grip), appWindow(at: drop) == number, isIdle(), window() != nil else { leave(4) }
+let drop = CGPoint(x: over.midX, y: over.maxY - over.height * 0.1)
+guard let number = appWindow(at: grip), appWindow(at: drop) == number, isIdle(), window() != nil else { leaveAsItWas(4) }
 
 let isLeftAlone = drag(from: grip, to: drop)
 pause(0.8)
 let after = read()
-if let cursor { AXUIElementSetAttributeValue(cursor, "AXFocused" as CFString, kCFBooleanTrue) }
+putCursorBack()
 
-let isUnder = after.groups == before.groups + 1 && abs(after.pane.minX - before.pane.minX) <= 2
-  && abs(after.pane.width - before.pane.width) <= 2 && abs(after.pane.maxY - before.pane.maxY) <= 2
-  && after.pane.minY > before.pane.minY + 60
-if isUnder { leave(0, "under the other pane, \(before.pane) to \(after.pane), cursor in \(cursor.map { text($0, "AXRole") } ?? "nothing")") }
-if after.groups != before.groups {
-  putBack()
-  leave(8, "landed elsewhere, \(after.pane)")
+let frames = after.map { "\($0.tabs.map(label)) \($0.pane)" }.joined(separator: ", ")
+// Under the chat too is under the side panes as well, so the width says which of the two it is.
+let own = after.first { $0.terminal != nil }
+if case .under = place(after), let own, own.pane.width <= (after.filter { $0.terminal == nil }.map(\.pane.width).max() ?? 0) + 2 {
+  leave(0, "under the other panes, \(frames), cursor in \(cursor.map { text($0, "AXRole") } ?? "nothing")")
 }
-leave(isLeftAlone ? 6 : 9, isLeftAlone ? "not moved" : "someone used the mouse")
+if after.count != before.count {
+  putBack()
+  leave(8, "landed elsewhere, \(frames)")
+}
+leaveAsItWas(isLeftAlone ? 6 : 9, isLeftAlone ? "not moved, \(frames)" : "someone used the mouse")

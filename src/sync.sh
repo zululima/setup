@@ -492,8 +492,8 @@ mirrored=(
   mods/session-usage/hooks/register.test.ts
   mods/session-usage/types/index.d.ts
   mods/session-usage/usage.sh
-  mods/session-usage/split-tasks.sh
-  mods/session-usage/split-tasks.swift
+  mods/session-usage/split-terminal.sh
+  mods/session-usage/split-terminal.swift
   mods/archive-files/.claude-plugin/plugin.json
   mods/archive-files/hooks/hooks.json
   mods/archive-files/hooks/register.ts

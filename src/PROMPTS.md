@@ -6,9 +6,39 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## refactor(energy): read the session list Claude Code keeps
+## feat(usage): put the Terminal under the other side panes
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**13.**
+> im in this session now, run the drag test
+
+Reply: The add-on now puts Background tasks under the Terminal by itself: it did so on two runs in a row in this session, with both panes in view. The typing cursor went back to the message box. Everything is pushed, and nothing is left open.
+
+**14.**
+> will all other things like simulators etc go to that same spot as well
+
+Reply: Only the Background tasks pane goes under the Terminal. By the app's code, a simulator or any other pane opens as a tab beside the Terminal tab instead. I haven't seen that live, since this session isn't open on the Mac right now, and nothing was changed.
+
+**15.** (answer to: shall I leave the other panes as they are, or put them under the Terminal too?)
+> Put them there too
+
+**16.**
+> actually maybe put terminal to botom as thats how vscode works too
+
+Reply: The Terminal goes to the bottom, with the simulator, Background tasks and other panes above it. Nothing is built or moved yet, because the bottom can mean two places. My test didn't run either, since you had switched to another session.
+
+**17.** (answer to: should the Terminal go under the chat too, or only under the side panes?)
+> Side panes only
+
+Reply: The add-on that puts the Terminal under the other side panes is written, and its 91 tests pass. It isn't installed yet, and it hasn't moved a real pane, because this session wasn't open on your Mac.
+
+**18.** (answer to: can I test it now, if you keep this session open on the Mac for a minute?)
+> Yes, test it now
+
+## refactor(energy): read the session list Claude Code keeps
+
+2027-01-01, commit [bdd3f8b](https://github.com/zululima/setup/commit/bdd3f8bb064577cad530f952237c4db5b7c66b1e), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I add the 27 changes that touch no security or privacy?) Quoted under [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04).
 

@@ -903,7 +903,13 @@ const VIEW = 'ccd_view'
 let tasksWatch: Timer | undefined
 let wasOnScreen = false
 
-type Layout = { views: unknown[]; open_panes: string[]; side_chat_of?: string; tabs?: { pane: string; shown?: boolean }[] }
+type Layout = {
+  views: unknown[]
+  open_panes: string[]
+  side_chat_of?: string
+  panes_hidden?: boolean
+  tabs?: { pane: string; place?: string }[]
+}
 
 const layout = async ($: EngineInterface) => {
   try {
@@ -916,46 +922,13 @@ const layout = async ($: EngineInterface) => {
   }
 }
 
-// No tool of the app places a pane, so a program drags the tasks tab under the
-// Terminal pane, once after each showing, since the app forgets the place as
-// the pane closes. A drag takes the mouse pointer for about a second, so one
-// that moved nothing or landed elsewhere is the last until the mod loads again.
-const NOT_NOW = 4
-const INTERRUPTED = 9
-let isSplitDue = false
-let canSplit = true
-let isSplitting = false
-
-const splitTasks = async ($: EngineInterface, { tabs = [] }: Layout) => {
-  const isShown = (pane: string) => tabs.some(tab => tab.pane === pane && tab.shown === true)
-  if (isShown('tasks') && isShown('terminal')) isSplitDue = false
-  const isTerminalBehind = tabs.some(tab => tab.pane === 'terminal') && !isShown('terminal')
-  const title = bare(titled.get(ownRecord)?.title ?? '')
-  if (!isSplitDue || !canSplit || isSplitting || !title || !isShown('tasks') || !isTerminalBehind) return
-
-  isSplitting = true
-  try {
-    if ((await iconOf($)) !== APPLE) return
-    const { exitCode } = await $.process
-      .run([`${$.plugin.root}/split-tasks.sh`, title], { timeoutMs: 60_000 })
-      .catch(() => ({ exitCode: -1 }))
-    if (exitCode !== NOT_NOW) isSplitDue = false
-    canSplit = [0, NOT_NOW, INTERRUPTED].includes(exitCode)
-  } finally {
-    isSplitting = false
-  }
-}
-
 const keepTasksShown = async ($: EngineInterface) => {
   const seen = await layout($)
   if (!seen) return
   const isOnScreen = seen.views.length > 0
-  if (isOnScreen && !wasOnScreen && !seen.open_panes.includes('tasks')) {
+  if (isOnScreen && !wasOnScreen && !seen.open_panes.includes('tasks'))
     await $.mcp.call(VIEW, 'show_pane', { pane: 'tasks' }).catch(() => undefined)
-    isSplitDue = true
-  }
   wasOnScreen = isOnScreen
-  if (isOnScreen) await splitTasks($, seen)
 }
 
 // A close is left undone in the same way, and the app shows the pane again
@@ -1025,6 +998,59 @@ const watchTerminal = async ($: EngineInterface) => {
   if (await $.store.get(key).catch(() => undefined)) return
   terminalWatch = $.clock.every(5_000, () => void openTerminalOnce($, key))
   await openTerminalOnce($, key)
+}
+
+// The Terminal pane stands under the other side panes, as in VS Code. No tool of
+// the app places a pane, so a program drags its tab there once the Terminal and
+// another pane are both open. The app opens later panes above it and forgets the
+// place once the Terminal or the last pane above it closes, so the next pair is
+// due again. A mark in the store leaves a place the user picked by hand alone.
+// A drag takes the mouse pointer for about a second, so one that moved nothing
+// or landed elsewhere is the last until the mod loads again.
+const NOT_NOW = 4
+const INTERRUPTED = 9
+const PLACE_BEAT = 5_000
+const OFF_SCREEN_BEAT = 15_000
+let canPlace = true
+let isPlacing = false
+let nextPlaceAt = 0
+let place: (() => Promise<void>) | undefined
+
+const placeTerminal = async ($: EngineInterface, key: string) => {
+  const now = await $.clock.now()
+  if (isPlacing || !canPlace || now < nextPlaceAt) return
+
+  isPlacing = true
+  try {
+    const seen = await layout($)
+    if (!seen || seen.views.length === 0) nextPlaceAt = now + OFF_SCREEN_BEAT
+    if (!seen?.tabs || seen.views.length === 0 || seen.side_chat_of || seen.panes_hidden) return
+
+    const beside = seen.tabs.filter(tab => tab.place === undefined)
+    const isPair = beside.some(tab => tab.pane === 'terminal') && beside.some(tab => tab.pane !== 'terminal')
+    const isPlaced = (await $.store.get(key)) === true
+    if (!isPair && isPlaced) await $.store.delete(key)
+    const title = bare(titled.get(ownRecord)?.title ?? '')
+    if (!isPair || isPlaced || !title) return
+
+    const { exitCode } = await $.process
+      .run([`${$.plugin.root}/split-terminal.sh`, title], { timeoutMs: 60_000 })
+      .catch(() => ({ exitCode: -1 }))
+    if (exitCode !== NOT_NOW) await $.store.set(key, true)
+    canPlace = [0, NOT_NOW, INTERRUPTED].includes(exitCode)
+  } catch {
+    // A store that cannot be read or written only leaves the pane where it is.
+  } finally {
+    isPlacing = false
+  }
+}
+
+const watchPlace = async ($: EngineInterface) => {
+  if ((await $.env.get('CLAUDE_CODE_ENTRYPOINT').catch(() => undefined)) !== 'claude-desktop') return
+  if ((await iconOf($)) !== APPLE) return
+  const key = `terminal-placed:${await $.session.id()}`
+  place = () => placeTerminal($, key)
+  $.clock.every(PLACE_BEAT, () => void place?.())
 }
 
 // The model switch: /switch, and Claude's switch_model, change a session's model
@@ -1262,7 +1288,6 @@ export const register: Register = on => {
     const shown = await next(e)
     if (e.pane === 'tasks') {
       dropClose()
-      isSplitDue = true
       await markTasks($, true)
     }
     if (e.pane === 'tasks' && !tasksWatch) {
@@ -1278,6 +1303,8 @@ export const register: Register = on => {
     tasksWatch?.cancel()
     tasksWatch = undefined
     const closed = await next(e)
+    // The next pane may open within one beat, too soon to see that none was left.
+    void place?.()
     await markTasks($, false)
     if (!closeWatch && ((await layout($))?.views.length ?? 0) === 0)
       closeWatch = $.clock.every(5_000, () => void closeWhenOnScreen($))
@@ -1294,6 +1321,7 @@ export const register: Register = on => {
     if (!(await hasStarted($))) checkUltracode($, true)
     await startSwitch($)
     void watchTerminal($).catch(() => undefined)
+    void watchPlace($).catch(() => undefined)
     startedAt = await processStart($)
     await hear($)
     $.clock.every(15_000, () => void tick($))

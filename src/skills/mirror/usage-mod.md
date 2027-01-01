@@ -90,18 +90,23 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   every 5 seconds until it has, waits while Claude shows the tasks pane, and leaves a side chat and
   a pane that is open already alone. A mark in the mod's store, `terminal:<transcript id>`, keeps a
   pane the user closed from coming back after a reload or a restart.
-- On the Mac the mod puts the tasks pane under the Terminal pane, once after each showing of it in
-  the desktop app, since no tool and no menu of the app gives that place and the app forgets it as
-  the pane closes. While a window shows the session and the two are tabs of one group, it runs
-  `split-tasks.sh` with the session's title every 5 seconds until the script leaves with anything
-  but 4, which means not now. The script builds `split-tasks.swift` into `~/.cache/claude-builds` on
-  its first run and after each change to it. The program drags the tab with the real pointer, since
-  events sent to the app alone move nothing, and puts the pointer and the typing cursor back. It
-  drags only while the app is in front with that session, nobody has used the mouse or keyboard for
-  2 seconds and nothing lies over the tab. A drag the user's mouse interrupts is let go and not
-  tried again until the pane is next shown. One that moved nothing or landed elsewhere, which is
-  undone, is the last until the mod loads again. Each drag leaves a line in
-  `~/Library/Logs/split-tasks.log`. It needs the accessibility access macOS gives the Claude app.
+- On the Mac the mod puts the Terminal pane under the other side panes, as VS Code has it, since no
+  tool and no menu of the app gives that place. While a window shows the session and the Terminal
+  and another side pane are both open, it runs `split-terminal.sh` with the session's title every 5
+  seconds until the script leaves with anything but 4, which means not now. The app itself opens
+  each later pane above the Terminal. Once the last pane above it has closed, the app opens the next
+  one beside the Terminal, so that pair is dragged again. A mark in the mod's store,
+  `terminal-placed:<transcript id>`, leaves a place the user picks by hand alone until then. A side
+  chat, a hidden side panel and a pane in a window of its own are left as they are. The script
+  builds `split-terminal.swift` into `~/.cache/claude-builds` on its first run and after each change
+  to it. The program drags the tab with the real pointer, since events sent to the app alone move
+  nothing, and puts the pointer and the typing cursor back. It drags only while the app is in front
+  with that session, nobody has used the mouse or keyboard for 2 seconds and nothing lies over the
+  tab. In a panel too narrow for all its tabs, the Terminal's stands in the More tabs menu, and the
+  program picks it there first. A drag the user's mouse interrupts is let go and not tried again for
+  that pair. One that moved nothing or landed elsewhere, which is undone, is the last until the mod
+  loads again. Each drag leaves a line in `~/Library/Logs/split-terminal.log`. It needs the
+  accessibility access macOS gives the Claude app.
 - The mod switches a session's model and effort once the turn it is in ends, so that turn finishes
   on the model it started on. `/switch opus xhigh`, typed in any session even while it works, or
   Claude's `switch_model` tool, `mcp__usage__switch_model`, writes the request to

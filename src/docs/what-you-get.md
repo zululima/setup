@@ -473,15 +473,15 @@
   from your phone over Remote Control gets a phone before the penguin or apple. A session waiting on
   a run opens its tasks pane when you open it, then closes the pane the next time you open it after
   the run is done. The Terminal pane opens beside every session, new or old, the first time you look
-  at it, and stays closed once you close it. On a Mac the tasks pane then goes under the Terminal,
-  so you see both: the mod drags its tab there each time Claude opens it, when you have left the
-  mouse and keyboard alone for 2 seconds, and takes the pointer for about a second. Type `/switch
-  opus xhigh` in any session, even while it works, and it moves to that model and effort once the
-  turn ends, or ask Claude to switch another session, on either of your machines, which takes effect
-  at that session's next message without waking it. Turn `ultracode` on or off in `settings.json`
-  and every open session follows within seconds of being idle, where Claude Code alone reads it only
-  as a session starts. The tokens and what they would cost show once a week instead, in the report
-  of the last `/dream` run before the weekly reset.
+  at it, and stays closed once you close it. On a Mac the Terminal goes under your other side panes,
+  such as the tasks pane or a simulator, so you see both: the mod drags its tab there when the first
+  of them opens and you have left the mouse and keyboard alone for 2 seconds, and takes the pointer
+  for about a second. Type `/switch opus xhigh` in any session, even while it works, and it moves to
+  that model and effort once the turn ends, or ask Claude to switch another session, on either of
+  your machines, which takes effect at that session's next message without waking it. Turn
+  `ultracode` on or off in `settings.json` and every open session follows within seconds of being
+  idle, where Claude Code alone reads it only as a session starts. The tokens and what they would
+  cost show once a week instead, in the report of the last `/dream` run before the weekly reset.
 - [`mods/archive-files`](../mods/archive-files): when you archive a session in the desktop app, the
   files it made for you move within seconds, on macOS and on Linux: its drafts folder to
   `~/.claude/archive/`, and its folder in `~/Downloads`, the finished work, to `~/Archive/`, where

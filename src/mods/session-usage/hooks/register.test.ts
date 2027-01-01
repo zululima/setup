@@ -1904,8 +1904,8 @@ test('closes the tasks pane the Stop hook found left open, once a window shows t
   expect(asked).toEqual(['close_pane tasks', 'close_pane tasks'])
 })
 
-const splitWorld = (on: Parameters<TestBody>[1], { platform = 'macos', exitCode = 0 } = {}) => {
-  const view = { isOnScreen: true, terminal: false }
+const placeWorld = (on: Parameters<TestBody>[1], { platform = 'macos', exitCode = 0 } = {}) => {
+  const view = { isOnScreen: true, isHidden: false, tabs: [{ pane: 'terminal' }] as { pane: string; place?: string }[] }
   const dragged: string[][] = []
   const kept = new Map<string, unknown>([['terminal:abc', true]])
   const answer = { exitCode }
@@ -1919,9 +1919,10 @@ const splitWorld = (on: Parameters<TestBody>[1], { platform = 'macos', exitCode 
   on('ui.status', () => ({ value: undefined }))
   on('store.get', ($, e) => ({ value: kept.get(e.key) }))
   on('store.set', ($, e) => (kept.set(e.key, e.value), { value: undefined }))
+  on('store.delete', ($, e) => (kept.delete(e.key), { value: undefined }))
   on('process.run', ($, e) => {
     if (e.argv[1] === '--next') return ran(`${titleRow(0, `\u{1F34E} ${FIRE} 30m This work`, 'own', 'own')}\n`)
-    if (!e.argv[0]?.endsWith('/split-tasks.sh')) return warmFor(15)
+    if (!e.argv[0]?.endsWith('/split-terminal.sh')) return warmFor(15)
     dragged.push([...e.argv.slice(1)])
     return { value: { ...ran('').value, exitCode: answer.exitCode } }
   })
@@ -1932,93 +1933,140 @@ const splitWorld = (on: Parameters<TestBody>[1], { platform = 'macos', exitCode 
           type: 'text',
           text: JSON.stringify({
             views: view.isOnScreen ? [{ placement: 'primary' }] : [],
-            open_panes: ['tasks', 'terminal'],
-            tabs: [
-              { pane: 'terminal', tab_id: '0', shown: view.terminal },
-              { pane: 'tasks', shown: true },
-            ],
+            open_panes: view.tabs.map(tab => tab.pane),
+            panes_hidden: view.isHidden,
+            tabs: view.tabs,
           }),
         },
       ],
       isError: false,
     },
   }))
-  on('tool.call', { tool: 'mcp__ccd_view__show_pane' }, () => ({ result: {} }))
-  on('tool.call', { tool: 'mcp__ccd_view__close_pane' }, () => ({ result: {} }))
+  on('tool.call', { tool: 'mcp__ccd_view__close_pane' }, () => {
+    view.tabs = view.tabs.filter(tab => tab.pane !== 'tasks')
+    return { result: {} }
+  })
 
-  return { view, dragged, answer }
+  return { view, dragged, kept, answer }
 }
 
-test('puts the tasks pane under the Terminal pane once after each showing', async ($, on) => {
+const TERMINAL = { pane: 'terminal' }
+const SIMULATOR = { pane: 'simulator' }
+const TASKS = { pane: 'tasks' }
+
+test('puts the Terminal pane under the others once they are open together', async ($, on) => {
   const clock = mock.clock(on, { now: NOW })
-  const { view, dragged, answer } = splitWorld(on, { exitCode: 4 })
-  view.isOnScreen = false
+  const { view, dragged, kept, answer } = placeWorld(on, { exitCode: 4 })
 
   await $.session.start(START)
-  await clock.advance(5_000)
-  await $.tool.call({ tool: 'mcp__ccd_view__show_pane', pane: 'tasks' })
-  await clock.advance(5_000)
+  await clock.advance(20_000)
   expect(dragged).toEqual([])
 
   // The user is typing, so the next beat tries again.
-  view.isOnScreen = true
+  view.tabs = [TERMINAL, SIMULATOR]
   await clock.advance(5_000)
   expect(dragged).toEqual([['This work']])
+  expect(kept.has('terminal-placed:abc')).toBe(false)
 
   answer.exitCode = 0
-  await clock.advance(15_000)
+  await clock.advance(20_000)
   expect(dragged.length).toBe(2)
+  expect(kept.get('terminal-placed:abc')).toBe(true)
 
-  await $.tool.call({ tool: 'mcp__ccd_view__close_pane', pane: 'tasks' })
-  await clock.advance(10_000)
+  view.tabs = [TERMINAL, SIMULATOR, TASKS]
+  await clock.advance(20_000)
   expect(dragged.length).toBe(2)
-  await $.tool.call({ tool: 'mcp__ccd_view__show_pane', pane: 'tasks' })
-  await clock.advance(15_000)
-  expect(dragged.length).toBe(3)
 })
 
-test('leaves the tasks pane as it is when both show, and after the user put it back', async ($, on) => {
+test('places the Terminal pane again after the last pane above it closed', async ($, on) => {
   const clock = mock.clock(on, { now: NOW })
-  const { view, dragged } = splitWorld(on)
-  view.terminal = true
+  const { view, dragged } = placeWorld(on)
+  view.tabs = [TERMINAL, TASKS]
 
   await $.session.start(START)
   await clock.advance(5_000)
-  await $.tool.call({ tool: 'mcp__ccd_view__show_pane', pane: 'tasks' })
-  await clock.advance(10_000)
-  view.terminal = false
-  await clock.advance(10_000)
+  expect(dragged.length).toBe(1)
+
+  view.tabs = [TERMINAL]
+  await clock.advance(5_000)
+  view.tabs = [TERMINAL, SIMULATOR]
+  await clock.advance(5_000)
+  expect(dragged.length).toBe(2)
+})
+
+test('sees that Claude closed the last pane when the next opens within a beat', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const { view, dragged } = placeWorld(on)
+  view.tabs = [TERMINAL, TASKS]
+
+  await $.session.start(START)
+  await clock.advance(5_000)
+  await $.tool.call({ tool: 'mcp__ccd_view__close_pane', pane: 'tasks' })
+  await clock.advance(1_000)
+  view.tabs = [TERMINAL, SIMULATOR]
+  await clock.advance(5_000)
+  expect(dragged.length).toBe(2)
+})
+
+test('leaves a Terminal pane placed before the module loaded', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const { view, dragged, kept } = placeWorld(on)
+  kept.set('terminal-placed:abc', true)
+  view.tabs = [TERMINAL, SIMULATOR]
+
+  await $.session.start(START)
+  await clock.advance(20_000)
   expect(dragged).toEqual([])
 })
 
-test('drags again after the user interrupted one, and never after one that failed', async ($, on) => {
+test('places no pane off screen, in a hidden side panel or in a window of its own', async ($, on) => {
   const clock = mock.clock(on, { now: NOW })
-  const { dragged, answer } = splitWorld(on, { exitCode: 9 })
-  const show = async () => {
-    await $.tool.call({ tool: 'mcp__ccd_view__show_pane', pane: 'tasks' })
-    await clock.advance(15_000)
+  const { view, dragged } = placeWorld(on)
+  view.tabs = [TERMINAL, { ...SIMULATOR, place: 'window' }]
+
+  await $.session.start(START)
+  await clock.advance(10_000)
+  view.tabs = [TERMINAL, SIMULATOR]
+  view.isHidden = true
+  await clock.advance(10_000)
+  view.isHidden = false
+  view.isOnScreen = false
+  await clock.advance(20_000)
+  expect(dragged).toEqual([])
+
+  view.isOnScreen = true
+  await clock.advance(20_000)
+  expect(dragged.length).toBe(1)
+})
+
+test('stops placing after a drag that failed, and not after one the user interrupted', async ($, on) => {
+  const clock = mock.clock(on, { now: NOW })
+  const { view, dragged, answer } = placeWorld(on, { exitCode: 9 })
+  const reopen = async () => {
+    view.tabs = [TERMINAL]
+    await clock.advance(5_000)
+    view.tabs = [TERMINAL, SIMULATOR]
+    await clock.advance(10_000)
   }
 
   await $.session.start(START)
-  await clock.advance(5_000)
-  await show()
+  await reopen()
   expect(dragged.length).toBe(1)
 
   answer.exitCode = 8
-  await show()
+  await reopen()
   expect(dragged.length).toBe(2)
-  await show()
+  await reopen()
   expect(dragged.length).toBe(2)
 })
 
-test('drags no pane on Linux', async ($, on) => {
+test('places no pane on Linux', async ($, on) => {
   const clock = mock.clock(on, { now: NOW })
-  const { dragged } = splitWorld(on, { platform: 'linux' })
+  const { view, dragged } = placeWorld(on, { platform: 'linux' })
+  view.tabs = [TERMINAL, SIMULATOR]
 
   await $.session.start(START)
-  await clock.advance(5_000)
-  await $.tool.call({ tool: 'mcp__ccd_view__show_pane', pane: 'tasks' })
-  await clock.advance(10_000)
+  await clock.advance(20_000)
   expect(dragged).toEqual([])
 })
 
