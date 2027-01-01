@@ -4311,7 +4311,7 @@ suites.push(['on-demand.sh', run => {
   rule('wide-start', ['start :: cwd=.*wide-space'], 'w'.repeat(9500))
   rule('narrow-start', ['start :: cwd=.*wide-space'], 'Narrow start text.')
   const real = path.join(home, 'real-rules')
-  for (const f of ['downloads.md', 'estimates.md', 'finnish-terms.md', 'finnish-words.md', 'iphone-photos.md', 'next-step-box.md']) write(path.join(real, 'on-demand', f), fs.readFileSync(path.join(ROOT, 'on-demand', f), 'utf8'))
+  for (const f of ['downloads.md', 'estimates.md', 'finnish-terms.md', 'finnish-words.md', 'iphone-photos.md', 'next-step-box.md', 'read-before-asking.md']) write(path.join(real, 'on-demand', f), fs.readFileSync(path.join(ROOT, 'on-demand', f), 'utf8'))
   rule('in-place-edits', ['tool :: ^(Bash|Edit)$ :: held-file :: block'], 'Edit rule text.')
   const start = (session_id, cwd, source = 'startup') => ({ hook_event_name: 'SessionStart', session_id, cwd, source })
   const prompt = (session_id, text) => ({ hook_event_name: 'UserPromptSubmit', session_id, prompt: text })
@@ -4355,6 +4355,12 @@ suites.push(['on-demand.sh', run => {
           const held = box('d64', [{ action: 'archive' }]), reply = box('d65', [{ label: 'Archive' }, { label: 'Not yet' }])
           return decision(held) === 'deny' && held.out.includes('with Archive as a reply button first')
             && decision(reply) !== 'deny' && context(reply).includes('next-step-box.md')
+        }],
+        ['sends back once a reply that ends by asking how something stands, and no other question', () => {
+          const end = (id, last) => context(run(stop(id, last), { env: { CLAUDE_CONFIG_DIR: path.join(home, 'real-rules') } })).includes('read-before-asking.md')
+          const shown = 'The session is open.\n\nDid the new session\'s reply show the Ctrl+Enter button?'
+          return end('d67', shown) && !end('d67', shown) && end('d68', 'Onko se päällä?')
+            && ['It works.\n\nShall I archive this session?', 'Did it show? It did.', 'Is it on? The log says so.\n\nShall I turn it off?', 'Issue 4 is open, right?'].every((last, i) => !end(`d69-${i}`, last))
         }],
       ]
     })(),

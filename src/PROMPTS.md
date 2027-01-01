@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Hold a box that asks to archive with the app's own card
+## Read what a session shows before asking the user
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**15.** (answer to: Did Ctrl+Enter work in the new session about Mars?)
+> [a screenshot of the new session with a reply button and Ctrl+Enter
+> on it, no text]
+
+**16.**
+> also shouldnt you have checked that instead of me
+
+## Hold a box that asks to archive with the app's own card
+
+2027-01-01, commit [2942149](https://github.com/zululima/setup/commit/2942149eda9da7bf7c0acefca3962666244ec842), model claude-opus-5-6, effort xhigh.
 
 **13.** (answer to: Did the new session's reply show the Ctrl+Enter button?)
 > no

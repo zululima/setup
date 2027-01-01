@@ -1,9 +1,18 @@
 ---
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: "ask":"(is|are|was|were|has|have|did|does|onko|ovatko|oletko|sopiiko)[^[:alnum:]] :: block
+trigger: reply :: (^|[[:cntrl:]])[*_]*(is|are|was|were|has|have|did|does|onko|ovatko|oletko|sopiiko)[^[:alnum:]][^[:cntrl:]?]*\?[*_[:space:]]*$
 ---
 
 # A state is read before the user is asked about it
 
+- What another session of the app shows, such as whether its reply got a button, is read by the
+  session that asks, also in a test it gave the user steps for: "also shouldnt you have checked that
+  instead of me" [2027-01-01], said after one reply after another ended by asking whether a button
+  showed. Claude's reading: the app's record of that session, on Linux
+  `~/.config/Claude/claude-code-sessions/*/*/local_*.json`, and the `wrap_up` call in its transcript
+  tell which buttons it got, and a picture of the window shows the rest. The reply says what they
+  showed, and the steps of such a test end at the user's last action, never at a look at the result.
+  The user is asked only what neither tells, such as how something looks to them.
 - No next-step box asks the user how something stands when the session can read it, such as whether
   an app on the user's computer has been opened, holds a file or is signed in: "you check???"
   [2026-12-29], said after a box asked whether a book was in a reader app on the Mac, while the
