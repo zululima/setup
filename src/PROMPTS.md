@@ -6,9 +6,18 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## perf(recall): look for handoff.md three folders deep
+## docs(process-checks): say a window list shows no closed app
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+**2.**
+> [an answer about a task unrelated to the setup left out]
+
+## perf(recall): look for handoff.md three folders deep
+
+2027-01-01, commit [5d7a22b](https://github.com/zululima/setup/commit/5d7a22be458562f97a3c829b31c71f6ea063109c), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I add the 27 changes that touch no security or privacy?) Quoted under [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04).
 
