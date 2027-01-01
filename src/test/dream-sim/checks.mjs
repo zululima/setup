@@ -128,6 +128,9 @@ const proLedger = part => JSON.stringify({ date: '2026-11-19', time: '2026-11-19
 const dearMerge = JSON.stringify({ ...JSON.parse(HISTORY), ledger: { ...JSON.parse(HISTORY).ledger, merge: { '5-hour limit': { units: 1, delta: 40 }, 'Weekly · all models': { units: 1, delta: 1 } } } })
 // What runs on an older model measured, each kind as its units and the weekly points they cost.
 const olderModel = JSON.stringify({ ...JSON.parse(HISTORY), model: 'claude-older', ledger: Object.fromEntries(Object.entries({ gather: [38, 9.5], merge: [9, 1.3], verify: [114, 16.5], scripts: [32, 1], report: [5, 2] }).map(([kind, [units, points]]) => [kind, { '5-hour limit': { units, delta: points * 5.9 }, 'Weekly · all models': { units, delta: points } }])) })
+// A night run after the holiday doubling, and a run on 30 Dec that measured a merge at 28 points of the 5-hour limit, 56 without the doubling.
+const jan6 = { ...wed, five: 20, fiveReset: '2027-01-06T21:00:00Z', week: 30, weekReset: '2027-01-08T05:00:00Z', now: '2027-01-06T18:00:00Z', since: '2027-01-05T18:00:00Z', sessions: 20 }
+const halfMerge = JSON.stringify({ ...JSON.parse(HISTORY), date: '2026-12-30', time: '2026-12-30T08:42:41Z', ledger: { ...JSON.parse(HISTORY).ledger, merge: { '5-hour limit': { units: 1, delta: 28 }, 'Weekly · all models': { units: 1, delta: 1 } } } })
 const dearOlder = withScripts(olderModel, 38, 4.3)
 const cheapScripts = withScripts(HISTORY, 38, 1)
 const scenarios = [
@@ -156,6 +159,14 @@ const scenarios = [
     ['names the merge in the skipped work', st => block(st, 'Skipped work').some(s => s.label === 'merge tier 1' && s.reason === 'no room left under the 5-hour limit')],
     ['carries its ten findings over as unchecked proposals', (st, r) => r.unchecked === 10 && (st.prompts['backlog items add-unchecked-1.jsonl'] || '').split("<<'EOF'\n").pop().split('\nEOF')[0].split('\n').filter(l => /^2026-10-14-n\d+$/.test(JSON.parse(l).key)).length === 10],
     ['writes its report', (st, r) => Boolean(r.report)],
+    noHits,
+  ]],
+  ['a night run after the holiday doubling, its merge measured during it', { ...jan6, history: [halfMerge] }, [
+    ['counts that merge twice and starts none', st => !st.labels.merge],
+    noHits,
+  ]],
+  ['the same run during the doubling', { ...jan6, now: '2027-01-03T18:00:00Z', since: '2027-01-02T18:00:00Z', fiveReset: '2027-01-03T21:00:00Z', history: [halfMerge] }, [
+    ['counts that merge once and starts it', st => st.labels.merge > 0],
     noHits,
   ]],
   ['a night run on the small plan that fills the 5-hour limit before its report', { ...nov19pro, five: 70, costScale: 5, args: { mode: 'night' } }, [

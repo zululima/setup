@@ -118,6 +118,8 @@ const WORK_AT = /^([01]?\d|2[0-3]):[0-5]\d$/.test(opts.workAt || '') ? opts.work
 const DEFAULT_COST = { gather: 1, merge: 1, verify: 1, review: 2, scripts: 1, report: 1 }
 // A kind of work that no run on this model has measured counts as this many times what this machine's last runs on any model measured for it, since another model can cost more.
 const OTHER_MODEL_COST = 2
+// Spans in which Anthropic counted use half toward every limit, so what a run in one measured counts twice in a run after it.
+const HALF_COUNTED = [['2026-12-21T19:00:00Z', '2027-01-04T00:00:00Z']]
 const DEFAULT_WEEKLY_PER_WINDOW = 20
 const MODES = ['eve', 'final', 'night', 'day']
 const askedMode = MODES.includes(opts.mode) ? opts.mode
@@ -882,6 +884,10 @@ const ownHistory = history.filter(mine)
 const ownRuns = onModel(ownHistory)
 const otherRuns = onModel(history.filter(r => !mine(r) && samePlan(r)))
 const pastRuns = (ownRuns.length ? ownRuns : otherRuns).slice(-HISTORY_RUNS)
+const costNow = r => {
+  const at = Date.parse(r.time || `${r.date}T00:00:00Z`)
+  return HALF_COUNTED.some(([from, to]) => at >= Date.parse(from) && at < Date.parse(to) && nowMs >= Date.parse(to)) ? 2 : 1
+}
 const BORROWED = !ownRuns.length && otherRuns.length > 0
 
 const MODE = askedMode || (resetDay === localDay(nowMs) ? 'final' : resetDay === localDay(nowMs + 86400000) ? 'eve' : 'night')
@@ -973,7 +979,7 @@ function pastEstimate(kind, label) {
     const entry = r.ledger[kind] && r.ledger[kind][label]
     if (entry) {
       units += entry.units
-      delta += entry.delta
+      delta += entry.delta * costNow(r)
     }
   }
   return units ? (other ? OTHER_MODEL_COST : 1) * Math.max(delta, 1) / units : 0

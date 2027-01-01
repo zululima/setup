@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## local-dream: stop on battery at a set charge
+## feat(dream): count holiday costs double once the doubling ends
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: Shall I apply the proposal that counts holiday costs double from Monday 4 January at 02:00?)
+> Yes, apply it
+
+## local-dream: stop on battery at a set charge
+
+2027-01-01, commit [34276eb](https://github.com/zululima/setup/commit/34276ebb18699a3ba6adb04ecfedf200f4cf2e24), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > maybe dont dream so much that you run out of battery
