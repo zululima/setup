@@ -81,14 +81,16 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   user.email=`, the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` name and email variables and `git commit
   --author`, and asks the user before `git config` sets or unsets a name or address. It backs the
   rule in `~/.claude/CLAUDE.md` that never overrides the git author.
-- A `PostToolUse` hook, `~/.claude/hooks/detach-started-session.sh`, hands the `detach_session`
-  step back to the model after each `start_session` and `hand_off_to_session` call, and the
+- A `PostToolUse` hook, `~/.claude/hooks/detach-started-session.sh`, hands the `detach_session` step
+  back to the model after each `start_session` and `hand_off_to_session` call, and the
   `archive_session` step of a spawner, a session with nothing left after the hand-over. It backs the
   rules in the `models` skill that no session nests under another and that a spawner archives
   itself. A `Stop` hook, `~/.claude/hooks/archive-when-done.sh`, backs the same rule for a spawner
   that ended its turn without archiving, and the rule in `~/.claude/CLAUDE.md` that a session with
-  nothing left asks in its next-step box whether to archive it. It also checks a turn that another
-  `Stop` hook sent back, and sends it back once more only until its own feedback stands in the turn.
+  nothing left asks in its next-step box whether to archive it. It sends back a reply that gives the
+  user numbered steps beside a background run and ends on no question too. It also checks a turn
+  that another `Stop` hook sent back, and sends it back once more only until its own feedback stands
+  in the turn.
 - A `PostToolUse` hook, `~/.claude/hooks/models-current.sh`, adds, when the `models` skill loads,
   each model the session's system prompt lists in a higher version than that skill's files give for
   its family, or of a family they lack. It backs the rule in that skill on a model that came out

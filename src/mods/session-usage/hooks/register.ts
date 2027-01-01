@@ -903,7 +903,7 @@ const VIEW = 'ccd_view'
 let tasksWatch: Timer | undefined
 let wasOnScreen = false
 
-type Layout = { views: unknown[]; open_panes: string[]; side_chat_of?: string }
+type Layout = { views: unknown[]; open_panes: string[]; side_chat_of?: string; tabs?: { pane: string; shown?: boolean }[] }
 
 const layout = async ($: EngineInterface) => {
   try {
@@ -916,13 +916,46 @@ const layout = async ($: EngineInterface) => {
   }
 }
 
+// No tool of the app places a pane, so a program drags the tasks tab under the
+// Terminal pane, once after each showing, since the app forgets the place as
+// the pane closes. A drag takes the mouse pointer for about a second, so one
+// that moved nothing or landed elsewhere is the last until the mod loads again.
+const NOT_NOW = 4
+const INTERRUPTED = 9
+let isSplitDue = false
+let canSplit = true
+let isSplitting = false
+
+const splitTasks = async ($: EngineInterface, { tabs = [] }: Layout) => {
+  const isShown = (pane: string) => tabs.some(tab => tab.pane === pane && tab.shown === true)
+  if (isShown('tasks') && isShown('terminal')) isSplitDue = false
+  const isTerminalBehind = tabs.some(tab => tab.pane === 'terminal') && !isShown('terminal')
+  const title = bare(titled.get(ownRecord)?.title ?? '')
+  if (!isSplitDue || !canSplit || isSplitting || !title || !isShown('tasks') || !isTerminalBehind) return
+
+  isSplitting = true
+  try {
+    if ((await iconOf($)) !== APPLE) return
+    const { exitCode } = await $.process
+      .run([`${$.plugin.root}/split-tasks.sh`, title], { timeoutMs: 60_000 })
+      .catch(() => ({ exitCode: -1 }))
+    if (exitCode !== NOT_NOW) isSplitDue = false
+    canSplit = [0, NOT_NOW, INTERRUPTED].includes(exitCode)
+  } finally {
+    isSplitting = false
+  }
+}
+
 const keepTasksShown = async ($: EngineInterface) => {
   const seen = await layout($)
   if (!seen) return
   const isOnScreen = seen.views.length > 0
-  if (isOnScreen && !wasOnScreen && !seen.open_panes.includes('tasks'))
+  if (isOnScreen && !wasOnScreen && !seen.open_panes.includes('tasks')) {
     await $.mcp.call(VIEW, 'show_pane', { pane: 'tasks' }).catch(() => undefined)
+    isSplitDue = true
+  }
   wasOnScreen = isOnScreen
+  if (isOnScreen) await splitTasks($, seen)
 }
 
 // A close is left undone in the same way, and the app shows the pane again
@@ -1229,6 +1262,7 @@ export const register: Register = on => {
     const shown = await next(e)
     if (e.pane === 'tasks') {
       dropClose()
+      isSplitDue = true
       await markTasks($, true)
     }
     if (e.pane === 'tasks' && !tasksWatch) {

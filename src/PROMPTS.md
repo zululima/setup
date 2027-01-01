@@ -6,9 +6,26 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask the question alone after a push or a missing box
+## feat(usage): put the tasks pane under the Terminal pane
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**10.** (answer to: shall I test a script that drags the tab under the Terminal with the Mac's mouse?)
+> Yes, test the drag
+
+Reply: The drag test hasn't run: this session was on the Mac's screen for only three seconds before the first wait ended at 19:52. A new wait runs until Friday 19:53 and starts the test when you open this session. Whether a scripted drag works is still unknown.
+
+**11.**
+> x
+
+Reply: A script can now drag Background tasks under the Terminal, and the add-on is set to do it once per session. The add-on's own drag isn't checked yet and nothing is committed. Hook tests run until about 15:00, then I finish both.
+
+**12.** (answer to: shall the add-on split the panes at every run, not only a session's first?)
+> a
+
+## Ask the question alone after a push or a missing box
+
+2027-01-01, commit [c07eb05](https://github.com/zululima/setup/commit/c07eb0592663abdcfe0da1ebc03b151697441c2c), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > you keep calling some tools then you output the same message twice.
@@ -18449,6 +18466,7 @@ Stop, add it to dotclaude?)
 - 1pass: 1Password
 - 5h: 5-hour
 - 5h: five hours
+- a: the first option, split at every run
 - agpl3orlater: GNU Affero General Public License v3.0 or later
 - agplv3: GNU Affero General Public License, version 3
 - agplv3orlater: GNU Affero General Public License 3.0 or later

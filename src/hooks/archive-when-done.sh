@@ -4,7 +4,8 @@
 # asks in its next-step box whether to archive it, and a spawner, which handed
 # its task to another session, archives itself. When the turn's next-step box
 # asked nothing, the background work in flight, if any, holds a run whose name
-# gives no end time, and the working directory is on its repository's default
+# gives no end time or stands beside a numbered list of steps the closing message
+# gives the user, and the working directory is on its repository's default
 # branch, or on another that this session never worked on, it sends the turn back
 # once. A shared checkout can sit on a peer session's branch while this one only
 # reads or triages issues. A closing message that ends on no question goes back
@@ -32,12 +33,15 @@ set -u
 
 command -v jq >/dev/null 2>&1 || exit 0
 input="$(cat 2>/dev/null)"
-read -r event active tasks open_ended < <(printf '%s' "$input" | jq -r \
+read -r event active tasks open_ended steps < <(printf '%s' "$input" | jq -r \
   '(.background_tasks // []) as $tasks
    | "\(.hook_event_name // "") \(.stop_hook_active // false) \($tasks | length) \(
-       [$tasks[] | .description? // "" | strings | select(test("^no estimate:"; "i"))] | length)"' 2>/dev/null)
+       [$tasks[] | .description? // "" | strings | select(test("^no estimate:"; "i"))] | length) \(
+       if (.last_assistant_message // "" | strings
+           | test("(^|\\n)[#*_\\s]*(what (you|i need)|your (next )?step|mitä (sinä )?teet|sinun)[^\\n]*\\n\\s*1[.)] "; "i"))
+       then 1 else 0 end)"' 2>/dev/null)
 [ "${event:-}" = Stop ] || exit 0
-[ "${tasks:-}" = 0 ] || [ "${open_ended:-0}" -gt 0 ] || exit 0
+[ "${tasks:-}" = 0 ] || [ "${open_ended:-0}" -gt 0 ] || [ "${steps:-0}" = 1 ] || exit 0
 
 # A session started from another one first replies only ready, as the starting
 # session asks, and its task comes in the next message, so that reply passes.
@@ -115,10 +119,12 @@ if [ "$tasks" != 0 ]; then
     | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null) | .key]
        | last) as $turn
     | [$lines[$turn:][] | select(.type == "user") | .message.content | strings
-       | select(test("run in flight has no end time"))]
+       | select(test("run in flight has no end time|steps beside a background run"))]
     | length > 0
   ' >/dev/null 2>&1 && exit 0
-  echo "The reply asks nothing, and a background run in flight has no end time. When that run \
+  why="a background run in flight has no end time"
+  [ "${steps:-0}" = 1 ] && why="it gives the user steps beside a background run"
+  echo "The reply asks nothing, and $why. When that run \
 waits on a step the user takes, such as a tap on a watch or a password, or the reply gives the \
 user any step, the next-step box asks about that step: call wrap_up again where the session has \
 that tool, with that question and a first button that names the step in the user's words, such as \

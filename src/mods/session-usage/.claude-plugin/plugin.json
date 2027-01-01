@@ -1,6 +1,6 @@
 {
   "name": "usage",
   "version": "0.1.0",
-  "description": "Status line with the plan's limits marked blue, yellow or red, a sidebar heading with the weekly ones, the Terminal pane opened once in each session, session titles with the prompt cache's minutes left or, once it is cold, the hours since the session was last used, and a model and effort switch at the end of a turn",
+  "description": "Status line with the plan's limits marked blue, yellow or red, a sidebar heading with the weekly ones, the Terminal pane opened once in each session and the Background tasks pane put under it at each run, session titles with the prompt cache's minutes left or, once it is cold, the hours since the session was last used, and a model and effort switch at the end of a turn",
   "types": "./types/index.d.ts"
 }
