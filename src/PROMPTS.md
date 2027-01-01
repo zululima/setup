@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(usage): put the Terminal under the other side panes
+## docs(iphone-shortcuts): give Siri shortcuts plain names
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**28.**
+> [a remark turning down the two names left out]
+
+**29.**
+> why not just dictate
+
+## feat(usage): put the Terminal under the other side panes
+
+2027-01-01, commit [4c8ddba](https://github.com/zululima/setup/commit/4c8ddba85b88c58cdbeb1bc5e37a23c5c315c93c), model claude-opus-5-6, effort xhigh.
 
 **13.**
 > im in this session now, run the drag test

@@ -81,6 +81,8 @@ trigger: tool :: . :: iCloud~is~workflow|shortcuts (run|list|sign) :: context
   has read the device's language, with `ideviceinfo -q com.apple.international` over the cable. The
   name is in that language, or in Siri's own where a screenshot shows Siri set to another one, and
   it is none of the phrases that the app behind it already gives Siri, which the app's
-  `AppShortcuts.loctable` on the Mac lists per language.
+  `AppShortcuts.loctable` on the Mac lists per language. It is a plain word for what the shortcut
+  does, the nearest to one the user typed, such as Dictate, never a catchphrase: the user
+  turned down two that same day, then wrote "why not just dictate".
 - A shortcut that an automation on the phone runs, such as car-volume, also follows
   `~/.claude/on-demand/iphone-automations.md`.
