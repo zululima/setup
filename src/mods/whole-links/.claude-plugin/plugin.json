@@ -1,0 +1,5 @@
+{
+  "name": "whole-links",
+  "version": "0.1.0",
+  "description": "Gives each web link in a reply its whole address as its text before the reply is saved"
+}

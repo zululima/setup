@@ -520,6 +520,10 @@ mirrored=(
   mods/theme-by-charge/hooks/scenes/dither-dunes.ts
   mods/theme-by-charge/hooks/scenes/vector-range.ts
   mods/theme-by-charge/theme.sh
+  mods/whole-links/.claude-plugin/plugin.json
+  mods/whole-links/hooks/hooks.json
+  mods/whole-links/hooks/register.ts
+  mods/whole-links/hooks/register.test.ts
   skills/commit-messages/SKILL.md
   skills/mirror/SKILL.md
   skills/mirror/hooks.md
