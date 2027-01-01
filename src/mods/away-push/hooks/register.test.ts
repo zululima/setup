@@ -382,14 +382,13 @@ test('takes the question of the next-step box over the answer', async ($, on) =>
   expect(texts[0]).toMatch(/call mcp__ccd_turn__wrap_up again/)
 })
 
-test('asks for the question alone, never for the whole message again', async ($, on) => {
+test('asks for the whole message again, since the app folds away the one above', async ($, on) => {
   const { texts, advance } = world(on)
   await turn($)
   await advance(6 * MINUTE)
 
-  expect(texts[0]).toMatch(/end this turn with two short lines/)
-  expect(texts[0]).toMatch(/write none of it again/)
-  expect(texts[0]).not.toMatch(/again in full/)
+  expect(texts[0]).toMatch(/closing message again in full, word for word/)
+  expect(texts[0]).not.toMatch(/none of it again/)
 })
 
 test('takes a question whose mark stands inside a closing quote or bracket', async ($, on) => {

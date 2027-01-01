@@ -28,8 +28,8 @@ trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
 - A session with no `wrap_up` tool, as every session on the CachyOS desktop, gets its box from a
   side question the desktop app asks Claude Code once the turn ends and drops after 10 seconds, as
   the app's code shows in claude-desktop 19.9903.1. The box comes from the turn's last message
-  alone, so a turn that a `Stop` hook sent back ends on what the hook asked for and then its
-  question, never on a note that the message stands. A box missing under a reply whose question
+  alone, so a turn that a `Stop` hook sent back ends on its closing message again in full, never on
+  a note that the message stands. A box missing under a reply whose question
   stood alone on the last line of the turn's last message is that side question failing, filed as
   [https://github.com/anthropics/claude-code/issues/117598](https://github.com/anthropics/claude-code/issues/117598).
   When the user asks where the box or its Ctrl+Enter button went, the session reads that turn's last
@@ -54,8 +54,8 @@ trigger: prompt :: (^|[[:space:]])x[[:space:].!]*$|^x[[:space:]]
   report opened, and a chat under the compaction limit do not close the gate.
 
 - When the app drops a side question after 10 seconds, the `Stop` hook
-  `~/.claude/hooks/missing-box-retry.sh` wakes the session once per prompt to ask its question
-  again, alone and with no tool call, and the app asks anew. It logs each retry in
+  `~/.claude/hooks/missing-box-retry.sh` wakes the session once per prompt to write its reply again
+  in full, with no tool call, and the app asks anew. It logs each retry in
   `retries-<system>.jsonl` beside the log of misses: for a miss the check calls dropped, a line at
   that time means the second try failed too.
 

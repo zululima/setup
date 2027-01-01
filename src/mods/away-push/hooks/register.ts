@@ -35,7 +35,7 @@ ${WAITS} First ${HOW} and exactly this message:
 
 ${message}
 
-Then ${isBox ? `call ${WRAP_UP} again as you did, and ` : ''}end this turn with two short lines: one that says the question went to their phone, and your last closing message's question, word for word, alone on the last line. That message still stands right above this turn, so write none of it again. Only what the question needs goes between the two: the sentence that says the app has no button for it, when one stood above it, and the link of each pull request or issue it names.
+Then ${isBox ? `call ${WRAP_UP} again as you did, and ` : ''}end this turn with your last closing message again in full, word for word, after one line that says the question went to their phone. The user reads only the turn's last message, since the app folds away what stands above it.
 </system-reminder>`
 // Each request and push, with what the tool answered, gone with the next boot.
 const LOG = '/tmp/claude-away-push.log'

@@ -9,20 +9,16 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   put in place with one `mv`. A hook that reads prompts is tested on a task notification, a peer
   session's message and a session's opening prompt from another session too, and acts on none of
   them unless they are what it is for.
-- A `Stop` hook that sends a turn back asks only for what is missing or wrong and then the reply's
-  closing question, alone on the last line, never for the closing message again: "you keep calling
-  some tools then you output the same message twice" [2027-01-01], then "Yes, put it in"
-  [2027-01-01], the answer to whether the live checks should ask for the missing part alone, and
-  "yes" [2027-01-01] for the link, pronoun and refused-request checks too. Claude's reading: the
-  reply stays in the chat right above, so such a message is an exception to the rules of
-  `~/.claude/CLAUDE.md` that the user reads only a turn's closing message and that each reply is
-  complete without the earlier ones. A draft, a text to paste or a list of steps that changed is
-  written out whole. A turn that calls `wrap_up` after the reply still writes the message whole
-  after that call, since the app can cut the text before it to a summary. The hook's text holds the
-  words `write none of it again`, which `~/.claude/hooks/prompt-log.sh` looks for, so that the reply
-  above and not the short message stands as the turn's reply in a commit message.
-  `stop-done-first-button.sh` alone asks for the whole message, since it acts only on a `wrap_up`
-  call and has it made again.
+- A `Stop` hook that sends a turn back asks for the closing message again in full, with what was
+  missing or wrong put right in it and its closing question alone on the last line: "you do remember
+  i wont read anything beyond this? just under" [2027-01-01], said with a picture of the line the
+  desktop app draws for a send-back, "Hook re-prompted Claude, ran 3 commands", after a hook had
+  Claude write only a corrected sentence under it and the answer stood above. Claude's reading: the
+  user reads only what stands under the last such line, so the rule of `~/.claude/CLAUDE.md` on the
+  turn's closing message holds for a sent-back turn too, and this outweighs "you keep calling some
+  tools then you output the same message twice" [2027-01-01], which had the hooks ask for the
+  missing part alone: the first copy stands above the line, where the user does not read. A hook
+  that finds less to send back is the way to fewer repeats, never a shorter last message.
 - A hook that reads a transcript takes its lines from `~/.claude/hooks/transcript-lines.sh`, or from
   the end with `tail`, and never runs `jq`, `grep` or `awk` on the whole file. A long session's
   passes 100 MB, and Claude Code cancels a hook at its limit without a word: a `Stop` hook then lets

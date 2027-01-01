@@ -118,11 +118,10 @@ if printf '%s' "$last" | jq -e "
 out. The feedback never blames a prompt for what it or an earlier prompt gave, and a correction \
 names what you got wrong, so check the prompt and the session's earlier prompts for what you \
 called missing. Drop each remark on something they gave, with the rewrite built on it, and say \
-what the session changed to make the mistake rarer, with the commit. That reply still stands in \
-the chat right above this, so write none of it again. End this turn with the feedback as it should \
-read, in plain lines with no heading, and then the reply's closing question, word for word, alone \
-on the last line, since the app draws its buttons from the turn's last message alone, without \
-calling wrap_up again." >&2
+what the session changed to make the mistake rarer, with the commit. The user reads only the \
+turn's last message, since the app folds away what stands above it, so write the closing message \
+again in full, with the feedback as it should read and its closing question alone on the last \
+line, without calling wrap_up again." >&2
   exit 2
 fi
 
@@ -134,10 +133,9 @@ if printf '%s' "$last" | jq -e '
   echo "This reply says the fault was yours and that the session changed nothing. A rule that \
 already covered the mistake is no reason to change nothing, as ~/.claude/CLAUDE.md says: make the \
 change now in what let the turn skip that rule, such as a hook or an on-demand file, and commit \
-it. That reply still stands in the chat right above this, so write none of it again. End this turn \
-with what you changed, naming the file and its commit, and then the reply's closing question, word \
-for word, alone on the last line, since the app draws its buttons from the turn's last message \
-alone, without calling wrap_up again." >&2
+it. The user reads only the turn's last message, since the app folds away what stands above it, so \
+write the closing message again in full, with what you changed, the file and its commit in it and \
+its closing question alone on the last line, without calling wrap_up again." >&2
   exit 2
 fi
 
@@ -163,13 +161,13 @@ if printf '%s' "$last" | jq -e "
               and (.input.file_path // "" | test($kept)) end]
          | any | not)
 ' >/dev/null 2>&1; then
-  echo "This reply says the fault was yours and names no change, and this turn wrote no rule, skill, \
-hook or note. ~/.claude/CLAUDE.md asks for that change in the same turn, never only an apology or a \
-promise: make it now in what let the mistake happen and commit it, or, when it is already made, \
-such as by an agent, name that one. That reply still stands in the chat right above this, so write \
-none of it again. End this turn with what you changed, naming the file and its commit, and then the \
-reply's closing question, word for word, alone on the last line, since the app draws its buttons \
-from the turn's last message alone, without calling wrap_up again." >&2
+  echo "This reply says the fault was yours and names no change, and this turn wrote no rule, \
+skill, hook or note. ~/.claude/CLAUDE.md asks for that change in the same turn, never only an \
+apology or a promise: make it now in what let the mistake happen and commit it, or, when it is \
+already made, such as by an agent, name that one. The user reads only the turn's last message, \
+since the app folds away what stands above it, so write the closing message again in full, with \
+what you changed, the file and its commit in it and its closing question alone on the last line, \
+without calling wrap_up again." >&2
   exit 2
 fi
 
@@ -179,13 +177,12 @@ if printf '%s' "$last" | jq -e "
     and test("\\bso I (did|built|made|kept|added|went with) (them )?both\\b"; "i")
 ' >/dev/null 2>&1; then
   echo "This reply says a part of the prompt reads two ways and that you built both readings. \
-~/.claude/CLAUDE.md asks such a part before it is built, and building both settles it without \
-the user too, as when a mark meant for one place shows twice. Ask now which reading the user \
-wants. That reply still stands in the chat right above this, so write none of it again. End this \
-turn with the readings, lettered, their words as one option and your pick marked recommended, each \
-with what it leaves in place of what you built, and then that question alone on the last line, \
-since the app draws its buttons from the turn's last message alone, without calling wrap_up \
-again." >&2
+~/.claude/CLAUDE.md asks such a part before it is built, and building both settles it without the \
+user too, as when a mark meant for one place shows twice. Ask now which reading the user wants. \
+The user reads only the turn's last message, since the app folds away what stands above it, so \
+write the closing message again in full, with the readings, lettered, their words as one option \
+and your pick marked recommended, each with what it leaves in place of what you built, and that \
+question alone on the last line, without calling wrap_up again." >&2
   exit 2
 fi
 
@@ -202,10 +199,9 @@ if printf '%s' "$last" | jq -e "
 rewritten prompt holds no word to fill in, so it states your pick as the user's own. In the \
 rewrite put a word to fill in where the pick stands, such as \`app x\`, or both choices, such as \
 \`png or svg\`, or leave the pick out. Only your reading of a word that can mean two things stays \
-as you read it. That reply still stands in the chat right above this, so write none of it again. \
-End this turn with the feedback as it should read, in plain lines with no heading, and then the \
-reply's closing question, word for word, alone on the last line, since the app draws its buttons \
-from the turn's last message alone, without calling wrap_up again." >&2
+as you read it. The user reads only the turn's last message, since the app folds away what stands \
+above it, so write the closing message again in full, with the feedback as it should read and its \
+closing question alone on the last line, without calling wrap_up again." >&2
   exit 2
 fi
 
@@ -234,12 +230,11 @@ fi
 ' >/dev/null 2>&1 || exit 0
 
 echo "This turn answered a typed prompt and the end of its last message says nothing about that \
-prompt. That reply still stands in the chat right above this, so write none of it again. End this \
-turn with a few plain lines of feedback on the prompt, with no heading or label, and then the \
-reply's closing question, word for word, alone on the last line, since the app draws its buttons \
-from the turn's last message alone, without calling wrap_up again. When that reply only pointed \
-back to text above the next-step box, or left out the answer or a step still to do, those go \
-before the feedback." >&2
+prompt. The user reads only the turn's last message, since the app folds away what stands above \
+it, so write the closing message again in full, with a few plain lines of feedback on the prompt \
+after the rest, with no heading or label, and its closing question alone on the last line, without \
+calling wrap_up again. What that message only pointed back to, or left out, such as the answer or \
+a step still to do, goes into it too." >&2
 echo "When the prompt was already as good as it could be, one line such as \"Your prompt was clear \
 as it was.\" is enough: look for no flaw to name." >&2
 exit 2

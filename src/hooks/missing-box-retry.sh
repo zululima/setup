@@ -67,9 +67,7 @@ log="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/archive/next-step-box/missing-box/retri
 
 echo "The desktop app got no answer to its side question within 10 seconds, so your last reply \
 shows no question box and no Ctrl+Enter or Cmd+Enter button. The app asks again when a turn ends. \
-Call no tool. That reply still stands right above this turn, so write none of it again. End this \
-turn with two short lines: one that says the question comes again because the app drew no button \
-under it, and that question, word for word, alone on the last line. Only what the question needs \
-goes between the two: the sentence that says the app has no button for it, when one stood above \
-it, and the link of each pull request or issue it names." >&2
+Call no tool. The user reads only the turn's last message, since the app folds away what stands \
+above it, so write that reply again in full, word for word, its question alone on the last line." \
+>&2
 exit 2

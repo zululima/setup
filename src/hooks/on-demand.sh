@@ -139,7 +139,7 @@ case "$event" in
       [ -f "$state.asked" ] || exit 0
       rm -f "$state.asked"
       asks "$subject" && exit 0
-      printf '%s\n' "The closing message before this one ended with a question to the user, and the turn's last message now does not, so the app draws no reply buttons. That closing message still stands in the chat right above this, so write none of it again. End this turn with its question, word for word, alone on the last line, under at most one line on what it is about. A question answered since then stays out." >&2
+      printf '%s\n' "The closing message before this one ended with a question to the user, and the turn's last message now does not, so the app draws no reply buttons. The user reads only the turn's last message, since the app folds away what stands above it, so write that closing message again in full, with what changed since, its question alone on the last line. A question answered since then stays out." >&2
       exit 2
     fi
     rm -f "$state.asked"
@@ -309,7 +309,7 @@ case "$event" in
     ;;
   Stop)
     asks "$subject" && : > "$state.asked"
-    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them and fix what breaks them, in the files the turn wrote too. That reply still stands in the chat right above this, so write none of it again. When something broke them, end this turn with only what changed, a draft, a text to paste or a list of steps that changed written out whole, and then the reply's closing question, word for word, alone on the last line, since the app draws its buttons from the turn's last message alone. When nothing broke them, end it with that question alone. A reply that asked nothing ends with one line that says what it is about. Call wrap_up no more this turn. The message says nothing of this check."$'\n\n'"$body" \
+    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them and fix what breaks them, in the files the turn wrote too. The user reads only the turn's last message, since the app folds away what stands above it, so then write the closing message again in full, also when nothing broke them, its closing question alone on the last line. Call wrap_up no more this turn. The message says nothing of this check."$'\n\n'"$body" \
       '{hookSpecificOutput: {hookEventName: "Stop", additionalContext: $c}}'
     ;;
   *)

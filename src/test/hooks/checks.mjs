@@ -46,8 +46,8 @@ function run(hook, input, { args = [], env = {}, cwd = home } = {}) {
 }
 const quiet = r => r.code === 0 && r.out === '' && r.err === ''
 const refused = r => r.code === 2 && r.err !== ''
-// A reply that a Stop hook sends back stays in the chat, so the hook asks for the missing part alone.
-const asksForPart = text => text.includes('write none of it again') && !/closing message again/.test(text)
+// The app folds away a reply that a Stop hook sends back, so the hook asks for the whole message again.
+const asksForWhole = text => /(closing message|that reply) again in full/.test(text.replace(/\s+/g, ' ')) && !text.includes('none of it again')
 const output = r => { try { return JSON.parse(r.out) } catch { return {} } }
 const decision = r => output(r).hookSpecificOutput?.permissionDecision || ''
 const context = r => output(r).hookSpecificOutput?.additionalContext || ''
@@ -1514,7 +1514,7 @@ esac`)
         "Fixed it.\n\nThe mistake was mine. Your prompt didn't say which pane, and naming it would have saved that.",
         'Fixed it.\n\nThe mistake was mine. The rule already covers it, so I changed no rule. Your prompt was fine.',
         'Added it.\n\nYour prompt could mean the header or the footer, so I built both.',
-      ].every(last => { jsonl(t, [human('fix the bug'), says(last)]); const r = run(stop(last)); return refused(r) && asksForPart(r.err) })],
+      ].every(last => { jsonl(t, [human('fix the bug'), says(last)]); const r = run(stop(last)); return refused(r) && asksForWhole(r.err) })],
       ['sends back feedback that owns a mistake and then faults the correction', () => {
         const last = "Fixed it.\n\nThe mistake was mine. Your prompt didn't say which pane, and naming it would have saved that."
         jsonl(t, [human('again with the sidepane'), says(last)]); return refused(run(stop(last)))
@@ -1647,8 +1647,8 @@ esac`)
       ['sends back a turn whose box asked nothing', () => { jsonl(t, [human('fix it'), box({}), says('Fixed.')]); return refused(run(stop('Fixed.'))) }],
       ['sends back a reply that says the session can be archived in its text alone', () => { jsonl(t, [human('fix it'), box({})]); return refused(run(stop('Fixed. You can archive this session.'))) }],
       ['asks for the archive question with Archive as the first button', () => { jsonl(t, [human('fix it'), box({})]); const r = run(stop('Fixed.')); return refused(r) && r.err.includes('Archive as its first button') }],
-      ['asks for the question alone, never for the reply again, in a session without the box tool', () => {
-        const plain = (last, first = [], extra = {}) => { jsonl(t, [human('fix it'), ...first, says(last)]); const r = run(stop(last, extra)); return refused(r) && asksForPart(r.err) }
+      ['asks for the whole reply again in a session without the box tool', () => {
+        const plain = (last, first = [], extra = {}) => { jsonl(t, [human('fix it'), ...first, says(last)]); const r = run(stop(last, extra)); return refused(r) && asksForWhole(r.err) }
         return plain('Fixed.') && plain('Fixed.\n\nShall I archive this session?') && plain('Posted.', [uses('Skill', { skill: 'gm' })])
           && plain('Started.', [], { background_tasks: [{ description: 'no estimate: wait for the tap' }] })
       }],
@@ -2462,7 +2462,7 @@ esac
       ['sends back a reply that calls someone she', () => {
         jsonl(t, [human('what was it')])
         const r = run(stop('It was Sam, and she ran it.'))
-        return refused(r) && r.err.includes('It was Sam, and she ran it.') && asksForPart(r.err)
+        return refused(r) && r.err.includes('It was Sam, and she ran it.') && asksForWhole(r.err)
       }],
       ['lets the second stop of a turn through', () => quiet(run(stop('It was Sam, and she ran it.', true)))],
       ['lets a reply through that says they', () => {
@@ -2588,11 +2588,11 @@ esac
     ])
     const stop = (last = 'Built.\n\nShall I start the build?', env = {}) => run({ session_id: 'r1', hook_event_name: 'Stop', transcript_path: transcript, stop_hook_active: false, last_assistant_message: last }, { env })
     return [
-      ['has the question alone asked again when the app dropped its side question', () => {
+      ['has the whole reply asked again when the app dropped its side question', () => {
         jsonl(transcript, [typed('p1')])
         calls(9.8)
         const r = stop()
-        return refused(r) && r.err.includes('write none of it again')
+        return refused(r) && asksForWhole(r.err)
       }],
       ['tries once per prompt', () => { calls(9.8); return quiet(stop()) }],
       ['tries again at the next prompt', () => {
@@ -2642,7 +2642,7 @@ esac
     return [
       ['sends back a link whose text is a commit hash', () => {
         const r = run(stop('Commit [2d85074](https://github.com/o/r/commit/2d85074) is in.'))
-        return refused(r) && r.err.includes('[2d85074]') && asksForPart(r.err)
+        return refused(r) && r.err.includes('[2d85074]') && asksForWhole(r.err)
       }],
       ['sends back a PR named with no link', () => {
         const r = run(stop('Landed with PR 343 and PR 296.'))
@@ -2682,7 +2682,7 @@ esac
     return [
       ['sends back a company form and an en dash', () => {
         const r = run(stop('Acme Works Oy pays 10\u201312 hours.'))
-        return refused(r) && r.err.includes('company form: Acme Works Oy') && r.err.includes('character:') && asksForPart(r.err)
+        return refused(r) && r.err.includes('company form: Acme Works Oy') && r.err.includes('character:') && asksForWhole(r.err)
       }],
       ['sends back a Finnish yes word as the first word', () => refused(run(stop('Kyllä, luku laski.')))],
       ['sends back a step given with an if, in a list, a heading or bold text', () => [
@@ -2805,7 +2805,7 @@ esac
     const fresh = () => fs.rmSync(cfg, { recursive: true, force: true })
     return [
       ['sends back a refusal the turn did not log', () => ["I won't write this one, because the site bans generated posts.", 'That app is blocked for me.', "The page is behind a bot check, and I'm not allowed to get past those.", 'En suostu tähän.']
-        .every(s => { const r = said(s); return refused(r) && r.err.includes('stop-log.sh add') && asksForPart(r.err) && !r.err.includes('the whole reply') })],
+        .every(s => { const r = said(s); return refused(r) && r.err.includes('stop-log.sh add') && asksForWhole(r.err) })],
       ['lets the second stop of a turn through', () => quiet(stop("I won't write this one.", true))],
       ['lets a reply through that refuses nothing, waits for the user or quotes a refusal', () => ['Done, the post is up.', "I won't send it until you say so.", "OK, I won't build it.", "I won't ask again.", 'The log says "I won\'t build that".', "```text\nI won't build that.\n```", "> I won't build that."]
         .every(s => quiet(said(s)))],
@@ -2861,7 +2861,7 @@ esac
       ['sends back a claim made without trying Chrome', () => {
         jsonl(t, [browser, human('read the pdf'), says(claim)])
         const r = run(stop(claim))
-        return refused(r) && r.err.includes('Claude in Chrome') && asksForPart(r.err)
+        return refused(r) && r.err.includes('Claude in Chrome') && asksForWhole(r.err)
       }],
       ['lets the second stop of a turn through', () => quiet(run(stop(claim, true)))],
       ['reads the reply from the transcript when the input has none', () => refused(run({ session_id: 's1', transcript_path: t, stop_hook_active: false }))],
@@ -4407,14 +4407,14 @@ suites.push(['on-demand.sh', run => {
     }],
     ['sends a turn back once when its reply holds enough of the words', () => context(run(stop('d8', 'alpha beta gamma'))).includes('Count rule text.') && quiet(run(stop('d8', 'alpha beta gamma')))],
     ['leaves a turn that a stop hook already sent back alone', () => quiet(run(stop('d9', 'alpha beta gamma', { stop_hook_active: true })))],
-    ['has a turn sent back end on what changed, or on its question alone when nothing breaks the rules', () => {
+    ['has a turn sent back end on the whole reply, also when nothing breaks the rules', () => {
       const c = context(run(stop('d15', 'alpha beta gamma')))
-      return asksForPart(c) && c.includes('end this turn with only what changed') && c.includes('When nothing broke them, end it with that question alone') && c.includes('Call wrap_up no more this turn')
+      return asksForWhole(c) && c.includes('also when nothing broke them') && c.includes('Call wrap_up no more this turn')
     }],
     ['sends a turn back once more when its closing question is gone after that', () => {
       run(stop('d20', 'alpha beta gamma\n\nShall I start it?'))
       const again = run(stop('d20', 'Nothing breaks them, so the message stands.', { stop_hook_active: true }))
-      return again.code === 2 && again.err.includes('its question, word for word, alone on the last line') && asksForPart(again.err)
+      return again.code === 2 && again.err.includes('its question alone on the last line') && asksForWhole(again.err)
         && quiet(run(stop('d20', 'The message stands.', { stop_hook_active: true })))
     }],
     ['lets a turn end whose closing question is still last', () => {

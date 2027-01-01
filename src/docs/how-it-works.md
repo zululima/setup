@@ -43,8 +43,8 @@ flowchart TD
   tries again the right way rather than stopping.
 - Hooks after each call note this window's edits, share memory notes and update submodules.
 - Hooks at the end of the turn send it back once when the feedback on my prompt is missing or a
-  stack Claude started is still up. The reply stays in the chat, so most of them ask only for the
-  missing part, and the same reply does not come twice.
+  stack Claude started is still up. The desktop app folds away what stands above a send-back, so
+  they ask for the whole reply again, put right, and I read only the last one.
 
 [What you get](what-you-get.md) lists every hook and what it stops.
 

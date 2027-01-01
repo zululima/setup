@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(iphone-shortcuts): give Siri shortcuts plain names
+## Have a reply sent back written whole again
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.**
+> you do remember i wont read anything beyond this? just under
+
+## docs(iphone-shortcuts): give Siri shortcuts plain names
+
+2027-01-01, commit [e7d0f80](https://github.com/zululima/setup/commit/e7d0f80bce59de9b43796555d4d9158609feef46), model claude-opus-5-6, effort xhigh.
 
 **28.**
 > [a remark turning down the two names left out]

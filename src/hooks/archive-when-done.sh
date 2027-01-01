@@ -124,16 +124,14 @@ if [ "$tasks" != 0 ]; then
   ' >/dev/null 2>&1 && exit 0
   why="a background run in flight has no end time"
   [ "${steps:-0}" = 1 ] && why="it gives the user steps beside a background run"
-  echo "The reply asks nothing, and $why. When that run \
-waits on a step the user takes, such as a tap on a watch or a password, or the reply gives the \
-user any step, the next-step box asks about that step: call wrap_up again where the session has \
-that tool, with that question and a first button that names the step in the user's words, such as \
-I tapped Start, which Cmd+Enter presses, then write the closing message whole after that call, \
-ending with that question alone on its last line, since the app can cut the text before the call to \
-a summary. In a session without that tool the reply still stands in the chat right above this, so \
-write none of it again: end this turn with the question alone on its last line, under at most one \
-line on what it is about. Only a run that waits on no step of the user's, with nothing for them to \
-choose, ends without one: then end this turn with one line that names the run it waits on." >&2
+  echo "The reply asks nothing, and $why. When that run waits on a step the user takes, such as a \
+tap on a watch or a password, or the reply gives the user any step, the next-step box asks about \
+that step: call wrap_up again where the session has that tool, with that question and a first \
+button that names the step in the user's words, such as I tapped Start, which Cmd+Enter presses, \
+then write the closing message again in full, ending with that question alone on its last line. \
+The user reads only the turn's last message, since the app folds away what stands above it. Only a \
+run that waits on no step of the user's, with nothing for them to choose, ends without one: then \
+write the closing message again in full, with the run it waits on named in it." >&2
   exit 2
 fi
 
@@ -174,40 +172,38 @@ fi
 if [ "$kind" = "gm line" ]; then
   echo "The closing message ends with no question. A gm session with no job offer and no other \
 question open asks about the first step of its Next list that the user takes by hand, can finish \
-now and was not asked about yet, such as \"Have you posted the draft?\", as the step \
-questions of the gm skill's next.md say. Once each has had its question, it writes its handoff.md, \
-as the archive rule in ~/.claude/CLAUDE.md says, and asks \"Shall I archive this session now that \
-its handoff is written?\", Archive as the first answer. With no wrap_up call, the message's last \
-line is the next-step box. That reply still stands in the chat right above this, so write none of \
-it again: end this turn with that question alone on its last line, where the app draws its buttons, \
-under at most one line on what it is about. Only a session that has the wrap_up tool calls it with \
-the question first and then writes the closing message whole after it, since the app can cut the \
-text before that call to a summary. It never archives itself, also after it started a \
-session, and never asks about all the day's steps at once." >&2
+now and was not asked about yet, such as \"Have you posted the draft?\", as the step questions of \
+the gm skill's next.md say. Once each has had its question, it writes its handoff.md, as the \
+archive rule in ~/.claude/CLAUDE.md says, and asks \"Shall I archive this session now that its \
+handoff is written?\", Archive as the first answer. With no wrap_up call, the message's last line \
+is the next-step box. The user reads only the turn's last message, since the app folds away what \
+stands above it, so write the closing message again in full, ending with that question alone on \
+its last line, where the app draws its buttons. A session that has the wrap_up tool calls it with \
+the question first. It never archives itself, also after it started a session, and never asks \
+about all the day's steps at once." >&2
   exit 2
 fi
 
 if [ "$kind" = "plain line" ]; then
   echo "The closing message ends with no question and no background work is in flight. With no \
-wrap_up call, the message's last line is the next-step box. That reply still stands in the chat \
-right above this, so write none of it again: end this turn with the question alone on its last \
-line, where the app draws its buttons, under at most one line on what it is about. Only a session \
-that has the wrap_up tool calls it with the question first and then writes the closing message \
-whole after it, since the app can cut the text before that call to a summary. When nothing \
-is left for the user or the session to do, its PRs merged, closed or left for others to merge or \
-answer, the session first writes its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, \
-and that question reads \"Shall I archive this session now that its handoff is written?\", Archive \
-as the first answer, so a yes leads straight to archive_session. \
-${spawner}No last message ends without a question, the one that answers this included. Work of the \
-session's own that needs no answer, such as a mirrored edit not yet committed, is done now, and \
-work that needs the user's go, such as a merge, has the question ask for it. What waits on someone \
-else for days, such as a secret a colleague sets, goes into handoff.md with every go the user \
-gave, and the question asks for the go on the session's next step after that wait or, once that go \
-is given, whether to archive the session. Work handed to a prompt file for the other machine gets \
-a question too, such as a choice that work waits on or whether to archive the session. When the \
-user's answer is left, the question asks it, the session's pick first. When a step the user takes \
-is left, a draft to send included, the question asks whether it is done, its first answer naming \
-the step in the user's words, such as Sent to Sam, or Done for several." >&2
+wrap_up call, the message's last line is the next-step box. The user reads only the turn's last \
+message, since the app folds away what stands above it, so write the closing message again in \
+full, ending with its question alone on its last line, where the app draws its buttons. A session \
+that has the wrap_up tool calls it with the question first. When nothing is left for the user or \
+the session to do, its PRs merged, closed or left for others to merge or answer, the session first \
+writes its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, and that question reads \
+\"Shall I archive this session now that its handoff is written?\", Archive as the first answer, so \
+a yes leads straight to archive_session. ${spawner}No last message ends without a question, the \
+one that answers this included. Work of the session's own that needs no answer, such as a mirrored \
+edit not yet committed, is done now, and work that needs the user's go, such as a merge, has the \
+question ask for it. What waits on someone else for days, such as a secret a colleague sets, goes \
+into handoff.md with every go the user gave, and the question asks for the go on the session's \
+next step after that wait or, once that go is given, whether to archive the session. Work handed \
+to a prompt file for the other machine gets a question too, such as a choice that work waits on or \
+whether to archive the session. When the user's answer is left, the question asks it, the \
+session's pick first. When a step the user takes is left, a draft to send included, the question \
+asks whether it is done, its first answer naming the step in the user's words, such as Sent to \
+Sam, or Done for several." >&2
   exit 2
 fi
 
@@ -215,10 +211,10 @@ if [ "$kind" = "archive line" ]; then
   echo "The closing message asks to archive the session in the words of the app's own archive \
 action, or in other words than the one question known to give a reply button, and the app's \
 next-step box drawn from the last line can then offer that action, which Ctrl+Enter does not \
-press, in place of a reply. Write its handoff.md first if it is not written \
-yet. That reply still stands in the chat right above this, so write none of it again. End this \
-turn with one line that says where the handoff is, and then \"Shall I archive this session now \
-that its handoff is written?\" alone on its last line, so the box offers the reply first." >&2
+press, in place of a reply. Write its handoff.md first if it is not written yet. The user reads \
+only the turn's last message, since the app folds away what stands above it, so write the closing \
+message again in full, with where the handoff is in it and \"Shall I archive this session now that \
+its handoff is written?\" alone on its last line, so the box offers the reply first." >&2
   exit 2
 fi
 

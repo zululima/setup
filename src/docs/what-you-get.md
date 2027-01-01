@@ -362,8 +362,8 @@
   open for a button, and logs the misses that none of them explains. Claude runs it itself.
 - [`missing-box-retry.sh`](../hooks/missing-box-retry.sh): brings back the question and its
   Cmd+Enter button when they are missing because the answer behind them came too late. The desktop
-  app gives up after 10 seconds, so Claude then asks the question once more by itself, without the
-  reply above it, and the app asks again.
+  app gives up after 10 seconds, so Claude then writes its reply once more by itself, and the app
+  asks again.
 - [`away-push-wake.sh`](../hooks/away-push-wake.sh): keeps the question and its Cmd+Enter button
   under a reply whose question went to your phone. The `away-push` mod below used to ask Claude for
   that push with a message of its own, which the desktop app takes for one from another device, and
@@ -512,10 +512,10 @@
   that came since get a push too, 10 minutes after the last one at the earliest. `shot-relay` below
   fills that file from the iPhone. The sessions keep their questions in `~/Misc/.claude-away-push`,
   which has to sync between your machines for one push to cover them all. The mod has Claude send
-  the push, since one a mod sends itself never reaches the phone, which shows as a short second turn
-  that asks the question again. The hook `away-push-wake.sh` above starts that turn, and without it
-  the mod does so itself after 15 seconds. A question you stay at a machine with for 25 minutes, one
-  about archiving the session and a turn that ends with no question send nothing. Claude Code's own
+  the push, since one a mod sends itself never reaches the phone, which shows as a second turn that
+  gives the reply again. The hook `away-push-wake.sh` above starts that turn, and without it the mod
+  does so itself after 15 seconds. A question you stay at a machine with for 25 minutes, one about
+  archiving the session and a turn that ends with no question send nothing. Claude Code's own
   setting pushes only permission prompts and question cards, not a question in the text. The mod
   goes by the file that `presence` below keeps, and `/tmp/claude-away-push.log` shows each request
   and push with Claude Code's answer.
@@ -538,10 +538,9 @@
 - [`mods/whole-links`](../mods/whole-links): gives each web link in a reply its whole address as its
   text before the reply is saved, so "the guide" with a link behind it becomes the guide and then
   its address. `stop-links-whole.sh` above then has no link text to send back, which would have
-  Claude add the corrected links under the reply. Code, pictures and numbered source links such as
-  [1] stay as written. The text is changed only once the reply is complete, so while Claude still
-  writes it you can see the old link. A pull request or issue named with no link is left to that
-  hook.
+  Claude write the whole reply again. Code, pictures and numbered source links such as [1] stay as
+  written. The text is changed only once the reply is complete, so while Claude still writes it you
+  can see the old link. A pull request or issue named with no link is left to that hook.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None
