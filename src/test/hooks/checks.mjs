@@ -4311,7 +4311,7 @@ suites.push(['on-demand.sh', run => {
   rule('wide-start', ['start :: cwd=.*wide-space'], 'w'.repeat(9500))
   rule('narrow-start', ['start :: cwd=.*wide-space'], 'Narrow start text.')
   const real = path.join(home, 'real-rules')
-  for (const f of ['downloads.md', 'estimates.md', 'finnish-terms.md', 'finnish-words.md', 'iphone-photos.md']) write(path.join(real, 'on-demand', f), fs.readFileSync(path.join(ROOT, 'on-demand', f), 'utf8'))
+  for (const f of ['downloads.md', 'estimates.md', 'finnish-terms.md', 'finnish-words.md', 'iphone-photos.md', 'next-step-box.md']) write(path.join(real, 'on-demand', f), fs.readFileSync(path.join(ROOT, 'on-demand', f), 'utf8'))
   rule('in-place-edits', ['tool :: ^(Bash|Edit)$ :: held-file :: block'], 'Edit rule text.')
   const start = (session_id, cwd, source = 'startup') => ({ hook_event_name: 'SessionStart', session_id, cwd, source })
   const prompt = (session_id, text) => ({ hook_event_name: 'UserPromptSubmit', session_id, prompt: text })
@@ -4350,6 +4350,12 @@ suites.push(['on-demand.sh', run => {
         ['adds the glossary to a file written in Finnish', () => context(real('d61', 'Write', { file_path: '/tmp/a.md', content: 'Vienti toimii, mutta raportti ei.\nSe korjataan, koska asiakas pyysi.' })).includes('finnish-terms.md')],
         ['holds no commit whose message quotes Finnish', () => decision(real('d62', 'Bash', { command: 'git commit -m "Fix it" -m "> se on hyvä, mutta hidas, koska lataa kaiken"' })) !== 'deny'],
         ['adds nothing for one Finnish word in an English file', () => quiet(real('d63', 'Write', { file_path: '/tmp/a.md', content: 'The word "mutta" means but.' }))],
+        ['holds a next-step box with the app\'s archive action, not one with an Archive reply', () => {
+          const box = (id, actions) => real(id, 'mcp__ccd_turn__wrap_up', { ask: 'Shall I archive this session?', actions, recap: 'r' })
+          const held = box('d64', [{ action: 'archive' }]), reply = box('d65', [{ label: 'Archive' }, { label: 'Not yet' }])
+          return decision(held) === 'deny' && held.out.includes('with Archive as a reply button first')
+            && decision(reply) !== 'deny' && context(reply).includes('next-step-box.md')
+        }],
       ]
     })(),
     ['leaves the word inside another word alone', () => quiet(run(prompt('d4', 'widgets and gadgetwidget')))],

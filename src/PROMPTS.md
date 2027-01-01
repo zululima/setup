@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Ask for a step beside a run in the same reply
+## Hold a box that asks to archive with the app's own card
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**13.** (answer to: Did the new session's reply show the Ctrl+Enter button?)
+> no
+
+Reply: That test couldn't show the button, because your message went to "No folder button test". I see "test from iphone" arriving there at 19:19. That session was itself started remotely, so it never gets the button, and neither would any session it starts.
+
+**14.** (answer to: Did the second new session show the Ctrl+Enter button?)
+> [a screenshot of the new session with the app's archive card, no text]
+
+## Ask for a step beside a run in the same reply
+
+2027-01-01, commit [98fe29e](https://github.com/zululima/setup/commit/98fe29ead9c0be950b06789ea2e56afbf65de5d1), model claude-opus-5-6, effort xhigh.
 
 **11.**
 > hooked now to mac. you should have said you need something from me

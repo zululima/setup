@@ -34,9 +34,10 @@ trigger: prompt :: (ios|iphone|phone|remote|another device).*(ctrl|cmd)[ +-]?ent
   a prompt sent to it from the phone has it call `start_session`, and the new session has the
   `wrap_up` tool, which draws the box. Two sessions started so on 2026-12-29 and 2026-12-30 had it,
   and its buttons were pressed on the host in the second, the first one before any prompt was typed
-  there, with claude-desktop 20.10192.1 installed. A session started from the phone cannot stand in
-  for the one opened by hand, since a session it starts takes over that it has no box, which is read
-  from the code and not tried.
+  there, with claude-desktop 20.10192.1 installed. One started so on 2027-01-01 with 20.12914.0 drew
+  the box too, on its first reply. A session started from the phone cannot stand in for the one
+  opened by hand, since a session it starts takes over that it has no box, which is read from the
+  code and not tried.
 
 - The same gate closes with nobody on another device. The app takes a slash command that a mod runs
   through `$.command.run` for a prompt from another device, and a message from a session that counts

@@ -1,4 +1,5 @@
 ---
+trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: "action":"archive" :: block
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: actions[^[]*\[\{[^{}]*label[^[:alnum:]]+[^"]*(build|rakenna|sovellu|[^[:alpha:]]app([^[:alpha:]]|$)) :: context
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: label[^[:alnum:]]+[^"]*(build|rakenna|sovellu|[^[:alpha:]]app([^[:alpha:]]|$)) :: block
 trigger: tool :: ^mcp__ccd_turn__wrap_up$ :: . :: context
