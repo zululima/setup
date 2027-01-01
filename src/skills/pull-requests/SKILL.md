@@ -1,6 +1,6 @@
 ---
 name: pull-requests
-description: Procedures for a pull request: the bug shown first, body, How to verify, reviews, merge, pictures and issues, and the About settings of the user's repository. Load before starting work on an issue, and before opening, editing, reviewing or merging a PR, writing its test steps, capturing pictures for one, opening a GitHub issue or changing one's body or assignees, or creating or publishing a repository of the user's.
+description: Procedures for a pull request: the bug shown first, body, How to verify, reviews, merge, pictures and issues, and the About settings of the user's repository. Load before starting work on an issue, and before opening, editing, reviewing or merging a PR, writing its test steps, capturing pictures for one, opening a GitHub issue or changing one's body or assignees, or creating or publishing a repository of the user's or adding a new part to one.
 ---
 
 # Pull requests
@@ -24,7 +24,7 @@ compaction:
 - `pictures.md`, Screenshots and recordings: before the reply that opens a PR, or reports a push to
   one, that changes what a page shows, and before capturing a picture or recording a video.
 - `repository.md`, The repository: before creating, forking, renaming or publishing a repository of
-  the user's, offering to publish something new in one, changing its settings, licences, banner or
+  the user's, offering or adding something new to one, changing its settings, licences, banner or
   layout, or making a release.
 
 A new rule for one of these steps goes into its file, which keeps this one under 19,000 characters,

@@ -393,6 +393,9 @@
   into `src/`. Forks and GitHub Pages sites are left alone, and the same push a second time goes
   through. It also stops a first push, or one that changes the licences, when `LICENSE` is not the
   AGPL-3.0 or no `LICENSE-PROSE` holds CC BY-SA 4.0, on a Pages site too.
+- [`own-repository.sh`](../hooks/own-repository.sh): stops Claude once when it adds a new tool to a
+  repository where you keep several, so it first settles whether the tool belongs in one of its own,
+  as anything made for a single game does, and asks you to create that one when it is missing.
 - [`share-memories.sh`](../hooks/share-memories.sh): shares Claude's notes about a project with your
   team. It does nothing until you set it up.
 - [`sync-conflicts.sh`](../hooks/sync-conflicts.sh): if you keep `~/.claude` the same on two

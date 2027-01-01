@@ -159,6 +159,11 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   first or changes the licences, unless `LICENSE` is the AGPL-3.0 and a `LICENSE-*` file holds CC
   BY-SA 4.0. It backs the rules on a repository's root and on the user's licences in the
   `pull-requests` skill.
+- A `PreToolUse` hook, `~/.claude/hooks/own-repository.sh`, refuses once per session and part a
+  `git add`, a `git commit` or a file write that puts a folder the last commit lacks beside the
+  parts of a repository of the gh user's own, with no `upstream` remote, in which at least three
+  such folders hold a `README.md` or `installing.md`. It backs the rule in `repository.md` of the
+  `pull-requests` skill that a part made for one game goes into that game's own repository.
 - A `PreToolUse` hook, `~/.claude/hooks/dream-sim-gate.sh`, runs `src/test/dream-sim/checks.mjs` of
   the checkout on a `dream.js` that a Workflow call starts by its path and refuses the run while a
   check fails, and `sync.sh --commit` refuses a commit naming `workflows/dream.js` or a file of

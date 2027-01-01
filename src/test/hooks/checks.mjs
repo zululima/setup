@@ -379,6 +379,61 @@ const suites = [
     ['lets the configured identity into a container', () => quiet(run(bash(`docker run --rm -e N="$(git config user.name)" -e E="$(git config user.email)" alpine sh -c 'git config --global user.name "$N"; git config --global user.email "$E"'`)))],
   ]],
 
+  ['own-repository.sh', run => {
+    const gh = path.join(home, 'or-gh')
+    write(path.join(gh, 'hosts.yml'), 'github.com:\n    git_protocol: ssh\n    users:\n        Me:\n    user: Me\n')
+    // A repository of several tools, each in a folder of its own under src/ with a page, and a name of its own per check.
+    const repo = (name, { owner = 'me', pages = 3, root = 'src/' } = {}) => {
+      const dir = path.join(home, `or-${name}`)
+      const parts = ['dimmer', 'tray', 'updater'].map((p, i) => `${root}${p}/${i < pages ? 'README.md' : 'run.sh'}`)
+      sh(`git init -q ${q(dir)} && cd ${q(dir)} && for f in README.md ${parts.map(q).join(' ')}; do mkdir -p "$(dirname "$f")" && echo x > "$f"; done && git add -A && git commit -q -m start && git remote add origin ${q(`https://github.com/${owner}/${name}.git`)}`)
+      return dir
+    }
+    let n = 0
+    const call = (input, session_id = `or${++n}`) => run({ ...input, session_id }, { env: { GH_CONFIG_DIR: gh } })
+    const put = (dir, ...files) => sh(`cd ${q(dir)} && for f in ${files.map(q).join(' ')}; do mkdir -p "$(dirname "$f")" && echo x > "$f"; done`)
+    const writes = (file_path, session_id, tool_name = 'Write') => call({ hook_event_name: 'PreToolUse', tool_name, tool_input: { file_path }, cwd: home }, session_id)
+    const named = r => r.err.split('\n').filter(l => l.startsWith('  ')).map(l => l.trim()).join()
+    const tools = repo('tools')
+    put(tools, 'src/one-game/run.sh')
+    return [
+      ['refuses a git add and commit of a new part, naming the part, the repository and the question to end on', () => {
+        const r = call(bash('git add src/one-game && git commit -m add', tools))
+        return refused(r) && named(r) === 'src/one-game' && r.err.includes('me/tools') && r.err.includes("that game's own repository") && r.err.includes('end the turn with the question')
+      }],
+      ['lets the same part through the second time in a session, and stops another one', () => {
+        const again = () => call(bash('git add src/one-game', tools), 'or-same')
+        return refused(again()) && quiet(again()) && refused(call(bash('git add src/other-game/x', tools), 'or-same'))
+      }],
+      ['finds the part behind git add -A, git add src and a command split over lines', () => ['git add -A', 'git add src/', 'git add \\\n  README.md \\\n  src/one-game/run.sh']
+        .every(c => named(call(bash(c, tools))) === 'src/one-game')],
+      ['finds the repository from git -C, from a cd before git and from a folder inside it', () => [
+        bash(`git -C ${tools} add src/one-game`), bash(`cd ${tools} && git add src/one-game`), bash(`(cd ${tools} && git add ${tools}/src/one-game)`), bash('git add one-game', path.join(tools, 'src')),
+      ].every(c => named(call(c)) === 'src/one-game')],
+      ['stops a commit of a part that was staged before', () => {
+        const d = repo('staged'); put(d, 'src/one-game/run.sh'); sh('git add src/one-game', d)
+        return named(call(bash('git commit -F msg.txt', d))) === 'src/one-game'
+      }],
+      ['stops the first write into a new part, whose folder is there or not', () =>
+        named(writes(path.join(tools, 'src/one-game/more.sh'))) === 'src/one-game' && named(writes(path.join(tools, 'src/two/deep/new.sh'))) === 'src/two' && named(writes(path.join(tools, 'src/one-game/run.sh'), undefined, 'Edit')) === 'src/one-game'],
+      ['knows parts that sit at the top of a repository', () => {
+        const d = repo('flat', { root: '' }); put(d, 'one-game/run.sh')
+        return named(call(bash('git add one-game', d))) === 'one-game'
+      }],
+      ['lets a change to a part that is there, a file beside the parts and a shared folder through', () => {
+        put(tools, 'src/tray/more.sh', 'src/notes.md', 'src/docs/a.md')
+        return quiet(call(bash('git add src/tray/more.sh src/notes.md src/docs README.md && git commit -m more', tools))) && quiet(writes(path.join(tools, 'src/tray/new/x.sh'))) && quiet(writes(path.join(tools, 'src/assets/x.svg')))
+      }],
+      ['leaves a repository of one program, another owner\'s, a fork checkout and a folder outside git alone', () => {
+        const one = repo('one', { pages: 2 }), theirs = repo('theirs', { owner: 'someone' }), fork = repo('fork')
+        sh(`git remote add upstream ${q('https://github.com/someone/fork.git')}`, fork)
+        for (const d of [one, theirs, fork]) put(d, 'src/one-game/run.sh')
+        return [one, theirs, fork].every(d => quiet(call(bash('git add src/one-game', d))) && quiet(writes(path.join(d, 'src/new/x.sh')))) && quiet(writes(path.join(home, 'or-none/x/y.sh')))
+      }],
+      ['lets other commands and quoted words through', () => ['git status && ls src/one-game', `echo 'git add src/one-game'`, 'git log -- src/one-game'].every(c => quiet(call(bash(c, tools))))],
+    ]
+  }],
+
   ['root-rendered-only.sh', run => {
     const bin = path.join(home, 'rro-bin'), asked = path.join(home, 'rro-asked')
     // gh answers for GitHub: me owns tool, site has a Pages site, secret is private, copy is a fork, and theirs is another owner's.

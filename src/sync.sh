@@ -319,6 +319,7 @@ mirrored=(
   hooks/honeytokens.sh
   hooks/readme-one-screen.sh
   hooks/root-rendered-only.sh
+  hooks/own-repository.sh
   on-demand/app-automation.md
   on-demand/app-code.md
   on-demand/apps.md

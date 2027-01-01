@@ -54,8 +54,9 @@ are in `~/.claude/about-me/programs.md`, a private file.
 - Before a program the user relies on is replaced, the session lists its privacy and safety
   settings, such as traffic bound to the VPN, carries them over and shows that they hold before the
   replacement runs.
-- A small script goes into a repository the user already has, such as the project it was made for or
-  the setup repository. A new repository is proposed only when none fits.
+- A part made for one game goes into that game's own repository, proposed first if missing. Any other
+  small script goes into one the user has, such as the project it was made for or the setup
+  repository, if one fits.
 - A program of the user's own that a session makes, such as an app, a command, a browser extension
   or a watch face, and that fits no repository on the user's GitHub account, gets the question
   whether the session publishes it in one of its own. It comes in the next-step box of the first

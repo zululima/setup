@@ -16,7 +16,10 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
 - A mod, plugin, tool or setting made for one game goes into that game's own repository, such as
   `gta-iv-ps3-purist`, never into one of tools for the desktop, which keeps only what serves any
   game, such as a refresh rate per game. When the game has no repository yet, the session proposes
-  one, named like the others, before it offers to publish the part anywhere else.
+  one, named like the others, in the next-step box with yes as its pick, before it commits the part
+  or offers to publish it anywhere else. The `PreToolUse` hook `~/.claude/hooks/own-repository.sh`
+  refuses once a new part's folder in a repository that holds several tools, so this is settled
+  before the first commit.
 - When a change widens, narrows or shifts what a repository holds, such as another project merged
   into it or a part added or taken out that its name does not cover, the session rewrites in the
   same change everything that describes the repository to match, the README, the docs, `CLAUDE.md`

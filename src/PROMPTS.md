@@ -6,9 +6,23 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Read what a session shows before asking the user
+## Propose a game's own repository before its first commit
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> [a question about where one game's setup is on GitHub, left out]
+
+**2.** (answer to: shall I create the game's own repository?)
+> Yes, create it
+
+**3.**
+> and fix so that in the future youll suggest correctly to make another
+> repo
+
+## Read what a session shows before asking the user
+
+2027-01-01, commit [ba2d903](https://github.com/zululima/setup/commit/ba2d903e41c7e4fe4ca52b98068134be94004750), model claude-opus-5-6, effort xhigh.
 
 **15.** (answer to: Did Ctrl+Enter work in the new session about Mars?)
 > [a screenshot of the new session with a reply button and Ctrl+Enter

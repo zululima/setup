@@ -681,6 +681,16 @@
         ]
       },
       {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/hooks/own-repository.sh\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
         "matcher": "^mcp__ccd_turn__wrap_up$",
         "hooks": [
           {
