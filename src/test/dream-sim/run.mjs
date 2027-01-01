@@ -97,7 +97,9 @@ export async function simulate(wf, sc) {
     }
     if (label.startsWith('read ')) {
       const [, a, b, name] = /sed -n '(\d+),(\d+|\$)p' \S+\/([\w-]+)\.jsonl/.exec(prompt)
-      return { lines: (files[name] || []).slice(a - 1, b === '$' ? undefined : Number(b)) }
+      const lines = (files[name] || []).slice(a - 1, b === '$' ? undefined : Number(b))
+      // sc.shortPages gives for a list how many lines of a page its reader manages: of a longer page it returns two.
+      return { lines: lines.length > (sc.shortPages?.[name] ?? Infinity) ? lines.slice(0, 2) : lines }
     }
     // sc.marker is the line another run's marker holds while that run gives signs of life.
     // Its history lines are what the jq in its prompt prints: each run's machine and ledger.

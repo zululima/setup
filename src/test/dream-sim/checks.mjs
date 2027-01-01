@@ -90,6 +90,16 @@ const thu = { five: 0, fiveReset: '2026-11-12T10:00:00Z', week: 5, weekReset: '2
 const friday = { ...thu, five: 3, fiveReset: '2026-11-13T07:00:00Z', week: 63, now: '2026-11-13T04:50:00Z', sessions: 10 }
 // A record line as one machine wrote it.
 const on = (machine, line) => JSON.stringify({ ...JSON.parse(line), machine })
+// The other machine's weekly reading of 14 Oct, from a week that ends at the given time.
+const macWeek = weekEnds => on('mac', weekRow('day', weekEnds, '2026-10-14T06:00:00Z', 20, 4))
+// The desktop's eve run of 31 Dec: its own costs come from an older model on which scripts were dear, and 38 proposals wait for theirs.
+const withScripts = (line, units, points) => JSON.stringify({ ...JSON.parse(line), ledger: { ...JSON.parse(line).ledger, scripts: { '5-hour limit': { units, delta: points * 5.9 }, 'Weekly · all models': { units, delta: points } } } })
+const manyOpen = history => ({ ...thu, args: { mode: 'eve', keep: 0 }, week: 83, history, weekLines: [on('mac', weekRow('day', '2026-11-13T05:00:00Z', '2026-11-12T09:00:00Z', 60, 4))], backlog: {
+  valid: true,
+  open: Array.from({ length: 38 }, (_, i) => ({ key: `2026-11-11-n${i + 1}`, title: `open ${i + 1}`, kind: 'hook', impact: 'medium', target: '~/x', firstSeen: '2026-11-11', lastSeen: '2026-11-11', scriptFile: '' })),
+  closed: [],
+  unchecked: [],
+} })
 const weekLine = st => JSON.parse(st.weekLine || '{}')
 const readings = st => Object.entries(st.prompts).filter(([k]) => /^usage \d/.test(k))
 // A line of ~/.claude/dream/weekly-usage.jsonl as a run of this machine writes it.
@@ -118,6 +128,8 @@ const proLedger = part => JSON.stringify({ date: '2026-11-19', time: '2026-11-19
 const dearMerge = JSON.stringify({ ...JSON.parse(HISTORY), ledger: { ...JSON.parse(HISTORY).ledger, merge: { '5-hour limit': { units: 1, delta: 40 }, 'Weekly · all models': { units: 1, delta: 1 } } } })
 // What runs on an older model measured, each kind as its units and the weekly points they cost.
 const olderModel = JSON.stringify({ ...JSON.parse(HISTORY), model: 'claude-older', ledger: Object.fromEntries(Object.entries({ gather: [38, 9.5], merge: [9, 1.3], verify: [114, 16.5], scripts: [32, 1], report: [5, 2] }).map(([kind, [units, points]]) => [kind, { '5-hour limit': { units, delta: points * 5.9 }, 'Weekly · all models': { units, delta: points } }])) })
+const dearOlder = withScripts(olderModel, 38, 4.3)
+const cheapScripts = withScripts(HISTORY, 38, 1)
 const scenarios = [
   ['eve on a small plan, the 5-hour window too small for a piece and the checks it keeps room for', nov19pro, [
     ['waits for the 20:50 reset instead of dropping the work', st => waited(st)],
@@ -588,7 +600,7 @@ const scenarios = [
   ]],
   ['another run going on the other machine', { ...wed, week: 30, sessions: 4, marker }, [
     ['stops before its scout, naming the machine, the run and both times', (st, r) => !st.labels.scout && /The dream run 2026-10-14 on desk is still going: it started at 2026-10-14 16:30 and gave its last sign of life at 2026-10-14 20:48/.test(r.error || '')],
-    ['counts only a marker with a sign of life in the last 30 minutes, or one whose wait for a reset ended that recently', st => (st.prompts['usage before the scout'] || '').includes("jq -c 'select(now - .aliveEpoch < 1800 or now - (.waitUntil // 0) < 1800)' ~/.claude/dream/running.json")],
+    ['counts only a marker with a sign of life in the last 60 minutes, or one whose wait for a reset ended that recently', st => (st.prompts['usage before the scout'] || '').includes("jq -c 'select(now - .aliveEpoch < 3600 or now - (.waitUntil // 0) < 3600)' ~/.claude/dream/running.json")],
   ]],
   ['a review while another run is going', { ...wed, week: 30, sessions: 4, marker, args: 'review' }, [
     ['is not held back', (st, r) => !r.error && r.due === 0 && Object.keys(st.labels).join() === 'review'],
@@ -640,6 +652,35 @@ const scenarios = [
   ['a later run on that machine', notOverdue({ ...wed, week: 30, sessions: 20, machine: 'desk', history: [on('mac', HISTORY), on('desk', HISTORY)] }, 'mac'), [
     ['estimates from its own run alone', st => st.logs.some(l => /Estimating from 1 earlier runs/.test(l))],
     ['and starts seven pieces of work at once', st => { const starts = st.started.filter(work); return starts.filter(s => s.at === starts[0].at).length === 7 }],
+  ]],
+  ['first run on a machine that shares the other machine\'s plan', notOverdue({ ...wed, week: 30, sessions: 20, machine: 'desk', history: [on('mac', HISTORY)], weekLines: [macWeek('2026-10-17T13:59:59.698Z')] }, 'mac'), [
+    ['estimates from the other machine\'s run and says so', st => st.logs.some(l => /Estimating from [1-9] earlier runs on \S+ of another machine on this plan,/.test(l)) && /"estimatesFrom":"[1-9] earlier runs of another machine on this plan"/.test(st.prompts.report || '')],
+    ['and starts seven pieces of work at once', st => { const starts = st.started.filter(work); return starts.filter(s => s.at === starts[0].at).length === 7 }],
+    noHits,
+  ]],
+  ['the same run a week later, before the other machine\'s first reading of the new week', notOverdue({ ...wed, week: 30, sessions: 20, machine: 'desk', history: [on('mac', HISTORY)], weekLines: [macWeek('2026-10-17T14:00:00.120Z')], now: '2026-10-21T18:00:00Z', since: '2026-10-20T18:00:00Z', fiveReset: '2026-10-21T21:00:00Z', weekReset: '2026-10-24T13:59:59Z' }, 'mac'), [
+    ['still estimates from it', st => st.logs.some(l => /Estimating from [1-9] earlier runs on \S+ of another machine on this plan,/.test(l))],
+  ]],
+  ['first run on a machine whose own plan resets on another day', notOverdue({ ...wed, week: 30, sessions: 20, machine: 'desk', history: [on('mac', HISTORY)], weekLines: [macWeek('2026-10-16T05:00:00Z')] }, 'mac'), [
+    ['estimates from none of the other machine\'s runs', st => st.logs.some(l => /Estimating from 0 earlier runs/.test(l))],
+  ]],
+  ['first run on a new model, 12 points above its margin, with 38 open proposals and the other machine\'s costs on that model', manyOpen([on('desk', dearOlder), on('mac', cheapScripts)]), [
+    ['reads sources, for which its own costs on the older model leave no room', (st, r) => !r.error && st.started.some(work)],
+    ['keeps the week under its margin', st => st.maxWeek <= 95 + 1],
+    noHits,
+  ]],
+  ['the same run when this machine\'s one run on that model wrote no scripts', manyOpen([on('desk', dearOlder), on('mac', cheapScripts), on('desk', HISTORY)]), [
+    ['estimates from its own run', st => st.logs.some(l => /Estimating from 1 earlier runs on \S+, leaving/.test(l))],
+    ['and takes the cost of scripts from the other machine\'s, so work starts', (st, r) => !r.error && st.started.some(work)],
+    ['keeps the week under its margin', st => st.maxWeek <= 95 + 1],
+    noHits,
+  ]],
+  ['a cost history whose reader stops partway through a long page', { ...wed, week: 30, sessions: 4, history: [...Array.from({ length: 20 }, () => olderModel), HISTORY], shortPages: { history: 11 } }, [
+    ['reads the page again in halves and estimates from the newest run', st => st.logs.some(l => /Estimating from 1 earlier runs/.test(l)) && !st.logs.some(l => /^Read back only part/.test(l))],
+    ['with three agents', st => Object.keys(st.prompts).filter(k => /^read history/.test(k)).sort().join() === 'read history,read history a,read history b'],
+  ]],
+  ['a cost history whose reader stops partway through nearly every page', { ...wed, week: 30, sessions: 4, history: [...Array.from({ length: 23 }, () => olderModel), HISTORY], shortPages: { history: 1 } }, [
+    ['gives up after three rounds of halves and says so', st => Object.keys(st.prompts).filter(k => /^read history/.test(k)).length === 15 && st.logs.some(l => /^Read back only part of the scout's history list/.test(l))],
   ]],
   ['first run on a new model, 8 points above its margin', { ...thu, args: { mode: 'eve', keep: 0 }, week: 87, history: [olderModel] }, [
     ['estimates from the runs on the older model', st => st.logs.some(l => /Estimating from 0 earlier runs on \S+ and, at 2 times their cost, from 1 on other models/.test(l))],

@@ -62,7 +62,7 @@ const EVALS_FILE = '~/.claude/dream/evals-checkout.txt'
 const RESETS_FILE = '~/.claude/dream/claude-resets.json'
 // One run goes at a time across the machines that share this folder: a run keeps its machine, id, start and last sign of life here, and while it waits for a 5-hour limit to reset, the time that wait ends, since the agent that waits gives no sign of life once that limit is full.
 const MARKER_FILE = '~/.claude/dream/running.json'
-const MARKER_MINUTES = 30
+const MARKER_MINUTES = 60
 // Where the status line script hooks/plan-limits.sh and the usage mod keep the plan's limits for sessions without the usage card, and how old it may be.
 const LIMITS_FILE = '~/.claude/plan-limits.json'
 const LIMITS_MINUTES = 5
@@ -652,7 +652,8 @@ const WORK_TO_FILE = `d=${LISTS_DIR}; jq -r '.path' $d/sessions.jsonl $d/pending
 const listSizes = names => `for n in ${names.join(' ')}; do printf '%s %s %s\\n' "$n" "$(wc -l < ${LISTS_DIR}/$n.jsonl | tr -d ' ')" "$(wc -c < ${LISTS_DIR}/$n.jsonl | tr -d ' ')"; done`
 const LIST_SIZES = listSizes(LIST_NAMES)
 const LIST_PAGE = { type: 'object', required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } }
-// A page that comes back short or with a line that is not JSON is read once more.
+// A cheap agent can stop partway through a long page, and at the same line when asked again, so a page that comes back short or with a line that is not JSON is read again in halves, up to three times over. A single line, or a page whose agent failed, is read once more as it is.
+const PAGE_SPLITS = 3
 async function readList(name, sizes, phase = 'Scout') {
   const size = (sizes || []).find(l => l && l.name === name)
   if (!size) return { lines: [], complete: false }
@@ -662,20 +663,23 @@ async function readList(name, sizes, phase = 'Scout') {
   const per = Math.max(1, Math.ceil(Math.max(lines, 1) / Math.ceil(bytes / LIST_PAGE_CHARS)))
   const starts = []
   for (let a = 1; a <= Math.max(lines, 1); a += per) starts.push(a)
-  const pages = await parallel(starts.map((a, i) => async () => {
+  const joined = parts => ({ lines: parts.flatMap(p => p ? p.lines : []), complete: parts.every(p => p && p.complete) })
+  const readPage = async (a, want, last, label, splits) => {
+    const r = await dreamAgent(`Run sed -n '${a},${last ? '$' : a + want - 1}p' ${LISTS_DIR}/${name}.jsonl and return each line it prints as lines, verbatim and in order, every character as printed, never shortened, summarised or reformatted, and an empty list when it prints nothing.`, { label, phase, model: 'haiku', effort: 'low', schema: LIST_PAGE })
+    const raw = r && Array.isArray(r.lines) ? r.lines : []
+    const good = raw.filter(l => { try { return typeof JSON.parse(l) === 'object' } catch (e) { return false } })
+    const page = { lines: good, complete: Boolean(r) && good.length === raw.length && good.length >= want }
+    if (page.complete || !splits) return page
+    const half = Math.ceil(want / 2)
+    const again = r && want > 1
+      ? joined(await parallel([() => readPage(a, half, false, `${label} a`, splits - 1), () => readPage(a + half, want - half, last, `${label} b`, splits - 1)]))
+      : await readPage(a, want, last, `${label} again`, 0)
+    return again.complete || again.lines.length > good.length ? again : page
+  }
+  return joined(await parallel(starts.map((a, i) => () => {
     const last = i === starts.length - 1
-    const want = last ? Math.max(0, lines - a + 1) : per
-    let best = []
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await dreamAgent(`Run sed -n '${a},${last ? '$' : a + per - 1}p' ${LISTS_DIR}/${name}.jsonl and return each line it prints as lines, verbatim and in order, every character as printed, never shortened, summarised or reformatted, and an empty list when it prints nothing.`, { label: `read ${name}${starts.length > 1 ? ` ${i + 1}/${starts.length}` : ''}${attempt ? ' again' : ''}`, phase, model: 'haiku', effort: 'low', schema: LIST_PAGE })
-      const raw = r && Array.isArray(r.lines) ? r.lines : []
-      const good = raw.filter(l => { try { return typeof JSON.parse(l) === 'object' } catch (e) { return false } })
-      if (good.length > best.length) best = good
-      if (r && good.length === raw.length && good.length >= want) return { lines: good, complete: true }
-    }
-    return { lines: best, complete: false }
-  }))
-  return { lines: pages.flatMap(p => p ? p.lines : []), complete: pages.every(p => p && p.complete) }
+    return readPage(a, last ? Math.max(0, lines - a + 1) : per, last, `read ${name}${starts.length > 1 ? ` ${i + 1}/${starts.length}` : ''}`, PAGE_SPLITS)
+  })))
 }
 phase('Scout')
 const pre = await dreamAgent(`${READ_USAGE} Then run date +%z and return it as utcOffset, and ${MACHINE_SH} and return it as machine. Then run ${READ_MARKER} and return the line it prints as running, or an empty string when it prints nothing. Then run ${READ_LEDGERS} and return each line it prints as historyLines, and run cat ${WEEKS_FILE} 2>/dev/null and return each line it prints as weekLines, both verbatim, in order, and an empty list when the command prints nothing. Then run ${READ_RESETS} and return what it prints as resetsRecord, verbatim, or an empty string when it prints nothing.`, { label: 'usage before the scout', phase: 'Scout', model: 'haiku', effort: 'low', schema: PRE_USAGE })
@@ -795,7 +799,7 @@ const backlogItems = listObjects('backlog')
 const backlogOf = name => backlogItems.filter(b => b.list === name && b.item && typeof b.item === 'object').map(b => b.item)
 // A backlog read only in part counts as unreadable, so the run writes its own beside it and leaves the file as it is.
 scout.backlog = { valid: scout.backlogValid === true && list.backlog.complete, open: backlogOf('open'), closed: backlogOf('closed'), unchecked: backlogOf('unchecked') }
-// Two machines with a plan each can share this folder: the runs of both are on record, and a run estimates from its own machine's. A row from before the machine was recorded counts as this machine's.
+// Two machines can share this folder, with a plan each or one between them: the runs of both are on record, and a run estimates from its own machine's first, then from the other's on the same plan and model. A row from before the machine was recorded counts as this machine's.
 const MACHINE = String(scout.machine || '').replace(/[^A-Za-z0-9._-]/g, '')
 const mine = r => !r.machine || !MACHINE || r.machine === MACHINE
 // On a host whose Claude Code account may not read work, the work owners' repositories stay out of the run.
@@ -848,11 +852,6 @@ const shortCarry = READS_TRANSCRIPTS && pending.length + (scout.workSessions || 
 if (shortCarry) log(`Carried transcripts: ${shortCarry}`)
 const readBefore = lastEntry ? lastEntry.readTo || lastEntry.time || `${lastEntry.date}T00:00:00Z` : scout.since
 
-const ownHistory = history.filter(mine)
-const sameModel = ownHistory.filter(r => r.model === scout.model)
-const sameEffort = sameModel.filter(r => r.effort === scout.effort)
-const pastRuns = (sameEffort.length ? sameEffort : sameModel).slice(-HISTORY_RUNS)
-
 const readable = u => u && u.available && Array.isArray(u.windows) && u.windows.length > 0
 let usage = readable(scout.usage) ? scout.usage : null
 const startUsage = usage
@@ -864,6 +863,27 @@ const localTime = ms => new Date(ms + offsetMs).toISOString().slice(11, 16)
 const weeklyCard = usage && usage.windows.find(w => /all models/i.test(w.label))
 const weeklyResetMs = weeklyCard ? Date.parse(weeklyCard.resetsAt) : NaN
 const resetDay = Number.isFinite(weeklyResetMs) ? localDay(weeklyResetMs) : null
+
+const WEEK_MS = 7 * 86400000
+const weekReadings = scout.weekLines.map(line => { try { return JSON.parse(line) } catch (e) { return null } }).filter(w => w && Number.isFinite(Date.parse(w.readAt)))
+// Another machine's run counts as one on this plan when that machine's first weekly reading from the run's start on belongs to a week that ends at the same weekday and time as this one.
+const samePlan = r => {
+  const at = Date.parse(r.time || `${r.date}T00:00:00Z`)
+  const next = weekReadings.filter(w => w.machine === r.machine && Date.parse(w.readAt) >= at).sort((a, b) => Date.parse(a.readAt) - Date.parse(b.readAt))[0]
+  const off = next ? Math.abs(Date.parse(next.weekEnds) - weeklyResetMs) % WEEK_MS : NaN
+  return Math.min(off, WEEK_MS - off) < 3600 * 1000
+}
+const onModel = runs => {
+  const sameModel = runs.filter(r => r.model === scout.model)
+  const sameEffort = sameModel.filter(r => r.effort === scout.effort)
+  return sameEffort.length ? sameEffort : sameModel
+}
+const ownHistory = history.filter(mine)
+const ownRuns = onModel(ownHistory)
+const otherRuns = onModel(history.filter(r => !mine(r) && samePlan(r)))
+const pastRuns = (ownRuns.length ? ownRuns : otherRuns).slice(-HISTORY_RUNS)
+const BORROWED = !ownRuns.length && otherRuns.length > 0
+
 const MODE = askedMode || (resetDay === localDay(nowMs) ? 'final' : resetDay === localDay(nowMs + 86400000) ? 'eve' : 'night')
 const WEEKEND = MODE === 'eve' || MODE === 'final'
 const DAY = MODE === 'day'
@@ -907,7 +927,7 @@ const carriedUnchecked = backlog.unchecked.filter(i => i.key).map(p => ({ ...p, 
 
 const ledger = {}
 const showUsage = u => u.windows.map(w => `${w.label} ${w.percentUsed}%`).join(', ')
-if (usage) log(`Usage at start: ${showUsage(usage)}. Estimating from ${pastRuns.length} earlier runs on ${scout.model}${!pastRuns.length && ownHistory.length ? ` and, at ${OTHER_MODEL_COST} times their cost, from ${ownHistory.length} on other models` : ''}, leaving ${MARGIN} points free, ${POOL} pieces of work at a time`)
+if (usage) log(`Usage at start: ${showUsage(usage)}. Estimating from ${pastRuns.length} earlier runs on ${scout.model}${BORROWED ? ' of another machine on this plan' : ''}${!pastRuns.length && ownHistory.length ? ` and, at ${OTHER_MODEL_COST} times their cost, from ${ownHistory.length} on other models` : ''}, leaving ${MARGIN} points free, ${POOL} pieces of work at a time`)
 else log('The usage card is not readable here, so the run goes without the usage guard')
 
 const sameWindow = (a, b) => a.label === b.label && Math.abs(Date.parse(a.resetsAt) - Date.parse(b.resetsAt)) < 5 * 60 * 1000
@@ -917,12 +937,14 @@ const foreign = (before, after) => Boolean(before && readable(after)) && after.w
 const FIVE_HOUR_MARGIN = DAY ? MARGIN : 1
 // Eve and final runs stop starting work at a set time, so work the 5-hour limit blocks waits for its reset when it can still finish by then; a night or day run has no such time and would wait into the user's own work.
 const WAITS_FOR_FIVE = (MODE === 'final' && Number.isFinite(weeklyResetMs)) || (MODE === 'eve' && Number.isFinite(workAtMs))
-// No earlier run of this machine measured what work costs on its plan with this model, so the estimates may be several times too low.
+// No earlier run measured what work costs on this plan with this model, so the estimates may be several times too low.
 const UNMEASURED_RUN = !pastRuns.length
 const measured = kind => Boolean(ledger[kind] && Object.values(ledger[kind]).some(e => e.units))
 // Set once work starts whose room for what it keeps lies in later 5-hour windows, as fitsSpread decides: the run spreads from then on.
 let spreading = false
-const known = kind => measured(kind) || pastRuns.some(r => r.ledger[kind] && Object.values(r.ledger[kind]).some(e => e.units))
+// The runs to estimate a kind from: this machine's on this model, or another machine's on this plan for a kind they did not measure.
+const runsWith = has => pastRuns.some(has) ? pastRuns : otherRuns.filter(has).slice(-HISTORY_RUNS)
+const known = kind => measured(kind) || runsWith(r => r.ledger[kind] && Object.values(r.ledger[kind]).some(e => e.units)).length > 0
 // In such a run the first work of each kind runs with nothing beside it, so the next reading measures it before more of it starts. A run that spreads does the same for a kind no earlier run measured either.
 const alone1 = t => (UNMEASURED_RUN || spreading) && Boolean(usage) && !known(t.kind)
 // Waiting readings that came back before their reset; after three the run drops blocked work as before instead of starting reading after reading.
@@ -943,10 +965,11 @@ function binds(w) {
 // What the earlier runs' ledgers give for a unit of a kind, 0 when they measured none.
 function pastEstimate(kind, label) {
   const has = r => r.ledger[kind] && r.ledger[kind][label] && r.ledger[kind][label].units
-  const other = !pastRuns.some(has)
+  const runs = runsWith(has)
+  const other = !runs.length
   let units = 0
   let delta = 0
-  for (const r of other ? ownHistory.filter(has).slice(-HISTORY_RUNS) : pastRuns) {
+  for (const r of other ? ownHistory.filter(has).slice(-HISTORY_RUNS) : runs) {
     const entry = r.ledger[kind] && r.ledger[kind][label]
     if (entry) {
       units += entry.units
@@ -2660,7 +2683,7 @@ Not written to the backlog, as JSON (backlogWritten false means none of this run
 ${JSON.stringify({ backlogWritten: backlogSaved, proposals: unwritten.map(u => ({ key: u.key, title: u.title, list: u.list })) })}
 
 Usage, as JSON (windows are plan limits in percent used, ledger is percentage points and units of work measured this run per kind):
-${JSON.stringify(startUsage ? { start: startUsage.windows, beforeReport: usage ? usage.windows : null, ledger, reserveForTomorrow: MODE === 'eve' ? RESERVE : null, estimatesFrom: pastRuns.length ? `${pastRuns.length} earlier runs` : ownHistory.length ? `${ownHistory.length} runs on other models, at ${OTHER_MODEL_COST} times their cost, and this run` : 'defaults and this run' } : null)}
+${JSON.stringify(startUsage ? { start: startUsage.windows, beforeReport: usage ? usage.windows : null, ledger, reserveForTomorrow: MODE === 'eve' ? RESERVE : null, estimatesFrom: pastRuns.length ? `${pastRuns.length} earlier runs${BORROWED ? ' of another machine on this plan' : ''}` : ownHistory.length ? `${ownHistory.length} runs on other models, at ${OTHER_MODEL_COST} times their cost, and this run` : 'defaults and this run' } : null)}
 
 Pace, as JSON (weekly percentage points, hours from the start of the run to this report, the cutoff in local time):
 ${JSON.stringify(pace)}
@@ -2795,7 +2818,6 @@ if (!recorded) log(noRecordRoom ? `With ${noRecordRoom}, recording this run in $
 const RECORD_NOTE = noRecordRoom ? ` This run had ${noRecordRoom} for the agent that records it, so carry out its step yourself now:\n${recordPrompt(true)}\n`
   : recorded ? '' : ` The record of this run could not be confirmed. Run tail -n 1 ${HISTORY_FILE} | jq -c '[.runId, (.pending | length)]', which must print ${wantPrinted}, and when it does not, put that line right from the prompts of the agents labelled record list and record run in the run's transcript folder, since the next run reads the transcripts it names.`
 
-const WEEK_MS = 7 * 86400000
 const WEEKS = MODE === 'final' && Number.isFinite(weeklyResetMs) ? weekly(new Date(weeklyResetMs - 2 * WEEK_MS).toISOString(), new Date(weeklyResetMs - WEEK_MS).toISOString()) : ''
 const skipReasons = {}
 for (const s of skippedWork) skipReasons[s.reason] = (skipReasons[s.reason] || 0) + 1

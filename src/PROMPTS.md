@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## feat(dream): borrow costs across machines, wait 60 minutes
+
+2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [d509ffb](https://github.com/zululima/setup/commit/d509ffba63465b54dae1031f35aa4020500768fd).
+
+Reply: The dream run on this desktop ended at about 20:22 without reading anything. Nothing is dreaming here now, so this session no longer needs the desktop on. The weekly limit for all models is still at 83%, and it resets on Friday 1 January at 07:00.
+
+**2.** (answer to: Shall I make both dream workflow fixes and push them to your public setup repository?)
+> Yes, make both
+
 ## Never ask the user to start a session in a folder
 
-2026-12-31, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2026-12-31, commit [e814b6b](https://github.com/zululima/setup/commit/e814b6bcb2199b3eb81da8cba4ab309d27b6cbec), model claude-opus-5-6, effort xhigh.
 
 **21.**
 > i dont start sessions in folders. i always start from [the home

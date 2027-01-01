@@ -50,7 +50,7 @@ description: Local dreaming, a local model in Ollama that reads transcripts and 
   because a run on another machine is still going, the session waits for that run with a Bash
   `run_in_background` loop that reads `~/.claude/dream/running.json` once a minute, for at most 24
   hours, and ends once the file is gone or both its `aliveEpoch` and its `waitUntil`, which a run
-  that waits for its 5-hour limit to reset writes, are over 30 minutes old, then starts the
+  that waits for its 5-hour limit to reset writes, are over 60 minutes old, then starts the
   workflow again, bare. When it says nothing ran for another reason, the reply says in a line that
   only the local model dreams, with the workflow's reason. When it stopped for lack of room and
   `~/.claude/dream/claude-resets.json` lists a limit reset that has not ended, that reply also names
