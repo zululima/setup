@@ -7,5 +7,11 @@ note ~/.claude/machine-setups.md
 note ~/.claude/machine-setups/*.md
 note ~/.claude/family-and-car.md
 note ~/.claude/dream/*.md
-note ~/.claude/drafts/**/handoff.md
-note ~/.claude/archive/**/handoff.md
+# handoff.md is listed one to three folders deep, since ** would walk every
+# folder of the code checkouts in drafts and archive at each search.
+note ~/.claude/drafts/*/handoff.md
+note ~/.claude/drafts/*/*/handoff.md
+note ~/.claude/drafts/*/*/*/handoff.md
+note ~/.claude/archive/*/handoff.md
+note ~/.claude/archive/*/*/handoff.md
+note ~/.claude/archive/*/*/*/handoff.md
