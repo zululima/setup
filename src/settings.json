@@ -131,6 +131,9 @@
     },
     "claude-opus-4-7": {
       "autoCompactWindow": "auto"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "xhigh"
     }
   },
   "theme": "dark",
