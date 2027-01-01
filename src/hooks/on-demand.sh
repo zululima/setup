@@ -21,7 +21,7 @@
 # sends the turn back once with it, its words counted outside paths and web
 # addresses, so a file in ~/Downloads is no word of the reply. The desktop app
 # draws the reply buttons from the turn's last message, so a turn sent back
-# writes its closing message again whole, and one whose question is gone from
+# ends on what changed and its question, and one whose question is gone from
 # the end after that goes back once more. A file comes once per session, and
 # again after a clear or a compaction. A compaction drops the rules in the
 # middle of a turn, so the hook then brings back at once those the session had
@@ -139,7 +139,7 @@ case "$event" in
       [ -f "$state.asked" ] || exit 0
       rm -f "$state.asked"
       asks "$subject" && exit 0
-      printf '%s\n' "The closing message before this one ended with a question to the user, and the turn's last message now does not, so the app draws no reply buttons. Write that closing message again in full, with what changed since, as the turn's last message, its question alone on the last line. A question answered since then stays out." >&2
+      printf '%s\n' "The closing message before this one ended with a question to the user, and the turn's last message now does not, so the app draws no reply buttons. That closing message still stands in the chat right above this, so write none of it again. End this turn with its question, word for word, alone on the last line, under at most one line on what it is about. A question answered since then stays out." >&2
       exit 2
     fi
     rm -f "$state.asked"
@@ -309,7 +309,7 @@ case "$event" in
     ;;
   Stop)
     asks "$subject" && : > "$state.asked"
-    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them and fix what breaks them, in the files the turn wrote too. Then, also when nothing broke them, write the closing message again in full as the turn's last message, its Prompt feedback section and last line included, without calling wrap_up again. The app draws the reply buttons from the turn's last message alone, so a note that the message stands, or no message at all, takes them away. The message says nothing of this check."$'\n\n'"$body" \
+    jq -n --arg c "This turn wrote text that these rules govern, and they load only when they apply. Check what the turn wrote against them and fix what breaks them, in the files the turn wrote too. That reply still stands in the chat right above this, so write none of it again. When something broke them, end this turn with only what changed, a draft, a text to paste or a list of steps that changed written out whole, and then the reply's closing question, word for word, alone on the last line, since the app draws its buttons from the turn's last message alone. When nothing broke them, end it with that question alone. A reply that asked nothing ends with one line that says what it is about. Call wrap_up no more this turn. The message says nothing of this check."$'\n\n'"$body" \
       '{hookSpecificOutput: {hookEventName: "Stop", additionalContext: $c}}'
     ;;
   *)

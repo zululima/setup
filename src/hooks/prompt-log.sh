@@ -66,7 +66,8 @@
 # message as its reply, and the turn's bounds in epoch seconds, end null for
 # the last. A turn runs from its prompt to the next one, so the turns a
 # notification or a peer session's message starts count towards the prompt
-# before them.
+# before them. What a Stop hook or a retry had Claude add under a reply, with
+# the words "write none of it again", is no reply of its own.
 
 set -u
 
@@ -267,6 +268,12 @@ abbreviations() {
               and (.input.recap | type) == "string" then
               {t: $r.timestamp, recap: .input.recap}
             else empty end)
+      elif ((.type == "attachment" and .attachment.hookEvent? == "Stop")
+            or (.type == "user" and (.isMeta == true or .origin.kind? == "task-notification")))
+          and ([.attachment.content?, .message.content?] | tostring | test("write none of it again")) then
+        {again: true}
+      elif .type == "user" and .origin.kind? == "task-notification" then
+        {again: false}
       elif .type == "user" and .isMeta != true and .isCompactSummary != true and .toolUseResult == null then
         (.message.content
           | if type == "string" then . elif type == "array" then map(select(.type == "text") | .text) | join("") else "" end
@@ -327,11 +334,12 @@ abbreviations() {
   | (if $problem != "" then ""
      elif $form == "commit" then "(model \($heads | map({n, v: .model}) | ranges), effort \($heads | map({n, v: .effort}) | ranges)):"
      else "Model: \($heads | map({n, v: .model}) | ranges), effort: \($heads | map({n, v: .effort}) | ranges)" end) as $heading
-  | [$rec[] | select(.recap or .text) | .t |= epoch] as $said
+  | [foreach $rec[] as $r (false; if $r.prompt then false else $r.again // ($r.again == null and .) end;
+      . as $again | $r | select(.recap or .text) | .t |= epoch | .again = $again)] as $said
   | [$printed[] | $log[.i].t as $a | $log[.i + 1].t as $b
       | [$said[] | select(.t >= $a and ($b == null or .t < $b))] as $turn
       | {n, prompt: $log[.i].p, recap: ([$turn[] | select(.recap)] | last | .recap // null),
-         reply: ([$turn[] | select(.text)] | lastmessage), start: $a, end: $b}] as $turns
+         reply: ([$turn[] | select(.text)] | (map(select(.again | not)) | lastmessage) // lastmessage), start: $a, end: $b}] as $turns
   | $note, "\u0000", $problem, "\u0000", $heading, "\u0000",
     if $form == "turns" then ($turns[] | tojson + "\n")
     else ($turns[] | "\(.n)\u0000\(.prompt)\u0000\(

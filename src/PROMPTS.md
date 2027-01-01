@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(shopping): read a shop's ads before ruling out a sale
+## Ask only for the missing part of a reply sent back
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: Shall I test whether the other checks can ask for only the missing part of a reply?)
+> Yes, test it
+
+Reply: Yes, the other checks can ask for only the missing part of a reply. The app keeps showing the first copy, so Claude doesn't need to write it again. I haven't changed your live checks.
+
+**4.** (answer to: Shall I put the shorter wording into your live checks?)
+> Yes, put it in
+
+## feat(shopping): read a shop's ads before ruling out a sale
+
+2027-01-01, commit [eba2dd5](https://github.com/zululima/setup/commit/eba2dd5889f6538e4f03c62c941488809ac01cf3), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > i thought [a shop] had a sale rn

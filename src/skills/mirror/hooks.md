@@ -9,6 +9,19 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   put in place with one `mv`. A hook that reads prompts is tested on a task notification, a peer
   session's message and a session's opening prompt from another session too, and acts on none of
   them unless they are what it is for.
+- A `Stop` hook that sends a turn back asks only for what is missing or wrong and then the reply's
+  closing question, alone on the last line, never for the closing message again: "you keep calling
+  some tools then you output the same message twice" [2027-01-01], then "Yes, put it in"
+  [2027-01-01], the answer to whether the live checks should ask for the missing part alone.
+  Claude's reading: the reply stays in the chat right above, so such a message is an exception to
+  the rules of `~/.claude/CLAUDE.md` that the user reads only a turn's closing message and that each
+  reply is complete without the earlier ones. A draft, a text to paste or a list of steps that
+  changed is written out whole. A turn that calls `wrap_up` after the reply still writes the message
+  whole after that call, since the app can cut the text before it to a summary. The hook's text
+  holds the words `write none of it again`, which `~/.claude/hooks/prompt-log.sh` looks for, so that
+  the reply above and not the short message stands as the turn's reply in a commit message.
+  `stop-log.sh`, `stop-gendered-pronoun.sh`, `stop-links-whole.sh` and `stop-done-first-button.sh`
+  still ask for the whole message: the shorter wording was not tried on them.
 - A hook that reads a transcript takes its lines from `~/.claude/hooks/transcript-lines.sh`, or from
   the end with `tail`, and never runs `jq`, `grep` or `awk` on the whole file. A long session's
   passes 100 MB, and Claude Code cancels a hook at its limit without a word: a `Stop` hook then lets

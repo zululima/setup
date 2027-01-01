@@ -349,10 +349,9 @@
   often waits for you. When all that is left waits for days on someone else, it makes Claude ask for
   your go on the step after that wait, or whether to archive the session. A reply that ends on no
   question goes back on every git branch, one with work under way included. It checks a turn that a
-  hook already sent back too, and sends back once more a rewritten reply that still ends on no
-  question. A session started from another one passes when it only answers `ready` before its task
-  arrives. So does a session that runs prompt files in a terminal, where nothing can act on the
-  question.
+  hook already sent back too, and sends back once more a reply that still ends on no question. A
+  session started from another one passes when it only answers `ready` before its task arrives. So
+  does a session that runs prompt files in a terminal, where nothing can act on the question.
 - [`stop-done-first-button.sh`](../hooks/stop-done-first-button.sh): when Claude's steps for you end
   with a reply to give about something it does next, after steps you carry out by hand, makes the
   next-step box's first button say Done together with its recommended reply, such as "Done, request

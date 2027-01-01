@@ -46,6 +46,8 @@ function run(hook, input, { args = [], env = {}, cwd = home } = {}) {
 }
 const quiet = r => r.code === 0 && r.out === '' && r.err === ''
 const refused = r => r.code === 2 && r.err !== ''
+// A reply that a Stop hook sends back stays in the chat, so the hook asks for the missing part alone.
+const asksForPart = text => text.includes('write none of it again') && !/closing message again/.test(text)
 const output = r => { try { return JSON.parse(r.out) } catch { return {} } }
 const decision = r => output(r).hookSpecificOutput?.permissionDecision || ''
 const context = r => output(r).hookSpecificOutput?.additionalContext || ''
@@ -1515,6 +1517,12 @@ esac`)
       ['reads the transcript when the input has no last message', () => { jsonl(t, [human('fix the bug'), says(feedback)]); return quiet(run(stop())) }],
       ['still sends back a transcript turn without the feedback', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return refused(run(stop())) }],
       ['lets the second stop of a turn through', () => { jsonl(t, [human('fix the bug'), says('Fixed it.')]); return quiet(run({ ...stop('Fixed it.'), stop_hook_active: true })) }],
+      ['asks for the feedback or the fix alone, never for the reply again', () => [
+        'Fixed it.',
+        "Fixed it.\n\nThe mistake was mine. Your prompt didn't say which pane, and naming it would have saved that.",
+        'Fixed it.\n\nThe mistake was mine. The rule already covers it, so I changed no rule. Your prompt was fine.',
+        'Added it.\n\nYour prompt could mean the header or the footer, so I built both.',
+      ].every(last => { jsonl(t, [human('fix the bug'), says(last)]); const r = run(stop(last)); return refused(r) && asksForPart(r.err) })],
       ['sends back feedback that owns a mistake and then faults the correction', () => {
         const last = "Fixed it.\n\nThe mistake was mine. Your prompt didn't say which pane, and naming it would have saved that."
         jsonl(t, [human('again with the sidepane'), says(last)]); return refused(run(stop(last)))
@@ -1622,6 +1630,11 @@ esac`)
       ['sends back a turn whose box asked nothing', () => { jsonl(t, [human('fix it'), box({}), says('Fixed.')]); return refused(run(stop('Fixed.'))) }],
       ['sends back a reply that says the session can be archived in its text alone', () => { jsonl(t, [human('fix it'), box({})]); return refused(run(stop('Fixed. You can archive this session.'))) }],
       ['asks for the archive question with Archive as the first button', () => { jsonl(t, [human('fix it'), box({})]); const r = run(stop('Fixed.')); return refused(r) && r.err.includes('Archive as its first button') }],
+      ['asks for the question alone, never for the reply again, in a session without the box tool', () => {
+        const plain = (last, first = [], extra = {}) => { jsonl(t, [human('fix it'), ...first, says(last)]); const r = run(stop(last, extra)); return refused(r) && asksForPart(r.err) }
+        return plain('Fixed.') && plain('Fixed.\n\nShall I archive this session?') && plain('Posted.', [uses('Skill', { skill: 'gm' })])
+          && plain('Started.', [], { background_tasks: [{ description: 'no estimate: wait for the tap' }] })
+      }],
       ['lets a turn through whose box asks whether to archive', () => { jsonl(t, [human('fix it'), box({ ask: 'Archive this session?', actions: [{ label: 'Archive' }, { label: 'Not yet' }] })]); return quiet(run(stop('Fixed.'))) }],
       ['lets a turn through whose box asked a question', () => { jsonl(t, [human('fix it'), box({ ask: 'Commit it?', actions: [{ label: 'Yes' }] })]); return quiet(run(stop('Fixed.'))) }],
       ['lets a turn through that called no box and ends on a question', () => { jsonl(t, [human('what is x'), says('x is y.\n\nShall I fix it?')]); return quiet(run(stop('x is y.\n\nShall I fix it?'))) }],
@@ -1961,6 +1974,25 @@ esac`)
         return r.code === 0 && !more && one.n === 1 && one.prompt === 'build it' && one.recap === 'It is built.'
           && one.reply === 'Built it.\n\nNothing else.' && one.end === two.start
           && two.n === 2 && two.recap === null && two.reply.startsWith('## Done') && two.end === null
+      }],
+      ['keeps the reply that a hook had Claude add to, and takes a later turn of its own for the last one', () => {
+        jsonl(path.join(config, 'prompt-log/p10.jsonl'), ['one', 'two', 'three', 'four'].map((prompt, i) => ({ timestamp: `2020-01-01T00:0${i}:00Z`, prompt })))
+        const at = (t, record) => ({ timestamp: `2020-01-01T00:${t}Z`, ...record })
+        const said = (t, text) => at(t, { type: 'assistant', message: { id: t, model: 'm', content: [{ type: 'text', text }] } })
+        const typed = (t, text) => at(t, { ...human(text) })
+        const part = 'That reply still stands, so write none of it again.'
+        jsonl(path.join(config, 'projects/x/p10.jsonl'), [
+          typed('00:00.100', 'one'), said('00:10', 'Built it.'),
+          at('00:11', { type: 'user', isMeta: true, message: { content: `Stop hook feedback:\n[a.sh]: ${part}` } }), said('00:12', 'Your prompt was fine.'),
+          typed('01:00.100', 'two'), said('01:10', 'Tested it.'),
+          at('01:11', { type: 'attachment', attachment: { type: 'hook_additional_context', hookEvent: 'Stop', content: [part] } }), said('01:12', 'Shall I push it?'),
+          at('01:20', { type: 'user', origin: { kind: 'task-notification' }, message: { content: '<task-notification>The run ended.</task-notification>' } }), said('01:21', 'The run passed.'),
+          typed('02:00.100', 'three'), said('02:10', 'Pushed it.'),
+          at('02:11', { type: 'user', isMeta: true, message: { content: 'Stop hook feedback:\n[b.sh]: Write the closing message again in full.' } }), said('02:12', 'Pushed it to main.'),
+          typed('03:00.100', `four: ${part}`), said('03:10', 'Read it.'),
+        ])
+        const replies = run('', { args: ['turns'], env: { PROMPT_LOG_SESSION: 'p10' } }).out.trim().split('\n').map(line => JSON.parse(line).reply)
+        return JSON.stringify(replies) === JSON.stringify(['Built it.', 'The run passed.', 'Pushed it to main.', 'Read it.'])
       }],
       ['puts the recap, or else the first paragraph of the last message, under each prompt', () => {
         const printed = (env, ...args) => run('', { args: ['print', '--model', 'm', '--effort', 'high', ...args], env: { PROMPT_LOG_SESSION: 'p7', ...env } }).out
@@ -2641,7 +2673,7 @@ esac
     return [
       ['sends back a company form and an en dash', () => {
         const r = run(stop('Acme Works Oy pays 10\u201312 hours.'))
-        return refused(r) && r.err.includes('company form: Acme Works Oy') && r.err.includes('character:')
+        return refused(r) && r.err.includes('company form: Acme Works Oy') && r.err.includes('character:') && asksForPart(r.err)
       }],
       ['sends back a Finnish yes word as the first word', () => refused(run(stop('Kyllä, luku laski.')))],
       ['sends back a pointer to an earlier reply', () => {
@@ -2812,7 +2844,7 @@ esac
       ['sends back a claim made without trying Chrome', () => {
         jsonl(t, [browser, human('read the pdf'), says(claim)])
         const r = run(stop(claim))
-        return refused(r) && r.err.includes('Claude in Chrome')
+        return refused(r) && r.err.includes('Claude in Chrome') && asksForPart(r.err)
       }],
       ['lets the second stop of a turn through', () => quiet(run(stop(claim, true)))],
       ['reads the reply from the transcript when the input has none', () => refused(run({ session_id: 's1', transcript_path: t, stop_hook_active: false }))],
@@ -4358,14 +4390,14 @@ suites.push(['on-demand.sh', run => {
     }],
     ['sends a turn back once when its reply holds enough of the words', () => context(run(stop('d8', 'alpha beta gamma'))).includes('Count rule text.') && quiet(run(stop('d8', 'alpha beta gamma')))],
     ['leaves a turn that a stop hook already sent back alone', () => quiet(run(stop('d9', 'alpha beta gamma', { stop_hook_active: true })))],
-    ['has a turn sent back write its closing message again, also when nothing breaks the rules', () => {
+    ['has a turn sent back end on what changed, or on its question alone when nothing breaks the rules', () => {
       const c = context(run(stop('d15', 'alpha beta gamma')))
-      return c.includes('also when nothing broke them, write the closing message again in full') && c.includes('without calling wrap_up again')
+      return asksForPart(c) && c.includes('end this turn with only what changed') && c.includes('When nothing broke them, end it with that question alone') && c.includes('Call wrap_up no more this turn')
     }],
     ['sends a turn back once more when its closing question is gone after that', () => {
       run(stop('d20', 'alpha beta gamma\n\nShall I start it?'))
       const again = run(stop('d20', 'Nothing breaks them, so the message stands.', { stop_hook_active: true }))
-      return again.code === 2 && again.err.includes('its question alone on the last line')
+      return again.code === 2 && again.err.includes('its question, word for word, alone on the last line') && asksForPart(again.err)
         && quiet(run(stop('d20', 'The message stands.', { stop_hook_active: true })))
     }],
     ['lets a turn end whose closing question is still last', () => {

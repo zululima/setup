@@ -128,14 +128,17 @@ if [ "$tasks" != 0 ]; then
 waits on a step the user takes, such as a tap on a watch or a password, or the reply gives the \
 user any step, the next-step box asks about that step: call wrap_up again where the session has \
 that tool, with that question and a first button that names the step in the user's words, such as \
-I tapped Start, which Cmd+Enter presses, then write the closing message again in full, ending \
-with that question alone on its last line. Only a run that waits on no step of the user's, with \
-nothing for them to choose, ends without one: then write the closing message again as it stood." >&2
+I tapped Start, which Cmd+Enter presses, then write the closing message whole after that call, \
+ending with that question alone on its last line, since the app can cut the text before the call to \
+a summary. In a session without that tool the reply still stands in the chat right above this, so \
+write none of it again: end this turn with the question alone on its last line, under at most one \
+line on what it is about. Only a run that waits on no step of the user's, with nothing for them to \
+choose, ends without one: then end this turn with one line that names the run it waits on." >&2
   exit 2
 fi
 
 # Two send-backs per turn at most: a turn that any Stop hook sent back runs this
-# hook again with stop_hook_active set. The second one is for a rewritten reply
+# hook again with stop_hook_active set. The second one is for a message
 # whose last line is still no question, which leaves Cmd+Enter nothing to press.
 if [ "${active:-}" = true ]; then
   ends=other
@@ -175,18 +178,22 @@ now and was not asked about yet, such as \"Have you posted the draft?\", as the 
 questions of the gm skill's next.md say. Once each has had its question, it writes its handoff.md, \
 as the archive rule in ~/.claude/CLAUDE.md says, and asks \"Shall I archive this session now that \
 its handoff is written?\", Archive as the first answer. With no wrap_up call, the message's last \
-line is the next-step box: write the closing message again in full, ending with that question \
-alone on its last line, after Prompt feedback, where the app draws its buttons, and call wrap_up \
-with it first where the session has that tool. It never archives itself, also after it started a \
+line is the next-step box. That reply still stands in the chat right above this, so write none of \
+it again: end this turn with that question alone on its last line, where the app draws its buttons, \
+under at most one line on what it is about. Only a session that has the wrap_up tool calls it with \
+the question first and then writes the closing message whole after it, since the app can cut the \
+text before that call to a summary. It never archives itself, also after it started a \
 session, and never asks about all the day's steps at once." >&2
   exit 2
 fi
 
 if [ "$kind" = "plain line" ]; then
   echo "The closing message ends with no question and no background work is in flight. With no \
-wrap_up call, the message's last line is the next-step box: write the closing message again in \
-full, ending with its question alone on its last line, after the prompt feedback, where the app \
-draws its buttons, and call wrap_up with it first where the session has that tool. When nothing \
+wrap_up call, the message's last line is the next-step box. That reply still stands in the chat \
+right above this, so write none of it again: end this turn with the question alone on its last \
+line, where the app draws its buttons, under at most one line on what it is about. Only a session \
+that has the wrap_up tool calls it with the question first and then writes the closing message \
+whole after it, since the app can cut the text before that call to a summary. When nothing \
 is left for the user or the session to do, its PRs merged, closed or left for others to merge or \
 answer, the session first writes its handoff.md, as the archive rule in ~/.claude/CLAUDE.md says, \
 and that question reads \"Shall I archive this session now that its handoff is written?\", Archive \
@@ -209,9 +216,9 @@ if [ "$kind" = "archive line" ]; then
 action, or in other words than the one question known to give a reply button, and the app's \
 next-step box drawn from the last line can then offer that action, which Ctrl+Enter does not \
 press, in place of a reply. Write its handoff.md first if it is not written \
-yet, then the closing message again in full, ending with \"Shall I archive this session now that \
-its handoff is written?\" alone on its last line, after Prompt feedback, so the box offers the \
-reply first." >&2
+yet. That reply still stands in the chat right above this, so write none of it again. End this \
+turn with one line that says where the handoff is, and then \"Shall I archive this session now \
+that its handoff is written?\" alone on its last line, so the box offers the reply first." >&2
   exit 2
 fi
 
