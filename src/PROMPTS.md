@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(finnish): drop the word the feedback hook looked for
+## feat(hooks): send back a rewrite that states a pick of Claude
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Shall I add the 27 changes that touch no security or privacy?) Quoted under [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04).
+
+## docs(finnish): drop the word the feedback hook looked for
+
+2027-01-01, commit [3ee802d](https://github.com/zululima/setup/commit/3ee802d9e8d37e17f0b1227453a610938991af2f), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I add the 27 changes that touch no security or privacy?) Quoted under [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04).
 

@@ -335,12 +335,12 @@ apply to one repository belong in that repository's project memory.
   and without characters that need the shift key when a plain one does the job, so commas and
   full stops in place of colons, quotes, question marks and parentheses. Make it as short as it can
   be while still being a good prompt, and never longer than a few lines. It adds no value the user
-  did not choose, nor one the section says Claude guessed: a value the prompt lacked, such as a
-  budget, a time limit or what comes first, stands as a plain word to fill in, such as `budget x`.
-  The rest of the feedback keeps normal capitals and punctuation, so `Rewritten: "pull pr 94 and
-  redo the review"` is right and `Rewritten: "Pull PR 94, redo the review!"` is not. The rewrite
-  keeps one reading with every comma and full stop removed, since the user may type it without them:
-  a scope word such as `here` or `only` stands next to what it limits, or the scope is spelled out.
+  did not choose, nor one Claude picked or assumed: a value the prompt lacked, such as a budget, a
+  time limit or what comes first, stands as a plain word to fill in, such as `budget x`. The rest of
+  the feedback keeps normal capitals and punctuation, so `Rewritten: "pull pr 94 and redo the
+  review"` is right and `Rewritten: "Pull PR 94, redo the review!"` is not. The rewrite keeps one
+  reading with every comma and full stop removed, since the user may type it without them: a scope
+  word such as `here` or `only` stands next to what it limits, or the scope is spelled out.
 
 ## Comments
 

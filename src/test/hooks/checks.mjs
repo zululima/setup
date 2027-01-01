@@ -1576,6 +1576,18 @@ esac`)
         const last = 'Fixed both bugs.\n\nYour prompt was fine.'
         jsonl(t, [human('fix the two bugs'), says(last)]); return quiet(run(stop(last)))
       }],
+      ['sends back a rewritten prompt that states what Claude picked', () => {
+        const last = 'Sent.\n\nYour prompt left out which app, so I assumed Signal. Rewritten: "send the file to sam on signal"\n\nShall I send the second one too, or wait?'
+        jsonl(t, [human('send the file to sam'), says(last)]); const r = run(stop(last)); return refused(r) && r.err.includes('a word to fill in')
+      }],
+      ['lets a rewritten prompt through that leaves the pick to fill in', () => {
+        const last = 'Sent.\n\nYour prompt left out which app, so I assumed Signal. Rewritten: "send the file to sam on app x"'
+        jsonl(t, [human('send the file to sam'), says(last)]); return quiet(run(stop(last)))
+      }],
+      ['lets a rewritten prompt through that gives both choices', () => {
+        const last = 'Drawn.\n\nYour prompt left the format open, and I picked PNG over SVG. Rewritten: "draw the logo as png or svg"'
+        jsonl(t, [human('draw the logo'), says(last)]); return quiet(run(stop(last)))
+      }],
       ['lets a turn through that a reply button opened', () => {
         jsonl(t, [human('fix the bug'), says(feedback), box([{ label: 'Commit', message: 'commit it' }]), human('commit it'), says('Committed.')])
         return quiet(run(stop('Committed.')))

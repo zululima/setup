@@ -23,8 +23,12 @@
 # no commit, .md file or path under ~/.claude, in a turn that wrote no rule,
 # skill, hook or note. When those paragraphs say a part of the prompt reads two
 # ways and that the turn built both readings, it sends the turn back once as
-# well, since building both settles that part without the user. These word
-# lists are a heuristic.
+# well, since building both settles that part without the user. And so it does
+# when they say that Claude picked, chose, assumed, guessed or went with
+# something, call no word of the prompt one that can mean two things, and give
+# a rewritten prompt with no word to fill in, such as x, and no "or", since
+# that states Claude's pick as the user's own. These word lists are a
+# heuristic.
 #
 # A prompt counts as typed unless it opens with the prompt spawner's fixed
 # first words, or it is at most five words and follows a closing message whose
@@ -182,6 +186,26 @@ turn with the readings, lettered, their words as one option and your pick marked
 with what it leaves in place of what you built, and then that question alone on the last line, \
 since the app draws its buttons from the turn's last message alone, without calling wrap_up \
 again." >&2
+  exit 2
+fi
+
+if printf '%s' "$last" | jq -e "
+  strings | $ending"'
+  | [splits("\\bRewritten:"; "i")]
+  | length > 1
+    and (.[-2]
+         | test("\\bI (just )?(picked|chose|assumed|guessed|went with)\\b")
+           and (test("could (also )?(mean|be read|have meant)|\\bmeant?\\b|reads? (it )?(two|both|either)|either reading|\\b(fault|mistake)\\b|(only|just) (a|the|two) links?\\b"; "i") | not))
+    and (.[-1] | [splits("\n\\s*\n")][0] | test("\\b[xyz]\\b| or "; "i") | not)
+' >/dev/null 2>&1; then
+  echo "This feedback says that you picked or assumed something the prompt left open, and the \
+rewritten prompt holds no word to fill in, so it states your pick as the user's own. In the \
+rewrite put a word to fill in where the pick stands, such as \`app x\`, or both choices, such as \
+\`png or svg\`, or leave the pick out. Only your reading of a word that can mean two things stays \
+as you read it. That reply still stands in the chat right above this, so write none of it again. \
+End this turn with the feedback as it should read, in plain lines with no heading, and then the \
+reply's closing question, word for word, alone on the last line, since the app draws its buttons \
+from the turn's last message alone, without calling wrap_up again." >&2
   exit 2
 fi
 

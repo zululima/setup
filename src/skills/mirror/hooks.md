@@ -177,7 +177,8 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   in English or Finnish, or when they say the fault was Claude's and then that the prompt did not
   say something or that saying it would have saved a step, or own a fault and name no commit, `.md`
   file or path under `~/.claude` in a turn that wrote no rule, skill, hook or note, or say that a
-  part of the prompt reads two ways and the turn built both readings, and marks a prompt that
+  part of the prompt reads two ways and the turn built both readings, or that Claude picked or
+  assumed something while the rewritten prompt holds no word to fill in, and marks a prompt that
   repeats a button's words, or of at most five words in any case after a reply that closed with a
   question. A message the desktop app sends by itself to resume a turn counts as part of that turn.
   It backs the Prompt feedback rules of `~/.claude/CLAUDE.md`, its Prose rule that a reply owning up
