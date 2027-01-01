@@ -25,7 +25,10 @@ trigger: tool :: ^Bash$ :: systemctl[^|;&]* (restart|reload)|brew services resta
   security settings, and leaves them as they are. Changing one is at most a later option.
 - Before a session swaps what a program uses, such as a server or a setting, it reads the program's
   own log for errors from the new choice: a test with another tool, such as curl, proves nothing for
-  the program.
+  the program. Claude's own correction, 2026-12-19: a session ran Dead Space with a mod's
+  DirectInput patch off while it had told the user to leave the PC alone, ruled the patch out from
+  XInput counters alone and put it back on; the user said "It worked on the second run. You broke it
+  on the last run".
 - The user's own explanation of a fault is checked against the evidence before it goes into a
   document, a note or a rule. When it does not account for the symptom, the reply says so and the
   session keeps looking.

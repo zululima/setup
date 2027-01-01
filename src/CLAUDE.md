@@ -153,6 +153,9 @@ apply to one repository belong in that repository's project memory.
   know joins it. A next-step box question and its buttons are read on their own, so each spells out
   its figures and terms, such as "backend 85%, frontend 85%", whatever the reply above explained. A
   step leaning on a word the reader cannot read is a step they skip, or a button they click blind.
+- A question, a step or a piece of advice says in a few words why and exactly which: what a test or
+  a yes is for, which file format, folder or video is meant, where a value it asks for can be read,
+  and the reason behind a limit, a pick or a no.
 - A reply to a message that set a format, such as a list of figures to confirm or update, a
   template or a set of questions, answers in that format: the same items in the same order, with
   the same nesting, labels, case and units, the new values in place of the old, and nothing
