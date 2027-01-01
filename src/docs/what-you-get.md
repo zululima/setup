@@ -540,9 +540,10 @@
 - [`mods/whole-links`](../mods/whole-links): gives each web link in a reply its whole address as its
   text before the reply is saved, so "the guide" with a link behind it becomes the guide and then
   its address. `stop-links-whole.sh` above then has no link text to send back, which would have
-  Claude write the whole reply a second time. Code, pictures and numbered source links such as [1]
-  stay as written. The text is changed only once the reply is complete, so while Claude still writes
-  it you can see the old link. A pull request or issue named with no link is left to that hook.
+  Claude add the corrected links under the reply. Code, pictures and numbered source links such as
+  [1] stay as written. The text is changed only once the reply is complete, so while Claude still
+  writes it you can see the old link. A pull request or issue named with no link is left to that
+  hook.
 - [`archive-banners`](../archive-banners/install.sh): the Claude desktop app shows a "Claude
   archived" banner each time Claude archives a session that no window shows, and a "Claude moved to
   top level" banner each time it moves such a session out from under the one that started it. None

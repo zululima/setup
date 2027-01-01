@@ -162,8 +162,12 @@ the user asked, log it, with whose rule it was, as
 
   ~/.claude/hooks/stop-log.sh add anthropic|site|user|claude|other "<what the user asked>" "<the rule and where it stands>" "<what you did>"
 
-Then end the turn again with the whole reply, which says in plain words whose
-rule it was. When no rule stopped you, such as when the user chose this or the
-stop is already in the log, end the turn again as it was.
+That reply still stands in the chat right above this, so write none of it again.
+Once the stop is logged, end this turn with one line that says in plain words
+whose rule it was, unless the reply says so already, and then the reply's
+closing question, alone on the last line, since the app draws its buttons from
+the turn's last message alone. When no rule stopped you, such as when the user
+chose this or the stop is already in the log, end this turn with that question
+alone.
 NOTE
 exit 2

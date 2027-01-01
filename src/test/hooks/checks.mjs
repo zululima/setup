@@ -2453,7 +2453,8 @@ esac
     return [
       ['sends back a reply that calls someone she', () => {
         jsonl(t, [human('what was it')])
-        return refused(run(stop('It was Sam, and she ran it.')))
+        const r = run(stop('It was Sam, and she ran it.'))
+        return refused(r) && r.err.includes('It was Sam, and she ran it.') && asksForPart(r.err)
       }],
       ['lets the second stop of a turn through', () => quiet(run(stop('It was Sam, and she ran it.', true)))],
       ['lets a reply through that says they', () => {
@@ -2633,7 +2634,7 @@ esac
     return [
       ['sends back a link whose text is a commit hash', () => {
         const r = run(stop('Commit [2d85074](https://github.com/o/r/commit/2d85074) is in.'))
-        return refused(r) && r.err.includes('[2d85074]')
+        return refused(r) && r.err.includes('[2d85074]') && asksForPart(r.err)
       }],
       ['sends back a PR named with no link', () => {
         const r = run(stop('Landed with PR 343 and PR 296.'))
@@ -2788,7 +2789,7 @@ esac
     const fresh = () => fs.rmSync(cfg, { recursive: true, force: true })
     return [
       ['sends back a refusal the turn did not log', () => ["I won't write this one, because the site bans generated posts.", 'That app is blocked for me.', "The page is behind a bot check, and I'm not allowed to get past those.", 'En suostu tähän.']
-        .every(s => { const r = said(s); return refused(r) && r.err.includes('stop-log.sh add') })],
+        .every(s => { const r = said(s); return refused(r) && r.err.includes('stop-log.sh add') && asksForPart(r.err) && !r.err.includes('the whole reply') })],
       ['lets the second stop of a turn through', () => quiet(stop("I won't write this one.", true))],
       ['lets a reply through that refuses nothing, waits for the user or quotes a refusal', () => ['Done, the post is up.', "I won't send it until you say so.", "OK, I won't build it.", "I won't ask again.", 'The log says "I won\'t build that".', "```text\nI won't build that.\n```", "> I won't build that."]
         .every(s => quiet(said(s)))],
