@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(prose): have a question or step say why and exactly which
+## feat(commits): read each commit for what it took out
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** (answer to: Shall I add the 27 changes that touch no security or privacy?) Quoted under [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04).
+
+## feat(prose): have a question or step say why and exactly which
+
+2027-01-01, commit [5e11e66](https://github.com/zululima/setup/commit/5e11e660b0edae1448912df1a8f0a5de5a6d9821), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I add the 27 changes that touch no security or privacy?) Quoted under [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04).
 

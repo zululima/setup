@@ -18,6 +18,12 @@ reaches a running one through the hook that the `mirror` skill describes.
   test's name or the message body, is read against the lines it describes, a test's against its
   assertions. It states what they do or check, and names its subject where a pronoun could point at
   more than one thing.
+- Each commit is read for what it took out, with `git show -U0 <hash>`, before its push, or right
+  after it where one command does both, as `sync.sh --commit` does. A removal that neither the
+  request nor the change needs, such as a dropped field, a loosened check or another session's
+  lines, is put back, and so is a decision of the user's that the work changed, which the reply then
+  asks about. The reply names, each with its reason, a removal the user did not ask for that stays
+  and a part of the request left undone.
 - The message proper comes first: the subject, a blank line, then a body that says what changed
   and why. A why that rests on Claude's reading of the user's words names it as Claude's, as in
   'Claude read "make it bigger" as the font size, and the user said yes to that reading', never

@@ -20,3 +20,7 @@ trigger: tool :: . :: fine-tune|mlx_lm|mlx-lora|lora-adapter :: context
 - A reply that plans or checks a set names who wrote each side of a row, its input text and its
   answer, and whether the job masks the input. A reply that gives these rules as the reason for a
   step names the Usage Policy as their source, never the user's wish.
+- A step that writes a set anew or changes one counts its rows before and after, and the rows
+  whose text changed. A row, or a part of one, that the user did not ask to drop, shorten or
+  reword stays as it was, and a doubt about its content, such as a risk the session sees in it, is
+  asked about instead. The reply gives the counts.
