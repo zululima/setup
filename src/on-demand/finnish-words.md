@@ -51,9 +51,9 @@ for them. Its list "Keep the English word" stays there.
 - prompt, to an AI: kehote, as in "kehotteet" and "kehotteesi". Not prompti. Source:
   https://finto.fi/yso/fi/page/p40609, Finto's "kehotteet (tekoäly)" for the English "prompts
   (artificial intelligence)"; https://fi.wikipedia.org/wiki/Kehotesuunnittelu, the article the
-  English "Prompt engineering" links to, uses the same word. The feedback on the prompt at the
-  end of a Finnish reply, which a hook looks for by that word, says kehote, as in "Kehote
-  oli selkeä". Set by the dream's Finnish check, 2026-11-10.
+  English "Prompt engineering" links to, uses the same word. The feedback on the prompt at the end
+  of a Finnish reply says kehote, as in "Kehote oli selkeä". Set by the dream's Finnish check,
+  2026-11-10.
 - smart folder: älykäs kansio, as in "älykkäät kansiot". Not älykansio. Source: the Finnish macOS
   27 interface, which the White Noise review page quoted. Set by the user, 2026-11-17: "T70: älykäs
   kansio", replacing the proposal "älykansio".
