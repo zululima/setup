@@ -140,6 +140,11 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
   every review body and comment on the PR, not only the review states. When one names someone else,
   such as a review that tells the author to fix and merge when happy, the session neither merges the
   PR nor offers to, and names that person as the one the merge waits on.
+- A session merges a PR, or queues it to merge, only on the user's word: a prompt that asks for the
+  merge or for a step that needs it, such as a release, or a go to a reply that named the merge,
+  ahead of time too. A reviewer's approval, green checks or a request to finish the work is not that
+  word: the reply then asks in its next-step box whether to merge, unless a review or comment names
+  someone else to merge it.
 - Delete the head branch of every PR a session merges, on GitHub and in the local checkout: `gh pr
   merge` gets `--delete-branch`. A local branch the merge leaves behind, such as when it ran with
   `--repo` outside the checkout, goes with `git branch -D` once the PR shows as merged, and the
