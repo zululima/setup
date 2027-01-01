@@ -1529,7 +1529,7 @@ esac`)
       }],
       ['lets feedback through that owns a mistake and says what changed', () => {
         const last = 'Fixed it.\n\nThe mistake was mine, and the rule now has a session check the pane first. Your prompt was fine.'
-        jsonl(t, [human('again with the sidepane'), says(last)]); return quiet(run(stop(last)))
+        jsonl(t, [human('again with the sidepane'), uses('Edit', { file_path: '/x/memory/a.md' }), says(last)]); return quiet(run(stop(last)))
       }],
       ['sends back a reply that owns a mistake and changed nothing', () => {
         const last = 'Fixed it.\n\nThe mistake was mine. The rule already covers it, so I changed no rule. Your prompt was fine.'
@@ -1541,8 +1541,21 @@ esac`)
       }],
       ['lets feedback through that says what Claude did not say', () => {
         const last = "Fixed it.\n\nThe fault was mine: I approved and didn't say so first. Your prompt was fine."
-        jsonl(t, [human('why no comment'), says(last)]); return quiet(run(stop(last)))
+        jsonl(t, [human('why no comment'), uses('Edit', { file_path: '/x/memory/a.md' }), says(last)]); return quiet(run(stop(last)))
       }],
+      ['sends back a reply that owns a fault in a turn that changed nothing', () => ['My last reply should have given the reason along with the "no".', 'The fault was mine: I never said whose policy.', "I should have read that as given. I'll keep that in mind.", 'Vika oli minun: toistin ostoslistaa.'].every(own => {
+        const last = `Fixed it: https://github.com/a/b/commit/0740eb4\n\nOne.\n\nTwo.\n\nYour prompt was clear. ${own}`
+        jsonl(t, [human('why not'), uses('Bash', { command: 'grep -n x ~/.claude/rules/a.md 2>/dev/null' }), uses('Edit', { file_path: '/code/app.js' }), says(last)])
+        const r = run(stop(last)); return refused(r) && r.err.includes('names no change')
+      })],
+      ['lets a reply through that owns a fault and names the note it changed', () => {
+        const last = 'Fixed it.\n\nYour prompt was clear. The fault was mine, and `handoff.md` now says so.'
+        jsonl(t, [human('why not'), says(last)]); return quiet(run(stop(last)))
+      }],
+      ['lets a reply through that owns a fault in a turn that wrote a rule or committed one', () => [uses('Write', { file_path: '/x/memory/a.md' }), uses('Bash', { command: "cat >> ~/.claude/rules/a.md <<'E'\nx\nE" }), uses('Bash', { command: '~/Projects/setup/src/sync.sh --commit m.txt hooks/a.sh' })].every(change => {
+        const last = 'Fixed it.\n\nYour prompt was clear. The fault was mine.'
+        jsonl(t, [human('why not'), change, says(last)]); return quiet(run(stop(last)))
+      })],
       ['sends back feedback that built both readings of the prompt', () => {
         const last = 'Done.\n\n"check or x in the title as well in tab" could mean the title text or the tab icon, so I did both.\nRewritten: "put a check or x in the tab icon"'
         jsonl(t, [human('add a check or x in the tab'), says(last)]); const r = run(stop(last)); return refused(r) && r.err.includes('built both readings')

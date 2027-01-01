@@ -18,10 +18,12 @@
 # not say something, or that saying it would have saved a step, it sends the
 # turn back once too, since that blames a correction for Claude's own mistake.
 # So it does when a paragraph of the message says the fault was Claude's and
-# that the session changed nothing. When those paragraphs say a part of the
-# prompt reads two ways and that the turn built both readings, it sends the
-# turn back once as well, since building both settles that part without the
-# user. These word lists are a heuristic.
+# that the session changed nothing, or when the last three own a fault and name
+# no commit, .md file or path under ~/.claude, in a turn that wrote no rule,
+# skill, hook or note. When those paragraphs say a part of the prompt reads two
+# ways and that the turn built both readings, it sends the turn back once as
+# well, since building both settles that part without the user. These word
+# lists are a heuristic.
 #
 # A prompt counts as typed unless it opens with the prompt spawner's fixed
 # first words, or it is at most five words and follows a closing message whose
@@ -127,6 +129,38 @@ it. That reply still stands in the chat right above this, so write none of it ag
 with what you changed, naming the file and its commit, and then the reply's closing question, word \
 for word, alone on the last line, since the app draws its buttons from the turn's last message \
 alone, without calling wrap_up again." >&2
+  exit 2
+fi
+
+own='test("\\b(fault|mistake|misread(ing)?) (was|is) (all )?mine\\b|\\bmy (own )?(fault|mistake|misread(ing)?)\\b|\\bI(.ll| will) keep that in mind\\b|\\bmy (last |first |earlier )?(question|step|reply|answer)s? should have\\b|\\bI should have (?!(the|a|an|it|that|this|them|your)\\b)|\\b(vika|virhe) oli minun\\b"; "i")'
+if printf '%s' "$last" | jq -e "
+  strings | $ending | ($own)"'
+    and (test("/commit/[0-9a-f]{7}|~/\\.claude/|\\.md\\b") | not)
+' >/dev/null 2>&1 && "$reader" "$transcript" | jq -Rn -e '
+  def text: if type == "string" then . else [.[]? | select(.type == "text") | .text] | join("\n") end;
+  def bare: gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | gsub("^\\s+|\\s+$"; "");
+  "(\\.md\\b|\\.claude/(hooks|rules|on-demand|skills|mods|workflows|agents|commands|settings))" as $kept
+  | [inputs | fromjson? // empty] as $lines
+  | ([$lines | to_entries[] | select(.value.type == "user" and .value.origin != null)
+      | select(.value.message.content | text | bare | '"$app"' | not) | .key]
+     | last) as $turn
+  | $lines[$turn].origin.kind == "human"
+    and ([$lines[$turn:][] | select(.type == "assistant") | .message.content[]?
+          | select(.type == "tool_use")
+          | if .name == "Bash" then .input.command // ""
+              | test("sync\\.sh[^|;&]*--commit|(^|[^0-9&])>>?\\s*[\"\u0027]?[^\\s|;&<]*" + $kept
+                  + "|\\b(tee|cp|mv|sed -i|perl -i)[^\\n]*" + $kept)
+            else (.name | test("^(Edit|Write|MultiEdit)$"))
+              and (.input.file_path // "" | test($kept)) end]
+         | any | not)
+' >/dev/null 2>&1; then
+  echo "This reply says the fault was yours and names no change, and this turn wrote no rule, skill, \
+hook or note. ~/.claude/CLAUDE.md asks for that change in the same turn, never only an apology or a \
+promise: make it now in what let the mistake happen and commit it, or, when it is already made, \
+such as by an agent, name that one. That reply still stands in the chat right above this, so write \
+none of it again. End this turn with what you changed, naming the file and its commit, and then the \
+reply's closing question, word for word, alone on the last line, since the app draws its buttons \
+from the turn's last message alone, without calling wrap_up again." >&2
   exit 2
 fi
 

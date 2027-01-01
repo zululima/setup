@@ -173,13 +173,15 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `~/.claude/CLAUDE.md` that never posts on GitHub holds without it.
 - The `Stop` hook `~/.claude/hooks/prompt-feedback-box.sh` sends a turn back once when a typed
   prompt opened it and none of the last three paragraphs of its last message, code blocks left out,
-  speaks of the prompt or gives it rewritten, in English or Finnish, or when they say the fault
-  was Claude's and then that the prompt did not say something or that saying it would have saved
-  a step, or that a part of the prompt reads two ways and the turn built both readings, and marks
-  a prompt that repeats a button's words, or of at most five words in any case after a reply that
-  closed with a question. A message the desktop app sends by itself to resume a turn counts as part
-  of that turn. It backs the Prompt feedback rules of `~/.claude/CLAUDE.md` and its rule in Running
-  things that a part of a request that reads two ways is asked before it is built.
+  speaks of the prompt or gives it rewritten, in English or Finnish, or when they say the fault was
+  Claude's and then that the prompt did not say something or that saying it would have saved a step,
+  or own a fault and name no commit, `.md` file or path under `~/.claude` in a turn that wrote no
+  rule, skill, hook or note, or say that a part of the prompt reads two ways and the turn built both
+  readings, and marks a prompt that repeats a button's words, or of at most five words in any case
+  after a reply that closed with a question. A message the desktop app sends by itself to resume a
+  turn counts as part of that turn. It backs the Prompt feedback rules of `~/.claude/CLAUDE.md`, its
+  Prose rule that a reply owning up to a mistake makes the change in the same turn, and its rule in
+  Running things that a part of a request that reads two ways is asked before it is built.
 - The `Stop` hook `usage-waiting.sh` has the `usage` mod close the tasks pane after a turn that ends
   with no background run in flight and the pane still shown. It sends no turn back. It backs the
   rule in `~/.claude/on-demand/background-runs.md` on the tasks pane.

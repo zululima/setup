@@ -324,7 +324,7 @@
 - [`prompt-feedback-box.sh`](../hooks/prompt-feedback-box.sh): makes sure every reply to a prompt
   you typed ends with a short note on how your prompt could have been better, and sends Claude back
   when that note says a request could be read two ways and Claude built both, so it asks you
-  instead.
+  instead, or when it owns a mistake and nothing was changed to prevent the next one.
 - [`stop-gendered-pronoun.sh`](../hooks/stop-gendered-pronoun.sh): sends Claude back when its reply,
   or the recap or question under it, calls someone he or she outside commands, quotes and links,
   unless you listed that person's pronouns, with where they come from, in
