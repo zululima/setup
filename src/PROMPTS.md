@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(usage): put the tasks pane under the Terminal pane
+## Publish the evals of 1 January
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [bf10a4b](https://github.com/zululima/setup/commit/bf10a4bd00289053cfb763c76c5632126deb38a9).
+
+## feat(usage): put the tasks pane under the Terminal pane
+
+2027-01-01, commit [6cc2799](https://github.com/zululima/setup/commit/6cc27997ea9d2647ce1ece7a35290cc29ae546ab), model claude-opus-5-6, effort xhigh.
 
 **10.** (answer to: shall I test a script that drags the tab under the Terminal with the Mac's mouse?)
 > Yes, test the drag
