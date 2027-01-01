@@ -136,15 +136,14 @@ not: Fable 5.2 at high costs 84% of xhigh per response, not 47%.
 
 | Task | Score and cost per task, strongest first | Benchmark |
 |---|---|---|
-| Software | Opus 5.6 xhigh 57.6, $3.12, 22%. Opus 5.6 low 56.2, $1.28, 9%. Opus 5.6 medium 56.0, $1.35, 10%. Opus 5.6 high 55.7, $1.82, 13%. Fable 5.2 xhigh 50.2, $14.19, 100%. Fable 5.2 high 46.2, $6.72, 47%. Opus 5.5 xhigh 44.7, $5.18, 37%. Fable 5.2 medium 38.8, $2.48, 17%. Opus 5.5 high 36.3, $2.42, 17%. Opus 5.5 medium 31.4, $1.70, 12% | FrontierCode 2.0 |
+| Software | Opus 5.6 xhigh 57.6, $3.12, 22%. Opus 5.6 low 56.2, $1.28, 9%. Opus 5.6 medium 56.0, $1.35, 10%. Opus 5.6 high 55.7, $1.82, 13%. Sonnet 5.6 xhigh 52.1, $1.61, 11%. Fable 5.2 xhigh 50.2, $14.19, 100%. Sonnet 5.6 high 49.5, $0.96, 7%. Sonnet 5.6 medium 46.6, $0.59, 4%. Fable 5.2 high 46.2, $6.72, 47%. Opus 5.5 xhigh 44.7, $5.18, 37%. Fable 5.2 medium 38.8, $2.48, 17%. Opus 5.5 high 36.3, $2.42, 17%. Opus 5.5 medium 31.4, $1.70, 12% | FrontierCode 2.0 |
 | Research | Opus 5.6 xhigh 74.3, $17.0, 45%. Fable 5.2 xhigh 74.0, $37.5, 100%. Opus 5.6 high 72.5, $10.8, 29%. Fable 5.2 high 71.6, $28.5, 76%. Opus 5.6 medium 70.4, $7.6, 20%. Opus 5.6 low 70.0, $7.0, 19%. Opus 5.5 xhigh 66.5, $26.6, 71%. Fable 5.2 medium 66.2, $14.2, 38%. Fable 5.2 low 63.3, $11.5, 31%. Opus 5.5 high 62.5, $16.0, 43%. Opus 5.5 medium 58.6, $11.1, 30% | WANDR, soft F1, read off the system card's chart |
 | Charts, figures and screenshots | Opus 5.6 high 79.4, $0.025, 16%. Opus 5.6 xhigh 79.0, $0.031, 19%. Opus 5.6 medium 78.4, $0.022, 14%. Opus 5.6 low 77.4, $0.021, 13%. Fable 5.2 xhigh 71.4, $0.159, 100%. Fable 5.2 high 69.8, $0.073, 46%. Fable 5.2 medium 66.4, $0.046, 29%. Fable 5.2 low 64.2, $0.035, 22%. Opus 5.5 xhigh 62.4, $0.082, 52%. Opus 5.5 high 59.2, $0.034, 22%. Opus 5.5 medium 59.0, $0.029, 18% | Chartography without tools, read off the system card's chart |
-| Everything else | Opus 5.6 xhigh 62, $3.95, 22%. Opus 5.6 high 61, $2.54, 14%. Opus 5.6 low 59, $1.69, 9%. Opus 5.6 medium 59, $1.91, 10%. Fable 5.2 xhigh 59, $18.26, 100%. Fable 5.2 high 58, $11, 60%. Fable 5.2 medium 54, $4.61, 25%. Opus 5.5 xhigh 54, $7.40, 41%. Fable 5.2 low 51, $3.74, 20%. Opus 5.5 high 48, $4.17, 23%. Opus 5.5 medium 45, $2.91, 16% | AA Intelligence Index v5.1 |
-| Everything else | Fable 5.2 xhigh 73.4, $1.48, 100%. Fable 5.2 high 71.5, $0.63, 42%. Fable 5.2 medium 68.6, $0.21, 14%. Fable 5.2 low 68.4, $0.19, 13%. Opus 5.5 xhigh 66.4, $0.69, 47%. Opus 5.5 high 63.9, $0.29, 20%. Opus 5.5 medium 63.0, $0.17, 12% | Humanity's Last Exam with tools |
+| Everything else | Opus 5.6 xhigh 62, $3.95, 22%. Opus 5.6 high 61, $2.54, 14%. Opus 5.6 low 59, $1.69, 9%. Opus 5.6 medium 59, $1.91, 10%. Fable 5.2 xhigh 59, $18.26, 100%. Fable 5.2 high 58, $11, 60%. Sonnet 5.6 xhigh 57, $3.11, 17%. Sonnet 5.6 high 54, $1.61, 9%. Fable 5.2 medium 54, $4.61, 25%. Opus 5.5 xhigh 54, $7.40, 41%. Fable 5.2 low 51, $3.74, 20%. Sonnet 5.6 medium 49, $0.85, 5%. Opus 5.5 high 48, $4.17, 23%. Opus 5.5 medium 45, $2.91, 16% | AA Intelligence Index v5.1 |
+| Everything else | Opus 5.6 xhigh 86.7, $0.40, 15%. Fable 5.2 xhigh 86.3, $2.71, 100%. Opus 5.6 low 85.1, $0.13, 5%. Opus 5.6 high 85.0, $0.24, 9%. Fable 5.2 high 84.8, $1.23, 45%. Opus 5.6 medium 84.7, $0.16, 6%. Sonnet 5.6 xhigh 82.0, $0.20, 8%. Fable 5.2 medium 80.1, $0.43, 16%. Opus 5.5 xhigh 79.8, $1.39, 51%. Fable 5.2 low 79.5, $0.36, 13%. Sonnet 5.6 high 79.0, $0.10, 4%. Sonnet 5.6 medium 75.4, $0.06, 2%. Opus 5.5 high 75.0, $0.54, 20%. Opus 5.5 medium 71.4, $0.35, 13% | Humanity's Last Exam Diamond with tools, costs read off the system card's chart, web search fees left out |
 
 The second table gives Sonnet 5.5 beside Opus 5.5 from the Sonnet 5.5 launch page, whose charts
-leave out Fable 5.2, with each cost per task as a share of Opus 5.5 at xhigh. On Humanity's Last
-Exam with tools that page gives Sonnet 5.5 64.5 and Opus 5.5 67.7, with no effort or cost.
+leave out Fable 5.2, with each cost per task as a share of Opus 5.5 at xhigh.
 
 | Task | Score and cost per task, strongest first | Benchmark |
 |---|---|---|
@@ -172,7 +171,7 @@ Exam with tools that page gives Sonnet 5.5 64.5 and Opus 5.5 67.7, with no effor
 
 Sources: the Claude Opus 5.6 and Sonnet 5.6 launch page, read on 22 December 2026,
 [https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6),
-the system card of both, 21 December 2026, sections 8.11.2 and 8.13.1,
+the system card of both, 21 December 2026, sections 8.11.1, 8.11.2 and 8.13.1,
 [www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card](https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card),
 Claude Fable 5.2 and Mythos 5.2 launch page, 9 November 2026,
 [https://www.anthropic.com/claude-fable-and-mythos-5-2](https://www.anthropic.com/claude-fable-and-mythos-5-2),
