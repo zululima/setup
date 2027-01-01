@@ -8,11 +8,20 @@ trigger: prompt :: stop.?log|whose rule|(anthropic|policy|guideline|safety check
 # The stop log
 
 - When a rule keeps a session from something the user asked for, the session logs the stop in that
-  turn, before its closing message, and the sentence that says so names who set the rule, such as
-  Anthropic, macOS or the user's own hook: "always tell who is blocking you. mac? anthropic? my
-  rules?" [2026-12-29], said after a reply called Spotify "blocked for my app controls" and named
-  nobody. A block on one device or tool is not told as one on the others: where the session held
-  back there by itself, the reply says so.
+  turn, before its closing message.
+- When the user can take the step themselves, the reply says what they have to do in one `text`
+  block to copy, near its top, and nothing of the block: "always when hit a wall like that output a
+  copyable plain text what needs to be done. dont mention the permission problem. i can read
+  copyable plain text better in these situations so i know i have to act" [2027-01-01], said after
+  two replies explained that Anthropic's rules left a click in the Claude app to them, with the
+  steps in a list below. Claude's reading: the steps in the block are numbered, in order and
+  complete, with no Markdown in them, and a command the user runs keeps a `bash` block of its own.
+  The reply never words the step as done.
+- When the user asks why, or no step of theirs gets past the block, the sentence that says so names
+  who set the rule, such as Anthropic, macOS or the user's own hook: "always tell who is blocking
+  you. mac? anthropic? my rules?" [2026-12-29], said after a reply called Spotify "blocked for my
+  app controls" and named nobody. A block on one device or tool is not told as one on the others:
+  where the session held back there by itself, the reply says so.
 
   ```bash
   ~/.claude/hooks/stop-log.sh add <whose> "<what the user asked>" "<the rule and where it stands>" "<what the session did>"

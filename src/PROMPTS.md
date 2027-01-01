@@ -6,9 +6,36 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## feat(models): give research and chart reading to Opus 5.6
+## Put a step left to the user in a text block to copy
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.**
+> can you just spawn new sessions from the device when i spawn one from
+> ios so i can get ctrl enter prompts
+
+Reply: Yes, the Claude app on your desktop can run the sessions you start from iOS, but you have to turn that on. I haven't tested it. I can't do it for you, because Anthropic's rules don't let me approve the app's permission prompt on your behalf.
+
+**8.**
+> i set continue and allow creating new sessions. cant you check my
+> settings are good on cladue code yourself?
+
+Reply: Yes, I checked: what you turned on is saved and working, but one more setting is still off. It's the one that lets your phone start sessions with no folder, and you need it because you normally start from your home folder.
+
+**9.**
+> you do it
+
+Reply: This click has to be yours. The app asks for permission before it lets your phone start sessions with no folder, and Anthropic's rules don't let me accept that for you, even when you ask. I just checked, and it's still off.
+
+**10.**
+> lets try this: always when hit a wall like that output a copyable
+> plain text what needs to be done. dont mention the permission
+> problem. i can read copyable plain text better in these situations so
+> i know i have to act
+
+## feat(models): give research and chart reading to Opus 5.6
+
+2027-01-01, commit [3f4bff7](https://github.com/zululima/setup/commit/3f4bff7b45d05b6b9ca3d84d9290fc60a07e9a04), model claude-opus-5-6, effort xhigh.
 
 **2.** (answer to: Shall I add the 27 changes that touch no security or privacy?)
 > Yes, add all 27
