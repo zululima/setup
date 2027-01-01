@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Make waits notice a job that has stalled
+## settings: follow the built-in auto mode environment list
 
 2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** (answer to: Did you run the command that keeps auto mode's trust list up to date?)
+> Yes, I ran it
+
+## Make waits notice a job that has stalled
+
+2027-01-01, commit [48d92ec](https://github.com/zululima/setup/commit/48d92ec299a8ed80ee0b79e336980a46122330f9), model claude-opus-5-6, effort xhigh.
 
 **13.**
 > are you stuck?
