@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## app-automation: read a menu before sending the user to it
+## message-drafts: open Signal list items with an underscore
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**12.**
+> underscorella kaikki. ei tarvii moikata. eikä selittää että selvitin.
+> [the rest, on the message's own subject, left out]
+
+## app-automation: read a menu before sending the user to it
+
+2027-01-02, commit [90ced0e](https://github.com/zululima/setup/commit/90ced0e6472444b91de220c5f9b6fbd9df28452b), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > why does my firefox start with no tabs back in it

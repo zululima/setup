@@ -14,8 +14,11 @@ another session, such as a line width.
   sentence broken across lines leaves stubs that look like wrapping, and Signal folds a message
   behind "Read more" at character 800. Each sentence ends with its full stop or question mark, also
   at the end of a line, since a line break alone does not show where the next sentence starts. The
-  items of a list each open with `- ` under a line that ends with a colon, and a URL's line takes
-  no end mark, which could break the link.
+  items of a list each open with an underscore and a space, `_ `, never a dash, under a line that
+  ends with a colon, and everything that can stand as such an item does. An item that is a phrase
+  takes no end mark, nor does a URL's line, where one could break the link. The message opens with
+  its subject: no greeting, and no sentence on the work behind it, such as that the user looked
+  something up.
 - Standard Notes on a phone: a note fits on one screen with no scrolling. On a 6.1-inch iPhone 52
   to 57 characters fit on a line and 32 lines on the screen. Keep a note to about 30 lines of at
   most 40 characters, each a complete statement, with a short cue after a comma on the line it
