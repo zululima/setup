@@ -51,9 +51,13 @@
 # key or opens a tab through AppleScript, which brings Chrome to the front.
 #
 # Then it deletes the saved groups closed before that, by a window closing,
-# Chrome quitting or a session closing its own tabs: a group whose name, less
-# the emoji in front, is the extension's default Claude or a title, current or
-# earlier, of a session no longer open and of none still open. Chrome has no
+# Chrome quitting or a session closing its own tabs: each closed group whose
+# name starts with the extension's mark, an hourglass or a check mark, or with
+# the minutes or hours the usage mod puts in a title, or is, less those and the
+# emoji in front, the extension's default Claude or a title some session has or
+# had. The title alone is not enough, since a record keeps only the last ten. An
+# open session's closed group goes too: no session gets its group back, and
+# chrome-tabs-lost.sh has it open its pages in a new one. Chrome has no
 # API for saved groups and shows them only on a New Tab page's bookmarks bar,
 # so the bridge opens a New Tab page, the group's chip is pressed through
 # accessibility, which reopens its tabs without raising a window, and the
@@ -61,10 +65,12 @@
 # unlocked, Chrome is not in front and each Chrome window on screen lies under
 # another app's, and the tab in view before gets the front back. Should Chrome
 # come to the front anyway, the sweep turns itself off until the file
-# groups-off in the state folder is deleted. Groups are left while an archived
-# session had a Chrome tab group and no run has found the bar clear since; the
-# mod then runs --groups once a minute, and after a run that left a group, ten
-# minutes later.
+# groups-off in the state folder is deleted. Nor does it run during a call in
+# Chrome. Groups may be left while an archived session had a Chrome tab group
+# and no run has found the bar clear since, when the mod runs --groups once a
+# minute, and an hour after the bar was last found clear, since Chrome quitting
+# leaves groups with no archive, when it runs every ten minutes. After a run
+# that left a group, the next one waits ten minutes.
 #
 #   archive-files.sh                          move for every session archived since the last run
 #   archive-files.sh --files                  the same without a look at Chrome, for the tests
@@ -492,20 +498,21 @@ delete_groups() {
   pgrep -x 'Google Chrome' >/dev/null || return 0
   [ -n "$dry" ] || [ ! -e "$state/groups-off" ] || return 0
   [ -S "$sock" ] || sock=
-  jq -n --argjson roots "$roots" "$here"'[inputs | {open: (.isArchived != true or foreign),
-    titles: ([.title] + (.previousTitles // []) | map(strings))}]' \
-    "$sessions"/*/*/local_*.json >"$work/titles" 2>/dev/null || return 0
+  if [ -z "$dry" ] && echo '{"tool_name":"mcp__claude-in-chrome__tabs_create_mcp"}' |
+    "$HOME/.claude/hooks/no-tab-during-call.sh" 2>/dev/null | grep -q '"deny"'; then
+    [ -n "$quiet" ] || say "Chrome tab groups: skipped, a call is on in Chrome"
+    return 0
+  fi
+  jq -n '[inputs | .title, .previousTitles[]? | strings]' "$sessions"/*/*/local_*.json >"$work/titles" 2>/dev/null || return 0
   osascript -l JavaScript - "${dry:+list}" "$work/titles" "$sock" <<'EOF' 2>&1 | while IFS= read -r line; do
 ObjC.import('AppKit');
 ObjC.import('CoreGraphics');
 function run(argv) {
   const listOnly = argv[0] === 'list';
-  const sessions = JSON.parse($.NSString.stringWithContentsOfFileEncodingError(argv[1], $.NSUTF8StringEncoding, null).js);
+  const titles = JSON.parse($.NSString.stringWithContentsOfFileEncodingError(argv[1], $.NSUTF8StringEncoding, null).js);
   const sock = argv[2];
-  const core = s => s.replace(/^[^\p{L}\p{N}]+/u, '').trim();
-  const titles = list => list.flatMap(s => s.titles.map(core));
-  const open = new Set(titles(sessions.filter(s => s.open)));
-  const ours = new Set(titles(sessions).concat('Claude'));
+  const core = s => s.replace(/^[^\p{L}\p{N}]+/u, '').replace(/^\d+[mh] /, '').trim();
+  const ours = new Set(titles.map(core).concat('Claude'));
   let locked = null;
   try { locked = ObjC.castRefToObject($.CGSessionCopyCurrentDictionary()).objectForKey('CGSSessionScreenIsLocked'); } catch (e) {}
   if (locked && !locked.isNil() && locked.js) return 'skip: the screen is locked';
@@ -547,7 +554,8 @@ function run(argv) {
   const buttons = () => { const b = bar(); return b ? b.uiElements() : []; };
   const groupOf = n => { const m = n.match(/^(.*) group - Closed$/); return m ? core(m[1]) : null; };
   const label = n => n.replace(/ group - Closed$/, '').replace(/^[^\p{L}\p{N}#]+/u, '').trim();
-  const doomed = n => { const g = groupOf(n); return g !== null && ours.has(g) && !open.has(g); };
+  const marked = /^[^\p{L}\p{N}]*([⌛✅]|\d+[mh] )/u;
+  const doomed = n => { const g = groupOf(n); return g !== null && (marked.test(n) || ours.has(g)); };
   const count = g => buttons().filter(k => groupOf(nm(k)) === g).length;
   if (listOnly) {
     if (!bar()) return 'skip: no window shows the bookmarks bar';
@@ -767,7 +775,9 @@ fi
 
 lock="$state/lock"
 mkdir -p "$state"
-groups_left() { [ -e "$state/groups-pending" ] || [ ! -e "$state/groups-swept" ]; }
+groups_left() {
+  [ -e "$state/groups-pending" ] || [ -z "$(find "$state/groups-swept" -mmin -60 2>/dev/null)" ]
+}
 
 if [ "${1:-}" = --groups ]; then
   touch "$state/groups-checked"

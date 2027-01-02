@@ -39,8 +39,10 @@ const changed = async ($: EngineInterface) => {
   return any
 }
 
-// Chrome tab groups an archive left wait for Chrome to be out of sight. The script
-// stamps groups-checked at each try, so all sessions together try once a minute.
+// Chrome tab groups an archive left wait for Chrome to be out of sight, and those
+// Chrome left by quitting are looked for an hour after the bar was last clear. The
+// script stamps groups-checked at each try, so all sessions together try once a
+// minute for the first and every ten minutes for the second.
 const groupsDue = async ($: EngineInterface) => {
   const home = await $.env.get('HOME')
   const dir = `${home}/Library/Application Support/claude-archive-files`
@@ -51,9 +53,11 @@ const groupsDue = async ($: EngineInterface) => {
     )
   if (home === undefined || (await at('.')) === undefined) return false
   const [pending, swept, checked] = await Promise.all([at('groups-pending'), at('groups-swept'), at('groups-checked')])
-  if (pending === undefined && swept !== undefined) return false
+  const now = await $.clock.now()
+  const waiting = pending !== undefined || swept === undefined
+  if (!waiting && swept > now - 3_600_000) return false
 
-  return (checked ?? 0) < (await $.clock.now()) - 60_000
+  return (checked ?? 0) < now - (waiting ? 60_000 : 600_000)
 }
 
 let busy = false

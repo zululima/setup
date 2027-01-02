@@ -500,11 +500,14 @@
   yours in Chrome takes those tabs out of their tab groups, which makes Chrome delete each saved
   group rather than pin it to the bookmarks bar. Groups that were already closed, by a window
   closing or Chrome quitting, it reopens from their chip on a New Tab page that the extension opens,
-  then ungroups and closes, only while every Chrome window is behind another app. Nothing it does
-  shows Chrome, brings it to the front or types into it, and if Chrome ever comes forward, the sweep
-  turns itself off. It reads the app's own list of archived sessions, which is not documented and
-  may change in an update. If files stop moving, `~/Library/Logs/claude-archive-files.log` on a Mac,
-  or `~/.local/state/claude-archive-files.log` on Linux, shows the last time it worked.
+  then ungroups and closes, only while every Chrome window is behind another app and no call is on
+  in Chrome. It looks after an archive and about once an hour, and takes each closed group that
+  bears the mark of Claude in Chrome or a session's title, an open session's too, since no session
+  gets its group back. Nothing it does shows Chrome, brings it to the front or types into it, and if
+  Chrome ever comes forward, the sweep turns itself off. It reads the app's own list of archived
+  sessions, which is not documented and may change in an update. If files stop moving,
+  `~/Library/Logs/claude-archive-files.log` on a Mac, or `~/.local/state/claude-archive-files.log`
+  on Linux, shows the last time it worked.
 - [`mods/away-push`](../mods/away-push): when sessions wait for your answer and you have left all
   your machines, your phone gets one push for all of them, once you have typed to no session for 5
   minutes. A single question comes with its session's title, several as a count and the titles. The

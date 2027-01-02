@@ -85,8 +85,18 @@ test('tries the Chrome tab groups left once a minute until a run clears them', a
   expect(argvs.map(a => a.slice(1))).toEqual([[], ['--groups'], ['--groups']])
 
   files.delete(`${STATE}/groups-pending`)
-  await wait(120)
+  files.set(`${STATE}/groups-swept`, now - 2_900_000)
+  await wait(690)
   expect(argvs).toHaveLength(3)
+
+  await wait(20)
+  expect(argvs).toHaveLength(4)
+
+  await wait(580)
+  expect(argvs).toHaveLength(4)
+
+  await wait(30)
+  expect(argvs).toHaveLength(5)
 })
 
 test('does nothing outside the desktop app', async ($, on) => {

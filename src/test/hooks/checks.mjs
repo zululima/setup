@@ -4812,6 +4812,13 @@ suites.push(['archive-files.sh', () => {
       w.sweep()
       return fs.readdirSync(dir).join() === 'first-name' && fs.statSync(file).mtimeMs === 1000
     }],
+    ['takes each closed Chrome tab group of a session, also under a title no record holds any more, and no other', () => {
+      const rule = fs.readFileSync(ARCHIVE_SH, 'utf8').match(/^  const (core|ours|marked|groupOf|doomed) = .*$/gm)
+      const doomed = new Function('titles', `${rule.join('\n')}\nreturn doomed`)(['🍎 🧊 9h Known title', 'Plain title'])
+      const taken = [' ✅58m Lost title', ' ✅Lost title', ' ⌛🔥 Lost title', ' 12m Lost title', ' 🔥 Known title', ' Plain title', ' Claude'].map(n => `${n} group - Closed`)
+      const left = [' ✅58m Lost title group - Opened', ' Recipes group - Closed', ' 🍕 Food group - Closed', ' 2027 trip group - Closed', 'Tab groups']
+      return rule.length === 5 && taken.every(doomed) && !left.some(doomed)
+    }],
   ]
 }])
 

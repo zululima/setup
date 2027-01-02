@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name a missing button taken over from the starting session
+## archive-files: delete saved tab groups by mark, not title alone
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> theres again these tabs. fix
+
+## Name a missing button taken over from the starting session
+
+2027-01-02, commit [78e2d39](https://github.com/zululima/setup/commit/78e2d391963c3a3777b652a201a6c9970ba573a4), model claude-opus-5-6, effort xhigh.
 
 **7.** Quoted under [7e7071e](https://github.com/zululima/setup/commit/7e7071e6330cb266a85594e5e06fbac85cbbbd9c).
 
