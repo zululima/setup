@@ -68,9 +68,15 @@ Part of the `pull-requests` skill, whose `SKILL.md` says before which step to re
 - A public repository of the user's own gets a social preview image in its settings, uploaded in
   Claude in Chrome, since GitHub's own card for a link to it shows the owner's avatar: a 1280x640
   card, the size GitHub's docs recommend, of the repository's name and description, with no artwork
-  the user holds no rights to. Its README opens with a banner of the same design, wider and shorter,
-  about 1280x400 and drawn at twice that, since a 2:1 picture at the README's width pushes its text
-  down by about 430 pixels. Both images and what draws them sit under `src/assets/`.
+  the user holds no rights to. The card and what draws it sit under `src/assets/`.
+- The picture at the top of a README of the user's own is always a real screenshot of the actual
+  thing in use, never a drawn or generated banner: the app's window, the web page, the game with the
+  mod working, or a terminal with the real log of a service that has no window. It shows what the
+  repository adds, large enough to read, and no private detail, such as an account name or a home
+  path. It is cropped to about 1280x400 or given a width, since a taller picture at the README's
+  width pushes the text off the first screen, and it sits under `src/assets/`. A thing that cannot
+  be captured yet, such as a game that only the user's account starts, gets its picture once it can,
+  and no drawn one in its place.
 - A repository of the user's own ships no install or uninstall script, since people install and
   remove it by asking a coding agent such as Claude Code. Its `src/installing.md` says, for people
   and agents alike, what it puts where, what it changes and how each part comes out again, with no

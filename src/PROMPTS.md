@@ -6,9 +6,17 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Open a README with a screenshot, not a banner
+
+2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**6.**
+> instead of ai generated top image can we always make a screenshot of
+> the actual thing
+
 ## Mirror the OpenCode setup in the repository
 
-2027-01-01, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model deepseek/deepseek-v4.1-flash-1214, effort high.
+2027-01-01, commit [6ab4778](https://github.com/zululima/setup/commit/6ab47784a7c47509a626ba3ca3d35c1a10e0fb21), model deepseek/deepseek-v4.1-flash-1214, effort high.
 
 **1.**
 > thanks. you missed the question prompt
