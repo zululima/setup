@@ -235,6 +235,10 @@ mirrored=(
   settings.json
   opencode/AGENTS.md
   opencode/opencode.jsonc
+  opencode/plugins/credits/index.js
+  opencode/plugins/credits/package.json
+  opencode/plugins/credits/gui/plugin.toml
+  opencode/plugins/credits/gui/init.ts
   opencode/plugins/ollama-on-demand.js
   hooks/calendar-free-busy-only.sh
   hooks/mirror-sync.sh

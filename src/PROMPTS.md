@@ -6,9 +6,19 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## Mirror the OpenCode OpenRouter credits plugin
+
+2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model deepseek/deepseek-v4.1-flash-1214, effort high.
+
+**1.**
+> also it would be nice to see somewhere from opencode how much money i have left
+
+**2.**
+> Mirror Credits plugin first
+
 ## docs(on-demand): keep write calls out of a program that only reads
 
-2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+2027-01-02, commit [2eee3a8](https://github.com/zululima/setup/commit/2eee3a8ebcc482d5440d744256c8f06ead68f399), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > [an ask about the screen of a camera, whose check set off the slip,

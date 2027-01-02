@@ -1045,6 +1045,9 @@
   `{env:HOME}` so no home path is published.
 - [`opencode/plugins/ollama-on-demand.js`](../opencode/plugins/ollama-on-demand.js): the plugin that
   starts Ollama on demand, mirroring `~/.config/opencode/plugins/ollama-on-demand.js`.
+- [`opencode/plugins/credits/`](../opencode/plugins/credits/): the desktop plugin that shows the
+  remaining OpenRouter credit in the title bar and sidebar, mirroring
+  `~/.config/opencode/plugins/credits/`.
 
 Claude skips this checkout's OpenCode rules through `claudeMdExcludes` in `settings.json`.
 

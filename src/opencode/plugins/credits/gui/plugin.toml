@@ -1,0 +1,7 @@
+id = "credits"
+name = "Credits"
+version = "1.0.0"
+contract = "1.22"
+entry = "init.ts"
+description = "Shows remaining OpenRouter credits in the sidebar"
+capabilities = ["server-rpc"]
