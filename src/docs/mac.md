@@ -248,8 +248,7 @@ LaunchAgents in `~/Library/LaunchAgents` start these at login:
   ```
 
 - Syncthing, as a Homebrew service.
-- RustDesk, with its window hidden, through [rustdesk-at-login](../rustdesk-at-login/install.sh)
-  from this repository.
+- OpenCode's desktop app, with `open -g -a OpenCode`.
 - The [energy sampler](../energy/install.sh), the [lock listener and presence
   share](../presence/install.sh) and the [security news fetcher](../security-news/install.sh) from
   this repository, which [what you get](what-you-get.md) explains.

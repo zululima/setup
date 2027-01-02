@@ -742,15 +742,6 @@
   ```zsh
   ~/.claude/display-maximise/install.sh
   ```
-- [`rustdesk-at-login`](../rustdesk-at-login/rustdesk-at-login.swift): for a Mac that should have
-  RustDesk open after each login without its window in the way. RustDesk 1.5.5 shows its window at
-  every start and has no option against it, so this opens RustDesk, hides the window as soon as it
-  shows and gives the keyboard back to the app you were in. The window shows for under half a
-  second. It logs each run to `~/Library/Logs/rustdesk-at-login.log`.
-  [`install.sh`](../rustdesk-at-login/install.sh) builds it and starts it at login:
-  ```zsh
-  ~/.claude/rustdesk-at-login/install.sh
-  ```
 - [`rustdesk-airdrop`](../rustdesk-airdrop/rustdesk-airdrop.swift): for a Mac on Wi-Fi whose
   RustDesk picture stutters on a steady beat. AirDrop's direct link between devices takes the Mac's
   radio off the Wi-Fi channel for a moment again and again. A root service turns that link, `awdl0`,
