@@ -1942,6 +1942,11 @@ esac`)
       ['lets a risky prompt of claude -p through', () => quiet(run(prompt('sr10', none, risky), { env: { ...opusApp.env, CLAUDE_CODE_ENTRYPOINT: 'sdk-cli' } }))],
       ['holds a risky prompt after a block once, not twice', () => reason(run(prompt('sr11', flagged, risky), opusApp)).includes('stopped the last reply') && quiet(run(prompt('sr11', flagged, risky), opusApp))],
       ['holds the first prompt after a block and suggests Sonnet 5.5', () => reason(run(prompt('sf1', flagged, 'finish the write-up'))).includes('on Opus 5.5 (flagged as cyber)') && reason(run(prompt('sf2', flagged))).includes('Pick Sonnet 5.5 in the model menu')],
+      ['says what archives a stopped session when the held prompt asks for that, and only then', () => {
+        const held = text => reason(run(prompt(`sg-${text.replace(/\W/g, '')}`, flagged, text)))
+        return ['archive', 'yes, archive it', 'Archive this session.', 'arkistoi'].every(text => held(text).includes('archive it from the sidebar') && held(text) === '')
+          && ['fix the archive hook', 'finish the write-up'].every(text => { const r = held(text); return r !== '' && !r.includes('archive') })
+      }],
       ['lets the next prompt through', () => quiet(run(prompt('sf1', flagged)))],
       ['holds a prompt once more after a new block', () => { transcript('f1', reply('a4', 'claude-opus-5-5', 'refusal', 'cyber')); return reason(run(prompt('sf1', flagged))) !== '' }],
       ['names a new session when Sonnet 5.5 was stopped too', () => reason(run(prompt('sf4', transcript('f3', reply('a5', 'claude-sonnet-5-5', 'refusal', 'cyber'))))).includes('next route is a new session')],

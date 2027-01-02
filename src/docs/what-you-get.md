@@ -444,7 +444,8 @@
   stopped a session, it holds the next message you send there, since the same model would likely
   stop it too, and suggests picking Sonnet 5.5 first for a cyber or cryptanalysis flag, Opus 5.5 for
   a flag on AI research, or a new session that says what the work is for after a flag of another
-  category. Send a held message again and it goes through.
+  category. When that message asks to archive the session, the notice says how to, since a stopped
+  session cannot do it. Send a held message again and it goes through.
 - [`safeguard-step-ask.sh`](../hooks/safeguard-step-ask.sh): on Opus 5.6, Opus 5.5 or Fable 5.2,
   asks you before Claude reads a private key or certificate, the keychain's secrets, a licence,
   serial-number or DRM check, or a firmware or disk image, which Claude's cyber safeguards can stop

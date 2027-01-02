@@ -108,4 +108,11 @@ else
   esac
 fi
 
-hold "Claude's safeguards stopped the last reply of this session on $name ($flagged). $advice"
+# A stopped session cannot run the archive tool either, so a prompt that opens
+# with an ask to archive is told first what archives the session without it.
+archive=""
+jq -e '.prompt // "" | gsub("<(?<t>system-reminder)[\\s>][\\s\\S]*?</\\k<t>\\s*>"; "") | gsub("^\\s+|\\s+$"; "")
+  | test("^((yes|ok|okay|please|just|joo|kyllä),? ){0,2}(archive|arkistoi)\\b[^\\n]{0,40}$"; "i")' <<<"$input" >/dev/null 2>&1 &&
+  archive=" It cannot archive itself while it is stopped: archive it from the sidebar, or type archive and its title in another session."
+
+hold "Claude's safeguards stopped the last reply of this session on $name ($flagged).$archive $advice"
