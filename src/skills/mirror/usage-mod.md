@@ -102,11 +102,12 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   to it. The program drags the tab with the real pointer, since events sent to the app alone move
   nothing, and puts the pointer and the typing cursor back. It drags only while the app is in front
   with that session, nobody has used the mouse or keyboard for 2 seconds and nothing lies over the
-  tab. In a panel too narrow for all its tabs, the Terminal's stands in the More tabs menu, and the
-  program picks it there first. A drag the user's mouse interrupts is let go and not tried again for
-  that pair. One that moved nothing or landed elsewhere, which is undone, is the last until the mod
-  loads again. Each drag leaves a line in `~/Library/Logs/split-terminal.log`. It needs the
-  accessibility access macOS gives the Claude app.
+  tab. It reads the panes first, which takes 2 to 4 seconds, and then waits up to 40 seconds for
+  that pause, so any pause of 2 seconds is enough. In a panel too narrow for all its tabs, the
+  Terminal's stands in the More tabs menu, and the program picks it there first. A drag the user's
+  mouse interrupts is let go and not tried again for that pair. One that moved nothing or landed
+  elsewhere, which is undone, is the last until the mod loads again. Each drag leaves a line in
+  `~/Library/Logs/split-terminal.log`. It needs the accessibility access macOS gives the Claude app.
 - The mod switches a session's model and effort once the turn it is in ends, so that turn finishes
   on the model it started on. `/switch opus xhigh`, typed in any session even while it works, or
   Claude's `switch_model` tool, `mcp__usage__switch_model`, writes the request to

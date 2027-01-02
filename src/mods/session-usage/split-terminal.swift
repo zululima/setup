@@ -1,8 +1,9 @@
 // Puts the Terminal pane of the Claude app under the other side panes, by dragging its tab, since
 // neither a tool nor a menu of the app gives that place.
 // Usage: split-terminal <session title>
-// It drags only while the app is in front with that session and nobody has used the mouse or keyboard
-// for 2 seconds, takes the pointer for about a second and puts it and the typing cursor back.
+// It waits up to 40 seconds for a moment with the app in front with that session and the mouse and
+// keyboard left alone for 2 seconds, takes the pointer for about a second and puts it and the typing
+// cursor back.
 // Exit: 0 under the other panes, 1 bad call or no access, 4 not now, 6 not moved, 8 landed elsewhere,
 // 9 someone used the mouse meanwhile.
 
@@ -51,7 +52,6 @@ func isIdle() -> Bool {
   CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!) >= 2
     && !CGEventSource.buttonState(.combinedSessionState, button: .left)
 }
-guard isIdle() else { exit(4) }
 guard AXIsProcessTrusted() else {
   say("no accessibility access")
   exit(1)
@@ -243,6 +243,16 @@ for _ in 0..<8 where before.isEmpty {
 }
 guard window() != nil else { leave(4) }
 if before.isEmpty { leave(6, "no side pane in view") }
+if case .under = place(before) { leave(0) }
+
+// The first read takes seconds, since the app builds that tree then, so it comes before the pause in
+// use and only a quick one follows, as the panes may have moved meanwhile.
+let deadline = Date(timeIntervalSinceNow: 40)
+while !isIdle() {
+  guard Date() < deadline, window() != nil else { leave(4) }
+  pause(0.1)
+}
+before = read()
 if case .under = place(before) { leave(0) }
 
 let cursor = attribute(root, "AXFocusedUIElement") as! AXUIElement?

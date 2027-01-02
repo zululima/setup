@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Open a README with a screenshot, not a banner
+## usage mod: catch a short pause to put the Terminal at the bottom
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**22.**
+> hmmm the bg should be above the terminal or is this an old session
+
+## Open a README with a screenshot, not a banner
+
+2027-01-02, commit [e9c00fe](https://github.com/zululima/setup/commit/e9c00fe8065ad992987528022205de6309c5248b), model claude-opus-5-6, effort xhigh.
 
 **6.**
 > instead of ai generated top image can we always make a screenshot of
@@ -18916,6 +18923,7 @@ Stop, add it to dotclaude?)
 - asap: as soon as possible
 - AUR: Arch User Repository
 - bg: background
+- bg: background, here the Background tasks pane
 - bo1: Call of Duty: Black Ops
 - btw: by the way
 - ccbysa4.0: Creative Commons Attribution-ShareAlike 4.0
