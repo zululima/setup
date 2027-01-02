@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-files: go by the newest copy of a session's record
+## app-automation: read a menu before sending the user to it
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> why does my firefox start with no tabs back in it
+
+Reply: I haven't proven the cause yet, but one look at a Firefox menu on the Mac should settle it and may bring your tabs back:
+
+**2.**
+> didnt find it. you find and and you click it
+
+## archive-files: go by the newest copy of a session's record
+
+2027-01-02, commit [d7dead6](https://github.com/zululima/setup/commit/d7dead6faa0da5546d39b2333f929485dac5bc18), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: should the cleanup count your old account's copies of archived sessions as archived?)
 > Yes, count them

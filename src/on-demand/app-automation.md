@@ -9,7 +9,10 @@ trigger: tool :: ^(Write|Edit)$ :: AXUIElement|AXShowMenu|kAXFrontmost :: contex
   -1701, -600 or -10822, which says nothing about the script. Where the session's own instructions
   on the sandbox say not to repeat such a call with the sandbox off, no session does, also not to
   read an app only, nor through a script or a flag file that has another program make the same call.
-  It reads what it needs from the app's files, a log or the user's screenshot, and gives the user
+  It reads what it needs from the app's files, a log, the user's screenshot or computer use, whose
+  `app_menu` lists the items of a menu and `app_screenshot` shows a window, a browser's too, where it
+  may look but not click. It reads a menu that way before a step sends the user to an item in it,
+  since an item the session has not seen there may be missing or named otherwise, and gives the user
   the command for the rest.
 - A script that drives an app through the accessibility API or System Events, such as one that
   opens a context menu with AXShowMenu or brings an app forward with kAXFrontmost, leaves nothing it
