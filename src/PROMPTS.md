@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## settings: deny the built-in browser skill by rule, drop its hook
+## Name the move into the app as a cause of a missing button
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**7.** Quoted under [7e7071e](https://github.com/zululima/setup/commit/7e7071e6330cb266a85594e5e06fbac85cbbbd9c).
+
+## settings: deny the built-in browser skill by rule, drop its hook
+
+2027-01-02, commit [84606d2](https://github.com/zululima/setup/commit/84606d250b3a839f938aa8511043a1d901cbc1e1), model claude-opus-5-6, effort xhigh.
 
 **13.** (answer to: Did you run the command that swaps the browser skill's script for a rule?)
 > Yes, I ran it
@@ -19090,5 +19096,6 @@ Stop, add it to dotclaude?)
 - VTI: Statens väg- och transportforskningsinstitut, the Swedish National Road and Transport Research Institute
 - wtf: what the fuck
 - wth: what the hell
+- x: the button under the reply was missing
 - x: the next-step box was missing
 - XDG: X Desktop Group, now freedesktop.org

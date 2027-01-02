@@ -2644,6 +2644,14 @@ esac
         const open = check(human('yes'), asks, human('no cmd enter'))
         return barred.includes('cause: Remote Control: this session was started from another device') && !open.includes('started from another device')
       }],
+      ['names a session moved into the app', () => {
+        const born = turnBox => write(path.join(own, '.config/Claude/claude-code-sessions/a/local_1.json'), JSON.stringify({ cliSessionId: 'b1', adoptedFromOtherSurface: true, promptAppendSnapshot: { toolSets: { turnBox } } }))
+        born(false)
+        const moved = check(human('yes'), asks, human('no cmd enter'))
+        born(true)
+        const open = check(human('yes'), asks, human('no cmd enter'))
+        return moved.includes('cause: this session began outside the app and was moved into it') && !open.includes('moved into it')
+      }],
       ['stops on a session with no transcript', () => run('', { args: ['b2'] }).code === 1],
     ]
   }],

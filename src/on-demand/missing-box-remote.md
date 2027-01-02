@@ -39,6 +39,15 @@ trigger: prompt :: (ios|iphone|phone|remote|another device).*(ctrl|cmd)[ +-]?ent
   opened by hand, since a session it starts takes over that it has no box, which is read from the
   code and not tried.
 
+- A session that began outside the app and was moved into it gets no box either, whoever types there:
+  one started from the phone or a terminal and moved with `/desktop`, or picked up from the app's own
+  list. Its record holds `adoptedFromOtherSurface` and `turnBox: false`. On 2027-01-02 none of the 33
+  such records on the CachyOS desktop held a box, while all 397 of the sessions opened in the app
+  whose record names the setting had it on, with claude-desktop 20.12914.0 installed. So a reply that
+  moves a session into the app says that its questions there come without a button, and names a new
+  session in the app as the way to have one, with the work's `handoff.md` written for it. Whether a
+  session started from a moved one with `start_session` gets the box is not tried.
+
 - The same gate closes with nobody on another device. The app takes a slash command that a mod runs
   through `$.command.run` for a prompt from another device, and a message from a session that counts
   as steered makes the session that gets it count so too. The mark stays until the user types a
