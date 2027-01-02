@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## faults: leave a fix's own step to the fix in its test
+## File every session under the weekly limits heading
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> cant the chats be under the week 12 fable thingy
+
+## faults: leave a fix's own step to the fix in its test
+
+2027-01-02, commit [7b65d39](https://github.com/zululima/setup/commit/7b65d39d364dc66d5abc41b7ea91c753af26962a), model claude-opus-5-6, effort xhigh.
 
 **3.** (answer to: shall I write the test that opens a second Firefox?)
 > Yes, write the test

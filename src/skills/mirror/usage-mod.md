@@ -19,22 +19,29 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   line, a window giving way only to the same window further along or to a later one, or to a usage
   card figure over 10 points under it, which an early reset gives. That script leaves the Fable
   limit on file as it finds it and prints it after its own two. The session that asked the card also
-  names an empty section of the app's sidebar with the two weekly figures, as in `Week 97%, Fable
-  32%`, since the new session screen gives a mod no place while no folder is picked. The app keeps
+  names a section of the app's sidebar with the two weekly figures, as in `Week 97%, Fable 32%`,
+  since the new session screen gives a mod no place while no folder is picked. The app keeps
   sections in the account, so every machine shows and names the same one: at each change of a figure
   the mod looks the section up by its name, deletes any further empty one named so, which two
   machines can add before the account brings them each other's, and keeps the one with the lowest
   id. With none it adds one. The first time on a machine it ticks the sidebar's Show box for empty
   groups, since the app hides an empty section after a restart without it. The last name it gave
   stands in `~/.claude/usage-next/heading.json`, per machine. A section the user deletes stays gone
-  until that file is deleted on a machine. It shows the tasks pane each time
-  a window starts to show the session, from Claude's `show_pane` with `tasks` to its `close_pane`,
-  reading the app's layout every 5 seconds meanwhile, and closes it on the first such read that
-  finds a window showing the session after a `close_pane` that none showed. It also starts the title
-  of each open session in the app with the machine's emoji from `MACHINES` in `hooks/register.ts`,
-  a penguin on Linux and a red apple on macOS, since Remote Control lists the sessions of both
-  machines together, then a fire emoji and the minutes its prompt cache stays warm, renamed as they
-  count down, an alarm clock in the last minute, or an ice cube once it is cold with the hours since
+  until that file is deleted on a machine. Each session of the app files itself in that section, so
+  the chats stand under the figures and not under the app's Recents: its own mod asks every 5
+  seconds, until a section holds the session, for its row and then moves it with `move_sessions` and
+  `self`, which needs no approval. A pinned or nested session, a side chat and one the user filed in
+  another section stay where they are. So does one the user takes out of the section, since the
+  mod's store keeps under `section:<transcript id>` the section that held it last, until that section
+  is gone. A session whose process has ended files itself when it next starts. One that Remote
+  Control started has no record in the app and no such tool, so no mod files it. The mod shows the
+  tasks pane each time a window starts to show the session, from Claude's `show_pane` with `tasks`
+  to its `close_pane`, reading the app's layout every 5 seconds meanwhile, and closes it on the
+  first such read that finds a window showing the session after a `close_pane` that none showed. It
+  also starts the title of each open session in the app with the machine's emoji from `MACHINES` in
+  `hooks/register.ts`, a penguin on Linux and a red apple on macOS, since Remote Control lists the
+  sessions of both machines together, then a fire emoji and the minutes its prompt cache stays warm,
+  renamed as they count down, an alarm clock in the last minute, or an ice cube once it is cold with the hours since
   the session was last used, as in `🧊 14h`, renamed once an hour. The app compares titles by name
   and the numbers in them by value, so a sidebar sorted by name lists warm sessions from the soonest
   to go cold, then cold ones from the last used, and days would break that order. The hours come

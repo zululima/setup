@@ -23,6 +23,7 @@ type RemoteSession = { ccr?: { id?: string; title?: string } }
 type AppConfig = { bootFrameLayout?: { sidebarWidth?: unknown } }
 type Heading = { name: string; misses?: number }
 type Section = { id: string; kind: string; name: string; session_count?: number }
+type Row = { group?: { id: string } | null; pinned?: boolean; nestedUnder?: unknown; sideChat?: unknown }
 
 const FIRE = '\u{1F525}'
 const ALARM = '⏰'
@@ -550,12 +551,12 @@ const store = async ($: EngineInterface, fresh: Window[], isChecked = false) => 
 }
 
 // The app's new session screen has no place for a mod while no folder is
-// picked, but the sidebar stands beside it, so an empty section there is named
-// with the weekly limits. The session that asked the usage card names it, also
-// the one the app starts ahead of the first prompt as that screen opens. The
-// app keeps sections in the account, so every machine names the same one, and
-// draws an empty one after a restart only with its Show box for empty groups
-// ticked.
+// picked, but the sidebar stands beside it, so a section there is named with
+// the weekly limits and holds the sessions. The session that asked the usage
+// card names it, also the one the app starts ahead of the first prompt as that
+// screen opens. The app keeps sections in the account, so every machine names
+// the same one, and draws an empty one after a restart only with its Show box
+// for empty groups ticked.
 const SIDEBAR = 'ccd_sidebar'
 const HEADING = /^Week \d+%(, Fable \d+%)?$/
 // A heading missing at two asks in a row is one the user deleted, and stays so.
@@ -566,6 +567,13 @@ const sidebar = async ($: EngineInterface, tool: string, args: Record<string, un
   const text = content.find(block => block.type === 'text')?.text ?? ''
   return { text, isDone: isError !== true }
 }
+
+// Two machines that add one before the account brings them the other's leave
+// two, and both keep the same one.
+const headings = (sections: Section[]) =>
+  sections
+    .filter(s => s.kind === 'manual' && HEADING.test(s.name))
+    .sort((a, b) => (b.session_count ?? 0) - (a.session_count ?? 0) || (a.id < b.id ? -1 : 1))
 
 const nameHeading = async ($: EngineInterface) => {
   const now = await $.clock.now()
@@ -583,11 +591,7 @@ const nameHeading = async ($: EngineInterface) => {
   const listed = await sidebar($, 'list_sections')
   if (!listed.isDone) return
   const save = (h: Heading) => $.fs.write(path, `${JSON.stringify(h)}\n`)
-  // Two machines that add one before the account brings them the other's leave
-  // two, and both keep the same one.
-  const [heading, ...copies] = (JSON.parse(listed.text) as Section[])
-    .filter(s => s.kind === 'manual' && HEADING.test(s.name))
-    .sort((a, b) => (b.session_count ?? 0) - (a.session_count ?? 0) || (a.id < b.id ? -1 : 1))
+  const [heading, ...copies] = headings(JSON.parse(listed.text) as Section[])
   if (kept && !heading) return void (await save({ name: kept.name, misses: (kept.misses ?? 0) + 1 }))
   for (const { id, session_count } of copies) if (!session_count) await sidebar($, 'delete_section', { section_id: id })
 
@@ -598,6 +602,43 @@ const nameHeading = async ($: EngineInterface) => {
       ? sidebar($, 'rename_section', { section_id: heading.id, name })
       : sidebar($, 'create_section', { name }))).isDone
   if (isNamed) await save({ name })
+}
+
+// Each session of the app files itself under the heading, so none stands apart
+// in the app's own Recents. The store keeps the section that held it last: one
+// the user takes out of a section that still stands stays out. The app can lack
+// a row for a session that has just started, and pinning or nesting gives one a
+// place of its own, so the watch goes on until a section holds it.
+let fileWatch: Timer | undefined
+
+const fileOwn = async ($: EngineInterface, key: string) => {
+  const { content, isError } = await $.mcp.call(APP_SESSIONS, 'get_session', { session_id: 'self' })
+  const text = content.find(block => block.type === 'text')?.text
+  if (isError || !text) return
+  const row = JSON.parse(text.slice(text.indexOf('{'))) as Row
+  if (row.group === undefined) return
+
+  const last = await $.store.get(key)
+  if (row.group) {
+    if (last !== row.group.id) await $.store.set(key, row.group.id)
+    return void fileWatch?.cancel()
+  }
+  if (row.pinned || row.nestedUnder || row.sideChat) return
+
+  const listed = await sidebar($, 'list_sections')
+  if (!listed.isDone) return
+  const sections = JSON.parse(listed.text) as Section[]
+  if (sections.some(s => s.id === last)) return void fileWatch?.cancel()
+  const [heading] = headings(sections)
+  if (heading) await sidebar($, 'move_sessions', { session_ids: ['self'], section_id: heading.id })
+}
+
+const watchFiling = async ($: EngineInterface) => {
+  if ((await $.env.get('CLAUDE_CODE_ENTRYPOINT').catch(() => undefined)) !== 'claude-desktop') return
+  const key = `section:${await $.session.id()}`
+  const file = () => fileOwn($, key).catch(() => undefined)
+  fileWatch = $.clock.every(5_000, () => void file())
+  await file()
 }
 
 // The usage card counts the work done elsewhere and starts a window over at its
@@ -1327,6 +1368,7 @@ export const register: Register = on => {
     await startSwitch($)
     void watchTerminal($).catch(() => undefined)
     void watchPlace($).catch(() => undefined)
+    void watchFiling($).catch(() => undefined)
     startedAt = await processStart($)
     await hear($)
     $.clock.every(15_000, () => void tick($))
