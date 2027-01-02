@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## message-drafts: open Signal list items with an underscore
+## message-drafts: write Signal messages in lowercase
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**13.**
+> underscorella kaikki
+
+Reply: Jätin otsikkorivit ja kaksi lausetta ilman alaviivaa. Lisään sen nyt joka riville ja korjaan saman ohjeeseen.
+
+**14.**
+> siis niiku pieinillä
+
+## message-drafts: open Signal list items with an underscore
+
+2027-01-02, commit [8e54ca6](https://github.com/zululima/setup/commit/8e54ca6dc46c9f60331486b66e21139b041b57af), model claude-opus-5-6, effort xhigh.
 
 **12.**
 > underscorella kaikki. ei tarvii moikata. eikä selittää että selvitin.
