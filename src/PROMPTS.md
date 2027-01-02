@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-files: keep what a run got done when it is cut off
+## archive-files: go by the newest copy of a session's record
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: should the cleanup count your old account's copies of archived sessions as archived?)
+> Yes, count them
+
+## archive-files: keep what a run got done when it is cut off
+
+2027-01-02, commit [38b9699](https://github.com/zululima/setup/commit/38b96992bf0b1a4e33c17a9608d4dc4c29bd2721), model claude-opus-5-6, effort xhigh.
 
 **1.** Quoted under [2727cab](https://github.com/zululima/setup/commit/2727cabf28a71f6930189aa76161383e1af18dad).
 

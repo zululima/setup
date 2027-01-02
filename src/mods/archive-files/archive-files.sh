@@ -119,15 +119,29 @@ transcript_of() {
   find "$HOME/.claude/projects" -mindepth 2 -maxdepth 2 -name "$cli.jsonl" 2>/dev/null | head -1
 }
 
+# Each session's record, a JSON object a line. After a change of account the app
+# keeps the old account's copy of a record, which nothing archives any more, so
+# the copy last active counts, and an open one of two as old. Fails when a
+# record is broken, and leaves that one out.
+read_records() {
+  local r pick='{cliSessionId, cwd, isArchived, at: (.lastActivityAt // 0), file: input_filename}'
+  local newest='group_by(.cliSessionId // .file)[] | max_by([.at, .isArchived != true])'
+  [ -e "$work/records" ] && return
+  jq -cn "[inputs | $pick] | $newest" "$sessions"/*/*/local_*.json 2>/dev/null >"$work/records" && return
+  for r in "$sessions"/*/*/local_*.json; do jq -c "$pick" "$r" 2>/dev/null; done | jq -cs "$newest" >"$work/records"
+  return 1
+}
+
 # This machine's own list is named once, since a Mac's name changes with its
 # network, and written only when it changed, since each write is synced.
 list_sessions() {
   own_list="$lists/$(head -1 "$state/machine-name" 2>/dev/null || uname -n)"
   [ -n "$dry" ] && return
   [ -s "$state/machine-name" ] || echo "${own_list##*/}" >"$state/machine-name"
+  read_records || return 0
   jq -r --argjson roots "$roots" "$here"' select(foreign | not) | select(.cliSessionId)
     | "\(.cliSessionId) \(if .isArchived == true then "archived" else "open" end)"' \
-    "$sessions"/*/*/local_*.json 2>/dev/null >"$work/own-list" || return 0
+    "$work/records" >"$work/own-list" || return 0
   LC_ALL=C sort -u -o "$work/own-list" "$work/own-list"
   cmp -s "$work/own-list" "$own_list" && return
   mkdir -p "$lists"
@@ -142,16 +156,14 @@ open_transcripts() {
   open_list="$work/open"
   : >"$open_list"
   find "$lists" -type f ! -name '.*' ! -name '*.tmp' ! -path "$own_list" -exec cat {} + 2>/dev/null >"$work/listed"
-  # One jq over all records stops at a broken one, and then each is looked at.
-  jq -r --argjson roots "$roots" "$here"' select(.isArchived != true or foreign) | input_filename' \
-    "$sessions"/*/*/local_*.json 2>/dev/null >"$work/records" || printf '%s\n' "$sessions"/*/*/local_*.json >"$work/records"
+  read_records
+  jq -r --argjson roots "$roots" "$here"' select(.isArchived != true or foreign) | .file' "$work/records" >"$work/open-records"
   while IFS= read -r r; do
-    [ "$(jq -r --argjson roots "$roots" "$here"' .isArchived != true or foreign' "$r" 2>/dev/null)" = true ] || continue
     # A turn here on an imported session means it goes on here, archived there or not.
     grep -qxF "$(jq -r 'select((.completedTurns // 0) == 0) | .cliSessionId // empty' "$r") archived" "$work/listed" && continue
     t=$(transcript_of "$r")
     [ -n "$t" ] && echo "$t" >>"$open_list"
-  done <"$work/records"
+  done <"$work/open-records"
   find "$HOME/.claude/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' >"$work/transcripts" 2>/dev/null
   sed -n 's|^\(.*\) open$|/\1.jsonl|p' "$work/listed" >"$work/listed-open"
   [ -s "$work/listed-open" ] && grep -F -f "$work/listed-open" "$work/transcripts" >>"$open_list"

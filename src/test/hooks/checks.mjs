@@ -4736,7 +4736,7 @@ suites.push(['archive-files.sh', () => {
       const cwd = away ? `${there}/work` : `${own}/work`
       const t = jsonl(path.join(own, '.claude/projects/p', `${id}.jsonl`), [{ type: 'user', cwd, message: { role: 'user', content: 'go' } }, ...calls.map(([tool, input]) => uses(tool, input))])
       fs.utimesSync(t, minutes(idle) / 1000, minutes(idle) / 1000)
-      if (record) write(path.join(records, `local_${id}.json`), JSON.stringify({ sessionId: `local_${id}`, cliSessionId: id, cwd, title: id, createdAt: minutes(60), isArchived: archived, completedTurns: turns }))
+      if (record) write(path.join(records, `local_${id}.json`), JSON.stringify({ sessionId: `local_${id}`, cliSessionId: id, cwd, title: id, createdAt: minutes(60), lastActivityAt: minutes(idle), isArchived: archived, completedTurns: turns }))
     }
     for (const [id, session] of Object.entries(sessions)) put(id, session)
     for (const [host, text] of Object.entries(lists)) write(path.join(own, '.claude/machine-sync/app-sessions', host), text)
@@ -4852,6 +4852,14 @@ suites.push(['archive-files.sh', () => {
       w.sweep()
       return fs.readdirSync(dir).join() === 'first-name' && fs.statSync(file).mtimeMs === 1000
     }],
+    ['goes by the copy last active, when the app keeps a record of a session under two accounts', () => [90, 10].every(idle => {
+      const w = world(`accounts-${idle}`, { a: { calls: writes }, b: { calls: writes, archived: true, idle: 50 } })
+      write(path.join(w.own, '.config/Claude/claude-code-sessions/old/account/local_b2.json'), JSON.stringify({
+        sessionId: 'local_b2', cliSessionId: 'b', cwd: `${w.own}/work`, title: 'b', lastActivityAt: Date.now() - idle * 60_000, isArchived: false,
+      }))
+      w.folder('job'); w.archive('a')
+      return idle > 50 ? w.moved('job') && w.lists()[0] === 'a archived\nb archived\n' : w.kept('job') && w.lists()[0] === 'a archived\nb open\n'
+    })],
     ['goes on, in the next run, after the last archive that a run cut off had handled', () => {
       const w = world('cut-off', { a: { calls: writes }, b: {} }, { lists: { mac: 'b archived\n' } })
       const [pipe, state] = [path.join(w.own, '.claude/projects/p/b.jsonl'), path.join(w.own, '.local/state/claude-archive-files')]
