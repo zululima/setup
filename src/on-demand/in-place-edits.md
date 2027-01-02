@@ -4,6 +4,7 @@ trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-[a
 trigger: tool :: ^Bash$ :: perl[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-([a-zA-Z0-9]*i[a-zA-Z0-9[:space:].-]*0|[a-zA-Z]*0[a-zA-Z0-9[:space:]-]*i) :: block
 trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]]+(-[a-zA-Z0-9]+[[:space:]]+)*-[a-zA-Z0-9]*i :: context
 trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]].*[.](swift|rs|c|py|sh|js|ts)[[:space:]]*>[[:space:]]*[^[:space:]]+[.](swift|rs|c|py|sh|js|ts) :: context
+trigger: tool :: ^(Bash|Write|Edit)$ :: requestSendPTP|gphoto2|set-quality :: context
 ---
 
 # In-place edits with perl and sed
@@ -22,3 +23,7 @@ trigger: tool :: ^Bash$ :: (perl|sed)[[:space:]].*[.](swift|rs|c|py|sh|js|ts)[[:
   call that writes to it. One made from a program that also writes has each such call taken out,
   not skipped by a flag or an early return, and a search of its source finds none before it runs.
   In Swift a bare `return` runs the call on the next line.
+- A setting a session writes to a device as a number, such as a camera's image quality over USB, is
+  named in a reply or a note only by what a source or the device's own output shows that number
+  does. Reading the same number back shows only that it was stored. The first thing the device makes
+  under the setting, such as the first photo, is checked against the name before it is called set.
