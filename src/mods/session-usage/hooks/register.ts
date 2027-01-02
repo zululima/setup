@@ -41,6 +41,9 @@ const MACHINES: Partial<Record<string, string>> = { linux: PENGUIN, macos: APPLE
 // a state, the machine between them or not, so a title can start with one of its own.
 const STATES = `${FIRE}|${ALARM}|${ICE}|\u2699\uFE0F?`
 const MARK = new RegExp(`^((${STATES}|${PENGUIN}|${APPLE}|${PHONE}(?=( ${PENGUIN}| ${APPLE})? (${STATES}) ))( (\\d+|<1)[mh])* )+`, 'u')
+// phone-sessions gives a title these two with no state, and one moved to the
+// desktop app with /desktop brings them along.
+const MOVED = new RegExp(`^${PHONE} (${PENGUIN}|${APPLE}) `, 'u')
 const RETRY = 600_000
 const FIRST_RETRY = 10_000
 // A waiting session rewrites its file on each 15-second tick.
@@ -137,6 +140,7 @@ let remoteRenames = 0
 const claimed = new Map<string, { base: string; was: string }>()
 
 const bare = (title: string) => title.replace(MARK, '')
+const withoutPhone = (title: string) => bare(title).replace(MOVED, '')
 
 const warmth = (left: number) => {
   if (left >= 60_000) return `${FIRE} ${Math.floor(left / 60_000)}m`
@@ -347,7 +351,7 @@ const rename = async ($: EngineInterface, t: Titled, state: string, now: number)
   t.source = record.titleSource ?? 'none'
   t.usedAt = record.lastActivityAt ?? 0
   const claim = claimed.get(t.record)
-  const base = claim?.was === bare(record.title) ? claim.base : bare(record.title)
+  const base = claim?.was === bare(record.title) ? claim.base : withoutPhone(record.title)
   const mark = aged(state, t.usedAt, now)
   const title = `${mark} ${base}`
   if (t.source === 'user' || (record.title.startsWith(`${mark} `) && base === bare(record.title))) return
@@ -469,7 +473,8 @@ const retitle = ($: EngineInterface) =>
       const mark = [icon, state].filter(Boolean).join(' ')
       const isMarked = t.title.startsWith(`${aged(mark, t.usedAt ?? 0, now)} `) && (state !== ICE || t.usedAt !== undefined)
       const isUndone = claimed.get(t.record)?.was === bare(t.title)
-      if (t.source !== 'user' && (!isMarked || isUndone) && t.retryAt <= now)
+      const isMoved = MOVED.test(bare(t.title))
+      if (t.source !== 'user' && (!isMarked || isUndone || isMoved) && t.retryAt <= now)
         await rename($, t, mark, now)
     }
   }).catch(() => undefined))
@@ -1398,7 +1403,7 @@ export const register: Register = on => {
     if (t) {
       t.title = e.title
       endWait(t)
-      if (was && was !== bare(e.title)) claimed.set(t.record, { base: bare(e.title), was })
+      if (was && was !== bare(e.title)) claimed.set(t.record, { base: withoutPhone(e.title), was })
     }
     if (!t) newsAt = await $.clock.now()
     void (t ? retitle($) : readOthers($).then(() => retitle($)).catch(() => undefined))

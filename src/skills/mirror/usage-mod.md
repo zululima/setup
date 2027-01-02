@@ -72,7 +72,9 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   `CLAUDE_CODE_ENVIRONMENT_KIND=bridge` in its environment. One that `phone-sessions` reopened in
   tmux has no such server, and a `/rename`, by hand or through `$.command.run`, leaves two lines in
   the chat and a note to the model each time, so the mod leaves it alone and `phone-sessions` gives
-  its title the phone and the machine once, as in `📱 🐧 Food portions`. The first mark waits 30
+  its title the phone and the machine once, as in `📱 🐧 Food portions`. Moved to the app with
+  `/desktop`, such a session brings that title along, so from the title of a session with a record
+  in the app the mod drops a phone and a machine that no state follows. The first mark waits 30
   seconds after the start, so a title made from the first prompt can come first, and a session with
   no title gets none. The title is read again before each change and once a minute while the cache
   is warm, since the phone can rename it too. After a call that failed or gave no title the mod

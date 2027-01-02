@@ -6,9 +6,21 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## usage mod: catch a short pause to put the Terminal at the bottom
+## Drop the phone and machine from titles moved to the app
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**5.**
+> move this to desktop session as this is ios session still
+
+Reply: This session moves to the desktop app by itself about 20 seconds after this reply ends, with the whole conversation. I set up a one-time background job that types Claude Code's own `/desktop` command into this session.
+
+**6.**
+> fix the iphone and linux logo being in sesh title
+
+## usage mod: catch a short pause to put the Terminal at the bottom
+
+2027-01-02, commit [d8bebab](https://github.com/zululima/setup/commit/d8bebab2a15c564f5e37f4c44fc3c4815fb63c4c), model claude-opus-5-6, effort xhigh.
 
 **22.**
 > hmmm the bg should be above the terminal or is this an old session
@@ -19040,6 +19052,7 @@ Stop, add it to dotclaude?)
 - rn: right now
 - ry: rekisteröity yhdistys, a registered association
 - sat: Saturday
+- sesh: session
 - sh: shell script
 - SMS: Short Message Service
 - sod: start of day

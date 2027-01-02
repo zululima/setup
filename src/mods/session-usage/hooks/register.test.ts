@@ -690,6 +690,42 @@ test('starts each title with a penguin on Linux and leaves the title a penguin l
   expect((await rename(`${PENGUIN} ${FIRE} 12m ${'a'.repeat(26)}`)).deny).toBeUndefined()
 })
 
+for (const mark of ['', '\u{1F427} \u{1F525} 2m '])
+  test(`drops the phone and the machine of a phone session moved to the app, after "${mark}"`, async ($, on) => {
+    const PENGUIN = '\u{1F427}'
+    let title = `${mark}${PHONE} ${PENGUIN} This work`
+    const renamed: string[] = []
+    const clock = mock.clock(on, { now: NOW })
+    on('session.id', () => ({ value: 'abc' }))
+    on('session.info', () => ({ value: { platform: 'linux' } as never }))
+    on('env.get', ($, e) => ({ value: e.name === 'HOME' ? '/me' : undefined }))
+    on('process.run', ($, e) => {
+      if (e.argv[1] === '--next') return ran(`${titleRow(0, title, 'own', 'own')}\n`)
+      if (e.argv[1] === '--status') return ran(`${NOW / 1000 + 125}\n0\n`)
+      return ran('')
+    })
+    on('ui.status', () => ({ value: undefined }))
+    on('fs.read', ($, e) =>
+      e.path === record('own') ? { value: JSON.stringify({ title, titleSource: 'tool' }) } : { deny: 'missing' },
+    )
+    on('mcp.call', ($, e) => {
+      if (e.tool === 'get_usage') return { value: { content: [], isError: true } }
+      title = (e.args as { title: string }).title
+      renamed.push(title)
+      return { value: { content: [], isError: false } }
+    })
+    on('session.start', () => ({ cwd: '/' }))
+    on('tool.call', { tool: 'mcp__ccd_session_mgmt__set_session_title' }, () => ({ result: {} }))
+
+    await $.session.start(START)
+    await clock.advance(1)
+    expect(renamed).toEqual([`${PENGUIN} ${FIRE} 2m This work`])
+
+    await $.tool.call({ tool: 'mcp__ccd_session_mgmt__set_session_title', session_id: 'self', title: `${PHONE} ${PENGUIN} That work` })
+    await clock.advance(5_000)
+    expect(renamed.at(-1)).toBe(`${PENGUIN} ${FIRE} 2m That work`)
+  })
+
 test('starts each title with a red apple on macOS', async ($, on) => {
   const APPLE = '\u{1F34E}'
   let title = `${APPLE} ${ICE} This work`
