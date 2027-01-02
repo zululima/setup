@@ -38,10 +38,6 @@
 - [`no-slack-app-jump.sh`](../hooks/no-slack-app-jump.sh): stops Claude from loading a Slack message
   link in Chrome, which would switch your Slack app to that channel, and gives it the address that
   opens the message in the browser tab alone.
-- [`no-built-in-browser-skill.sh`](../hooks/no-built-in-browser-skill.sh): stops Claude from loading
-  the skill for the desktop app's built-in browser pane, which this setup keeps out of every
-  session, and sends it to the chrome skill, so browsing runs in Claude in Chrome in your own
-  browser.
 - [`cd-fall-through.sh`](../hooks/cd-fall-through.sh): stops a command from carrying on in the wrong
   folder when moving to the right one failed.
 - [`no-foreground-ci-wait.sh`](../hooks/no-foreground-ci-wait.sh): stops Claude from holding its

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): keep sessions silent on the desktop
+## settings: deny the built-in browser skill by rule, drop its hook
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**13.** (answer to: Did you run the command that swaps the browser skill's script for a rule?)
+> Yes, I ran it
+
+## docs(on-demand): keep sessions silent on the desktop
+
+2027-01-02, commit [1e3abe2](https://github.com/zululima/setup/commit/1e3abe2d849648c96e9945e126705627405c4268), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > why the hell you beeping
