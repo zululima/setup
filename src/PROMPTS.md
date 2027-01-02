@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Revert "File every session under the weekly limits heading"
+## on-demand: say what stays when the sidebar's chats move
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**2.** Quoted under [6e7fe80](https://github.com/zululima/setup/commit/6e7fe805244a3c42ed38f1c98a01eb36c7228366).
+
+## Revert "File every session under the weekly limits heading"
+
+2027-01-02, commit [6e7fe80](https://github.com/zululima/setup/commit/6e7fe805244a3c42ed38f1c98a01eb36c7228366), model claude-opus-5-6, effort xhigh.
 
 **2.**
 > moved them by had. ohhh i cant remove the recents folder. nvm undo

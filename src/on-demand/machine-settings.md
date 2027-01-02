@@ -24,10 +24,16 @@ trigger: tool :: ^mcp__scheduled-tasks__update_scheduled_task$ :: "enabled":true
   hidden recent folders in its own storage, `~/Library/Application Support/Claude` on the M5 Air
   and `~/.config/Claude` on the desktop, which Syncthing does not carry. Account settings cross on
   their own, since both apps sign in to the personal Claude account, and so do the sections made in
-  the sidebar, with their names and the sessions filed in them. A session that changes the
+  the sidebar, with their names. Which sessions stand in a section each machine keeps to itself, and
+  no tool moves another machine's rows, which the user can drag. A session that changes the
   app's own state on one machine makes the same change on the other in that turn, through a prompt
   file as `~/.claude/on-demand/other-machine.md` says, unless the change is meant for that machine
   alone.
+- The sidebar's Recents heading stays when no session is left under it: "ohhh i cant remove the
+  recents folder. nvm undo this all" [2027-01-02], said after a session had moved every chat from
+  Recents into a section of the user's. Claude's reading: before a session moves the last rows out
+  of a part of the app that cannot be removed, it says that the empty part stays and asks whether
+  the user still wants the move.
 - A plugin switched on in the synced `settings.json` crosses as that line alone, since Syncthing
   leaves `~/.claude/plugins` out: "oops didnt work on mac" [2026-12-25], said after a reply called
   the plugin's command ready on the M5 Air from the next session there. Claude's reading: the first
