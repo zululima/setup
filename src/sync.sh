@@ -286,6 +286,7 @@ mirrored=(
   hooks/stop-log.sh
   hooks/stop-gendered-pronoun.sh
   hooks/stop-links-whole.sh
+  hooks/stop-woken-answer.sh
   hooks/stop-prose-lint.sh
   hooks/no-slow-binary-grep.sh
   hooks/zsh-colon-modifier.sh

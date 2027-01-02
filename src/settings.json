@@ -790,6 +790,11 @@
           },
           {
             "type": "command",
+            "command": "\"$HOME/.claude/hooks/stop-woken-answer.sh\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "\"$HOME/.claude/hooks/stop-prose-lint.sh\"",
             "timeout": 10
           },

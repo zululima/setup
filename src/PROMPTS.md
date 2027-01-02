@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## archive-files: delete saved tab groups by mark, not title alone
+## feat(hooks): send back a note that hides the answer before it
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**14.** (answer to: Shall I add the check that has Claude repeat a full answer after an interruption?)
+> Yes, add it
+
+## archive-files: delete saved tab groups by mark, not title alone
+
+2027-01-02, commit [2727cab](https://github.com/zululima/setup/commit/2727cabf28a71f6930189aa76161383e1af18dad), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > theres again these tabs. fix

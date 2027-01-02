@@ -326,6 +326,9 @@
   linking it, other than in the title of a linked session, so you always see where a click leads. It
   also sends back a link to Slack's web client, which stays in the browser, and names the one that
   opens your Slack app.
+- [`stop-woken-answer.sh`](../hooks/stop-woken-answer.sh): when another session's message or a
+  finished background run wakes Claude right after an answer and Claude ends on a short note, sends
+  it back to write that answer again in full under the news, so the last message holds all of it.
 - [`stop-prose-lint.sh`](../hooks/stop-prose-lint.sh): sends Claude back when its reply or next-step
   box uses a dash, typographic quote, arrow or ellipsis character, gives a company with its form
   such as Oy, opens a Finnish answer with a yes word such as joo, points to an earlier reply or to

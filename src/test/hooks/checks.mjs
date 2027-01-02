@@ -58,6 +58,41 @@ const uses = (name, input) => ({ type: 'assistant', message: { content: [{ type:
 const toolResult = content => ({ type: 'user', message: { content: [{ type: 'tool_result', content }] } })
 
 const suites = [
+  ['stop-woken-answer.sh', run => {
+    const t = path.join(home, 'woken-answer.jsonl')
+    const long = 'The answer, with its steps. '.repeat(100)
+    const wake = (kind, uuid) => ({ type: 'user', uuid, isMeta: true, origin: { kind }, message: { role: 'user', content: 'news' } })
+    const sentBack = { type: 'user', isMeta: true, message: { role: 'user', content: 'Stop hook feedback:\nfix a link' } }
+    const stop = (last, extra = {}, env = {}) => run({ session_id: 's1', hook_event_name: 'Stop', transcript_path: t, stop_hook_active: false, last_assistant_message: last, ...extra }, { env })
+    return [
+      ['sends back a note after another session\'s message, once', () => {
+        jsonl(t, [human('how?'), says(long), wake('peer', 'w1'), says('Noted.')])
+        const r = stop('Noted.')
+        return refused(r) && r.err.includes('has 2800.') && r.err.includes(t) && quiet(stop('Noted.', { stop_hook_active: true }))
+      }],
+      ['sends back a note after a background run that another hook sent back first', () => {
+        jsonl(t, [human('how?'), says(long), wake('task-notification', 'w2'), says(long), sentBack, says('Link fixed.')])
+        return refused(stop('Link fixed.', { stop_hook_active: true }))
+      }],
+      ['lets the whole answer through', () => {
+        jsonl(t, [human('how?'), says(long), wake('peer', 'w3')])
+        return quiet(stop('News. ' + long))
+      }],
+      ['lets a short reply to the user through, also when a message came before it', () => {
+        jsonl(t, [human('how?'), says(long), wake('peer', 'w4'), says(long), human('thanks')])
+        return quiet(stop('Done.'))
+      }],
+      ['lets a note after a short reply through', () => {
+        jsonl(t, [human('how?'), says('It is built.'), wake('peer', 'w5')])
+        return quiet(stop('Noted.'))
+      }],
+      ['leaves a session of the prompt spawner and a Harness chat alone', () => {
+        jsonl(t, [human('how?'), says(long), wake('peer', 'w6')])
+        return quiet(stop('Noted.', {}, { CLAUDE_PROMPT_BATCH: '1' })) && quiet(stop('Noted.', {}, { HARNESS_CHAT: '1' }))
+      }],
+      ['stays quiet with no transcript and on input it cannot read', () => quiet(stop('Noted.', { transcript_path: '/nowhere' })) && quiet(run('not json'))],
+    ]
+  }],
   ['no-session-cards.sh', run => {
     const start = tool_input => run({ hook_event_name: 'PreToolUse', tool_name: 'mcp__ccd_session__start_session', tool_input })
     return [

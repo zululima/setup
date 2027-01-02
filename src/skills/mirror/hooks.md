@@ -56,6 +56,11 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   outside code, quotes and links, unless the reply names a person whom `~/.claude/rules/pronouns.md`
   lists with those pronouns and their source. It backs the rule, in Claude Code's system prompt and
   in that file, that a person whose pronouns no source states is they.
+- A `Stop` hook, `~/.claude/hooks/stop-woken-answer.sh`, sends a turn back once when another
+  session's message or a background run's notice opened it and its closing message is under 40% as
+  long as the reply before it, which has 1,500 characters or more. It backs the rule in
+  `~/.claude/CLAUDE.md` that what the user is to read stands whole in the closing message, also when
+  an earlier reply holds it.
 - A `Stop` hook, `~/.claude/hooks/stop-prose-lint.sh`, sends a turn back once when its closing
   message, or the recap or question of its next-step box, names a company with its form Oy or Oyj
   outside a table, a text block and a line with a business ID, writes a dash or bullet character, a
