@@ -35,10 +35,16 @@ trigger: start :: os=Linux
   in and choosing its audio quality as the user's steps. Claude's reading: once the user has signed
   in, the session starts the app on a virtual screen, `Xvfb`, which opens no window on theirs,
   clicks there through the X test extension on that display alone, never with `ydotool`, which moves
-  the user's own mouse, and reads the result from `import -window root`. It does so only while the
-  app is not already open, leaves what the user is playing or doing in it on another device alone,
-  checks that the setting holds after the app has really quit and started again, and then closes the
-  app and the virtual screen.
+  the user's own mouse, and reads the result from `import -silent -window root`. It does so only
+  while the app is not already open, leaves what the user is playing or doing in it on another
+  device alone, checks that the setting holds after the app has really quit and started again, and
+  then closes the app and the virtual screen.
+- No step a session runs makes a sound on the user's speakers that they did not ask for: "why the
+  hell you beeping" [2027-01-02], said while a session's script photographed a Steam window about
+  twice a second with ImageMagick's `import`, which rings the desktop's bell at every picture.
+  Claude's reading: each `import` call, in a command or a script, has `-silent` as its first option,
+  on a virtual screen too, and a loop that runs on the real desktop is first run once while
+  `pactl subscribe` shows that it starts no new sound.
 - A session never lists the methods of `org.kde.Shutdown` or `org.kde.LogoutPrompt` on the session
   bus, with `qdbus6` or with `busctl introspect`, `--auto-start=no` included: the lookup starts the
   program behind the name, and `plasma-shutdown`, behind the first, then stays until a logout. While

@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Drop the phone and machine from titles moved to the app
+## docs(on-demand): keep sessions silent on the desktop
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.**
+> why the hell you beeping
+
+## Drop the phone and machine from titles moved to the app
+
+2027-01-02, commit [90b4879](https://github.com/zululima/setup/commit/90b487940915a8f2cb0c26f465dad0bc6eb3bbb5), model claude-opus-5-6, effort xhigh.
 
 **5.**
 > move this to desktop session as this is ios session still
