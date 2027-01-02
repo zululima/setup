@@ -469,26 +469,27 @@
   session's Chrome tabs while one lasts. In the desktop app a heading in the sidebar, such as "Week
   97%, Fable 32%", shows the two weekly figures before you start a session too. It is a section,
   which the app shares between your computers, and every session you have not pinned or filed
-  elsewhere goes under it by itself. One you take out stays out. The mod switches on showing empty
-  groups, so the heading stays when no session is left, and deleting the section turns it off. Every
-  session's name starts with a penguin on Linux or a red apple on macOS, so a list of both machines'
-  sessions in Remote Control tells them apart, then a fire and the minutes its cache stays warm (a
-  warm cache makes the next message cheaper), or an ice cube and the hours since you last used it
-  once it is cold, so a sidebar sorted by name lists the last used first among those, or a gear
-  while it waits on a background run or on a job it added to a queue that marks it in
-  `usage-queued`, never on a session it started. A session you start from your phone over Remote
-  Control gets a phone before the penguin or apple. A session waiting on a run opens its tasks pane
-  when you open it, then closes the pane the next time you open it after the run is done. The
-  Terminal pane opens beside every session, new or old, the first time you look at it, and stays
-  closed once you close it. On a Mac the Terminal goes under your other side panes, such as the
-  tasks pane or a simulator, so you see both: the mod drags its tab there when the first of them
-  opens and you have left the mouse and keyboard alone for 2 seconds, and takes the pointer for
-  about a second. Type `/switch opus xhigh` in any session, even while it works, and it moves to
-  that model and effort once the turn ends, or ask Claude to switch another session, on either of
-  your machines, which takes effect at that session's next message without waking it. Turn
-  `ultracode` on or off in `settings.json` and every open session follows within seconds of being
-  idle, where Claude Code alone reads it only as a session starts. The tokens and what they would
-  cost show once a week instead, in the report of the last `/dream` run before the weekly reset.
+  elsewhere goes under it by itself on the computer it runs on, while another computer's sidebar
+  keeps it under Recents. One you take out stays out. The mod switches on showing empty groups, so
+  the heading stays when no session is left, and deleting the section turns it off. Every session's
+  name starts with a penguin on Linux or a red apple on macOS, so a list of both machines' sessions
+  in Remote Control tells them apart, then a fire and the minutes its cache stays warm (a warm cache
+  makes the next message cheaper), or an ice cube and the hours since you last used it once it is
+  cold, so a sidebar sorted by name lists the last used first among those, or a gear while it waits
+  on a background run or on a job it added to a queue that marks it in `usage-queued`, never on a
+  session it started. A session you start from your phone over Remote Control gets a phone before
+  the penguin or apple. A session waiting on a run opens its tasks pane when you open it, then
+  closes the pane the next time you open it after the run is done. The Terminal pane opens beside
+  every session, new or old, the first time you look at it, and stays closed once you close it. On a
+  Mac the Terminal goes under your other side panes, such as the tasks pane or a simulator, so you
+  see both: the mod drags its tab there when the first of them opens and you have left the mouse and
+  keyboard alone for 2 seconds, and takes the pointer for about a second. Type `/switch opus xhigh`
+  in any session, even while it works, and it moves to that model and effort once the turn ends, or
+  ask Claude to switch another session, on either of your machines, which takes effect at that
+  session's next message without waking it. Turn `ultracode` on or off in `settings.json` and every
+  open session follows within seconds of being idle, where Claude Code alone reads it only as a
+  session starts. The tokens and what they would cost show once a week instead, in the report of the
+  last `/dream` run before the weekly reset.
 - [`mods/archive-files`](../mods/archive-files): when you archive a session in the desktop app, the
   files it made for you move within seconds, on macOS and on Linux: its drafts folder to
   `~/.claude/archive/`, and its folder in `~/Downloads`, the finished work, to `~/Archive/`, where

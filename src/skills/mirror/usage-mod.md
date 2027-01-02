@@ -34,7 +34,10 @@ Part of the `mirror` skill, whose `SKILL.md` says before which step to read this
   another section stay where they are. So does one the user takes out of the section, since the
   mod's store keeps under `section:<transcript id>` the section that held it last, until that section
   is gone. A session whose process has ended files itself when it next starts. One that Remote
-  Control started has no record in the app and no such tool, so no mod files it. The mod shows the
+  Control started has no record in the app and no such tool, so no mod files it. The account shares
+  the section, but which sessions stand in it each machine keeps to itself, in
+  `claude_desktop_config.json`, so a session filed on one machine still stands under Recents in the
+  other's sidebar, and `move_sessions` takes no row of another machine's session. The mod shows the
   tasks pane each time a window starts to show the session, from Claude's `show_pane` with `tasks`
   to its `close_pane`, reading the app's layout every 5 seconds meanwhile, and closes it on the
   first such read that finds a window showing the session after a `close_pane` that none showed. It

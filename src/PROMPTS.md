@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## docs(on-demand): check what a numeric device setting does
+## docs: say that each machine files its own sessions
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [44a5921](https://github.com/zululima/setup/commit/44a592125acfbb4820497fc9b5edb4b0bc8c4491).
+
+## docs(on-demand): check what a numeric device setting does
+
+2027-01-02, commit [0c2efff](https://github.com/zululima/setup/commit/0c2efffa59fcd7a6995ebd1806ac265014e7981b), model claude-opus-5-6, effort xhigh.
 
 **14.**
 > [an ask about a camera's photo quality, whose check found the slip,
