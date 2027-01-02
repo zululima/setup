@@ -27,6 +27,10 @@ trigger: prompt :: launch (option|command|script)|käynnistysvalin|(game|app|pro
   user met and a test in a copy does not show is repeated in the user's own setup before any cause is
   named, and each thing the copy leaves out or replaces, such as the sound device, its sample rate,
   the network or the launcher, is changed one at a time until the crash goes.
+- `launchctl bootstrap` runs an agent with `RunAtLoad` at once, so one that opens an app opens it
+  there and then, and `open -g` does not keep it behind: an app that already runs can bring itself
+  to the front when it is opened again. The session asks before that run, as for any window, or
+  leaves the plist in `~/Library/LaunchAgents` for the next login to load and calls it not run.
 - A test on the user's own screen that goes through a game's menus with key presses looks at a
   picture before each press that chooses something, and presses only once the picture shows the
   pointer on that row, never after a set number of presses or seconds, since an opening film or a

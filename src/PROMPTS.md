@@ -6,9 +6,15 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## rustdesk-at-login: remove, the Mac opens OpenCode at login instead
+## docs(on-demand): ask before a login agent's first run opens an app
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [ae7dc9d](https://github.com/zululima/setup/commit/ae7dc9dcf0ac445df017645d34d9b2dcd9f2d283).
+
+## rustdesk-at-login: remove, the Mac opens OpenCode at login instead
+
+2027-01-02, commit [ae7dc9d](https://github.com/zululima/setup/commit/ae7dc9dcf0ac445df017645d34d9b2dcd9f2d283), model claude-opus-5-6, effort xhigh.
 
 **1.**
 > no need to open rustdesk at startup. opencode tho yes although would
