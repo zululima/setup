@@ -6,9 +6,20 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
+## archive-files: keep what a run got done when it is cut off
+
+2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**1.** Quoted under [2727cab](https://github.com/zululima/setup/commit/2727cabf28a71f6930189aa76161383e1af18dad).
+
+Reply: The cleanup that should have deleted these saved tab groups is fixed, but all seven were still on the bar at 09:28. This session's sandbox doesn't let me control Chrome, so clearing them now takes one step from you:
+
+**2.** (answer to: did you run the command, so I can check that the seven groups are gone?)
+> I ran the command
+
 ## Mirror the OpenCode OpenRouter credits plugin
 
-2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model deepseek/deepseek-v4.1-flash-1214, effort high.
+2027-01-02, commit [8371a2a](https://github.com/zululima/setup/commit/8371a2a31b6fb95fe0589188c5a6bbe5bdf1ad88), model deepseek/deepseek-v4.1-flash-1214, effort high.
 
 **1.**
 > also it would be nice to see somewhere from opencode how much money i have left

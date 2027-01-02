@@ -70,7 +70,8 @@
 # and no run has found the bar clear since, when the mod runs --groups once a
 # minute, and an hour after the bar was last found clear, since Chrome quitting
 # leaves groups with no archive, when it runs every ten minutes. After a run
-# that left a group, the next one waits ten minutes.
+# that left a group, the next one waits ten minutes. The file groups-skipped in
+# the state folder holds why the last run that skipped the look did so.
 #
 #   archive-files.sh                          move for every session archived since the last run
 #   archive-files.sh --files                  the same without a look at Chrome, for the tests
@@ -133,20 +134,24 @@ list_sessions() {
   cp "$work/own-list" "$own_list.tmp" && mv "$own_list.tmp" "$own_list"
 }
 
-# The transcripts of the sessions not archived, read once per run.
+# The transcripts of the sessions not archived and their tool calls that name a
+# drafts folder, read once per run.
 open_transcripts() {
   local r t id cwd
   [ -n "${open_list:-}" ] && return
   open_list="$work/open"
   : >"$open_list"
   find "$lists" -type f ! -name '.*' ! -name '*.tmp' ! -path "$own_list" -exec cat {} + 2>/dev/null >"$work/listed"
-  for r in "$sessions"/*/*/local_*.json; do
+  # One jq over all records stops at a broken one, and then each is looked at.
+  jq -r --argjson roots "$roots" "$here"' select(.isArchived != true or foreign) | input_filename' \
+    "$sessions"/*/*/local_*.json 2>/dev/null >"$work/records" || printf '%s\n' "$sessions"/*/*/local_*.json >"$work/records"
+  while IFS= read -r r; do
     [ "$(jq -r --argjson roots "$roots" "$here"' .isArchived != true or foreign' "$r" 2>/dev/null)" = true ] || continue
     # A turn here on an imported session means it goes on here, archived there or not.
     grep -qxF "$(jq -r 'select((.completedTurns // 0) == 0) | .cliSessionId // empty' "$r") archived" "$work/listed" && continue
     t=$(transcript_of "$r")
     [ -n "$t" ] && echo "$t" >>"$open_list"
-  done
+  done <"$work/records"
   find "$HOME/.claude/projects" -mindepth 2 -maxdepth 2 -name '*.jsonl' >"$work/transcripts" 2>/dev/null
   sed -n 's|^\(.*\) open$|/\1.jsonl|p' "$work/listed" >"$work/listed-open"
   [ -s "$work/listed-open" ] && grep -F -f "$work/listed-open" "$work/transcripts" >>"$open_list"
@@ -157,6 +162,10 @@ open_transcripts() {
     [ -n "$cwd" ] && [ "$(jq -n --argjson roots "$roots" "$here {$cwd} | foreign")" = true ] && echo "$t"
   done >>"$open_list"
   sort -u -o "$open_list" "$open_list"
+  mkdir -p "$work/open-calls"
+  while IFS= read -r t; do
+    calls_naming "$t" drafts/ | jq -r '.input | tostring' >"$work/open-calls/${t##*/}"
+  done <"$open_list"
 }
 
 named_by_open_session() {
@@ -164,7 +173,7 @@ named_by_open_session() {
   open_transcripts
   while IFS= read -r t; do
     [ "$t" = "$current" ] && continue
-    calls_naming "$t" "drafts/$1" | jq -r '.input | tostring' | grep -qE "\.claude/drafts/$1([^A-Za-z0-9._-]|$)" && return 0
+    grep -qE "\.claude/drafts/$1([^A-Za-z0-9._-]|$)" "$work/open-calls/${t##*/}" && return 0
   done <"$open_list"
   return 1
 }
@@ -494,13 +503,17 @@ EOF
 # no group left to delete, "skip: why" when it could not look, and "stop: why"
 # when Chrome came to the front, which turns the sweep off.
 delete_groups() {
+  skipped() {
+    [ -n "$dry" ] || echo "$1" >"$state/groups-skipped"
+    [ -n "$quiet" ] || say "Chrome tab groups: skipped, $1"
+  }
   local line sock="$HOME/.claude/cookie-bridge/run/chrome.sock"
   pgrep -x 'Google Chrome' >/dev/null || return 0
   [ -n "$dry" ] || [ ! -e "$state/groups-off" ] || return 0
   [ -S "$sock" ] || sock=
   if [ -z "$dry" ] && echo '{"tool_name":"mcp__claude-in-chrome__tabs_create_mcp"}' |
     "$HOME/.claude/hooks/no-tab-during-call.sh" 2>/dev/null | grep -q '"deny"'; then
-    [ -n "$quiet" ] || say "Chrome tab groups: skipped, a call is on in Chrome"
+    skipped "a call is on in Chrome"
     return 0
   fi
   jq -n '[inputs | .title, .previousTitles[]? | strings]' "$sessions"/*/*/local_*.json >"$work/titles" 2>/dev/null || return 0
@@ -679,7 +692,7 @@ EOF
     case $line in
       '') ;;
       clean) [ -n "$dry" ] || { rm -f "$state/groups-pending"; touch "$state/groups-swept"; } ;;
-      skip:*) [ -n "$quiet" ] || say "Chrome tab groups: skipped, ${line#skip: }" ;;
+      skip:*) skipped "${line#skip: }" ;;
       stop:*) touch "$state/groups-off"; say "Chrome tab groups: sweep turned off, ${line#stop: }" ;;
       left*) touch "$state/groups-tried"; say "$line" ;;
       *) say "$line" ;;
@@ -811,7 +824,6 @@ if [ ! -f "$seen" ] && [ -f "$old" ]; then
 fi
 
 list_sessions
-retry_kept
 : >"$work/now"
 for idx in "$sessions"/*/*/archived-sessions.idx; do
   [ -f "$idx" ] || continue
@@ -820,8 +832,10 @@ for idx in "$sessions"/*/*/archived-sessions.idx; do
   [ -f "$seen" ] || continue
   for id in $(comm -13 "$seen" "$work/ids"); do
     [ -f "${idx%/*}/$id.json" ] || continue
+    [ -n "$files_only" ] || touch "$state/tabs-pending"
     handle "${idx%/*}/$id.json"
-    archived=1
+    # The mod stops a run after 3 minutes, and the next one goes on from here.
+    echo "$id" | sort -u -o "$seen" - "$seen"
   done
 done
 sort -u -o "$work/now" "$work/now"
@@ -833,7 +847,9 @@ if [ -f "$seen" ]; then
   done
 fi
 cp "$work/now" "$seen"
-if [ -n "${archived:-}" ] && [ -z "$files_only" ]; then
+if [ -e "$state/tabs-pending" ] && [ -z "$files_only" ]; then
   close_tabs "$work/now"
+  rm -f "$state/tabs-pending"
   groups_left && delete_groups
 fi
+retry_kept

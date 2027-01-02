@@ -4745,7 +4745,7 @@ suites.push(['archive-files.sh', () => {
     write(path.join(state, 'archived-sessions'), '')
     const sweep = () => { const r = spawnSync('bash', [ARCHIVE_SH, '--files'], { env: { ...ENV, HOME: own }, encoding: 'utf8', timeout: 30000 }); if (r.stderr) throw new Error(r.stderr); return r }
     return {
-      own, put, sweep,
+      own, put, index, sweep,
       folder: task => write(path.join(own, '.claude/drafts', task, 'handoff.md'), `see ~/.claude/drafts/${task}/handoff.md\n`),
       archive: (...ids) => { for (const id of ids) put(id, { ...sessions[id], archived: true }); index(ids); return sweep() },
       moved: task => !fs.existsSync(path.join(own, '.claude/drafts', task)) && fs.existsSync(path.join(own, '.claude/archive', task, 'handoff.md')),
@@ -4851,6 +4851,23 @@ suites.push(['archive-files.sh', () => {
       fs.utimesSync(file, 1, 1)
       w.sweep()
       return fs.readdirSync(dir).join() === 'first-name' && fs.statSync(file).mtimeMs === 1000
+    }],
+    ['goes on, in the next run, after the last archive that a run cut off had handled', () => {
+      const w = world('cut-off', { a: { calls: writes }, b: {} }, { lists: { mac: 'b archived\n' } })
+      const [pipe, state] = [path.join(w.own, '.claude/projects/p/b.jsonl'), path.join(w.own, '.local/state/claude-archive-files')]
+      const seen = () => fs.readFileSync(path.join(state, 'archived-sessions'), 'utf8')
+      const until = met => { for (let i = 0; i < 200 && !met(); i++) sleep(100) }
+      w.folder('job')
+      w.put('a', { calls: writes, archived: true }); w.put('b', { archived: true }); w.index(['a', 'b'])
+      // Reading a pipe nobody writes to holds the run at the second archive.
+      fs.rmSync(pipe); sh(`mkfifo ${q(pipe)}`)
+      const cut = spawn('bash', [ARCHIVE_SH, '--files'], { env: { ...ENV, HOME: w.own }, detached: true, stdio: 'ignore' })
+      until(() => fs.existsSync(path.join(w.own, '.local/state/claude-archive-files.log')) && / b\n/.test(w.log()))
+      process.kill(-cut.pid, 'SIGTERM')
+      until(() => !fs.existsSync(path.join(state, 'lock')))
+      const first = seen()
+      fs.rmSync(pipe); w.put('b', { archived: true }); w.sweep()
+      return first === 'local_a\n' && w.moved('job') && w.log().match(/ a\n/g).length === 1 && seen() === 'local_a\nlocal_b\n'
     }],
     ['takes each closed Chrome tab group of a session, also under a title no record holds any more, and no other', () => {
       const rule = fs.readFileSync(ARCHIVE_SH, 'utf8').match(/^  const (core|ours|marked|groupOf|doomed) = .*$/gm)
