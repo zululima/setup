@@ -6,9 +6,31 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## message-drafts: write Signal messages in lowercase
+## faults: leave a fix's own step to the fix in its test
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**3.** (answer to: shall I write the test that opens a second Firefox?)
+> Yes, write the test
+
+Reply: The test is written but hasn't run with a real Firefox yet, because you start it. I ran its logic with a stand-in process, and it reported tabs lost early, lost later and never lost correctly.
+
+**4.** (answer to: shall I read the result and fix away mode?)
+> Yes, fix it
+
+Reply: The test confirmed the cause, and I've changed away mode, the job that closes apps while the lid is shut. The change is installed and running, but it hasn't been tried on a real Firefox yet.
+
+**5.** (answer to: shall I read the result and delete the files?)
+> It printed Done
+
+Reply: The `Done.` in your Terminal is from the first test, at 10:04, the one that showed the tabs being lost. The test of the fix hasn't run yet: it has left no result file, and its command isn't in the Terminal. So the fix is installed but still unproven on a real Firefox, and I've kept the test files.
+
+**6.** (answer to: shall I delete the files if the tabs were kept?)
+> It ran, delete them
+
+## message-drafts: write Signal messages in lowercase
+
+2027-01-02, commit [ebd3681](https://github.com/zululima/setup/commit/ebd3681a00da0a4867e7211fa9a9a4f372a95bfc), model claude-opus-5-6, effort xhigh.
 
 **13.**
 > underscorella kaikki

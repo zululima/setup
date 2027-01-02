@@ -21,6 +21,10 @@ trigger: tool :: ^Bash$ :: systemctl[^|;&]* (restart|reload)|brew services resta
 - A guard or workaround for a fault that keeps coming back checks for the bad state itself, not only
   for the triggers seen so far. The session lists the ways that state can arise, tests each, and
   names any it leaves uncovered.
+- A test of a fix that runs by itself, such as a background job that puts a bad state right, makes
+  the bad state and then only waits: it never takes the fix's own step, and it reads in the fix's
+  log that the fix took it. A result that came with a step of the test's own beside the fix's is no
+  proof of the fix, and no reply or test calls it one.
 - The first fix offered for a problem works around the settings the user has chosen, and around
   security settings, and leaves them as they are. Changing one is at most a later option.
 - Before a session swaps what a program uses, such as a server or a setting, it reads the program's
