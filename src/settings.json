@@ -68,7 +68,6 @@
       "Bash(gh pr merge:*)",
       "Bash(~/Projects/setup/src/sync.sh:*)",
       "Bash(~/.claude/energy/install.sh:*)",
-      "Bash(~/Projects/qobuz-ear-pause/src/install.sh:*)",
       "Bash(~/.claude/skills/toggl/mic-log.sh:*)",
       "Bash(scripts/release.sh apk-android:*)",
       "Bash(scripts/release.sh upload-android:*)",

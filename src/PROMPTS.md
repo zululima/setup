@@ -6,9 +6,16 @@ gives one. Square brackets mark what was left out or redacted, and a commit with
 section is left out. This file is generated from the commit messages, so a change by hand is
 lost at the next commit.
 
-## Name the move into the app as a cause of a missing button
+## Drop the allow rule for an install script that is gone
 
 2027-01-02, [the commit that last changed this file](https://github.com/zululima/setup/commits/main/src/PROMPTS.md), model claude-opus-5-6, effort xhigh.
+
+**8.** (answer to: Shall I merge the two Qobuz repositories into a new public one, qobuz-mac?)
+> Yes, merge them
+
+## Name the move into the app as a cause of a missing button
+
+2027-01-02, commit [f99c7cd](https://github.com/zululima/setup/commit/f99c7cd15a57c5984e49a3c3f3a59d7731b12e22), model claude-opus-5-6, effort xhigh.
 
 **7.** Quoted under [7e7071e](https://github.com/zululima/setup/commit/7e7071e6330cb266a85594e5e06fbac85cbbbd9c).
 
