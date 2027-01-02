@@ -36,17 +36,18 @@ trigger: prompt :: (ios|iphone|phone|remote|another device).*(ctrl|cmd)[ +-]?ent
   and its buttons were pressed on the host in the second, the first one before any prompt was typed
   there, with claude-desktop 20.10192.1 installed. One started so on 2027-01-01 with 20.12914.0 drew
   the box too, on its first reply. A session started from the phone cannot stand in for the one
-  opened by hand, since a session it starts takes over that it has no box, which is read from the
-  code and not tried.
+  opened by hand, since a session it starts takes over that it has no box, as the next bullet says.
 
 - A session that began outside the app and was moved into it gets no box either, whoever types there:
   one started from the phone or a terminal and moved with `/desktop`, or picked up from the app's own
   list. Its record holds `adoptedFromOtherSurface` and `turnBox: false`. On 2027-01-02 none of the 33
   such records on the CachyOS desktop held a box, while all 397 of the sessions opened in the app
-  whose record names the setting had it on, with claude-desktop 20.12914.0 installed. So a reply that
-  moves a session into the app says that its questions there come without a button, and names a new
-  session in the app as the way to have one, with the work's `handoff.md` written for it. Whether a
-  session started from a moved one with `start_session` gets the box is not tried.
+  whose record names the setting had it on, with claude-desktop 20.12914.0 installed. A session
+  that one without the box starts with `start_session` takes that over: the one tried that day had
+  `turnBox: false` too, while all 41 started by sessions with the box had it on. So a reply that
+  moves a session into the app says that its questions there come without a button. To have one, the
+  user opens a new session in the app by hand, and the reply gives the words to type there, with the
+  work's `handoff.md` written for it. No session without the box starts that one itself.
 
 - The same gate closes with nobody on another device. The app takes a slash command that a mod runs
   through `$.command.run` for a prompt from another device, and a message from a session that counts

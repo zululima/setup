@@ -33,6 +33,9 @@ barred=false
 # Nor does one that began in a terminal and was moved into the app, with /desktop or from the app's own list.
 moved=false
 [ -n "$record" ] && jq -e '.adoptedFromOtherSurface == true and .promptAppendSnapshot.toolSets.turnBox == false' "$record" >/dev/null 2>&1 && moved=true
+# A session another one started takes over from it that it gets no box.
+inherited=false
+[ -n "$record" ] && jq -e '.spawnedFrom != null and .promptAppendSnapshot.toolSets.turnBox == false' "$record" >/dev/null 2>&1 && inherited=true
 failures="$(grep -hF '[AnswerBox]' "$logs"/main*.log 2>/dev/null | tail -n 200)"
 window="${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}"
 case "$window" in "" | *[!0-9]*) window=300000 ;; esac
@@ -47,7 +50,7 @@ asks=""
       | {at: .timestamp, answered: ($end.attachment.came.isAnswered == true),
          waited: (if $end then ($end.timestamp | clock) - (.timestamp | clock) | . * 10 | round / 10 else null end)}]' "$calls" 2>/dev/null)"
 
-found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box "${box:-null}" --argjson asks "${asks:-null}" --argjson window "$window" --argjson barred "$barred" --argjson moved "$moved" '
+found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box "${box:-null}" --argjson asks "${asks:-null}" --argjson window "$window" --argjson barred "$barred" --argjson moved "$moved" --argjson inherited "$inherited" '
   def words: if type == "string" then . else map(select(.type == "text") | .text) | join("\n") end;
   def clock: sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601 | strflocaltime("%Y-%m-%d %H:%M:%S");
   # Claude Code adds "No response requested." as it takes a chat up again, which is no reply of a turn.
@@ -97,6 +100,7 @@ found="$(jq -nRc --arg until "${2:-9}" --arg failures "$failures" --argjson box 
      cause: (
        if $barred then "Remote Control: this session was started from another device, and the app gives such a session no box for as long as it lives"
        elif $moved then "this session began outside the app and was moved into it, and the app gives such a session no box for as long as it lives"
+       elif $inherited then "the session that started this one gets no box, and this one takes that over for as long as it lives"
        elif $reply[-1].error then "the turn ended on an error, not normally"
        elif ($line | endswith("?") | not) then "the last line of the reply is no question"
        elif $rows[$from].far then "Remote Control: the prompt it answered came from another device"

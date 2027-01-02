@@ -2652,6 +2652,14 @@ esac
         const open = check(human('yes'), asks, human('no cmd enter'))
         return moved.includes('cause: this session began outside the app and was moved into it') && !open.includes('moved into it')
       }],
+      ['names a session started by one without the box', () => {
+        const born = turnBox => write(path.join(own, '.config/Claude/claude-code-sessions/a/local_1.json'), JSON.stringify({ cliSessionId: 'b1', spawnedFrom: { sessionId: 'local_0' }, promptAppendSnapshot: { toolSets: { turnBox } } }))
+        born(false)
+        const inherited = check(human('yes'), asks, human('no cmd enter'))
+        born(true)
+        const open = check(human('yes'), asks, human('no cmd enter'))
+        return inherited.includes('cause: the session that started this one gets no box') && !open.includes('the session that started this one')
+      }],
       ['stops on a session with no transcript', () => run('', { args: ['b2'] }).code === 1],
     ]
   }],
